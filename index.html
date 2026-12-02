@@ -652,6 +652,7 @@ function shell(inner){
  ${navBtn('dash','space_dashboard',t('nav_dash'))}
  ${navBtn('tenders','request_quote',t('nav_tenders'),totalUnread?`<span class="tag bad" style="padding:0 6px">${totalUnread}</span>`:'')}
  ${navBtn('tasks','task_alt',t('nav_tasks'))}
+ ${isPartner()?'':navBtn('customers','corporate_fare',t('nav_customers'))}
  ${navBtn('catalog','menu_book',t('nav_catalog'))}
  ${navBtn('sectors','category',t('nav_sectors'))}
  ${isAdminUser()?navBtn('admin','admin_panel_settings',t('nav_admin')):''}
@@ -714,6 +715,7 @@ function vDash(){
 function filteredTenders(){
  const f=UI.tf;let a=visTenders();
  if(f.sector)a=a.filter(x=>x.sectorId===f.sector);
+ if(f.customer)a=a.filter(x=>x.customerId===f.customer);
  if(f.status)a=a.filter(x=>x.status===f.status);
  if(f.tags&&f.tags.length){const all=f.tagMode==='all';a=a.filter(x=>all?f.tags.every(id=>(x.tagIds||[]).includes(id)):f.tags.some(id=>(x.tagIds||[]).includes(id)))}
  if(f.preset==='active')a=a.filter(x=>ACTIVE.includes(x.status));
@@ -730,6 +732,7 @@ function vTenders(){
  <div class="row" style="width:100%">${presetLbl?`<span class="tag acc">${t(presetLbl)} <button class="btn ico ghost" style="width:22px;min-height:22px" onclick="A.tSet('preset','')" aria-label="${t('remove')}">${ic('close','s')}</button></span>`:''}
  <input class="in grow" id="tq" style="max-width:420px" placeholder="${t('search')}" value="${esc(f.q)}" oninput="A.tQ(this.value)">
  ${tagFilterHtml()}
+ ${isPartner()?'':`<select class="in" style="width:auto;max-width:240px" aria-label="${t('institution')}" onchange="A.tSet('customer',this.value)"><option value="">${t('all_customers')}</option>${sortByName(S.customers||[]).map(c=>`<option value="${c.id}" ${f.customer===c.id?'selected':''}>${esc(tx(c.name))}</option>`).join('')}</select>`}
  <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${['new','rev','off','won','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${t('s_'+s)}</option>`).join('')}</select></div></div>
  <div id="tlist">${tList()}</div></div>`)}
 function tList(){
@@ -1020,7 +1023,7 @@ function render(){
  const ae=document.activeElement,aid=ae&&ae.id&&app.contains(ae)?ae.id:null,sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
  if(UI.loading)html=`<div class="lock" style="margin-top:30vh">${ic('progress_activity','l')}<p class="mut">${t('loading')}</p></div>`;
  else if(!me())html=vLogin();
- else switch(UI.route){case'tenders':html=vTenders();break;case'tender':html=vTender();break;case'tasks':html=vTasks();break;case'notifs':html=vNotifs();break;case'catalog':html=vCatalog();break;case'sectors':html=vSectors();break;case'admin':html=vAdmin();break;default:html=vDash()}
+ else switch(UI.route){case'tenders':html=vTenders();break;case'tender':html=vTender();break;case'tasks':html=vTasks();break;case'notifs':html=vNotifs();break;case'catalog':html=vCatalog();break;case'customers':html=vCustomers();break;case'sectors':html=vSectors();break;case'admin':html=vAdmin();break;default:html=vDash()}
  app.innerHTML=html;document.documentElement.lang=lang();document.title=(me()?t('nav_'+({tender:'tenders',notifs:'notif'}[UI.route]||UI.route))+' · ':'')+S.settings.company;
  for(const id in keep){const e=document.getElementById(id);if(e&&id==='chatIn')e.value=keep[id]}
  if(aid){const e=document.getElementById(aid);if(e){e.focus();if(sel&&e.setSelectionRange)try{e.setSelectionRange(sel[0],sel[1])}catch(_){}}}
@@ -1339,6 +1342,16 @@ Object.assign(T,{
  xl_assigner:['Atayan','Assigned by','Призначив'],
  xl_partners:['Partner firmalar','Partner companies','Партнерські компанії'],
  xl_created:['Oluşturma','Created','Створено'],
+ nav_customers:['Kurumlar','Institutions','Установи'],
+ customers_sub:['Talep sahibi kurumlar ve talep sayıları','Requesting institutions and request counts','Установи-замовники та кількість запитів'],
+ all_customers:['Tüm kurumlar','All institutions','Усі установи'],
+ cu_search:['Kurum ara','Search institution','Пошук установи'],
+ cu_name:['Kurum','Institution','Установа'],
+ cu_total:['Talep sayısı','Requests','Запитів'],
+ cu_active:['Açık talep','Open','Відкриті'],
+ cu_last:['Son talep','Latest request','Останній запит'],
+ cu_refs:['Talep referansları','Request references','Посилання на запити'],
+ cu_empty:['Kurum bulunamadı','No institutions found','Установ не знайдено'],
  theme:['Tema','Theme','Тема'],
  tag_mode:['Etiket eşleşmesi','Tag match','Збіг міток'],
  tag_any:['Herhangi biri','Any','Будь-який'],
@@ -1525,7 +1538,10 @@ const tenderTagNames=x=>(x.tagIds||[]).map(id=>(S.tags||[]).find(g=>g.id===id)).
 const tenderPartnerNames=x=>(x.companyIds||[]).map(c=>(compById(c)||{}).name||'').filter(Boolean).join(', ');
 const sectorName=x=>{const s=sectorById(x.sectorId);return s?tx(s.name):''};
 const tenderHeaders=()=>[t('xl_ref'),t('title'),t('status'),t('priority'),t('sector'),t('institution'),t('country'),t('city'),t('owner'),t('offer_deadline'),t('deadline'),t('tags'),t('xl_partners'),t('xl_created')];
-const tenderSummaryRow=x=>[x.ref,tx(x.title),t('s_'+x.status),t('p_'+x.priority),sectorName(x),x.institution||'',x.country||'',x.city||'',uName(x.ownerId),x.offerDeadline||'',x.deadline||'',tenderTagNames(x),tenderPartnerNames(x),x.reqDate||''].map(v=>v==null?'':v);
+const tInst=x=>(x.customerId?custName(x.customerId):x.institution)||'';
+const tCountry=x=>(x.countryCode?countryName(x.countryCode):x.country)||'';
+const tCity=x=>(x.cityId?cityName(x.cityId):x.city)||'';
+const tenderSummaryRow=x=>[x.ref,tx(x.title),t('s_'+x.status),t('p_'+x.priority),sectorName(x),tInst(x),tCountry(x),tCity(x),uName(x.ownerId),x.offerDeadline||'',x.deadline||'',tenderTagNames(x),tenderPartnerNames(x),x.reqDate||''].map(v=>v==null?'':v);
 const TENDER_WIDTHS=[16,40,14,12,22,28,16,16,22,14,14,30,30,14];
 async function exportTenders(){
  const rows=[tenderHeaders(),...filteredTenders().map(tenderSummaryRow)];
@@ -1537,7 +1553,7 @@ async function exportTender(tid){
  const info=[[t('xl_field'),t('xl_value')],
   [t('xl_ref'),x.ref],[t('title')+' · TR',(x.title||{}).tr||''],[t('title')+' · UK',(x.title||{}).uk||''],
   [t('status'),t('s_'+x.status)],[t('priority'),t('p_'+x.priority)],[t('sector'),sectorName(x)],
-  [t('institution'),x.institution||''],[t('country'),x.country||''],[t('city'),x.city||''],[t('place'),x.place||''],
+  [t('institution'),tInst(x)],[t('country'),tCountry(x)],[t('city'),tCity(x)],[t('place'),x.place||''],
   [t('owner'),uName(x.ownerId)],[t('req_date'),x.reqDate||''],[t('offer_deadline'),x.offerDeadline||''],[t('deadline'),x.deadline||''],
   [t('tags'),tenderTagNames(x)],[t('xl_partners'),tenderPartnerNames(x)],
   [t('description'),tx(x.desc)],[t('tech_desc'),tx(x.techNote)],[t('notes'),tx(x.notes)],[t('link'),x.link||'']];
@@ -1551,11 +1567,50 @@ Object.assign(A,{
  // talep silme: yalnızca admin paneli yetkisi olanlar; dosyaları storage'dan da temizler
  deleteTender(tid){const x=tenderById(tid);if(!x||!isAdminUser())return;
   A.confirm(t('tender_del_confirm',{x:x.ref}),async()=>{
+   // önce kayıt silinir; yalnızca bu başarılıysa dosyalar storage'dan temizlenir (kayıt kalırken dosya kaybolmasın)
    const paths=Object.values(S.fileMeta||{}).filter(m=>m.tenderId===tid&&m.path).map(m=>m.path);
+   if(!await saveX(SB.from('tenders').delete().eq('id',tid)))return toast(t('err_generic'),'bad');
    if(paths.length){try{await SB.storage.from('files').remove(paths)}catch(_){}}
-   if(!await saveX(SB.from('tenders').delete().eq('id',tid)))return;
    closeModal();toast(t('saved'),'ok');await reload();A.go('tenders');
   })},
+});
+
+// ---------- Talep sahibi kurumlar (cari liste) ----------
+function customerRows(){
+ const vis=visTenders();
+ return sortByName(S.customers||[]).map(c=>{
+  const ts=vis.filter(x=>x.customerId===c.id);
+  const last=ts.reduce((m,x)=>Math.max(m,x.createdAt||0),0);
+  return {c,name:custName(c.id),country:c.countryCode?countryName(c.countryCode):'',city:c.cityId?cityName(c.cityId):'',
+   total:ts.length,active:ts.filter(x=>ACTIVE.includes(x.status)).length,last,refs:ts.map(x=>x.ref)};
+ });
+}
+function filteredCustomers(){
+ const q=((UI.cu||{}).q||'').trim().toLocaleLowerCase('tr');
+ return customerRows().filter(r=>!q||[r.name,r.country,r.city].join(' ').toLocaleLowerCase('tr').includes(q));
+}
+function vCustomers(){
+ if(isPartner())return shell(ph(t('nav_customers'),'')+emptyBox('lock',t('none')));
+ UI.cu=UI.cu||{q:''};
+ const rows=filteredCustomers();
+ return shell(ph(t('nav_customers'),t('customers_sub'),`<button class="btn" onclick="A.customersExport()">${ic('download')} ${t('xl_export')}</button>`)+
+ `<div class="card"><div class="ch" style="gap:12px"><input class="in grow" style="max-width:420px" placeholder="${t('cu_search')}" value="${esc(UI.cu.q)}" oninput="A.cuQ(this.value)"></div>
+ <div id="culist">${customerListHtml(rows)}</div></div>`)}
+function customerListHtml(rows){
+ if(!rows.length)return emptyBox('search_off',t('cu_empty'));
+ return `<div class="scroll"><table class="tbl stack"><thead><tr><th>${t('cu_name')}</th><th>${t('country')}</th><th>${t('city')}</th><th class="r">${t('cu_total')}</th><th class="r">${t('cu_active')}</th><th>${t('cu_last')}</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr class="click" onclick="A.customerOpen('${r.c.id}')"><td style="font-weight:550">${esc(r.name)}</td><td class="sm">${esc(r.country)||'—'}</td><td class="sm">${esc(r.city)||'—'}</td><td class="r">${r.total}</td><td class="r">${r.active||'<span class="faint">—</span>'}</td><td class="sm">${r.last?fdt(r.last):'—'}</td></tr>`).join('')}
+ </tbody></table></div>`}
+function customersExcel(){
+ const rows=[[t('cu_name'),t('country'),t('city'),t('cu_total'),t('cu_active'),t('cu_last'),t('cu_refs')],
+  ...filteredCustomers().map(r=>[r.name,r.country,r.city,r.total,r.active,r.last?fdt(r.last):'',r.refs.join(', ')])];
+ if(rows.length===1)return toast(t('none'),'bad');
+ return xlsxDownload(t('nav_customers').replace(/\s+/g,'_'),[{name:t('nav_customers'),rows,widths:[32,16,16,12,12,18,60]}]).catch(()=>toast(t('err_generic'),'bad'));
+}
+Object.assign(A,{
+ cuQ(q){UI.cu=UI.cu||{q:''};UI.cu.q=q;const el=document.getElementById('culist');if(el)el.innerHTML=customerListHtml(filteredCustomers())},
+ customersExport(){return customersExcel()},
+ customerOpen(id){UI.tf={sector:'',status:'',q:'',page:1,preset:'',customer:id};A.go('tenders')},
 });
 
 // ---------- yönetici ekranları: etiketler, ülkeler ve şehirler ----------
