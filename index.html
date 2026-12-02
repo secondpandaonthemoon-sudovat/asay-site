@@ -696,7 +696,7 @@ function filteredTenders(){
  const f=UI.tf;let a=visTenders();
  if(f.sector)a=a.filter(x=>x.sectorId===f.sector);
  if(f.status)a=a.filter(x=>x.status===f.status);
- if(f.tags&&f.tags.length)a=a.filter(x=>f.tags.some(id=>(x.tagIds||[]).includes(id)));
+ if(f.tags&&f.tags.length){const all=f.tagMode==='all';a=a.filter(x=>all?f.tags.every(id=>(x.tagIds||[]).includes(id)):f.tags.some(id=>(x.tagIds||[]).includes(id)))}
  if(f.preset==='active')a=a.filter(x=>ACTIVE.includes(x.status));
  if(f.preset==='new7')a=a.filter(x=>Date.now()-x.createdAt<=7*DAY);
  if(f.preset==='due14')a=a.filter(x=>ACTIVE.includes(x.status)&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<=14);
@@ -710,7 +710,7 @@ function vTenders(){
  <div class="chips"><button class="chip ${!f.sector?'on':''}" onclick="A.tSet('sector','')">${t('all_sectors')}</button>${S.sectors.map(s=>`<button class="chip ${f.sector===s.id?'on':''}" onclick="A.tSet('sector','${s.id}')">${ic(s.icon,'s')} ${esc(tx(s.name))}</button>`).join('')}</div>
  <div class="row" style="width:100%">${presetLbl?`<span class="tag acc">${t(presetLbl)} <button class="btn ico ghost" style="width:22px;min-height:22px" onclick="A.tSet('preset','')" aria-label="${t('remove')}">${ic('close','s')}</button></span>`:''}
  <input class="in grow" id="tq" style="max-width:420px" placeholder="${t('search')}" value="${esc(f.q)}" oninput="A.tQ(this.value)">
- ${!isPartner()&&(S.tags||[]).length?`<div class="chips" role="group" aria-label="${t('tags')}"><button class="chip ${!(f.tags||[]).length?'on':''}" onclick="A.tagFilterClear()">${t('all_tags')}</button>${sortByName(S.tags).map(g=>`<button class="chip tag ${esc(g.color)} ${(f.tags||[]).includes(g.id)?'on':''}" aria-pressed="${(f.tags||[]).includes(g.id)}" onclick="A.tagFilter('${g.id}')">${esc(tx(g.name))}</button>`).join('')}</div>`:''}
+ ${!isPartner()&&(S.tags||[]).length?`<div class="chips" role="group" aria-label="${t('tags')}"><button class="chip ${!(f.tags||[]).length?'on':''}" onclick="A.tagFilterClear()">${t('all_tags')}</button>${sortByName(S.tags).map(g=>`<button class="chip tag ${esc(g.color)} ${(f.tags||[]).includes(g.id)?'on':''}" aria-pressed="${(f.tags||[]).includes(g.id)}" onclick="A.tagFilter('${g.id}')">${esc(tx(g.name))}</button>`).join('')}${(f.tags||[]).length>1?`<div class="seg" role="group" aria-label="${t('tag_mode')}" style="margin-left:6px"><button class="${f.tagMode!=='all'?'on':''}" onclick="A.tagMode('any')">${t('tag_any')}</button><button class="${f.tagMode==='all'?'on':''}" onclick="A.tagMode('all')">${t('tag_all')}</button></div>`:''}</div>`:''}
  <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${['new','rev','off','won','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${t('s_'+s)}</option>`).join('')}</select></div></div>
  <div id="tlist">${tList()}</div></div>`)}
 function tList(){
@@ -1295,6 +1295,9 @@ const A={
 
 // ---------- ek özellikler: talep sahibi kurum, ülke/şehir, etiketler, eksik çeviriler ----------
 Object.assign(T,{
+ tag_mode:['Etiket eşleşmesi','Tag match','Збіг міток'],
+ tag_any:['Herhangi biri','Any','Будь-який'],
+ tag_all:['Hepsi','All','Усі'],
  all_tags:['Tüm etiketler','All tags','Усі мітки'],
  tag_uses:['{n} talep','{n} requests','{n} запитів'],
  tag_del_used:['Bu etiket {n} talepte kullanılıyor. Silinirse talepler etiketten çıkar. Devam edilsin mi?','This tag is used in {n} requests. Deleting it removes it from them. Continue?','Цю мітку використовують у {n} запитах. Після видалення її буде знято із запитів. Продовжити?'],
@@ -1388,6 +1391,7 @@ Object.assign(A,{
  },
  // etiketler (talep detayı)
  tagFilter(gid){UI.tf.tags=UI.tf.tags||[];const i=UI.tf.tags.indexOf(gid);if(i<0)UI.tf.tags.push(gid);else UI.tf.tags.splice(i,1);UI.tf.page=1;render()},
+ tagMode(m){UI.tf.tagMode=m;UI.tf.page=1;render()},
  tagFilterClear(){UI.tf.tags=[];UI.tf.page=1;render()},
  async tagAdd(tid,gid){if(!gid)return;if(!await saveX(SB.from('tender_tags').insert({tender_id:tid,tag_id:gid})))return;await reload();render()},
  async tagRemove(tid,gid){if(!await saveX(SB.from('tender_tags').delete().eq('tender_id',tid).eq('tag_id',gid)))return;await reload();render()},
