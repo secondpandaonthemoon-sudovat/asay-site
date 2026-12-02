@@ -696,6 +696,7 @@ function filteredTenders(){
  const f=UI.tf;let a=visTenders();
  if(f.sector)a=a.filter(x=>x.sectorId===f.sector);
  if(f.status)a=a.filter(x=>x.status===f.status);
+ if(f.tag)a=a.filter(x=>(x.tagIds||[]).includes(f.tag));
  if(f.preset==='active')a=a.filter(x=>ACTIVE.includes(x.status));
  if(f.preset==='new7')a=a.filter(x=>Date.now()-x.createdAt<=7*DAY);
  if(f.preset==='due14')a=a.filter(x=>ACTIVE.includes(x.status)&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<=14);
@@ -709,6 +710,7 @@ function vTenders(){
  <div class="chips"><button class="chip ${!f.sector?'on':''}" onclick="A.tSet('sector','')">${t('all_sectors')}</button>${S.sectors.map(s=>`<button class="chip ${f.sector===s.id?'on':''}" onclick="A.tSet('sector','${s.id}')">${ic(s.icon,'s')} ${esc(tx(s.name))}</button>`).join('')}</div>
  <div class="row" style="width:100%">${presetLbl?`<span class="tag acc">${t(presetLbl)} <button class="btn ico ghost" style="width:22px;min-height:22px" onclick="A.tSet('preset','')" aria-label="${t('remove')}">${ic('close','s')}</button></span>`:''}
  <input class="in grow" id="tq" style="max-width:420px" placeholder="${t('search')}" value="${esc(f.q)}" oninput="A.tQ(this.value)">
+ ${!isPartner()&&(S.tags||[]).length?`<select class="in" style="width:auto" aria-label="${t('tags')}" onchange="A.tSet('tag',this.value)"><option value="">${t('all_tags')}</option>${sortByName(S.tags).map(g=>`<option value="${g.id}" ${f.tag===g.id?'selected':''}>${esc(tx(g.name))}</option>`).join('')}</select>`:''}
  <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${['new','rev','off','won','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${t('s_'+s)}</option>`).join('')}</select></div></div>
  <div id="tlist">${tList()}</div></div>`)}
 function tList(){
@@ -1293,6 +1295,9 @@ const A={
 
 // ---------- ek özellikler: talep sahibi kurum, ülke/şehir, etiketler, eksik çeviriler ----------
 Object.assign(T,{
+ all_tags:['Tüm etiketler','All tags','Усі мітки'],
+ tag_uses:['{n} talep','{n} requests','{n} запитів'],
+ tag_del_used:['Bu etiket {n} talepte kullanılıyor. Silinirse talepler etiketten çıkar. Devam edilsin mi?','This tag is used in {n} requests. Deleting it removes it from them. Continue?','Цю мітку використовують у {n} запитах. Після видалення її буде знято із запитів. Продовжити?'],
  nav_menu:['Menü','Menu','Меню'],
  tags:['Etiketler','Tags','Мітки'],
  country_code:['Ülke kodu (2 harf)','Country code (2 letters)','Код країни (2 літери)'],
@@ -1394,7 +1399,7 @@ Object.assign(A,{
    else{const d=await q(SB.from('tags').insert({name,color}).select('id').single());trn('tags',d.id)}
   }catch(_){return}
   closeModal();toast(t('saved'),'ok');await reload();render()},
- async delTag(id){if(!confirm(t('del_confirm')))return;if(await saveX(SB.from('tags').delete().eq('id',id))){await reload();render()}},
+ async delTag(id){const n=(S.tenders||[]).filter(x=>(x.tagIds||[]).includes(id)).length;if(!confirm(n?t('tag_del_used',{n}):t('del_confirm')))return;if(await saveX(SB.from('tags').delete().eq('id',id))){await reload();render()}},
  // ülke ve şehir yönetimi (yönetici)
  countryModal(){openModal(mHead(t('add_country'))+`<div class="mb"><div class="fg"><label class="f"><span class="req">${t('country_code')}</span><input class="in" id="gc_code" maxlength="2" style="text-transform:uppercase"></label>${trio('gc_n',['in_tr','in_en','in_uk'],null,1)}</div></div>`+mFoot('A.saveCountry()'))},
  async saveCountry(){const code=v('gc_code').toUpperCase();if(!/^[A-Z]{2}$/.test(code))return toast(t('code_bad'),'bad');
@@ -1436,8 +1441,11 @@ Object.assign(A,{
 
 // ---------- yönetici ekranları: etiketler, ülkeler ve şehirler ----------
 function admTags(){
- return `<div class="row sb" style="margin-bottom:12px"><span class="mut sm">${t('tag_hint')}</span><button class="btn pri sm" onclick="A.tagModal()">${ic('add','s')} ${t('tag_new')}</button></div>`+
- `<div class="card"><div class="scroll"><table class="tbl stack"><tbody>${(S.tags||[]).map(g=>`<tr><td><span class="tag ${esc(g.color)}">${esc(tx(g.name))}</span> <span class="xs mut">${esc([g.name.tr,g.name.uk].filter(Boolean).join(' / '))}</span></td><td class="r nw"><button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.tagModal('${g.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delTag('${g.id}')">${ic('delete','s')}</button></td></tr>`).join('')||`<tr><td class="faint">${t('none')}</td></tr>`}</tbody></table></div></div>`;
+ const uses=id=>(S.tenders||[]).filter(x=>(x.tagIds||[]).includes(id)).length;
+ const form=`<form class="card cp" style="margin-bottom:12px" onsubmit="event.preventDefault();A.saveTag('')"><div class="fg"><label class="f">${t('in_tr')}<input class="in" id="tg_n_tr" autocomplete="off"></label><label class="f">${t('in_uk')}<input class="in" id="tg_n_uk" autocomplete="off"></label><label class="f">${t('tag_color')}<select class="in" id="tg_c">${['acc','ok','warn','bad','vio'].map(c=>`<option value="${c}">${c}</option>`).join('')}</select></label></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn pri" type="submit">${ic('add','s')} ${t('tag_add')}</button></div></form>`;
+ const rows=sortByName(S.tags||[]).map(g=>{const n=uses(g.id);return `<tr><td><span class="tag ${esc(g.color)}">${esc(tx(g.name))}</span> <span class="xs mut">${esc([g.name.tr,g.name.uk].filter(Boolean).join(' / '))}</span></td><td class="sm mut nw">${t('tag_uses',{n})}</td><td class="r nw"><button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.tagModal('${g.id}')">${ic('edit','s')}</button> <button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delTag('${g.id}')">${ic('delete','s')}</button></td></tr>`}).join('');
+ return `<div class="row sb" style="margin-bottom:12px"><span class="mut sm">${t('tag_hint')}</span></div>${form}`+
+ `<div class="card"><div class="scroll"><table class="tbl stack"><tbody>${rows||`<tr><td class="faint">${t('none')}</td></tr>`}</tbody></table></div></div>`;
 }
 
 function admGeo(){
