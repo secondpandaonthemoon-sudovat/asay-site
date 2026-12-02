@@ -229,7 +229,8 @@ details.cat[open] summary::before{transform:rotate(90deg)}
 .opt button{border:0;background:none;color:inherit;cursor:pointer;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;padding:0}
 
 /* admin */
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;flex-wrap:wrap;gap:2px 4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabsel{display:none}
 .tabs button{border:0;background:none;padding:10px 14px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;display:flex;gap:7px;align-items:center;min-height:44px}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
 .perm{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px}
@@ -271,7 +272,8 @@ details.cat[open] summary::before{transform:rotate(90deg)}
  .nav button{width:100%;min-height:48px;justify-content:flex-start;padding:10px 14px;font-size:15px}
  .nav button.on::after{left:4px;right:auto;width:4px;top:10px;bottom:10px;height:auto}
  .tright{margin-left:auto;gap:6px}
- .tabs{margin-inline:-12px;padding-inline:12px}
+ .tabs{display:none}
+ .tabsel{display:block;width:100%;margin-bottom:14px;min-height:46px;font-size:15px}
 }
 .nav button{flex:none}
 @media(max-width:1100px){.hide-sm{display:none}}
@@ -920,7 +922,8 @@ function vAdmin(){
  let body='';
  if(tab==='users')body=admUsers();else if(tab==='roles')body=admRoles();else if(tab==='partners')body=admPartners();else if(tab==='depts')body=admDepts();else if(tab==='sectors')body=admSectors();else if(tab==='deepl')body=admDeepl();else if(tab==='tags')body=admTags();else if(tab==='geo')body=admGeo();else body=admSettings();
  return shell(ph(t('nav_admin'),t('adm_sub'))+`<div class="grid g4" style="margin-bottom:16px">${box(S.users.filter(u=>u.active).length,t('s_users'),'group')}${box(S.companies.filter(c=>c.active).length,t('s_partners'),'handshake')}${box(S.tenders.filter(x=>ACTIVE.includes(x.status)).length,t('k_active'),'request_quote')}${box(esc(dk?t('deepl_on'):t('deepl_off')),t('s_deepl'),'translate',dk?'style="background:var(--ok-soft);color:var(--ok)"':'style="background:var(--warn-soft);color:var(--warn)"')}</div>
- <div class="tabs" role="tablist">${tabs.map(x=>`<button role="tab" class="${tab===x[0]?'on':''}" onclick="A.aTab('${x[0]}')">${ic(x[1],'s')} ${t(x[2])}</button>`).join('')}</div>${body}
+ <div class="tabs" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${tab===x[0]}" class="${tab===x[0]?'on':''}" onclick="A.aTab('${x[0]}')">${ic(x[1],'s')} ${t(x[2])}</button>`).join('')}</div>
+ <select class="in tabsel" aria-label="${t('nav_admin')}" onchange="A.aTab(this.value)">${tabs.map(x=>`<option value="${x[0]}" ${tab===x[0]?'selected':''}>${t(x[2])}</option>`).join('')}</select>${body}
  <div class="note" style="margin-top:16px">${ic('shield')}<div class="sm">${t('security_note')}</div></div>`)}
 function admUsers(){return`<div class="card"><div class="ch"><h3>${t('t_users')}</h3><button class="btn pri sm" onclick="A.userModal()">${ic('person_add','s')} ${t('add_user')}</button></div><div class="scroll"><table class="tbl stack"><thead><tr><th>${t('fullname')}</th><th>${t('role')}</th><th>${t('dept')} / ${t('company')}</th><th>${t('status')}</th><th class="r"></th></tr></thead><tbody>
  ${S.users.map(u=>{const r=roleById(u.roleId);return`<tr style="${u.active?'':'opacity:.55'}"><td><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="av sm2 ${isPartner(u)?'p':''}">${esc(initials(u.name))}</span><div><b>${esc(u.name)}</b>${u.id===UI.uid?' <span class="tag acc">✓</span>':''}<div class="xs mut">${esc(u.email)}</div></div></div></td><td>${esc(roleName(r))}</td><td class="sm">${u.companyId?esc((compById(u.companyId)||{}).name||''):'—'}${u.deptId?`<div class="xs mut">${esc(tx((deptById(u.deptId)||{}).name))}</div>`:''}</td><td>${u.active?`<span class="tag ok">${t('active')}</span>`:`<span class="tag">${t('passive')}</span>`}</td><td class="r nw"><button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.userModal('${u.id}')">${ic('edit','s')}</button><button class="btn ico ghost" title="${u.active?t('deactivate'):t('activate')}" aria-label="${u.active?t('deactivate'):t('activate')}" onclick="A.userAct('${u.id}')">${ic(u.active?'person_off':'person_check','s')}</button><button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delUser('${u.id}')">${ic('delete','s')}</button></td></tr>`}).join('')}</tbody></table></div></div>`}
