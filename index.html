@@ -123,6 +123,20 @@ textarea.in{min-height:84px;resize:vertical}
 .tag{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:2px 8px;font-size:12px;background:var(--bg2);color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tag.acc{background:var(--acc-soft);color:var(--acc)}
 .tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.vio{background:var(--vio-soft);color:var(--vio)}
+:root{--teal:light-dark(#0f7b6c,#5fd3bf);--teal-soft:light-dark(#dff5f0,#153c36);--pink:light-dark(#b4236b,#f48fb8);--pink-soft:light-dark(#fbe6f0,#4a1d33);--orange:light-dark(#b85c00,#ffb070);--orange-soft:light-dark(#fdf0e1,#4a2e12);--indigo:light-dark(#4f4bc4,#a6a3ff);--indigo-soft:light-dark(#ecebfb,#2c2a57);--lime:light-dark(#4d7a00,#b5e46b);--lime-soft:light-dark(#eef8d9,#2f4214);--cyan:light-dark(#00708a,#6fd6ee);--cyan-soft:light-dark(#dff4f9,#123a46);--slate:light-dark(#4a5568,#b7c0cc);--slate-soft:light-dark(#e9edf2,#2e3440)}
+.tag.teal{background:var(--teal-soft);color:var(--teal)}.tag.pink{background:var(--pink-soft);color:var(--pink)}.tag.orange{background:var(--orange-soft);color:var(--orange)}.tag.indigo{background:var(--indigo-soft);color:var(--indigo)}.tag.lime{background:var(--lime-soft);color:var(--lime)}.tag.cyan{background:var(--cyan-soft);color:var(--cyan)}.tag.slate{background:var(--slate-soft);color:var(--slate)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line2);cursor:pointer;padding:0;flex:none}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.sw.acc{background:var(--acc)}.sw.ok{background:var(--ok)}.sw.warn{background:var(--warn)}.sw.bad{background:var(--bad)}.sw.vio{background:var(--vio)}.sw.teal{background:var(--teal)}.sw.pink{background:var(--pink)}.sw.orange{background:var(--orange)}.sw.indigo{background:var(--indigo)}.sw.lime{background:var(--lime)}.sw.cyan{background:var(--cyan)}.sw.slate{background:var(--slate)}
+.tagpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tfilt{position:relative;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tfback{position:fixed;inset:0;z-index:44}
+.tfpop{position:absolute;top:calc(100% + 6px);left:0;z-index:45;width:min(380px,92vw);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.14);padding:10px}
+.tflist{overflow:auto;max-height:46vh;display:flex;flex-direction:column;gap:2px}
+.tfitem{display:flex;align-items:center;gap:8px;padding:8px 6px;border-radius:8px;cursor:pointer;min-height:40px}
+.tfitem:hover{background:var(--bg2)}
+
 .st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .st.new{background:var(--acc-soft);color:var(--acc)}.st.rev{background:var(--warn-soft);color:var(--warn)}.st.off{background:var(--vio-soft);color:var(--vio)}.st.won{background:var(--ok-soft);color:var(--ok)}.st.lost{background:var(--bad-soft);color:var(--bad)}.st.arc{background:var(--bg2);color:var(--mut)}
@@ -715,7 +729,7 @@ function vTenders(){
  <div class="chips"><button class="chip ${!f.sector?'on':''}" onclick="A.tSet('sector','')">${t('all_sectors')}</button>${S.sectors.map(s=>`<button class="chip ${f.sector===s.id?'on':''}" onclick="A.tSet('sector','${s.id}')">${ic(s.icon,'s')} ${esc(tx(s.name))}</button>`).join('')}</div>
  <div class="row" style="width:100%">${presetLbl?`<span class="tag acc">${t(presetLbl)} <button class="btn ico ghost" style="width:22px;min-height:22px" onclick="A.tSet('preset','')" aria-label="${t('remove')}">${ic('close','s')}</button></span>`:''}
  <input class="in grow" id="tq" style="max-width:420px" placeholder="${t('search')}" value="${esc(f.q)}" oninput="A.tQ(this.value)">
- ${!isPartner()&&(S.tags||[]).length?`<div class="chips" role="group" aria-label="${t('tags')}"><button class="chip ${!(f.tags||[]).length?'on':''}" onclick="A.tagFilterClear()">${t('all_tags')}</button>${sortByName(S.tags).map(g=>`<button class="chip tag ${esc(g.color)} ${(f.tags||[]).includes(g.id)?'on':''}" aria-pressed="${(f.tags||[]).includes(g.id)}" onclick="A.tagFilter('${g.id}')">${esc(tx(g.name))}</button>`).join('')}${(f.tags||[]).length>1?`<div class="seg" role="group" aria-label="${t('tag_mode')}" style="margin-left:6px"><button class="${f.tagMode!=='all'?'on':''}" onclick="A.tagMode('any')">${t('tag_any')}</button><button class="${f.tagMode==='all'?'on':''}" onclick="A.tagMode('all')">${t('tag_all')}</button></div>`:''}</div>`:''}
+ ${tagFilterHtml()}
  <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${['new','rev','off','won','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${t('s_'+s)}</option>`).join('')}</select></div></div>
  <div id="tlist">${tList()}</div></div>`)}
 function tList(){
@@ -1128,13 +1142,14 @@ const A={
   await SB.storage.from('files').remove([m.path]);if(!await saveX(SB.from('files').delete().eq('id',fid)))return;
   if(parts[0]!=='prod')await act(parts[1],'file_deleted',{x:m.name});delete FILES[fid];if(UI.pv[ctx]===fid)UI.pv[ctx]=null;toast(t('deleted'),'ok');await reload();render()})},
  // yeni talep
- newTender(){if(!can('tender_create'))return;UI.nt={sectorId:'',country:'',city:'',cust:'',cm:null,cf:null,items:[{name:'',catId:'',qty:'1',unit:'',specs:{}}]};openModal(A.ntHtml(),'wide')},
+ newTender(){if(!can('tender_create'))return;UI.nt={sectorId:'',country:'',city:'',cust:'',cm:null,cf:null,tags:[],items:[{name:'',catId:'',qty:'1',unit:'',specs:{}}]};openModal(A.ntHtml(),'wide')},
  ntHtml(){const ow=internalUsers();return mHead(t('nt_title'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${ic('translate','s')} ${t('auto_tr_note')}</p><div class="fg">
   <label class="f"><span class="req">${t('sector')}</span><select class="in" id="nt_sector" onchange="A.ntSector(this.value)"><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}">${esc(tx(s.name))}</option>`).join('')}</select></label>
   <label class="f">${t('priority')}<select class="in" id="nt_pri">${['h','m','n'].map(p=>`<option value="${p}" ${p==='m'?'selected':''}>${t('p_'+p)}</option>`).join('')}</select></label>
   ${tin('nt_title',t('title'),null,{req:1,w:1})}${tin('nt_desc',t('description'),null,{area:1})}
   <div class="f w" style="font-size:13px;font-weight:550">${t('partners')}<div class="row" style="margin-top:6px">${S.companies.filter(c=>c.active).map(c=>`<label class="chk"><input type="checkbox" class="nt_p" value="${c.id}"> ${esc(c.name)}</label>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></div>
   ${ntCustBlock()}
+  ${tagPickHtml('nt')}
   <label class="f">${t('source')}<select class="in" id="nt_src">${['portal','partner','direct','fair'].map(s=>`<option value="${s}">${t('src_'+s)}</option>`).join('')}</select></label>
   <label class="f"><span class="req">${t('country')}</span><select class="in" id="nt_country" onchange="A.ntCountry(this.value)">${countryOpts(UI.nt.country)}</select></label>
   <label class="f"><span class="req">${t('city')}</span><select class="in" id="nt_city">${cityOpts(UI.nt.country,UI.nt.city)}</select></label>
@@ -1159,6 +1174,7 @@ const A={
   const items=UI.nt.items.map(it=>({tender_id:x.id,name:{_src:L0,[L0]:it.name},cat_id:it.catId,qty:it.qty,unit:it.unit||(catById(it.catId)||{}).unit||'',specs:it.specs}));
   let ins=[];try{ins=await q(SB.from('items').insert(items).select('id'))}catch(_){}
   await act(x.id,'created_log');
+  if(UI.nt.tags&&UI.nt.tags.length){try{await q(SB.from('tender_tags').insert(UI.nt.tags.map(g=>({tender_id:x.id,tag_id:g}))))}catch(_){}}
   closeModal();toast(t('created',{x:x.ref}),'ok');
   trn('tenders',x.id);ins.forEach(i=>trn('items',i.id));
   await reload();A.open(x.id)},
@@ -1184,11 +1200,12 @@ const A={
   if(!await saveX(SB.from('tenders').update({status:ns}).eq('id',tid)))return;
   const L0=lang();await act(tid,'st_changed',{a:'s_'+x.status,b:'s_'+ns},note?{_src:L0,[L0]:note}:{});
   closeModal();toast(t('saved'),'ok');await reload();render()},
- editInfo(tid){const x=tenderById(tid);const ow=internalUsers();
+ editInfo(tid){const x=tenderById(tid);const ow=internalUsers();UI.ei={tags:[...(x.tagIds||[])]};
   openModal(mHead(t('edit_info'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${ic('translate','s')} ${t('auto_tr_note')}</p><div class="sect">${ic('info','s')} ${t('g_general')}</div><div class="fg">${tin('ei_title',t('title'),x.title,{req:1,w:1})}
   <label class="f">${t('institution')}<input class="in" id="ei_inst" value="${esc(x.institution)}"></label><label class="f">${t('orig_ref')}<input class="in" id="ei_oref" value="${esc(x.origRef)}"></label>
   <label class="f"><span class="req">${t('country')}</span><input class="in" id="ei_country" value="${esc(x.country)}"></label><label class="f"><span class="req">${t('city')}</span><input class="in" id="ei_city" value="${esc(x.city)}"></label>
   <label class="f">${t('src_lang')}<select class="in" id="ei_lang">${LANGS.map(l=>`<option value="${l}" ${x.srcLang===l?'selected':''}>${t('lang_'+l)}</option>`).join('')}</select></label><label class="f">${t('source')}<select class="in" id="ei_src">${['portal','partner','direct','fair'].map(s=>`<option value="${s}" ${x.source===s?'selected':''}>${t('src_'+s)}</option>`).join('')}</select></label>
+  ${tagPickHtml('ei')}
   <label class="f w">${t('link')}<input class="in" id="ei_link" placeholder="https://" value="${esc(x.link)}"></label>
   <div class="f w" style="font-size:13px;font-weight:550">${t('partners')}<div class="row" style="margin-top:6px">${S.companies.filter(c=>c.active||x.companyIds.includes(c.id)).map(c=>`<label class="chk"><input type="checkbox" class="ei_p" value="${c.id}" ${x.companyIds.includes(c.id)?'checked':''}> ${esc(c.name)}</label>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></div></div>
   <div class="sect">${ic('event','s')} ${t('g_dates')}</div><div class="fg"><label class="f">${t('req_date')}<input class="in" type="date" id="ei_req" value="${esc(x.reqDate)}"></label><label class="f">${t('app_deadline')}<input class="in" type="date" id="ei_app" value="${esc(x.appDeadline)}"></label><label class="f">${t('app_time')}<input class="in" type="time" id="ei_time" value="${esc(x.appTime)}"></label><label class="f"><span class="req">${t('offer_deadline')}</span><input class="in" type="date" id="ei_offer" value="${esc(x.offerDeadline)}"></label><label class="f"><span class="req">${t('deadline')}</span><input class="in" type="date" id="ei_dead" value="${esc(x.deadline)}"></label><label class="f">${t('delivery_place')}<input class="in" id="ei_place" value="${esc(x.place)}"></label></div>
@@ -1198,11 +1215,15 @@ const A={
   const nv={title:tget('ei_title',x.title),desc:tget('ei_desc',x.desc),techNote:tget('ei_tech',x.techNote),notes:tget('ei_notes',x.notes),institution:v('ei_inst'),origRef:v('ei_oref'),country:v('ei_country'),city:v('ei_city'),srcLang:v('ei_lang'),source:v('ei_src'),link:v('ei_link'),companyIds:[...document.querySelectorAll('.ei_p:checked')].map(e=>e.value),reqDate:v('ei_req'),appDeadline:v('ei_app'),appTime:v('ei_time'),offerDeadline:v('ei_offer'),deadline:v('ei_dead'),place:v('ei_place'),ownerId:v('ei_owner'),deptId:v('ei_dept'),priority:v('ei_pri')};
   const lbl={title:'title',desc:'description',institution:'institution',origRef:'orig_ref',country:'country',city:'city',srcLang:'src_lang',source:'source',link:'link',companyIds:'partners',reqDate:'req_date',appDeadline:'app_deadline',appTime:'app_time',offerDeadline:'offer_deadline',deadline:'deadline',place:'delivery_place',ownerId:'owner',deptId:'owner_dept',priority:'priority',techNote:'tech_desc',notes:'notes'};
   const ch=Object.keys(nv).filter(k=>JSON.stringify(nv[k])!==JSON.stringify(x[k]));
-  if(!ch.length){closeModal();return}
+  const before=x.tagIds||[],after=UI.ei?UI.ei.tags:before;const rem=before.filter(i=>!after.includes(i)),add=after.filter(i=>!before.includes(i));const tagChanged=rem.length>0||add.length>0;
+  if(!ch.length&&!tagChanged){closeModal();return}
   const row={title:nv.title,descr:nv.desc,tech_note:nv.techNote,notes:nv.notes,institution:nv.institution,orig_ref:nv.origRef,country:nv.country,city:nv.city,src_lang:nv.srcLang,source:nv.source,link:nv.link,company_ids:nv.companyIds,req_date:nv.reqDate||null,app_deadline:nv.appDeadline||null,app_time:nv.appTime,offer_deadline:nv.offerDeadline,deadline:nv.deadline,place:nv.place,owner_id:nv.ownerId,dept_id:nv.deptId||null,priority:nv.priority};
+  if(ch.length){
   if(!await saveX(SB.from('tenders').update(row).eq('id',tid)))return;
   await act(tid,'info_changed',{x:ch.map(k=>lbl[k])});
   if([nv.title,nv.desc,nv.techNote,nv.notes].some(needsTr))trn('tenders',tid);
+  }
+  if(tagChanged){try{if(rem.length)await q(SB.from('tender_tags').delete().eq('tender_id',tid).in('tag_id',rem));if(add.length)await q(SB.from('tender_tags').insert(add.map(g=>({tender_id:tid,tag_id:g}))))}catch(_){return}}
   closeModal();toast(t('saved'),'ok');await reload();render()},
  // katalog
  cSel(id){UI.cf.sel=id;render()},
@@ -1404,7 +1425,7 @@ Object.assign(A,{
  async tagRemove(tid,gid){if(!await saveX(SB.from('tender_tags').delete().eq('tender_id',tid).eq('tag_id',gid)))return;await reload();render()},
  // etiket yönetimi (yönetici)
  tagModal(id){const g=id?(S.tags||[]).find(x=>x.id===id):null;
-  openModal(mHead(g?t('tag_edit'):t('tag_new'))+`<div class="mb"><div class="fg">${trio('tg_n',['in_tr','in_en','in_uk'],g&&g.name,1)}<label class="f">${t('tag_color')}<select class="in" id="tg_c">${['acc','ok','warn','bad','vio'].map(c=>`<option value="${c}" ${g&&g.color===c?'selected':''}>${c}</option>`).join('')}</select></label></div></div>`+mFoot(`A.saveTag('${id||''}')`))},
+  openModal(mHead(g?t('tag_edit'):t('tag_new'))+`<div class="mb"><div class="fg">${trio('tg_n',['in_tr','in_en','in_uk'],g&&g.name,1)}<div class="f w"><span>${t('tag_color')}</span>${swatchHtml('tg_c',g?g.color:'acc')}</div></div></div>`+mFoot(`A.saveTag('${id||''}')`))},
  async saveTag(id){const name=getTrio('tg_n');if(!(name.tr||name.uk))return toast(t('cust_need_name'),'bad');
   const color=v('tg_c')||'acc';name._src=name.tr?'tr':'uk';
   try{
@@ -1456,10 +1477,28 @@ Object.assign(A,{
 function effTheme(){const a=document.documentElement.getAttribute('data-theme');if(a)return a;return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
 Object.assign(A,{theme(){const next=effTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',next);try{localStorage.setItem('agc_theme',next)}catch(_){}render()}});
 
+// ---------- etiketler: renk seçici, talep formu etiket seçici, filtre paneli ----------
+const TAG_COLORS=['acc', 'ok', 'warn', 'bad', 'vio', 'teal', 'pink', 'orange', 'indigo', 'lime', 'cyan', 'slate'];
+function swatchHtml(id,sel){const s=sel||'acc';return `<input type="hidden" id="${id}" value="${esc(s)}"><div class="swatches" role="group" aria-label="${t('tag_color')}">${TAG_COLORS.map(c=>`<button type="button" class="sw ${c}" title="${c}" aria-label="${c}" aria-pressed="${s===c}" onclick="A.pickColor('${id}','${c}',this)"></button>`).join('')}</div>`}
+function tagPickHtml(scope){if(!canTag())return'';const sel=(scope==='nt'?UI.nt.tags:UI.ei.tags)||[];const tg=sortByName(S.tags||[]);const mine=tg.filter(g=>sel.includes(g.id)),rest=tg.filter(g=>!sel.includes(g.id));
+ return `<div class="f w"><span>${t('tags')}</span><div class="tagpick" id="tp_${scope}">${mine.map(g=>`<span class="tag ${esc(g.color)}">${esc(tx(g.name))} <button type="button" class="btn ico ghost" style="width:20px;min-height:20px;padding:0" aria-label="${t('remove')}" onclick="A.tagPick('${scope}','${g.id}',0)">${ic('close','s')}</button></span>`).join('')}${rest.length?`<select class="in" style="width:auto" aria-label="${t('tag_add')}" onchange="if(this.value)A.tagPick('${scope}',this.value,1)"><option value="">${t('tag_add')}</option>${rest.map(g=>`<option value="${g.id}">${esc(tx(g.name))}</option>`).join('')}</select>`:''}${!tg.length?`<span class="xs faint">${t('none')}</span>`:''}</div></div>`}
+function tagFilterList(){const q=(UI.tf.tagQ||'').trim().toLocaleLowerCase('tr');const sel=UI.tf.tags||[];
+ const list=sortByName(S.tags||[]).filter(g=>!q||[g.name.tr,g.name.uk,g.name.en].some(n=>String(n||'').toLocaleLowerCase('tr').includes(q)));
+ const cnt=id=>(S.tenders||[]).filter(x=>(x.tagIds||[]).includes(id)).length;
+ return list.map(g=>`<label class="tfitem"><input type="checkbox" ${sel.includes(g.id)?'checked':''} onchange="A.tagFilter('${g.id}')"><span class="tag ${esc(g.color)}">${esc(tx(g.name))}</span><span class="xs mut" style="margin-left:auto">${cnt(g.id)}</span></label>`).join('')||`<div class="xs faint" style="padding:8px">${t('none')}</div>`}
+function tagFilterHtml(){if(isPartner()||!(S.tags||[]).length)return'';const f=UI.tf,sel=f.tags||[];const names=sortByName(S.tags).filter(g=>sel.includes(g.id));
+ return `<div class="tfilt"><button class="chip ${sel.length?'on':''}" aria-expanded="${!!f.tagOpen}" onclick="A.tagOpen()">${ic('label','s')} ${t('tags')}${sel.length?` · ${sel.length}`:''} ${ic('expand_more','s')}</button>${names.map(g=>`<span class="tag ${esc(g.color)}">${esc(tx(g.name))}</span>`).join('')}${sel.length?`<button class="btn ico ghost" aria-label="${t('all_tags')}" title="${t('all_tags')}" onclick="A.tagFilterClear()">${ic('filter_alt_off','s')}</button>`:''}${f.tagOpen?`<div class="tfback" onclick="A.tagOpen()"></div><div class="tfpop" role="dialog" aria-label="${t('tags')}"><div class="row" style="margin-bottom:8px"><input class="in grow" id="tfq" placeholder="${t('search')}" value="${esc(f.tagQ||'')}" oninput="A.tagQ(this.value)"></div>${sel.length>1?`<div class="seg" role="group" aria-label="${t('tag_mode')}" style="margin-bottom:8px"><button class="${f.tagMode!=='all'?'on':''}" onclick="A.tagMode('any')">${t('tag_any')}</button><button class="${f.tagMode==='all'?'on':''}" onclick="A.tagMode('all')">${t('tag_all')}</button></div>`:''}<div class="tflist" id="tfList">${tagFilterList()}</div></div>`:''}</div>`}
+Object.assign(A,{
+ pickColor(id,c,btn){document.getElementById(id).value=c;btn.parentElement.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))},
+ tagPick(scope,gid,add){const arr=scope==='nt'?UI.nt.tags:UI.ei.tags;const i=arr.indexOf(gid);if(add&&i<0)arr.push(gid);if(!add&&i>=0)arr.splice(i,1);const el=document.getElementById('tp_'+scope);if(el)el.parentElement.outerHTML=tagPickHtml(scope)},
+ tagOpen(){UI.tf.tagOpen=!UI.tf.tagOpen;render()},
+ tagQ(q){UI.tf.tagQ=q;const el=document.getElementById('tfList');if(el)el.innerHTML=tagFilterList()},
+});
+
 // ---------- yönetici ekranları: etiketler, ülkeler ve şehirler ----------
 function admTags(){
  const uses=id=>(S.tenders||[]).filter(x=>(x.tagIds||[]).includes(id)).length;
- const form=`<form class="card cp" style="margin-bottom:12px" onsubmit="event.preventDefault();A.saveTag('')"><div class="fg"><label class="f">${t('in_tr')}<input class="in" id="tg_n_tr" autocomplete="off"></label><label class="f">${t('in_uk')}<input class="in" id="tg_n_uk" autocomplete="off"></label><label class="f">${t('tag_color')}<select class="in" id="tg_c">${['acc','ok','warn','bad','vio'].map(c=>`<option value="${c}">${c}</option>`).join('')}</select></label></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn pri" type="submit">${ic('add','s')} ${t('tag_add')}</button></div></form>`;
+ const form=`<form class="card cp" style="margin-bottom:12px" onsubmit="event.preventDefault();A.saveTag('')"><div class="fg"><label class="f">${t('in_tr')}<input class="in" id="tg_n_tr" autocomplete="off"></label><label class="f">${t('in_uk')}<input class="in" id="tg_n_uk" autocomplete="off"></label><div class="f w"><span>${t('tag_color')}</span>${swatchHtml('tg_c','acc')}</div></div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn pri" type="submit">${ic('add','s')} ${t('tag_add')}</button></div></form>`;
  const rows=sortByName(S.tags||[]).map(g=>{const n=uses(g.id);return `<tr><td><span class="tag ${esc(g.color)}">${esc(tx(g.name))}</span> <span class="xs mut">${esc([g.name.tr,g.name.uk].filter(Boolean).join(' / '))}</span></td><td class="sm mut nw">${t('tag_uses',{n})}</td><td class="r nw"><button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.tagModal('${g.id}')">${ic('edit','s')}</button> <button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delTag('${g.id}')">${ic('delete','s')}</button></td></tr>`}).join('');
  return `<div class="row sb" style="margin-bottom:12px"><span class="mut sm">${t('tag_hint')}</span></div>${form}`+
  `<div class="card"><div class="scroll"><table class="tbl stack"><tbody>${rows||`<tr><td class="faint">${t('none')}</td></tr>`}</tbody></table></div></div>`;
