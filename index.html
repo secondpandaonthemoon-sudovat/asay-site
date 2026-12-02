@@ -724,7 +724,7 @@ function filteredTenders(){
 function vTenders(){
  const f=UI.tf;
  const presetLbl={active:'k_active',new7:'k_new',due14:'k_due'}[f.preset];
- return shell(ph(t('nav_tenders'),t('tenders_sub'),can('tender_create')?`<button class="btn pri" onclick="A.newTender()">${ic('add')} ${t('new_tender')}</button>`:'')+
+ return shell(ph(t('nav_tenders'),t('tenders_sub'),`<button class="btn" onclick="A.exportTenders()">${ic('download')} ${t('xl_export')}</button>`+(can('tender_create')?`<button class="btn pri" onclick="A.newTender()">${ic('add')} ${t('new_tender')}</button>`:''))+
  `<div class="card"><div class="ch" style="gap:12px">
  <div class="chips"><button class="chip ${!f.sector?'on':''}" onclick="A.tSet('sector','')">${t('all_sectors')}</button>${S.sectors.map(s=>`<button class="chip ${f.sector===s.id?'on':''}" onclick="A.tSet('sector','${s.id}')">${ic(s.icon,'s')} ${esc(tx(s.name))}</button>`).join('')}</div>
  <div class="row" style="width:100%">${presetLbl?`<span class="tag acc">${t(presetLbl)} <button class="btn ico ghost" style="width:22px;min-height:22px" onclick="A.tSet('preset','')" aria-label="${t('remove')}">${ic('close','s')}</button></span>`:''}
@@ -753,7 +753,7 @@ function vTender(){
  const docs=x.docs.filter(d=>d.kind!=='price'||showPrice);
  return shell(`<div class="crumb"><button onclick="A.go('tenders')">${t('nav_tenders')}</button>${ic('chevron_right','s')}<span class="mono">${esc(x.ref)}</span></div>
  ${ph(esc(tx(x.title)),`<span class="row" style="gap:8px">${stTag(x.status)} ${priTag(x.priority)} ${s?`<span class="tag acc">${ic(s.icon,'s')} ${esc(tx(s.name))}</span>`:''} <span class="tag">${ic('person','s')} ${esc(uName(x.ownerId))}</span> ${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</span>`,
- `${can('tender_status')?`<button class="btn" onclick="A.statusModal('${x.id}')">${ic('swap_horiz')} ${t('change_status')}</button>`:''}${can('tender_edit')?`<button class="btn pri" onclick="A.editInfo('${x.id}')">${ic('edit')} ${t('edit_info')}</button>`:''}`)}
+ `<button class="btn" onclick="A.exportTender('${x.id}')">${ic('download')} ${t('xl_export')}</button>${isAdminUser()?`<button class="btn dan" onclick="A.deleteTender('${x.id}')">${ic('delete')} ${t('delete_tender')}</button>`:''}${can('tender_status')?`<button class="btn" onclick="A.statusModal('${x.id}')">${ic('swap_horiz')} ${t('change_status')}</button>`:''}${can('tender_edit')?`<button class="btn pri" onclick="A.editInfo('${x.id}')">${ic('edit')} ${t('edit_info')}</button>`:''}`)}
  ${s&&s.defense?`<div class="note warn" style="margin-bottom:14px">${ic('gavel')}<div>${t('defense_note')}</div></div>`:''}
  <div class="dlay"><div class="col" style="gap:16px">
  <section class="card cp" id="sec-info"><div class="row sb" style="margin-bottom:6px"><h2>${t('info')}</h2></div>
@@ -776,7 +776,7 @@ function vTender(){
  <aside class="stick">${chatBox(x)}</aside></div>`)}
 
 // ---------- görev satırı ----------
-function canToggle(k){return k.assigneeId===UI.uid||(can('task_manage')&&!isPartner())}
+function canToggle(k){return k.assigneeId===UI.uid||k.assignerId===UI.uid}
 function taskRow(k,o={}){
  const x=k.tenderId?tenderById(k.tenderId):null;
  const tog=canToggle(k),ed=can('task_manage')&&!isPartner();
@@ -1322,6 +1322,23 @@ const A={
 
 // ---------- ek özellikler: talep sahibi kurum, ülke/şehir, etiketler, eksik çeviriler ----------
 Object.assign(T,{
+ xl_export:['Excel indir','Download Excel','Завантажити Excel'],
+ delete_tender:['Talebi sil','Delete request','Видалити запит'],
+ tender_del_confirm:['"{x}" talebi, kalemleri, dosyaları, görevleri ve mesajları kalıcı olarak silinecek. Bu işlem geri alınamaz.','"{x}" and its items, files, tasks and messages will be permanently deleted. This cannot be undone.','"{x}" та її пункти, файли, завдання й повідомлення буде остаточно видалено. Цю дію не можна скасувати.'],
+ xl_sheet_list:['Talepler','Requests','Запити'],
+ xl_sheet_detail:['Talep','Request','Запит'],
+ xl_sheet_items:['Kalemler','Items','Пункти'],
+ xl_sheet_tasks:['Görevler','Tasks','Завдання'],
+ xl_ref:['Referans','Reference','Посилання'],
+ xl_field:['Alan','Field','Поле'],
+ xl_value:['Değer','Value','Значення'],
+ xl_qty:['Miktar','Qty','К-сть'],
+ xl_unit:['Birim','Unit','Одиниця'],
+ xl_specs:['Özellikler','Specs','Характеристики'],
+ xl_assignee:['Atanan','Assignee','Виконавець'],
+ xl_assigner:['Atayan','Assigned by','Призначив'],
+ xl_partners:['Partner firmalar','Partner companies','Партнерські компанії'],
+ xl_created:['Oluşturma','Created','Створено'],
  theme:['Tema','Theme','Тема'],
  tag_mode:['Etiket eşleşmesi','Tag match','Збіг міток'],
  tag_any:['Herhangi biri','Any','Будь-який'],
@@ -1493,6 +1510,52 @@ Object.assign(A,{
  tagPick(scope,gid,add){const arr=scope==='nt'?UI.nt.tags:UI.ei.tags;const i=arr.indexOf(gid);if(add&&i<0)arr.push(gid);if(!add&&i>=0)arr.splice(i,1);const el=document.getElementById('tp_'+scope);if(el)el.parentElement.outerHTML=tagPickHtml(scope)},
  tagOpen(){UI.tf.tagOpen=!UI.tf.tagOpen;render()},
  tagQ(q){UI.tf.tagQ=q;const el=document.getElementById('tfList');if(el)el.innerHTML=tagFilterList()},
+});
+
+// ---------- Excel dışa aktarım ----------
+const ymd=()=>new Date().toISOString().slice(0,10);
+async function xlsxDownload(name,sheets){
+ await loadLib(XLSX_URL);
+ const wb=XLSX.utils.book_new();
+ sheets.forEach(s=>{const ws=XLSX.utils.aoa_to_sheet(s.rows);ws['!cols']=(s.widths||[]).map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,String(s.name).slice(0,31))});
+ XLSX.writeFile(wb,name+'_'+ymd()+'.xlsx');
+}
+const specsText=sp=>Object.entries(sp||{}).map(([k,v])=>k+': '+v).join('; ');
+const tenderTagNames=x=>(x.tagIds||[]).map(id=>(S.tags||[]).find(g=>g.id===id)).filter(Boolean).map(g=>tx(g.name)).join(', ');
+const tenderPartnerNames=x=>(x.companyIds||[]).map(c=>(compById(c)||{}).name||'').filter(Boolean).join(', ');
+const sectorName=x=>{const s=sectorById(x.sectorId);return s?tx(s.name):''};
+const tenderHeaders=()=>[t('xl_ref'),t('title'),t('status'),t('priority'),t('sector'),t('institution'),t('country'),t('city'),t('owner'),t('offer_deadline'),t('deadline'),t('tags'),t('xl_partners'),t('xl_created')];
+const tenderSummaryRow=x=>[x.ref,tx(x.title),t('s_'+x.status),t('p_'+x.priority),sectorName(x),x.institution||'',x.country||'',x.city||'',uName(x.ownerId),x.offerDeadline||'',x.deadline||'',tenderTagNames(x),tenderPartnerNames(x),x.reqDate||''].map(v=>v==null?'':v);
+const TENDER_WIDTHS=[16,40,14,12,22,28,16,16,22,14,14,30,30,14];
+async function exportTenders(){
+ const rows=[tenderHeaders(),...filteredTenders().map(tenderSummaryRow)];
+ if(rows.length===1)return toast(t('none'),'bad');
+ try{await xlsxDownload(t('nav_tenders').replace(/\s+/g,'_'),[{name:t('xl_sheet_list'),rows,widths:TENDER_WIDTHS}])}catch(_){toast(t('err_generic'),'bad')}
+}
+async function exportTender(tid){
+ const x=tenderById(tid);if(!x)return;
+ const info=[[t('xl_field'),t('xl_value')],
+  [t('xl_ref'),x.ref],[t('title')+' · TR',(x.title||{}).tr||''],[t('title')+' · UK',(x.title||{}).uk||''],
+  [t('status'),t('s_'+x.status)],[t('priority'),t('p_'+x.priority)],[t('sector'),sectorName(x)],
+  [t('institution'),x.institution||''],[t('country'),x.country||''],[t('city'),x.city||''],[t('place'),x.place||''],
+  [t('owner'),uName(x.ownerId)],[t('req_date'),x.reqDate||''],[t('offer_deadline'),x.offerDeadline||''],[t('deadline'),x.deadline||''],
+  [t('tags'),tenderTagNames(x)],[t('xl_partners'),tenderPartnerNames(x)],
+  [t('description'),tx(x.desc)],[t('tech_desc'),tx(x.techNote)],[t('notes'),tx(x.notes)],[t('link'),x.link||'']];
+ const items=[[t('title'),t('sector'),t('xl_qty'),t('xl_unit'),t('xl_specs')],...(x.items||[]).map(i=>{const c=catById(i.catId);return [tx(i.name),c?tx(c.name):'',i.qty||'',i.unit||'',specsText(i.specs)]})];
+ const tasks=[[t('title'),t('xl_assignee'),t('xl_assigner'),t('due'),t('xl_done')],...S.tasks.filter(k=>k.tenderId===x.id).map(k=>[tx(k.title),uName(k.assigneeId),uName(k.assignerId),k.due||'',k.done?t('yes'):t('no')])];
+ try{await xlsxDownload(x.ref,[{name:t('xl_sheet_detail'),rows:info,widths:[24,70]},{name:t('xl_sheet_items'),rows:items,widths:[36,22,10,10,50]},{name:t('xl_sheet_tasks'),rows:tasks,widths:[36,22,22,14,12]}])}catch(_){toast(t('err_generic'),'bad')}
+}
+Object.assign(A,{
+ exportTenders(){return exportTenders()},
+ exportTender(tid){return exportTender(tid)},
+ // talep silme: yalnızca admin paneli yetkisi olanlar; dosyaları storage'dan da temizler
+ deleteTender(tid){const x=tenderById(tid);if(!x||!isAdminUser())return;
+  A.confirm(t('tender_del_confirm',{x:x.ref}),async()=>{
+   const paths=Object.values(S.fileMeta||{}).filter(m=>m.tenderId===tid&&m.path).map(m=>m.path);
+   if(paths.length){try{await SB.storage.from('files').remove(paths)}catch(_){}}
+   if(!await saveX(SB.from('tenders').delete().eq('id',tid)))return;
+   closeModal();toast(t('saved'),'ok');await reload();A.go('tenders');
+  })},
 });
 
 // ---------- yönetici ekranları: etiketler, ülkeler ve şehirler ----------
