@@ -261,7 +261,18 @@ details.cat[open] summary::before{transform:rotate(90deg)}
 .note .ic{color:var(--acc)}.note.warn .ic{color:var(--warn)}.note.bad .ic{color:var(--bad)}
 .demo{font-size:12px;color:var(--faint);text-align:center;padding:18px 10px 0}
 .noic .ic{display:none!important}
-@media(max-width:760px){.topin{flex-wrap:wrap;row-gap:4px;padding-bottom:4px}.nav{order:3;flex:1 0 100%;flex-wrap:wrap;overflow:visible}.tright{margin-left:auto}}
+.burger{display:none;align-items:center;justify-content:center;width:42px;height:42px;border:0;border-radius:10px;background:var(--card);box-shadow:var(--sh1);color:var(--ink);cursor:pointer;flex:none}
+.tabs button{flex:none}
+@media(max-width:760px){
+ .topin{position:relative;flex-wrap:nowrap;gap:8px;padding:8px 12px}
+ .burger{display:inline-flex}
+ .nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:4px;padding:10px;margin:0;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 12px 28px rgba(0,0,0,.12);overflow:visible;max-height:calc(100vh - 64px);overflow-y:auto;z-index:50}
+ .nav.open{display:flex}
+ .nav button{width:100%;min-height:48px;justify-content:flex-start;padding:10px 14px;font-size:15px}
+ .nav button.on::after{left:4px;right:auto;width:4px;top:10px;bottom:10px;height:auto}
+ .tright{margin-left:auto;gap:6px}
+ .tabs{margin-inline:-12px;padding-inline:12px}
+}
 .nav button{flex:none}
 @media(max-width:1100px){.hide-sm{display:none}}
 .mtm{color:var(--faint);margin-left:2px;white-space:nowrap}.mtm .ic{font-size:14px}
@@ -618,7 +629,8 @@ function shell(inner){
  const logo=S.settings.logo?`<img src="${esc(S.settings.logo)}" alt="">`:'AGC';
  return`<header class="top"><div class="topin">
  <button class="brand" onclick="A.go('dash')"><span class="logo">${logo}</span><span class="hide-sm">${esc(S.settings.company)}</span></button>
- <nav class="nav" aria-label="menu">
+ <button class="burger" aria-label="${t('nav_menu')}" aria-expanded="${UI.nav?'true':'false'}" aria-controls="mainnav" onclick="A.toggleNav()">${ic(UI.nav?'close':'menu')}</button>
+ <nav class="nav${UI.nav?' open':''}" id="mainnav" aria-label="menu">
  ${navBtn('dash','space_dashboard',t('nav_dash'))}
  ${navBtn('tenders','request_quote',t('nav_tenders'),totalUnread?`<span class="tag bad" style="padding:0 6px">${totalUnread}</span>`:'')}
  ${navBtn('tasks','task_alt',t('nav_tasks'))}
@@ -1017,10 +1029,11 @@ const tid2=x=>x;
 
 // ---------- eylemler ----------
 const A={
- go(r,p){UI.menu=false;UI.route=r;UI.param=p||null;setHash(r==='tender'?'tender-'+p:r);render();window.scrollTo(0,0)},
+ go(r,p){UI.menu=false;UI.nav=false;UI.route=r;UI.param=p||null;setHash(r==='tender'?'tender-'+p:r);render();window.scrollTo(0,0)},
  open(id){UI.openItem=null;A.go('tender',id)},
  lang(i){LI=i;try{localStorage.setItem('agc_lang',LANGS[i])}catch(_){}if(me())SB.from('profiles').update({lang:LANGS[i]}).eq('id',UI.uid).then(()=>{});render()},
  toggleMenu(){UI.menu=!UI.menu;render()},
+ toggleNav(){UI.nav=!UI.nav;render()},
  close(){closeModal()},
  async signIn(){const e=v('li_e'),p=$('#li_p').value,err=$('#liErr'),b=$('#li_b');err.textContent='';b.disabled=true;
   const{data,error}=await SB.auth.signInWithPassword({email:e,password:p});b.disabled=false;
@@ -1280,6 +1293,7 @@ const A={
 
 // ---------- ek özellikler: talep sahibi kurum, ülke/şehir, etiketler, eksik çeviriler ----------
 Object.assign(T,{
+ nav_menu:['Menü','Menu','Меню'],
  tags:['Etiketler','Tags','Мітки'],
  country_code:['Ülke kodu (2 harf)','Country code (2 letters)','Код країни (2 літери)'],
  tag_new:['Yeni etiket','New tag','Нова мітка'],
