@@ -1146,25 +1146,32 @@ const A={
   if(parts[0]!=='prod')await act(parts[1],'file_deleted',{x:m.name});delete FILES[fid];if(UI.pv[ctx]===fid)UI.pv[ctx]=null;toast(t('deleted'),'ok');await reload();render()})},
  // yeni talep
  newTender(){if(!can('tender_create'))return;UI.nt={sectorId:'',country:'',city:'',cust:'',cm:null,cf:null,tags:[],items:[{name:'',catId:'',qty:'1',unit:'',specs:{}}]};openModal(A.ntHtml(),'wide')},
- ntHtml(){const ow=internalUsers();return mHead(t('nt_title'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${ic('translate','s')} ${t('auto_tr_note')}</p><div class="fg">
-  <label class="f"><span class="req">${t('sector')}</span><select class="in" id="nt_sector" onchange="A.ntSector(this.value)"><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}">${esc(tx(s.name))}</option>`).join('')}</select></label>
-  <label class="f">${t('priority')}<select class="in" id="nt_pri">${['h','m','n'].map(p=>`<option value="${p}" ${p==='m'?'selected':''}>${t('p_'+p)}</option>`).join('')}</select></label>
-  ${tin('nt_title',t('title'),null,{req:1,w:1})}${tin('nt_desc',t('description'),null,{area:1})}
-  <div class="f w" style="font-size:13px;font-weight:550">${t('partners')}<div class="row" style="margin-top:6px">${S.companies.filter(c=>c.active).map(c=>`<label class="chk"><input type="checkbox" class="nt_p" value="${c.id}"> ${esc(c.name)}</label>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></div>
-  ${ntCustBlock()}
-  ${tagPickHtml('nt')}
-  <label class="f">${t('source')}<select class="in" id="nt_src">${['portal','partner','direct','fair'].map(s=>`<option value="${s}">${t('src_'+s)}</option>`).join('')}</select></label>
-  <label class="f"><span class="req">${t('country')}</span><select class="in" id="nt_country" onchange="A.ntCountry(this.value)">${countryOpts(UI.nt.country)}</select></label>
-  <label class="f"><span class="req">${t('city')}</span><select class="in" id="nt_city">${cityOpts(UI.nt.country,UI.nt.city)}</select></label>
-  <label class="f">${t('delivery_place')}<input class="in" id="nt_place"></label>
-  <label class="f">${t('src_lang')}<select class="in" id="nt_lang">${LANGS.map(l=>`<option value="${l}" ${l===lang()?'selected':''}>${t('lang_'+l)}</option>`).join('')}</select></label>
-  <label class="f"><span class="req">${t('owner')}</span><select class="in" id="nt_owner"><option value="">${t('select')}</option>${ow.map(u=>`<option value="${u.id}" ${u.id===UI.uid?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
-  <label class="f">${t('owner_dept')}<select class="in" id="nt_dept"><option value="">—</option>${S.departments.map(d=>`<option value="${d.id}" ${me().deptId===d.id?'selected':''}>${esc(tx(d.name))}</option>`).join('')}</select></label>
-  <label class="f"><span class="req">${t('offer_deadline')}</span><input class="in" type="date" id="nt_offer"></label>
-  <label class="f"><span class="req">${t('deadline')}</span><input class="in" type="date" id="nt_dead"></label></div>
-  <div class="sect">${ic('inventory_2','s')} ${t('items')}</div><p class="xs mut" style="margin:-4px 0 10px">${t('nt_items_hint')}</p><div id="ntItems">${ntItems()}</div>
-  <button class="btn sm" style="margin-top:10px" onclick="A.ntAdd()">${ic('add','s')} ${t('add_item')}</button></div>`+mFoot('A.saveTender()',t('new_tender'))},
- ntSector(id){syncNT();UI.nt.sectorId=id;UI.nt.items.forEach(it=>{if(it.catId&&!(sectorById(id)||{cats:[]}).cats.some(c=>c.id===it.catId)){it.catId='';it.specs={}}});$('#ntItems').innerHTML=ntItems()},
+ ntHtml(){const ow=internalUsers();const sec=(i,k)=>`<div class="sect" style="margin-top:14px">${ic(i,'s')} ${t(k)}</div>`;
+   return mHead(t('nt_title'))+`<div class="mb"><p class="xs mut" style="margin:0 0 6px">${ic('translate','s')} ${t('auto_tr_note')}</p>
+   ${sec('apartment','nt_sec_cust')}<div class="fg">
+    ${ntCustBlock()}
+    <label class="f"><span class="req">${t('country')}</span><select class="in" id="nt_country" onchange="A.ntCountry(this.value)">${countryOpts(UI.nt.country)}</select></label>
+    <label class="f"><span class="req">${t('city')}</span><select class="in" id="nt_city">${cityOpts(UI.nt.country,UI.nt.city)}</select></label>
+    <label class="f">${t('delivery_place')}<input class="in" id="nt_place"></label>
+    <label class="f">${t('source')}<select class="in" id="nt_src">${['portal','partner','direct','fair'].map(s=>`<option value="${s}">${t('src_'+s)}</option>`).join('')}</select></label>
+   </div>
+   ${sec('request_quote','nt_sec_req')}<div class="fg">
+    <label class="f"><span class="req">${t('sector')}</span><select class="in" id="nt_sector" onchange="A.ntSector(this.value)"><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}">${esc(tx(s.name))}</option>`).join('')}</select></label>
+    <label class="f">${t('priority')}<select class="in" id="nt_pri">${['h','m','n'].map(p=>`<option value="${p}" ${p==='m'?'selected':''}>${t('p_'+p)}</option>`).join('')}</select></label>
+    <label class="f">${t('src_lang')}<select class="in" id="nt_lang">${LANGS.map(l=>`<option value="${l}" ${l===lang()?'selected':''}>${t('lang_'+l)}</option>`).join('')}</select></label>
+    ${tin('nt_title',t('title'),null,{req:1,w:1})}${tin('nt_desc',t('description'),null,{area:1})}
+    <div class="f w" style="font-size:13px;font-weight:550">${t('partners')}<div class="row" style="margin-top:6px">${S.companies.filter(c=>c.active).map(c=>`<label class="chk"><input type="checkbox" class="nt_p" value="${c.id}"> ${esc(c.name)}</label>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></div>
+    ${tagPickHtml('nt')}
+   </div>
+   ${sec('group','nt_sec_owner')}<div class="fg">
+    <label class="f"><span class="req">${t('owner')}</span><select class="in" id="nt_owner"><option value="">${t('select')}</option>${ow.map(u=>`<option value="${u.id}" ${u.id===UI.uid?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
+    <label class="f">${t('owner_dept')}<select class="in" id="nt_dept"><option value="">—</option>${S.departments.map(d=>`<option value="${d.id}" ${me().deptId===d.id?'selected':''}>${esc(tx(d.name))}</option>`).join('')}</select></label>
+    <label class="f"><span class="req">${t('offer_deadline')}</span><input class="in" type="date" id="nt_offer"></label>
+    <label class="f"><span class="req">${t('deadline')}</span><input class="in" type="date" id="nt_dead"></label>
+   </div>
+   ${sec('inventory_2','nt_sec_items')}<p class="xs mut" style="margin:-4px 0 10px">${t('nt_items_hint')}</p><div id="ntItems">${ntItems()}</div>
+   <button class="btn sm" style="margin-top:10px" onclick="A.ntAdd()">${ic('add','s')} ${t('add_item')}</button></div>`+mFoot('A.saveTender()',t('new_tender'))},
+  ntSector(id){syncNT();UI.nt.sectorId=id;UI.nt.items.forEach(it=>{if(it.catId&&!(sectorById(id)||{cats:[]}).cats.some(c=>c.id===it.catId)){it.catId='';it.specs={}}});$('#ntItems').innerHTML=ntItems()},
  ntCat(i,cid){syncNT();const it=UI.nt.items[i];it.catId=cid;it.specs={};const c=catById(cid);if(c)it.unit=c.unit;$('#ntItems').innerHTML=ntItems()},
  ntAdd(){syncNT();UI.nt.items.push({name:'',catId:'',qty:'1',unit:'',specs:{}});$('#ntItems').innerHTML=ntItems()},
  ntDel(i){syncNT();UI.nt.items.splice(i,1);$('#ntItems').innerHTML=ntItems()},
@@ -1352,6 +1359,12 @@ Object.assign(T,{
  cu_last:['Son talep','Latest request','Останній запит'],
  cu_refs:['Talep referansları','Request references','Посилання на запити'],
  cu_empty:['Kurum bulunamadı','No institutions found','Установ не знайдено'],
+ cu_new:['Yeni kurum','New institution','Нова установа'],
+ cu_edit:['Kurumu düzenle','Edit institution','Редагувати установу'],
+ nt_sec_cust:['Kurum ve teslimat','Institution and delivery','Установа та доставка'],
+ nt_sec_req:['Talep bilgileri','Request details','Дані запиту'],
+ nt_sec_owner:['Sorumlu ve tarihler','Owner and dates','Відповідальний і строки'],
+ nt_sec_items:['Kalemler','Items','Пункти'],
  theme:['Tema','Theme','Тема'],
  tag_mode:['Etiket eşleşmesi','Tag match','Збіг міток'],
  tag_any:['Herhangi biri','Any','Будь-який'],
@@ -1593,13 +1606,13 @@ function vCustomers(){
  if(isPartner())return shell(ph(t('nav_customers'),'')+emptyBox('lock',t('none')));
  UI.cu=UI.cu||{q:''};
  const rows=filteredCustomers();
- return shell(ph(t('nav_customers'),t('customers_sub'),`<button class="btn" onclick="A.customersExport()">${ic('download')} ${t('xl_export')}</button>`)+
+ return shell(ph(t('nav_customers'),t('customers_sub'),`<button class="btn" onclick="A.customersExport()">${ic('download')} ${t('xl_export')}</button>`+(can('tender_create')?`<button class="btn pri" onclick="A.custModal('')">${ic('add')} ${t('cu_new')}</button>`:''))+
  `<div class="card"><div class="ch" style="gap:12px"><input class="in grow" style="max-width:420px" placeholder="${t('cu_search')}" value="${esc(UI.cu.q)}" oninput="A.cuQ(this.value)"></div>
  <div id="culist">${customerListHtml(rows)}</div></div>`)}
 function customerListHtml(rows){
  if(!rows.length)return emptyBox('search_off',t('cu_empty'));
- return `<div class="scroll"><table class="tbl stack"><thead><tr><th>${t('cu_name')}</th><th>${t('country')}</th><th>${t('city')}</th><th class="r">${t('cu_total')}</th><th class="r">${t('cu_active')}</th><th>${t('cu_last')}</th></tr></thead><tbody>
- ${rows.map(r=>`<tr class="click" onclick="A.customerOpen('${r.c.id}')"><td style="font-weight:550">${esc(r.name)}</td><td class="sm">${esc(r.country)||'—'}</td><td class="sm">${esc(r.city)||'—'}</td><td class="r">${r.total}</td><td class="r">${r.active||'<span class="faint">—</span>'}</td><td class="sm">${r.last?fdt(r.last):'—'}</td></tr>`).join('')}
+ return `<div class="scroll"><table class="tbl stack"><thead><tr><th>${t('cu_name')}</th><th>${t('country')}</th><th>${t('city')}</th><th class="r">${t('cu_total')}</th><th class="r">${t('cu_active')}</th><th>${t('cu_last')}</th><th></th></tr></thead><tbody>
+ ${rows.map(r=>`<tr class="click" onclick="A.customerOpen('${r.c.id}')"><td style="font-weight:550">${esc(r.name)}</td><td class="sm">${esc(r.country)||'—'}</td><td class="sm">${esc(r.city)||'—'}</td><td class="r">${r.total}</td><td class="r">${r.active||'<span class="faint">—</span>'}</td><td class="sm">${r.last?fdt(r.last):'—'}</td><td class="nw" onclick="event.stopPropagation()">${can('tender_edit')?`<button class="btn ico ghost" title="${t('cust_edit')}" aria-label="${t('cust_edit')}" onclick="A.custModal('${r.c.id}')">${ic('edit','s')}</button>`:''}${can('tender_edit')&&!r.total?`<button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.custModalDelete('${r.c.id}')">${ic('delete','s')}</button>`:''}</td></tr>`).join('')}
  </tbody></table></div>`}
 function customersExcel(){
  const rows=[[t('cu_name'),t('country'),t('city'),t('cu_total'),t('cu_active'),t('cu_last'),t('cu_refs')],
@@ -1611,6 +1624,39 @@ Object.assign(A,{
  cuQ(q){UI.cu=UI.cu||{q:''};UI.cu.q=q;const el=document.getElementById('culist');if(el)el.innerHTML=customerListHtml(filteredCustomers())},
  customersExport(){return customersExcel()},
  customerOpen(id){UI.tf={sector:'',status:'',q:'',page:1,preset:'',customer:id};A.go('tenders')},
+});
+
+// ---------- Kurum ekle / düzenle / sil (kurumlar sayfası) ----------
+function custFormCountryOpts(sel){return sortByName(S.geoCountries||[]).map(c=>`<option value="${esc(c.code)}" ${c.code===sel?'selected':''}>${esc(tx(c.name))}</option>`).join('')}
+function custFormCityOpts(cc,sel){const list=sortByName((S.geoCities||[]).filter(c=>c.countryCode===cc));return `<option value="">—</option>`+list.map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(tx(c.name))}</option>`).join('')}
+Object.assign(A,{
+ custModal(id){
+  if(!can('tender_create')&&!id)return;
+  const c=id?(S.customers||[]).find(x=>x.id===id):null;
+  const cc=c?c.countryCode:'';
+  openModal(mHead(c?t('cu_edit'):t('cu_new'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${ic('translate','s')} ${t('auto_tr_note')}</p><div class="fg">
+   ${trio('cu_n',['in_tr','in_en','in_uk'],c&&c.name,1)}
+   <label class="f"><span class="req">${t('country')}</span><select class="in" id="cu_country" onchange="document.getElementById('cu_city').innerHTML=A.custCityOpts(this.value)">${custFormCountryOpts(cc)}</select></label>
+   <label class="f">${t('city')}<select class="in" id="cu_city">${custFormCityOpts(cc,c&&c.cityId)}</select></label>
+  </div></div>`+mFoot(`A.custModalSave('${id||''}')`));
+ },
+ custCityOpts(cc){return custFormCityOpts(cc,'')},
+ async custModalSave(id){
+  const name=getTrio('cu_n');const tr=(name.tr||'').trim(),uk=(name.uk||'').trim();
+  if(!tr&&!uk)return toast(t('cust_need_name'),'bad');
+  const row={name:{tr,uk,_src:tr?'tr':'uk'},country_code:v('cu_country')||null,city_id:v('cu_city')||null};
+  let nid=id;
+  try{
+   if(id)await q(SB.from('customers').update(row).eq('id',id));
+   else{const d=await q(SB.from('customers').insert({...row,created_by:UI.uid}).select('id').single());nid=d.id}
+  }catch(_){return toast(t('err_generic'),'bad')}
+  if(nid&&(!tr||!uk))trn('customers',nid);
+  closeModal();toast(t('saved'),'ok');await reload();render();
+ },
+ custModalDelete(id){
+  if((S.tenders||[]).some(x=>x.customerId===id))return toast(t('cust_in_use'),'bad');
+  A.confirm(t('del_confirm'),async()=>{if(await saveX(SB.from('customers').delete().eq('id',id))){await reload();render()}});
+ },
 });
 
 // ---------- yönetici ekranları: etiketler, ülkeler ve şehirler ----------
