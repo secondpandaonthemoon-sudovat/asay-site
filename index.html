@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{var th=localStorage.getItem('agc_theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
 <title>ASAY Global Connect</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,400..600,0..1,0&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400..600,0..1,0&display=block">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <style>
 /* VOICE: kurumsal, sakin, Windows 11 / macOS uygulama hissi (Apple & Microsoft Fluent)
@@ -35,7 +35,7 @@ html{scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--acc)}
-.ic{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";font-variation-settings:"FILL" 0,"wght" 450;vertical-align:middle;overflow:hidden;max-width:1.2em}
+.ic{font-family:"Material Symbols Outlined";font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";font-variation-settings:"FILL" 0,"wght" 450;vertical-align:middle;overflow:hidden;max-width:1.2em}
 .ic.f{font-variation-settings:"FILL" 1,"wght" 500}
 .ic.s{font-size:17px}.ic.l{font-size:28px}
 h1,h2,h3,h4{margin:0;line-height:1.2;font-weight:600;letter-spacing:-.01em}
@@ -234,7 +234,7 @@ textarea.in{min-height:84px;resize:vertical}
 details.cat{border-top:1px solid var(--line)}
 details.cat summary{padding:10px 18px;cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}
 details.cat summary::-webkit-details-marker{display:none}
-details.cat summary::before{content:"chevron_right";font-family:"Material Symbols Rounded";font-size:18px;transition:transform .15s;color:var(--mut)}
+details.cat summary::before{content:"chevron_right";font-family:"Material Symbols Outlined";font-size:18px;transition:transform .15s;color:var(--mut)}
 details.cat[open] summary::before{transform:rotate(90deg)}
 .icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px;max-height:280px;overflow-y:auto;padding:2px}
 .icgrid button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-size:11px;color:var(--mut);min-height:64px}
@@ -439,6 +439,64 @@ h1{font-weight:700;letter-spacing:-.02em}
 .due i b{display:block;height:5px;border-radius:3px;background:light-dark(#7E93B8,#6F84AD)}
 .due.warn{color:light-dark(#B4540A,#FFB766)}.due.warn i b{background:#E0812B}
 .due.bad{color:var(--bad)}.due.bad i b{background:var(--bad)}
+
+/* v2 · sadeleştirme: ikonlar, pencereler, formlar, tablolar */
+.ic{font-variation-settings:"FILL" 0,"wght" 300,"GRAD" 0,"opsz" 24}
+.ic.f{font-variation-settings:"FILL" 1,"wght" 400,"GRAD" 0,"opsz" 24}
+.ov{background:rgba(11,21,48,.42);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.modal{border-radius:16px;border:0;box-shadow:0 24px 60px rgba(11,21,48,.28);overflow:hidden}
+.modal.wide{width:min(880px,100%)}
+.mh{padding:18px 24px 14px;border-bottom:1px solid var(--line)}
+.mh h2{font-size:18px;font-weight:650}
+.mh .btn.ico{border:0;background:var(--bg);width:36px;min-height:36px;border-radius:10px}
+.mb{padding:8px 24px 22px}
+.mf{padding:14px 24px;background:var(--card);border-radius:0}
+.mf .btn{min-width:110px}
+.sect{font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:22px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+.mb>.sect:first-of-type{border-top:0;padding-top:0;margin-top:14px}
+.sect .ic{color:var(--acc)}
+.fg{gap:14px 16px}
+.f{font-size:13px;font-weight:550;color:var(--ink);gap:6px}
+.in{min-height:40px;border:1px solid var(--line2);background:var(--card);border-radius:10px;transition:border-color .15s,box-shadow .15s}
+.in:hover{border-color:light-dark(#BCC5D6,#3A4C72)}
+.in:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+textarea.in{min-height:88px}
+.req::after{color:var(--bad)}
+.subh{color:var(--mut);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:650}
+.subh .ic{color:var(--acc)}
+.chip{border-color:var(--line);background:var(--card);border-radius:9px;min-height:34px;font-weight:500;color:var(--mut)}
+.chip:hover{color:var(--ink);border-color:var(--line2)}
+.chip.on{background:var(--acc-soft);color:var(--acc);border-color:transparent;font-weight:600}
+.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{min-height:46px;padding:10px 12px;border-bottom-width:2px}
+.tbl th{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);background:var(--card2);padding:11px 14px}
+.tbl td{padding:13px 14px;border-bottom-color:var(--line)}
+.tbl tr.click:hover td{background:light-dark(#F5F8FF,#16203A)}
+.t2 th{font-size:11.5px}
+.ch{padding:14px 20px}
+.ch h2,.ch h3{font-size:15.5px;font-weight:650}
+.empty{padding:36px 16px;color:var(--mut)}
+.li{padding:14px 20px}
+/* talep detayı: üst düğmeler ve bölüm geçişi */
+html{scroll-padding-top:136px}
+.more{position:relative}
+.moremenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2);padding:6px;display:flex;flex-direction:column}
+.moremenu button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:10px 12px;border-radius:8px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:start}
+.moremenu button:hover{background:var(--bg)}
+.moremenu button.dan{color:var(--bad)}
+.secnav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 16px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;position:sticky;top:70px;z-index:20}
+.secnav::-webkit-scrollbar{display:none}
+.secnav button{flex:none;border:0;background:none;padding:8px 12px;border-radius:8px;font:inherit;font-size:13.5px;color:var(--mut);cursor:pointer;display:flex;align-items:center;gap:6px}
+.secnav button:hover{background:var(--bg);color:var(--ink)}
+.secnav b{font-weight:600;color:var(--faint);font-size:12px}
+@media(max-width:760px){
+ .ov{place-items:end center;padding:0}
+ .modal,.modal.wide,.modal.nar{width:100%;max-height:94vh;border-radius:18px 18px 0 0}
+ .mh{padding:16px 18px 12px}.mb{padding:6px 18px 18px}
+ .mf{padding:12px 18px calc(12px + env(safe-area-inset-bottom))}.mf .btn{flex:1;min-width:0}
+ .secnav{top:118px}
+}
 /* mobil alt menü */
 .bnav{display:none}
 @media(max-width:1180px){.sgrp,.suser .nl{display:none}.suser{justify-content:center}}
@@ -943,7 +1001,8 @@ function vTender(){
  const docs=x.docs.filter(d=>d.kind!=='price'||showPrice);
  return shell(`<div class="crumb"><button onclick="A.go('tenders')">${t('nav_tenders')}</button>${ic('chevron_right','s')}<span class="mono">${esc(x.ref)}</span></div>
  ${ph(esc(tx(x.title)),`<span class="row" style="gap:8px">${stTag(x.status)} ${priTag(x.priority)} ${s?`<span class="tag acc">${ic(s.icon,'s')} ${esc(tx(s.name))}</span>`:''} <span class="tag">${ic('person','s')} ${esc(uName(x.ownerId))}</span> ${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</span>`,
- `<button class="btn" onclick="A.exportTender('${x.id}')">${ic('download')} ${t('xl_export')}</button>${isAdminUser()?`<button class="btn dan" onclick="A.deleteTender('${x.id}')">${ic('delete')} ${t('delete_tender')}</button>`:''}${can('tender_status')?`<button class="btn" onclick="A.statusModal('${x.id}')">${ic('swap_horiz')} ${t('change_status')}</button>`:''}${can('tender_edit')?`<button class="btn pri" onclick="A.editInfo('${x.id}')">${ic('edit')} ${t('edit_info')}</button>`:''}`)}
+ `${can('tender_status')?`<button class="btn" onclick="A.statusModal('${x.id}')">${ic('swap_horiz','s')} ${t('change_status')}</button>`:''}${can('tender_edit')?`<button class="btn pri" onclick="A.editInfo('${x.id}')">${ic('edit','s')} ${t('edit_info')}</button>`:''}<div class="more"><button class="btn ico" style="width:40px" aria-label="${t('more_actions')}" aria-haspopup="true" aria-expanded="${UI.tmore?'true':'false'}" onclick="event.stopPropagation();A.tMore()">${ic('more_horiz')}</button>${UI.tmore?`<div class="moremenu" role="menu"><button role="menuitem" onclick="A.tMore();A.exportTender('${x.id}')">${ic('download','s')} ${t('xl_export')}</button>${isAdminUser()?`<button role="menuitem" class="dan" onclick="A.tMore();A.deleteTender('${x.id}')">${ic('delete','s')} ${t('delete_tender')}</button>`:''}</div>`:''}</div>`)}
+ <nav class="secnav" aria-label="${t('sections')}">${[['sec-info','info',t('info'),''],['sec-items','inventory_2',t('items'),x.items.length],['sec-docs','folder',t('docs'),docs.length],['sec-check','checklist',t('checklist'),tasks.length],['sec-log','history',t('history'),''],['chat','forum',t('chat'),x.messages.length]].map(a=>`<button onclick="A.toSec('${a[0]}')">${ic(a[1],'s')} ${a[2]}${a[3]!==''?` <b>${a[3]}</b>`:''}</button>`).join('')}</nav>
  ${s&&s.defense?`<div class="note warn" style="margin-bottom:14px">${ic('gavel')}<div>${t('defense_note')}</div></div>`:''}
  <div class="dlay"><div class="col" style="gap:16px">
  <section class="card cp" id="sec-info"><div class="row sb" style="margin-bottom:6px"><h2>${t('info')}</h2></div>
@@ -1241,7 +1300,7 @@ const tid2=x=>x;
 
 // ---------- eylemler ----------
 const A={
- go(r,p){UI.menu=false;UI.nav=false;UI.route=r;UI.param=p||null;setHash(r==='tender'?'tender-'+p:r);render();window.scrollTo(0,0)},
+ go(r,p){UI.menu=false;UI.nav=false;UI.tmore=false;UI.route=r;UI.param=p||null;setHash(r==='tender'?'tender-'+p:r);render();window.scrollTo(0,0)},
  open(id){UI.openItem=null;A.go('tender',id)},
  lang(i){LI=i;try{localStorage.setItem('agc_lang',LANGS[i])}catch(_){}if(me())SB.from('profiles').update({lang:LANGS[i]}).eq('id',UI.uid).then(()=>{});render()},
  toggleMenu(){UI.menu=!UI.menu;render()},
@@ -1962,6 +2021,7 @@ Object.assign(T,{
  kp_none:['Kayıt yok','None','Немає'],kp_all_read:['Tüm yazışmalar okundu','All messages read','Усе прочитано'],
  days_left:['{n} gün','{n} days','{n} дн.'],partners_col:['Partnerler','Partners','Партнери'],owner_col:['Sorumlu','Owner','Відповідальний'],
  shown_n:['{n} talep gösteriliyor','{n} requests shown','Показано запитів: {n}'],
+ more_actions:['Diğer işlemler','More actions','Інші дії'],sections:['Bölümler','Sections','Розділи'],
  m_panel:['Panel','Home','Панель'],m_menu:['Menü','Menu','Меню'],
 });
 const AV_COLORS=[['#EEF3FF','#1F4FD1'],['#E3F6F2','#0B7A68'],['#F1ECFF','#5B3CC4'],['#FFF1E6','#A04A00'],['#FDECF3','#A8235F'],['#E8F5E1','#3B6E12'],['#E6F4FA','#0A6A8C']];
@@ -2100,6 +2160,12 @@ Object.assign(A,{
  gSearch(q){UI.tf=Object.assign({sector:'',status:'',page:1,preset:'',view:'all'},UI.tf,{q:String(q||'').trim(),page:1});if(UI.route!=='tenders')A.go('tenders');else render()},
 });
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){const g=document.getElementById('gq');if(g){e.preventDefault();g.focus();g.select()}}});
+
+Object.assign(A,{
+ tMore(){UI.tmore=!UI.tmore;render()},
+ toSec(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},
+});
+document.addEventListener('click',e=>{if(UI.tmore&&!e.target.closest('.more')){UI.tmore=false;render()}});
 
 
 // ---------- açılış ----------
