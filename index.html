@@ -366,6 +366,106 @@ details.cat[open] summary::before{transform:rotate(90deg)}
 .mtm{color:var(--faint);margin-left:2px;white-space:nowrap}.mtm .ic{font-size:14px}
 details.ol summary{cursor:pointer;list-style:none;display:inline-flex;gap:4px;align-items:center;padding:2px 0}details.ol summary::-webkit-details-marker{display:none}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style id="v2">
+:root{--bg:light-dark(#EEF1F6,#0B1120);--bg2:light-dark(#E6EAF1,#131B2E);--card:light-dark(#FFFFFF,#111A2E);--card2:light-dark(#F8FAFC,#16203A);
+--ink:light-dark(#0E1726,#E6EBF5);--mut:light-dark(#5A6782,#9AA7C2);--faint:light-dark(#77839B,#7D89A3);--line:light-dark(#E2E7F0,#22304D);--line2:light-dark(#D5DBE6,#2C3B5C);
+--acc:light-dark(#2457E6,#7FA5FF);--acc-ink:light-dark(#FFFFFF,#0B1530);--acc-soft:light-dark(#EEF3FF,#1A2A52);--acc-h:light-dark(#1C47C4,#A9C2FF);
+--glass:var(--card);--sh1:0 1px 2px rgba(14,23,38,.06);--sh2:0 4px 10px rgba(14,23,38,.08),0 16px 40px rgba(14,23,38,.12);--r:12px;--r2:14px;
+--font:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--navy:#0B1530}
+body{font-size:14.5px}
+h1{font-weight:700;letter-spacing:-.02em}
+.btn{border-radius:10px;min-height:40px;font-weight:550}
+.btn.pri{box-shadow:0 1px 2px rgba(36,87,230,.35)}
+.in{border-radius:10px}
+.card{border-radius:var(--r2);box-shadow:none}
+/* kenar çubuğu */
+.v2 .side{background:var(--navy);color:#C9D3E6;border-right:0;padding:18px 12px}
+.v2 .side .brand{border-bottom:1px solid #1D2B4D;color:#fff}
+.v2 .side .logo{background:#2457E6}
+.v2 .bname{display:flex!important;flex-direction:column;line-height:1.25;-webkit-line-clamp:unset}
+.v2 .bname b{color:#fff;font-size:14px}.v2 .bname span{color:#8C9AB5;font-size:12px;font-weight:500}
+.sgrp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6F7E9C;font-weight:600;padding:14px 12px 6px}
+.v2 .snav button,.v2 .sidecol{color:#C9D3E6}
+.v2 .snav button:hover,.v2 .sidecol:hover{background:#16234A;color:#fff}
+.v2 .snav button.on{background:#1A2A52;color:#fff}
+.v2 .snav button.on .ic{color:#7FA5FF}
+.v2 .snav button.on::before{background:#7FA5FF}
+.sfoot{display:flex;flex-direction:column;gap:2px;margin-top:auto;padding-top:8px}
+.suser{display:flex;align-items:center;gap:10px;padding:12px 8px 6px;border-top:1px solid #1D2B4D;margin-top:6px}
+.suser .nl{display:flex;flex-direction:column;line-height:1.3;min-width:0}.suser b{color:#fff;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.suser small{color:#8C9AB5;font-size:12px}
+.v2 .av{border-radius:50%}
+.app.mini .sgrp,.app.mini .suser .nl{display:none}.app.mini .suser{justify-content:center}
+/* üst çubuk */
+.v2 .top{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+.v2 .topin{gap:12px;padding:12px clamp(14px,2.4vw,32px)}
+.gsearch{flex:1 1 260px;max-width:520px;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border:1px solid var(--line);background:var(--bg);border-radius:10px;color:var(--mut)}
+.gsearch input{border:0;background:transparent;outline:none;flex:1;min-width:0;color:var(--ink);font-size:14px}
+.gsearch:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.gsearch kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-radius:5px;padding:2px 6px;color:var(--mut);white-space:nowrap}
+.v2 .tright{margin-left:auto}
+.v2 .iconbtn{border:1px solid var(--line);border-radius:10px}
+.v2 .me{border-radius:10px;padding:3px 8px 3px 3px}
+.v2 .me .av{width:32px;height:32px;font-size:12px}
+/* talepler sayfası */
+.ph2{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin-bottom:18px}.ph2>.row{margin-left:auto}
+.crumb2{font-size:12.5px;color:var(--mut);margin-bottom:6px}.ph2 h1{font-size:28px}
+.kpgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kp2{display:flex;flex-direction:column;gap:8px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:16px 18px;cursor:pointer;color:inherit;font:inherit;transition:border-color .15s,box-shadow .15s}
+.kp2:hover{border-color:var(--line2);box-shadow:var(--sh1)}
+.kp2 .kl{font-size:12.5px;color:var(--mut);font-weight:500}.kp2 b{font-size:28px;letter-spacing:-.02em;line-height:1.1}.kp2 b.warn{color:light-dark(#B4540A,#FFB766)}.kp2 b.bad{color:var(--bad)}
+.kp2 .ks{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcard2{overflow:visible}
+.vtabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.vtabs button{flex:none;border:0;background:none;padding:14px 12px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px}
+.vtabs button span{color:var(--faint);font-weight:500;margin-left:4px}
+.vtabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--acc)}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--card2)}
+.fbar select.in{width:auto;max-width:240px;min-height:36px;height:36px;padding:0 30px 0 10px;font-size:13.5px}
+.t2 th{background:var(--card2);font-size:12px}
+.t2 td{vertical-align:top;padding:14px 12px}.t2 td:first-child,.t2 th:first-child{padding-left:18px}.t2 td:last-child,.t2 th:last-child{padding-right:18px}
+.tcell{display:flex;flex-direction:column;gap:5px}
+.ref{font-size:12px;color:var(--mut)}
+.t2 .ttl{font-size:15px}
+.tmeta{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:12.5px;color:var(--mut)}
+.pdot{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:12.5px}
+.pdot::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pdot.p-h{color:light-dark(#B42318,#FF8A80)}.pdot.p-m{color:light-dark(#8A5A00,#F5C451)}.pdot.p-n{color:var(--mut)}
+.org{display:flex;gap:10px;align-items:center}
+.orgav{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.av.sm{width:30px;height:30px;font-size:11.5px;display:inline-grid}
+.due{display:flex;flex-direction:column;gap:6px;width:160px;font-weight:600;font-size:13px;color:var(--ink)}
+.due i{display:block;height:5px;border-radius:3px;background:var(--line)}
+.due i b{display:block;height:5px;border-radius:3px;background:light-dark(#7E93B8,#6F84AD)}
+.due.warn{color:light-dark(#B4540A,#FFB766)}.due.warn i b{background:#E0812B}
+.due.bad{color:var(--bad)}.due.bad i b{background:var(--bad)}
+/* mobil alt menü */
+.bnav{display:none}
+@media(max-width:1180px){.sgrp,.suser .nl{display:none}.suser{justify-content:center}}
+@media(max-width:1000px){.kpgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .v2 .side .sgrp,.v2 .side .suser .nl{display:flex}.v2 .side .sgrp{display:block}.v2 .side .suser{justify-content:flex-start}
+ .v2 .appmain .burger{display:none}
+ .v2 .top{background:var(--navy);border-bottom:0}
+ .v2 .topin{flex-wrap:wrap;padding:12px 14px}
+ .v2 .gsearch{order:5;flex:1 1 100%;max-width:none;background:#16234A;border-color:#16234A;color:#9FB0D0}
+ .v2 .gsearch input{color:#fff}.v2 .gsearch kbd{display:none}
+ .v2 .top .seg{background:#16234A}.v2 .top .seg button{color:#9FB0D0}.v2 .top .seg button.on{background:#2A3B66;color:#fff}
+ .v2 .top .iconbtn{border:0;background:#16234A;color:#fff}.v2 .top .me{border:0;background:transparent;color:#fff}
+ .v2 main{padding-bottom:96px}
+ .ph2 h1{font-size:24px}.crumb2{display:none}
+ .kpgrid{gap:10px}.kp2{padding:12px 14px}.kp2 b{font-size:22px}
+ .fbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px 12px}
+ .fbar select.in{max-width:none;width:100%}.fbar .tfilt,.fbar>.tag{grid-column:1/-1}
+ .tcard .tfoot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+ .tcard .due{width:150px}
+ .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom));align-items:flex-start}
+ .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:6px 0;font:inherit;font-size:11px;color:var(--mut);cursor:pointer;min-height:48px}
+ .bnav button.on{color:var(--acc);font-weight:600}
+ .bnav .bfab{flex:none;width:54px;height:54px;min-height:0;margin:-24px 6px 0;border-radius:16px;background:var(--acc);color:var(--acc-ink);justify-content:center;box-shadow:0 6px 16px rgba(36,87,230,.4)}
+ .bnav .bfab .ic{font-size:26px}
+}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -1847,6 +1947,159 @@ function admGeo(){
  return `<div class="row sb" style="margin-bottom:12px"><span class="mut sm">${t('geo_hint')}</span><div class="row" style="gap:6px"><button class="btn sm" onclick="A.countryModal()">${ic('add','s')} ${t('add_country')}</button><button class="btn pri sm" onclick="A.cityModal()">${ic('add','s')} ${t('add_city')}</button></div></div>`+
  `<div class="col" style="gap:12px">${cs.map(c=>{const cities=sortByName((S.geoCities||[]).filter(x=>x.countryCode===c.code));return `<section class="card cp"><div class="row sb"><div><b>${esc(tx(c.name))}</b> <span class="xs mut">${esc(c.code)} · ${esc([c.name.tr,c.name.uk].filter(Boolean).join(' / '))}</span></div><button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delCountry('${c.code}')">${ic('delete','s')}</button></div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${cities.map(x=>`<span class="tag">${esc(tx(x.name))} <button class="btn ico ghost" style="height:20px;width:20px;padding:0" title="${t('del')}" aria-label="${t('del')}" onclick="A.delCity('${x.id}')">${ic('close','s')}</button></span>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></section>`}).join('')}</div>`;
 }
+
+// ===== Yeni tasarım (v2) katmanı: shell, talep listesi ve mobil gezinme =====
+Object.assign(T,{
+ grp_work:['Çalışma alanı','Workspace','Робочий простір'],
+ grp_catalog:['Katalog','Catalog','Каталог'],
+ g_search:['Talep, kurum veya referans ara','Search requests, institutions or references','Пошук запитів, установ або номерів'],
+ v_all:['Tümü','All','Усі'],v_mine:['Bana atanan','Assigned to me','Мої'],v_soon:['Süresi yaklaşan','Due soon','Скоро строк'],
+ v_won:['Kazanılan','Won','Виграні'],v_arc:['Arşiv','Archive','Архів'],
+ kp_active_sub:['Yeni, inceleniyor ve teklif aşamasında','New, in review or quoting','Нові, на розгляді та в пропозиції'],
+ kp_soon:['7 gün içinde son teklif','Offer due within 7 days','Пропозиція протягом 7 днів'],
+ kp_cust:['Talep sahibi kurum','Requesting institutions','Установи-замовники'],
+ kp_unread:['Okunmamış mesaj','Unread messages','Непрочитані повідомлення'],
+ kp_none:['Kayıt yok','None','Немає'],kp_all_read:['Tüm yazışmalar okundu','All messages read','Усе прочитано'],
+ days_left:['{n} gün','{n} days','{n} дн.'],partners_col:['Partnerler','Partners','Партнери'],owner_col:['Sorumlu','Owner','Відповідальний'],
+ shown_n:['{n} talep gösteriliyor','{n} requests shown','Показано запитів: {n}'],
+ m_panel:['Panel','Home','Панель'],m_menu:['Menü','Menu','Меню'],
+});
+const AV_COLORS=[['#EEF3FF','#1F4FD1'],['#E3F6F2','#0B7A68'],['#F1ECFF','#5B3CC4'],['#FFF1E6','#A04A00'],['#FDECF3','#A8235F'],['#E8F5E1','#3B6E12'],['#E6F4FA','#0A6A8C']];
+function avColor(s){let h=0;for(const ch of String(s||''))h=(h*31+ch.charCodeAt(0))|0;return AV_COLORS[Math.abs(h)%AV_COLORS.length]}
+function avBox(name,cls='orgav'){const [bg,fg]=avColor(name);return`<span class="${cls}" style="background:${bg};color:${fg}" aria-hidden="true">${esc(initials(name||'?'))}</span>`}
+function coInitials(){const w=(S.settings.company||'AGC').split(/[^\p{L}\p{N}]+/u).filter(Boolean);return (w.length>1?w[0][0]+w[1][0]:(w[0]||'AG').slice(0,2)).toLocaleUpperCase('tr')}
+function brandLines(){const c=S.settings.company||'';const p=c.split(/\s+[-–·|]\s+/);return p.length>1?`<b>${esc(p[0])}</b><span>${esc(p.slice(1).join(' · '))}</span>`:`<b>${esc(c)}</b>`}
+
+function shell(inner){
+ const u=me(),r=roleById(u.roleId),nUn=S.notifs.filter(n=>n.to===u.id&&!n.read).length;
+ const totalUnread=visTenders().reduce((a,x)=>a+unreadCount(x),0);
+ const logo=S.settings.logo?`<img src="${esc(S.settings.logo)}" alt="">`:esc(coInitials());
+ const mini=UI.sideMini?' mini':'';
+ const grp=k=>`<div class="sgrp">${t(k)}</div>`;
+ const bn=(r2,icon,label)=>{const on=UI.route===r2||(r2==='tenders'&&UI.route==='tender');return`<button class="${on?'on':''}" ${on?'aria-current="page"':''} onclick="A.go('${r2}')">${ic(icon,on?'f':'')}<span>${label}</span></button>`};
+ return`<div class="app v2${mini}">
+ <aside class="side${UI.nav?' open':''}" id="mainnav" aria-label="${t('nav_menu')}">
+ <button class="brand" onclick="A.go('dash')" title="${esc(S.settings.company)}"><span class="logo">${logo}</span><span class="bname">${brandLines()}</span></button>
+ <nav class="snav" aria-label="menu">
+ ${grp('grp_work')}
+ ${navBtn('dash','space_dashboard',t('nav_dash'))}
+ ${navBtn('tenders','request_quote',t('nav_tenders'),totalUnread?`<span class="tag bad nb">${totalUnread}</span>`:'')}
+ ${navBtn('tasks','task_alt',t('nav_tasks'))}
+ ${isPartner()?'':navBtn('customers','corporate_fare',t('nav_customers'))}
+ ${grp('grp_catalog')}
+ ${navBtn('catalog','menu_book',t('nav_catalog'))}
+ ${navBtn('sectors','category',t('nav_sectors'))}
+ </nav>
+ <div class="sfoot">
+ ${isAdminUser()?`<div class="snav" style="flex:none">${navBtn('admin','admin_panel_settings',t('nav_admin'))}</div>`:''}
+ <div class="suser">${avBox(u.name,'av')}<span class="nl"><b>${esc(u.name)}</b><small>${esc(roleName(r))}</small></span></div>
+ <button class="sidecol" onclick="A.sideMini()" title="${t(UI.sideMini?'side_expand':'side_collapse')}" aria-label="${t(UI.sideMini?'side_expand':'side_collapse')}">${ic(UI.sideMini?'left_panel_open':'left_panel_close')}<span class="nl">${t('side_collapse')}</span></button>
+ </div>
+ </aside>
+ ${UI.nav?`<div class="sideov" onclick="A.toggleNav()"></div>`:''}
+ <div class="appmain">
+ <header class="top"><div class="topin">
+ <button class="brand mbrand" onclick="A.go('dash')"><span class="logo">${logo}</span></button>
+ <label class="gsearch">${ic('search')}<input id="gq" type="search" placeholder="${t('g_search')}" aria-label="${t('search')}" value="${esc(UI.route==='tenders'?UI.tf.q||'':'')}" onkeydown="if(event.key==='Enter'){A.gSearch(this.value)}"><kbd>Ctrl K</kbd></label>
+ <div class="tright">
+ <div class="seg" role="group" aria-label="dil">${LANGS.map((l,i)=>`<button class="${i===LI?'on':''}" onclick="A.lang(${i})">${l.toUpperCase()}</button>`).join('')}</div>
+ <button class="iconbtn" title="${t('theme')}" aria-label="${t('theme')}" onclick="A.theme()">${ic(effTheme()==='dark'?'light_mode':'dark_mode')}</button>
+ <button class="iconbtn" title="${t('nav_notif')}" aria-label="${t('nav_notif')}" onclick="A.go('notifs')">${ic('notifications',UI.route==='notifs'?'f':'')}${nUn?`<span class="badge">${nUn}</span>`:''}</button>
+ <button class="me" onclick="A.toggleMenu()" aria-haspopup="true" aria-label="${esc(u.name)}">${avBox(u.name,'av')}${ic('expand_more','s')}</button>
+ </div></div>
+ ${UI.menu?`<div class="menu"><div style="padding:10px 12px"><b>${esc(u.name)}</b><div class="sm mut">${esc(roleName(r))}${u.companyId?' · '+esc((compById(u.companyId)||{}).name||''):u.deptId?' · '+esc(tx((deptById(u.deptId)||{}).name)):''}</div></div><button onclick="A.myPw()">${ic('key')} ${t('my_password')}</button><button onclick="A.logout()">${ic('logout')} ${t('logout')}</button></div>`:''}
+ </header><main id="main">${inner}</main></div>
+ <nav class="bnav" aria-label="${t('nav_menu')}">
+ ${bn('dash','space_dashboard',t('m_panel'))}
+ ${bn('tenders','request_quote',t('nav_tenders'))}
+ ${can('tender_create')?`<button class="bfab" aria-label="${t('new_tender')}" onclick="A.newTender()">${ic('add')}</button>`:''}
+ ${bn('tasks','task_alt',t('nav_tasks'))}
+ <button class="${UI.nav?'on':''}" aria-expanded="${UI.nav?'true':'false'}" aria-controls="mainnav" onclick="A.toggleNav()">${ic('menu')}<span>${t('m_menu')}</span></button>
+ </nav>
+ </div>`}
+
+function filteredTenders(){
+ const f=UI.tf;let a=visTenders();
+ const v=f.view||'all';
+ if(v==='mine')a=a.filter(x=>x.ownerId===UI.uid);
+ if(v==='soon')a=a.filter(x=>ACTIVE.includes(x.status)&&daysTo(x.offerDeadline)!==null&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<=7);
+ if(v==='won')a=a.filter(x=>x.status==='won');
+ if(v==='arc')a=a.filter(x=>x.status==='arc'||x.status==='lost');
+ if(f.sector)a=a.filter(x=>x.sectorId===f.sector);
+ if(f.customer)a=a.filter(x=>x.customerId===f.customer);
+ if(f.status)a=a.filter(x=>x.status===f.status);
+ if(f.tags&&f.tags.length){const all=f.tagMode==='all';a=a.filter(x=>all?f.tags.every(id=>(x.tagIds||[]).includes(id)):f.tags.some(id=>(x.tagIds||[]).includes(id)))}
+ if(f.preset==='active')a=a.filter(x=>ACTIVE.includes(x.status));
+ if(f.preset==='new7')a=a.filter(x=>Date.now()-x.createdAt<=7*DAY);
+ if(f.preset==='due14')a=a.filter(x=>ACTIVE.includes(x.status)&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<=14);
+ if(f.q){const q=f.q.toLocaleLowerCase('tr');a=a.filter(x=>[x.ref,x.title.tr,x.title.en,x.title.uk,x.institution,x.city,x.customerId?custName(x.customerId):'',...x.companyIds.map(c=>(compById(c)||{}).name)].join(' ').toLocaleLowerCase('tr').includes(q))}
+ if(v==='soon')return a.sort((x,y)=>(x.offerDeadline||'9').localeCompare(y.offerDeadline||'9'));
+ return a.sort((x,y)=>y.createdAt-x.createdAt)}
+
+function dueCell(x){
+ const s=x.offerDeadline;if(!s)return'<span class="faint">—</span>';
+ const closed=!ACTIVE.includes(x.status),n=daysTo(s);
+ const start=x.reqDate?new Date(x.reqDate+'T00:00:00').getTime():x.createdAt;const end=new Date(s+'T00:00:00').getTime();
+ const pct=end>start?Math.max(4,Math.min(100,Math.round((Date.now()-start)/(end-start)*100))):100;
+ const cls=closed?'':n<0?'bad':n<=7?'warn':'';
+ const lbl=closed?fd(s):n<0?t('overdue_n',{n:-n}):n===0?t('today'):`${fd(s)} · ${t('days_left',{n})}`;
+ return`<div class="due ${cls}"><span>${lbl}</span>${closed?'':`<i><b style="width:${pct}%"></b></i>`}</div>`}
+
+function vTenders(){
+ const f=UI.tf,v=f.view||'all',tv=visTenders();
+ const act=tv.filter(x=>ACTIVE.includes(x.status));
+ const soon=act.filter(x=>{const n=daysTo(x.offerDeadline);return n!==null&&n>=0&&n<=7}).sort((a,b)=>a.offerDeadline.localeCompare(b.offerDeadline));
+ const custs=[...new Set(tv.map(x=>x.customerId).filter(Boolean))];
+ const unread=tv.reduce((a,x)=>a+unreadCount(x),0);
+ const kp=(label,n,sub,cls,go)=>`<button class="kp2" onclick="${go}"><span class="kl">${label}</span><b class="${cls||''}">${n}</b><span class="ks">${sub}</span></button>`;
+ const cnt=k=>({all:tv.length,mine:tv.filter(x=>x.ownerId===UI.uid).length,soon:soon.length,won:tv.filter(x=>x.status==='won').length,arc:tv.filter(x=>x.status==='arc'||x.status==='lost').length})[k];
+ const presetLbl={active:'k_active',new7:'k_new',due14:'k_due'}[f.preset];
+ return shell(`<div class="ph2"><div><div class="crumb2">${t('grp_work')} / ${t('nav_tenders')}</div><h1>${t('nav_tenders')}</h1></div><div class="row">`+
+ `<button class="btn" onclick="A.exportTenders()">${ic('download','s')} ${t('xl_export')}</button>`+(can('tender_create')?`<button class="btn pri" onclick="A.newTender()">${ic('add','s')} ${t('new_tender')}</button>`:'')+`</div></div>
+ <div class="kpgrid">
+ ${kp(t('k_active'),act.length,t('kp_active_sub'),'',"A.tView('all')")}
+ ${kp(t('kp_soon'),soon.length,soon.length?esc(soon[0].ref)+' · '+t('days_left',{n:daysTo(soon[0].offerDeadline)}):t('kp_none'),soon.length?'warn':'',"A.tView('soon')")}
+ ${isPartner()?'':kp(t('kp_cust'),custs.length,custs.slice(0,2).map(c=>esc(custName(c))).join(', ')||t('kp_none'),'',"A.go('customers')")}
+ ${kp(t('kp_unread'),unread,unread?'':t('kp_all_read'),unread?'bad':'',"A.tView('all')")}
+ </div>
+ <section class="card tcard2">
+ <div class="vtabs" role="tablist">${['all','mine','soon','won','arc'].map(k=>`<button role="tab" aria-selected="${v===k}" class="${v===k?'on':''}" onclick="A.tView('${k}')">${t('v_'+k)} <span>${cnt(k)}</span></button>`).join('')}</div>
+ <div class="fbar">
+ <select class="in" aria-label="${t('sector')}" onchange="A.tSet('sector',this.value)"><option value="">${t('all_sectors')}</option>${S.sectors.map(s=>`<option value="${s.id}" ${f.sector===s.id?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select>
+ ${isPartner()?'':`<select class="in" aria-label="${t('institution')}" onchange="A.tSet('customer',this.value)"><option value="">${t('all_customers')}</option>${sortByName(S.customers||[]).map(c=>`<option value="${c.id}" ${f.customer===c.id?'selected':''}>${esc(tx(c.name))}</option>`).join('')}</select>`}
+ <select class="in" aria-label="${t('status')}" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${['new','rev','off','won','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${t('s_'+s)}</option>`).join('')}</select>
+ ${tagFilterHtml()}
+ ${presetLbl?`<span class="tag acc">${t(presetLbl)} <button class="btn ico ghost" style="width:22px;min-height:22px" onclick="A.tSet('preset','')" aria-label="${t('remove')}">${ic('close','s')}</button></span>`:''}
+ ${f.q?`<span class="tag acc">${ic('search','s')} ${esc(f.q)} <button class="btn ico ghost" style="width:22px;min-height:22px" onclick="A.gSearch('')" aria-label="${t('remove')}">${ic('close','s')}</button></span>`:''}
+ </div>
+ <div id="tlist">${tList()}</div></section>`)}
+
+function tList(){
+ const a=filteredTenders(),f=UI.tf;const pages=Math.max(1,Math.ceil(a.length/10));if(f.page>pages)f.page=pages;
+ const rows=a.slice((f.page-1)*10,f.page*10);
+ if(!rows.length)return emptyBox('search_off',t('none'));
+ const tagsOf=x=>isPartner()?'':(S.tags||[]).filter(g=>(x.tagIds||[]).includes(g.id)).map(g=>`<span class="tag ${esc(g.color)} tsm">${esc(tx(g.name))}</span>`).join('');
+ const instOf=x=>(x.customerId?custName(x.customerId):x.institution)||'';
+ const placeOf=x=>[x.cityId?cityName(x.cityId):x.city,x.countryCode?countryName(x.countryCode):x.country].filter(Boolean).join(', ');
+ const parts=x=>x.companyIds.map(c=>(compById(c)||{}).name||'').filter(Boolean);
+ const pri=x=>`<span class="pdot p-${x.priority}">${t('p_'+x.priority)}</span>`;
+ const sec=x=>{const s=sectorById(x.sectorId);return s?esc(tx(s.name)):''};
+ const un=x=>{const n=unreadCount(x);return n?`<span class="tag bad tsm">${ic('chat','s')} ${n}</span>`:''};
+ const table=`<div class="scroll tdesk"><table class="tbl t2"><thead><tr><th>${t('title')}</th><th>${t('institution')}</th><th>${t('status')}</th><th>${t('offer_deadline')}</th><th>${t('partners_col')}</th><th class="r">${t('owner_col')}</th></tr></thead><tbody>
+ ${rows.map(x=>{const tg=tagsOf(x),inst=instOf(x),pl=placeOf(x),ps=parts(x);return`<tr class="click" onclick="A.open('${x.id}')"><td><div class="tcell"><span class="mono ref">${esc(x.ref)}</span><b class="ttl">${esc(tx(x.title))} ${un(x)}</b><span class="tmeta">${sec(x)}${sec(x)?' · ':''}${pri(x)}</span>${tg?`<span class="ttags">${tg}</span>`:''}</div></td>
+ <td>${inst?`<div class="org">${avBox(inst)}<div><div>${esc(inst)}</div>${pl?`<div class="xs mut">${esc(pl)}</div>`:''}</div></div>`:'<span class="faint">—</span>'}</td>
+ <td>${stTag(x.status)}</td><td>${dueCell(x)}</td>
+ <td class="sm" style="color:var(--mut)">${ps.length?ps.map(esc).join('<br>'):'—'}</td>
+ <td class="r"><span title="${esc(uName(x.ownerId))}">${avBox(uName(x.ownerId),'av sm')}</span></td></tr>`}).join('')}
+ </tbody></table></div>`;
+ const cards=`<div class="tcards">${rows.map(x=>{const tg=tagsOf(x),inst=instOf(x),pl=placeOf(x);return`<button class="tcard" onclick="A.open('${x.id}')"><span class="row sb" style="gap:8px"><span class="mono ref">${esc(x.ref)}</span>${stTag(x.status)}</span><span class="ttl">${esc(tx(x.title))} ${un(x)}</span>${inst?`<span class="org">${avBox(inst)}<span><span style="display:block;font-weight:500">${esc(inst)}</span><span class="xs mut">${esc([pl,sec(x)].filter(Boolean).join(' · '))}</span></span></span>`:''}${tg?`<span class="ttags">${tg}</span>`:''}<span class="tfoot">${pri(x)}${dueCell(x)}</span></button>`}).join('')}</div>`;
+ return table+cards+`<div class="pager" style="justify-content:space-between"><span>${t('shown_n',{n:a.length})}</span>${pager(a.length,f.page,'A.tPage').replace('<div class="pager">','<div class="row">')}</div>`}
+
+Object.assign(A,{
+ tView(v){UI.tf=Object.assign({},UI.tf,{view:v,page:1,preset:''});if(UI.route!=='tenders')A.go('tenders');else render()},
+ gSearch(q){UI.tf=Object.assign({sector:'',status:'',page:1,preset:'',view:'all'},UI.tf,{q:String(q||'').trim(),page:1});if(UI.route!=='tenders')A.go('tenders');else render()},
+});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){const g=document.getElementById('gq');if(g){e.preventDefault();g.focus();g.select()}}});
 
 
 // ---------- açılış ----------
