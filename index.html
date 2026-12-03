@@ -357,6 +357,15 @@ details.cat[open] summary::before{transform:rotate(90deg)}
 @media(max-width:760px){.moremenu{right:auto;left:0}}
 .ccrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;background:var(--card)}
 .ccrow.prim{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.lcontact{display:flex;flex-direction:column;gap:6px;font-size:13px;opacity:.92;border-top:1px solid rgba(255,255,255,.22);padding-top:12px;position:relative;z-index:1}
+.lcontact>div{display:flex;gap:8px;align-items:flex-start}
+.bgprev .lcontact{font-size:11.5px;gap:3px;padding-top:6px}
+.bgtile span{background:rgba(0,0,0,.28);padding:1px 6px;border-radius:6px}
+.bgimg{position:relative}
+.bgimg .bgtile{width:100%}
+.bgimg.on .bgtile{outline:3px solid var(--acc);outline-offset:2px}
+.bgdel{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer}
+.bgdel:hover{background:var(--bad)}
 /* mobil alt menü */
 .bnav{display:none}
 @media(max-width:760px){
@@ -652,7 +661,7 @@ const FILES={};
 let S={settings:{company:'ASAY Global Connect',logo:'',defLang:'tr',currency:'USD',maxMB:15,sessionMin:15,deepl:{plan:'free',limit:500000,langs:['tr','uk'],last4:''},initialized:true},roles:[],departments:[],companies:[],users:[],sectors:[],tenders:[],tasks:[],notifs:[],products:[],geoCountries:[],geoCities:[],customers:[],tags:[],fileMeta:{},usage:0};
 const UI={uid:null,route:'dash',param:null,adminTab:'users',tf:{sector:'',status:'',q:'',page:1},kf:{f:'mine',page:1},nf:{page:1},cf:{q:'',sel:null,doc:null},sf:{q:'',f:'all'},chatView:'mine',pv:{},menu:false,admin:{ok:false,last:0,fails:0,lockUntil:0},loading:true,trPending:{}};
 const ts=s=>s?Date.parse(s):0;
-function mapSettings(r){return{company:r.company,logo:r.logo,defLang:r.def_lang,currency:r.currency,maxMB:r.max_mb,sessionMin:r.session_min,deepl:{plan:r.deepl_plan,limit:r.deepl_limit,langs:r.deepl_langs||['tr','uk'],last4:r.deepl_key_last4},initialized:r.initialized,loginBg:r.login_bg||{type:'preset',value:'ocean'}}}
+function mapSettings(r){return{company:r.company,logo:r.logo,defLang:r.def_lang,currency:r.currency,maxMB:r.max_mb,sessionMin:r.session_min,deepl:{plan:r.deepl_plan,limit:r.deepl_limit,langs:r.deepl_langs||['tr','uk'],last4:r.deepl_key_last4},initialized:r.initialized,loginBg:r.login_bg||{type:'preset',value:'ocean'},loginText:r.login_text||{},loginImgs:Array.isArray(r.login_imgs)?r.login_imgs:[]}}
 async function loadSettings(){const{data}=await SB.from('settings').select('*').eq('id',1).maybeSingle();if(data)S.settings=mapSettings(data)}
 async function reload(){
  if(!UI.uid)return;
@@ -783,8 +792,9 @@ function pager(total,page,fn){const pages=Math.max(1,Math.ceil(total/10));if(tot
 // ---------- giriş ----------
 function vLogin(){
  return`<button class="iconbtn theme-fab" title="${t('theme')}" aria-label="${t('theme')}" onclick="A.theme()">${ic(effTheme()==='dark'?'light_mode':'dark_mode')}</button><div class="login"><section class="lhero${loginBgIsImage()?' img':''}" style="${esc(loginBgCss(S.settings.loginBg))}"><div class="row"><span class="logo" style="width:40px;height:40px">${S.settings.logo?`<img src="${esc(S.settings.logo)}" alt="">`:'AGC'}</span><b style="font-size:18px">${esc(S.settings.company)}</b></div>
- <div><h1>${t('login_hero')}</h1><p>${t('login_hero_p')}</p></div>
- <div class="row sm" style="opacity:.85">${ic('verified_user','s')} TradeBridge B2B · ${S.sectors.map(s=>esc(tx(s.name))).join(' · ')}</div>
+ <div><h1>${esc(loginTxt('title')||t('login_hero'))}</h1><p>${esc(loginTxt('sub')||t('login_hero_p'))}</p></div>
+ <div class="row sm" style="opacity:.85">${ic('verified_user','s')} ${esc(loginTxt('tagline')||('TradeBridge B2B · '+S.sectors.map(s=>tx(s.name)).join(' · ')))}</div>
+ ${loginContactHtml()}
  <svg viewBox="0 0 400 300" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient></defs>
  <circle cx="250" cy="170" r="120" fill="none" stroke="#fff" stroke-opacity=".25"/><ellipse cx="250" cy="170" rx="50" ry="120" fill="none" stroke="#fff" stroke-opacity=".2"/><ellipse cx="250" cy="170" rx="120" ry="40" fill="none" stroke="#fff" stroke-opacity=".2"/>
  <rect x="70" y="60" width="150" height="96" rx="14" fill="url(#g1)" stroke="#fff" stroke-opacity=".4"/><rect x="86" y="78" width="70" height="8" rx="4" fill="#fff" fill-opacity=".8"/><rect x="86" y="96" width="110" height="6" rx="3" fill="#fff" fill-opacity=".45"/><rect x="86" y="110" width="90" height="6" rx="3" fill="#fff" fill-opacity=".45"/><rect x="86" y="128" width="40" height="14" rx="7" fill="#4cc2ff"/>
@@ -1272,7 +1282,7 @@ const A={
     ${ntCustBlock()}
     <label class="f"><span class="req">${t('country')}</span><select class="in" id="nt_country" onchange="A.ntCountry(this.value)">${countryOpts(UI.nt.country)}</select></label>
     <label class="f"><span class="req">${t('city')}</span><select class="in" id="nt_city">${cityOpts(UI.nt.country,UI.nt.city)}</select></label>
-    <label class="f">${t('delivery_place')}<input class="in" id="nt_place"></label>
+    ${placeField('nt',UI.nt.place||'',UI.nt.country)}
     <label class="f">${t('source')}<select class="in" id="nt_src">${['portal','partner','direct','fair'].map(s=>`<option value="${s}">${t('src_'+s)}</option>`).join('')}</select></label>
    </div>
    ${sec('request_quote','nt_sec_req')}<div class="fg">
@@ -1338,7 +1348,7 @@ const A={
   ${tagPickHtml('ei')}
   <label class="f w">${t('link')}<input class="in" id="ei_link" placeholder="https://" value="${esc(x.link)}"></label>
   <div class="f w" style="font-size:13px;font-weight:550">${t('partners')}<div class="row" style="margin-top:6px">${S.companies.filter(c=>c.active||x.companyIds.includes(c.id)).map(c=>`<label class="chk"><input type="checkbox" class="ei_p" value="${c.id}" ${x.companyIds.includes(c.id)?'checked':''}> ${esc(c.name)}</label>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></div></div>
-  <div class="sect">${ic('event','s')} ${t('g_dates')}</div><div class="fg"><label class="f">${t('req_date')}<input class="in" type="date" id="ei_req" value="${esc(x.reqDate)}"></label><label class="f">${t('app_deadline')}<input class="in" type="date" id="ei_app" value="${esc(x.appDeadline)}"></label><label class="f">${t('app_time')}<input class="in" type="time" id="ei_time" value="${esc(x.appTime)}"></label><label class="f"><span class="req">${t('offer_deadline')}</span><input class="in" type="date" id="ei_offer" value="${esc(x.offerDeadline)}"></label><label class="f"><span class="req">${t('deadline')}</span><input class="in" type="date" id="ei_dead" value="${esc(x.deadline)}"></label><label class="f">${t('delivery_place')}<input class="in" id="ei_place" value="${esc(x.place)}"></label></div>
+  <div class="sect">${ic('event','s')} ${t('g_dates')}</div><div class="fg"><label class="f">${t('req_date')}<input class="in" type="date" id="ei_req" value="${esc(x.reqDate)}"></label><label class="f">${t('app_deadline')}<input class="in" type="date" id="ei_app" value="${esc(x.appDeadline)}"></label><label class="f">${t('app_time')}<input class="in" type="time" id="ei_time" value="${esc(x.appTime)}"></label><label class="f"><span class="req">${t('offer_deadline')}</span><input class="in" type="date" id="ei_offer" value="${esc(x.offerDeadline)}"></label><label class="f"><span class="req">${t('deadline')}</span><input class="in" type="date" id="ei_dead" value="${esc(x.deadline)}"></label>${placeField('ei',x.place||'',x.countryCode)}</div>
   <div class="sect">${ic('groups','s')} ${t('g_resp')}</div><div class="fg"><label class="f"><span class="req">${t('owner')}</span><select class="in" id="ei_owner">${ow.map(u=>`<option value="${u.id}" ${x.ownerId===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label><label class="f">${t('owner_dept')}<select class="in" id="ei_dept"><option value="">—</option>${S.departments.map(d=>`<option value="${d.id}" ${x.deptId===d.id?'selected':''}>${esc(tx(d.name))}</option>`).join('')}</select></label><label class="f">${t('priority')}<select class="in" id="ei_pri">${['h','m','n'].map(p=>`<option value="${p}" ${x.priority===p?'selected':''}>${t('p_'+p)}</option>`).join('')}</select></label></div>
   <div class="sect">${ic('notes','s')} ${t('g_desc')}</div><div class="fg">${tin('ei_desc',t('description'),x.desc,{area:1})}${tin('ei_tech',t('tech_desc'),x.techNote,{area:1})}${tin('ei_notes',t('notes'),x.notes,{area:1})}</div></div>`+mFoot(`A.saveInfo('${tid}')`),'wide')},
  async saveInfo(tid){if(!markReq(['ei_title_main','ei_country','ei_city','ei_offer','ei_dead','ei_owner']))return toast(t('required_missing'),'bad');const x=tenderById(tid);
@@ -1517,6 +1527,24 @@ Object.assign(T,{
  geo_unpin:['Sabitlemeyi kaldır','Unpin','Відкріпити'],
  move_up:['Yukarı taşı','Move up','Перемістити вгору'],
  move_down:['Aşağı taşı','Move down','Перемістити вниз'],
+ lb_art:['Hazır görseller','Illustrations','Ілюстрації'],
+ lb_world:['Dünya rotaları','World routes','Світові маршрути'],lb_port:['Liman','Port','Порт'],lb_city:['Şehir','City','Місто'],lb_energy:['Enerji','Energy','Енергетика'],
+ lb_gallery:['Yüklediğiniz görseller','Your images','Ваші зображення'],
+ lb_gallery_empty:['Henüz görsel yüklemediniz.','You have not uploaded any images yet.','Ви ще не завантажили зображень.'],
+ lb_gallery_full:['En fazla 12 görsel yüklenebilir. Önce birini silin.','Up to 12 images. Delete one first.','Не більше 12 зображень. Спершу видаліть одне.'],
+ lb_current:['Mevcut görsel','Current image','Поточне зображення'],
+ lb_del_confirm:['Bu görsel kalıcı olarak silinecek. Giriş ekranında kullanılıyorsa varsayılan görünüme dönülür.','This image will be permanently deleted. If it is in use, the login screen returns to the default look.','Зображення буде видалено назавжди. Якщо воно використовується, екран входу повернеться до стандартного вигляду.'],
+ delivery_pick:['Teslimat yeri seçin','Choose delivery place','Оберіть місце доставки'],
+ delivery_cities:['{c} şehirleri','Cities in {c}','Міста: {c}'],
+ delivery_used:['Daha önce kullanılanlar','Used before','Використовувались раніше'],
+ delivery_other:['Diğer (elle yaz)','Other (type it)','Інше (ввести вручну)'],
+ delivery_other_ph:['Teslimat adresi veya yeri','Delivery address or place','Адреса або місце доставки'],
+ lt_title:['Giriş ekranı yazıları ve iletişim','Login texts and contact','Тексти екрана входу та контакти'],
+ lt_hint:['Boş bıraktığınız alanlarda varsayılan yazı görünür. Ukraynaca boşsa Türkçesi gösterilir.','Empty fields show the default text. If Ukrainian is empty, Turkish is shown.','Порожні поля показують типовий текст. Якщо українська порожня, показується турецька.'],
+ lt_head:['Başlık','Heading','Заголовок'],lt_sub:['Alt yazı','Subtitle','Підзаголовок'],lt_tagline:['Alt satır','Bottom line','Нижній рядок'],
+ lt_address:['Adres','Address','Адреса'],lt_phone:['Telefon','Phone','Телефон'],lt_web:['Web sitesi','Website','Вебсайт'],
+ lt_empty_note:['Adres, telefon, e-posta ve web sitesi giriş ekranının en altında görünür.','Address, phone, email and website appear at the bottom of the login screen.','Адреса, телефон, email і сайт показуються внизу екрана входу.'],
+ lt_save:['Yazıları kaydet','Save texts','Зберегти тексти'],
  theme:['Tema','Theme','Тема'],
  tag_mode:['Etiket eşleşmesi','Tag match','Збіг міток'],
  tag_any:['Herhangi biri','Any','Будь-який'],
@@ -1570,6 +1598,7 @@ function syncNTX(){if(!UI.nt)return;const g=id=>document.getElementById(id);
  if(g('nt_country'))UI.nt.country=g('nt_country').value;
  if(g('nt_city'))UI.nt.city=g('nt_city').value;
  if(g('nt_cust'))UI.nt.cust=g('nt_cust').value;
+ if(g('nt_place'))UI.nt.place=g('nt_place').value;
  if(g('nc_country'))UI.nt.cf={tr:g('nc_tr').value.trim(),uk:g('nc_uk').value.trim(),country:g('nc_country').value,city:g('nc_city').value};
 }
 // Not: ntRefresh DOM'dan eşitleme yapmaz; çağıran, durumu değiştirmeden önce syncNT() ile eşitlemelidir.
@@ -1828,30 +1857,77 @@ const LOGIN_PRESETS=[
  ['topo','lb_topo',PAT_TOPO+' center/cover no-repeat, linear-gradient(150deg,#122b1f 0%,#1f5a3d 55%,#3f8f5a 100%)'],
 ];
 const HEX=/^#[0-9a-fA-F]{6}$/;
+// ---------- hazır çizim görseller (SVG, renkli zemin üzerinde) ----------
+const svgArt=body=>svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">'+body+'</svg>');
+const ART_WORLD=svgArt('<g fill="none" stroke="#fff" stroke-opacity=".16"><circle cx="300" cy="420" r="260"/>'+[70,140,210].map(r=>'<ellipse cx="300" cy="420" rx="'+r+'" ry="260"/>').join('')+[-180,-90,0,90,180].map(d=>{const w=Math.round(Math.sqrt(260*260-d*d));return '<ellipse cx="300" cy="'+(420+d)+'" rx="'+w+'" ry="'+Math.round(w*.16)+'"/>'}).join('')+'</g><g fill="none" stroke="#8FD8FF" stroke-width="2.5" stroke-dasharray="7 8" stroke-opacity=".85"><path d="M150 360 Q 260 200 410 320"/><path d="M410 320 Q 490 440 430 570"/><path d="M150 360 Q 170 540 320 610"/></g><g fill="#fff">'+[[150,360],[410,320],[430,570],[320,610]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="18" fill-opacity=".16"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="7"/>').join('')+'</g>');
+const ART_PORT=svgArt('<rect x="0" y="650" width="600" height="150" fill="#fff" fill-opacity=".08"/><g fill="none" stroke="#fff" stroke-opacity=".28">'+[680,710,740,770].map(y=>'<path d="M0 '+y+' Q 150 '+(y-10)+' 300 '+y+' T 600 '+y+'"/>').join('')+'</g><g stroke="#fff" stroke-opacity=".55" stroke-width="6" fill="none" stroke-linejoin="round"><path d="M90 650 V300 H280 M90 350 L190 300 M90 420 L150 380 M240 300 V350"/><path d="M400 650 V240 H570 M400 290 L490 240 M400 360 L460 320 M530 240 V300"/></g><g stroke="#fff" stroke-opacity=".4" stroke-width="2"><path d="M240 350 V470 M530 300 V430"/></g>'+[[150,600,'#4FC3F7'],[212,600,'#FFB74D'],[274,600,'#81C784'],[181,564,'#E57373'],[243,564,'#4FC3F7'],[320,600,'#FFB74D'],[382,600,'#E57373'],[351,564,'#81C784'],[444,600,'#4FC3F7']].map(c=>'<rect x="'+c[0]+'" y="'+c[1]+'" width="58" height="34" rx="3" fill="'+c[2]+'" fill-opacity=".6" stroke="#fff" stroke-opacity=".45"/>').join('')+'<rect x="215" y="440" width="50" height="30" rx="3" fill="#FFB74D" fill-opacity=".7" stroke="#fff" stroke-opacity=".5"/>');
+const ART_CITY=svgArt('<circle cx="450" cy="230" r="70" fill="#fff" fill-opacity=".12"/>'+[[20,470,70],[95,390,60],[160,520,50],[215,330,80],[300,430,55],[360,280,70],[435,410,60],[500,350,80]].map(b=>{let w='';for(let y=b[1]+20;y<780;y+=28)for(let x=b[0]+10;x<b[0]+b[2]-10;x+=16)if((x*7+y*3)%5)w+='<rect x="'+x+'" y="'+y+'" width="7" height="11" fill="#fff" fill-opacity="'+(((x+y)%3)?'.22':'.5')+'"/>';return '<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+(800-b[1])+'" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".25"/>'+w}).join(''));
+const ART_ENERGY=svgArt('<path d="M0 640 Q 150 560 300 620 T 600 590 V800 H0 Z" fill="#fff" fill-opacity=".1"/><path d="M0 700 Q 200 650 380 700 T 600 680 V800 H0 Z" fill="#fff" fill-opacity=".08"/>'+[[140,360,1],[300,300,1.25],[460,390,.9]].map(t=>{const[x,y,s]=t,h=(640-y);return '<g stroke="#fff" stroke-opacity=".7" stroke-width="'+(4*s)+'" stroke-linecap="round" fill="none"><path d="M'+x+' '+y+' V'+(y+h)+'"/><path d="M'+x+' '+y+' L'+x+' '+(y-110*s)+' M'+x+' '+y+' L'+(x+95*s)+' '+(y+55*s)+' M'+x+' '+y+' L'+(x-95*s)+' '+(y+55*s)+'"/></g><circle cx="'+x+'" cy="'+y+'" r="'+(8*s)+'" fill="#fff" fill-opacity=".9"/>'}).join('')+'<g stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"><path d="M40 760 L60 600 L80 760 M45 720 H75 M50 670 H70"/><path d="M540 760 L560 600 L580 760 M545 720 H575 M550 670 H570"/><path d="M60 610 Q 300 660 560 610"/></g>');
+const ART_SHADE='linear-gradient(100deg,rgba(4,10,28,.66) 0%,rgba(4,10,28,.42) 50%,rgba(4,10,28,.08) 85%), ';
+LOGIN_PRESETS.push(
+ ['world','lb_world',ART_SHADE+ART_WORLD+' center/cover no-repeat, linear-gradient(160deg,#071a3a 0%,#0d3b78 60%,#1767b5 100%)','art'],
+ ['port','lb_port',ART_SHADE+ART_PORT+' center/cover no-repeat, linear-gradient(180deg,#0b2545 0%,#13426b 55%,#1f6f99 100%)','art'],
+ ['city','lb_city',ART_SHADE+ART_CITY+' center/cover no-repeat, linear-gradient(180deg,#1a1440 0%,#3b2a7a 55%,#6a4bb8 100%)','art'],
+ ['energy','lb_energy',ART_SHADE+ART_ENERGY+' center/cover no-repeat, linear-gradient(180deg,#0c3b3a 0%,#11665f 55%,#3aa58c 100%)','art'],
+);
+const IMG_URL_OK=u=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u||'')||(typeof u==='string'&&u.startsWith(SB_URL+'/storage/v1/object/public/branding/')&&!/["'()\\\s]/.test(u));
 function loginBgCss(bg){
  bg=bg||{type:'preset',value:'ocean'};
  if(bg.type==='color'&&bg.value&&HEX.test(bg.value.a||'')&&HEX.test(bg.value.b||''))return `background:linear-gradient(150deg,${bg.value.a} 0%,${bg.value.b} 100%)`;
- if(bg.type==='image'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(bg.value||''))return `background:linear-gradient(180deg,rgba(0,18,40,.55),rgba(0,18,40,.25) 45%,rgba(0,18,40,.6)),url("${bg.value}") center/cover no-repeat`;
+ if(bg.type==='image'&&IMG_URL_OK(bg.value))return `background:linear-gradient(180deg,rgba(0,18,40,.55),rgba(0,18,40,.25) 45%,rgba(0,18,40,.6)),url("${bg.value}") center/cover no-repeat`;
  const p=LOGIN_PRESETS.find(x=>x[0]===bg.value)||LOGIN_PRESETS[0];
  return 'background:'+p[2];
 }
-const loginBgIsImage=()=>((S.settings.loginBg||{}).type==='image');
+const loginBgIsImage=()=>{const b=S.settings.loginBg||{};if(b.type==='image')return true;const p=LOGIN_PRESETS.find(x=>x[0]===b.value);return !!(b.type==='preset'&&p&&p[3]==='art')};
+// giriş yazıları: {title:{tr,uk},sub:{tr,uk},tagline:{tr,uk},address,phone,email,web}
+function loginTxt(k){const v=(S.settings.loginText||{})[k];return v&&typeof v==='object'?(v[lang()]||v.tr||v.uk||''):''}
+function loginContactHtml(){const L=S.settings.loginText||{};const rows=[['location_on',L.address],['call',L.phone],['mail',L.email],['language',L.web]].filter(r=>r[1]&&String(r[1]).trim());
+ if(!rows.length)return'';return`<div class="lcontact">${rows.map(r=>`<div>${ic(r[0],'s')}<span style="white-space:pre-line">${esc(r[1])}</span></div>`).join('')}</div>`}
+function loginGallery(bg){
+ const imgs=(S.settings.loginImgs||[]).filter(g=>IMG_URL_OK(g.url));
+ const legacy=bg.type==='image'&&String(bg.value||'').startsWith('data:')?[{id:'_legacy',url:bg.value,name:t('lb_current')}]:[];
+ const all=legacy.concat(imgs);
+ if(!all.length)return`<p class="xs faint" style="margin:0">${t('lb_gallery_empty')}</p>`;
+ return`<div class="bgtiles">${all.map(g=>`<div class="bgimg${bg.type==='image'&&bg.value===g.url?' on':''}"><button type="button" class="bgtile" style="${esc(`background:url("${g.url}") center/cover no-repeat`)}" aria-pressed="${bg.type==='image'&&bg.value===g.url}" onclick="A.loginBgPick('${g.id}')"><span>${esc(g.name||'')}</span></button><button type="button" class="bgdel" title="${t('del')}" aria-label="${t('del')}: ${esc(g.name||'')}" onclick="A.loginImgDel('${g.id}')">${ic('close','s')}</button></div>`).join('')}</div>`}
 function loginLookCard(){
- const bg=S.settings.loginBg||{type:'preset',value:'ocean'};
+ const bg=S.settings.loginBg||{type:'preset',value:'ocean'},L=S.settings.loginText||{};
  const ca=bg.type==='color'?bg.value.a:'#0b3d91',cb=bg.type==='color'?bg.value.b:'#2fb6e8';
- return `<div class="card cp col" style="max-width:720px;margin-top:16px"><div><h3 style="margin:0">${t('lb_title')}</h3><p class="xs mut" style="margin:4px 0 0">${t('lb_sub')}</p></div>
- <div class="bgprev" style="${esc(loginBgCss(bg))}"><span class="row" style="gap:8px"><span class="logo" style="width:28px;height:28px">${S.settings.logo?`<img src="${esc(S.settings.logo)}" alt="">`:'AGC'}</span><b>${esc(S.settings.company)}</b></span><b style="font-size:20px;max-width:16ch;line-height:1.15">${t('login_hero')}</b></div>
+ const tl=(k,lc)=>esc(((L[k]||{})[lc])||'');
+ const tile=p=>`<button type="button" class="bgtile" style="${esc('background:'+p[2])}" aria-pressed="${bg.type==='preset'&&bg.value===p[0]}" onclick="A.loginBg({type:'preset',value:'${p[0]}'})"><span>${t(p[1])}</span></button>`;
+ return `<div class="card cp col" style="max-width:760px;margin-top:16px"><div><h3 style="margin:0">${t('lb_title')}</h3><p class="xs mut" style="margin:4px 0 0">${t('lb_sub')}</p></div>
+ <div class="bgprev${loginBgIsImage()?' img':''}" style="${esc(loginBgCss(bg))}"><span class="row" style="gap:8px"><span class="logo" style="width:28px;height:28px">${S.settings.logo?`<img src="${esc(S.settings.logo)}" alt="">`:'AGC'}</span><b>${esc(S.settings.company)}</b></span><b style="font-size:20px;max-width:18ch;line-height:1.15">${esc(loginTxt('title')||t('login_hero'))}</b>${loginContactHtml()}</div>
  <div class="subh">${t('lb_presets')}</div>
- <div class="bgtiles">${LOGIN_PRESETS.map(p=>`<button type="button" class="bgtile" style="${esc('background:'+p[2])}" aria-pressed="${bg.type==='preset'&&bg.value===p[0]}" onclick="A.loginBg({type:'preset',value:'${p[0]}'})">${t(p[1])}</button>`).join('')}</div>
+ <div class="bgtiles">${LOGIN_PRESETS.filter(p=>p[3]!=='art').map(tile).join('')}</div>
+ <div class="subh">${t('lb_art')}</div>
+ <div class="bgtiles">${LOGIN_PRESETS.filter(p=>p[3]==='art').map(tile).join('')}</div>
+ <div class="subh">${t('lb_gallery')}</div>
+ ${loginGallery(bg)}
+ <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
+  <label class="btn sm" style="cursor:pointer">${ic('upload','s')} ${t('lb_upload')}<input type="file" hidden accept=".jpg,.jpeg,.png,.webp" onchange="A.loginBgImage(this.files)"></label>
+  <span class="xs faint">${t('lb_img_note')}</span>
+ </div>
  <div class="subh">${t('lb_custom')}</div>
  <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
   <label class="f">${t('lb_c1')}<input class="in" type="color" id="lb_a" value="${esc(ca)}" style="width:70px;padding:2px"></label>
   <label class="f">${t('lb_c2')}<input class="in" type="color" id="lb_b" value="${esc(cb)}" style="width:70px;padding:2px"></label>
   <button type="button" class="btn sm" onclick="A.loginBg({type:'color',value:{a:document.getElementById('lb_a').value,b:document.getElementById('lb_b').value}})">${ic('palette','s')} ${t('lb_apply_color')}</button>
-  <label class="btn sm" style="cursor:pointer">${ic('image','s')} ${t('lb_upload')}<input type="file" hidden accept=".jpg,.jpeg,.png,.webp" onchange="A.loginBgImage(this.files)"></label>
   ${bg.type!=='preset'||bg.value!=='ocean'?`<button type="button" class="btn sm ghost" onclick="A.loginBg({type:'preset',value:'ocean'})">${t('lb_reset')}</button>`:''}
  </div>
- <p class="xs faint" style="margin:0">${t('lb_img_note')}</p></div>`;
+ <div class="subh">${t('lt_title')}</div>
+ <p class="xs mut" style="margin:-4px 0 0">${t('lt_hint')}</p>
+ <div class="fg">
+  <label class="f">${t('lt_head')} · TR<input class="in" id="lt_title_tr" value="${tl('title','tr')}" placeholder="${esc(T.login_hero[0])}"></label>
+  <label class="f">${t('lt_head')} · UK<input class="in" id="lt_title_uk" value="${tl('title','uk')}" placeholder="${esc(T.login_hero[2])}"></label>
+  <label class="f">${t('lt_sub')} · TR<textarea class="in" id="lt_sub_tr" rows="2" placeholder="${esc(T.login_hero_p[0])}">${tl('sub','tr')}</textarea></label>
+  <label class="f">${t('lt_sub')} · UK<textarea class="in" id="lt_sub_uk" rows="2" placeholder="${esc(T.login_hero_p[2])}">${tl('sub','uk')}</textarea></label>
+  <label class="f">${t('lt_tagline')} · TR<input class="in" id="lt_tag_tr" value="${tl('tagline','tr')}" placeholder="TradeBridge B2B · …"></label>
+  <label class="f">${t('lt_tagline')} · UK<input class="in" id="lt_tag_uk" value="${tl('tagline','uk')}" placeholder="TradeBridge B2B · …"></label>
+  <label class="f w">${t('lt_address')}<textarea class="in" id="lt_addr" rows="2">${esc(L.address||'')}</textarea></label>
+  <label class="f">${t('lt_phone')}<input class="in" type="tel" id="lt_phone" value="${esc(L.phone||'')}"></label>
+  <label class="f">${t('email')}<input class="in" type="email" id="lt_mail" value="${esc(L.email||'')}"></label>
+  <label class="f w">${t('lt_web')}<input class="in" id="lt_web" value="${esc(L.web||'')}" placeholder="www.ornek.com"></label>
+ </div>
+ <div class="row sb"><span class="xs faint">${t('lt_empty_note')}</span><button type="button" class="btn pri" onclick="A.loginTextSave()">${ic('save','s')} ${t('lt_save')}</button></div></div>`;
 }
 async function shrinkImage(file){
  const url=URL.createObjectURL(file);
@@ -1868,12 +1944,34 @@ Object.assign(A,{
  async loginBg(bg){if(!isAdminUser())return;
   if(!await saveX(SB.from('settings').update({login_bg:bg}).eq('id',1)))return toast(t('err_generic'),'bad');
   S.settings.loginBg=bg;toast(t('saved'),'ok');render()},
- async loginBgImage(files){const f=files&&files[0];if(!f)return;
+ async loginBgImage(files){const f=files&&files[0];if(!f||!isAdminUser())return;
   if(!/^image\/(jpeg|png|webp)$/.test(f.type))return toast(t('lb_bad_type'),'bad');
   if(f.size>8*1024*1024)return toast(t('too_big',{f:f.name}),'bad');
+  if((S.settings.loginImgs||[]).length>=12)return toast(t('lb_gallery_full'),'bad');
   let d=null;try{d=await shrinkImage(f)}catch(_){}
   if(!d)return toast(t('lb_bad_type'),'bad');
-  return A.loginBg({type:'image',value:d})},
+  const blob=await (await fetch(d)).blob();
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),path='login/'+id+'.jpg';
+  const up=await SB.storage.from('branding').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+  if(up.error)return toast(t('err_generic'),'bad');
+  const url=SB.storage.from('branding').getPublicUrl(path).data.publicUrl;
+  const name=f.name.replace(/\.[^.]+$/,'').slice(0,40);
+  const imgs=(S.settings.loginImgs||[]).concat([{id,url,path,name}]);
+  if(!await saveX(SB.from('settings').update({login_imgs:imgs,login_bg:{type:'image',value:url}}).eq('id',1))){try{await SB.storage.from('branding').remove([path])}catch(_){}return toast(t('err_generic'),'bad')}
+  S.settings.loginImgs=imgs;S.settings.loginBg={type:'image',value:url};toast(t('saved'),'ok');render()},
+ loginBgPick(id){const bg=S.settings.loginBg||{};if(id==='_legacy')return;const g=(S.settings.loginImgs||[]).find(x=>x.id===id);if(g)return A.loginBg({type:'image',value:g.url})},
+ loginImgDel(id){if(!isAdminUser())return;A.confirm(t('lb_del_confirm'),async()=>{
+  const bg=S.settings.loginBg||{};const g=(S.settings.loginImgs||[]).find(x=>x.id===id);
+  const wasSel=id==='_legacy'||(g&&bg.type==='image'&&bg.value===g.url);
+  const imgs=(S.settings.loginImgs||[]).filter(x=>x.id!==id);
+  const upd={login_imgs:imgs};if(wasSel)upd.login_bg={type:'preset',value:'ocean'};
+  if(!await saveX(SB.from('settings').update(upd).eq('id',1)))return toast(t('err_generic'),'bad');
+  if(g&&g.path){try{await SB.storage.from('branding').remove([g.path])}catch(_){}}
+  S.settings.loginImgs=imgs;if(wasSel)S.settings.loginBg=upd.login_bg;closeModal();toast(t('saved'),'ok');render()})},
+ async loginTextSave(){if(!isAdminUser())return;const g=id=>(document.getElementById(id)||{}).value||'';const tr=s=>s.trim();
+  const lt={title:{tr:tr(g('lt_title_tr')),uk:tr(g('lt_title_uk'))},sub:{tr:tr(g('lt_sub_tr')),uk:tr(g('lt_sub_uk'))},tagline:{tr:tr(g('lt_tag_tr')),uk:tr(g('lt_tag_uk'))},address:tr(g('lt_addr')),phone:tr(g('lt_phone')),email:tr(g('lt_mail')),web:tr(g('lt_web'))};
+  if(!await saveX(SB.from('settings').update({login_text:lt}).eq('id',1)))return toast(t('err_generic'),'bad');
+  S.settings.loginText=lt;toast(t('saved'),'ok');render()},
 });
 Object.assign(T,{
  lb_title:['Giriş ekranı görünümü','Login screen look','Вигляд екрана входу'],
@@ -1992,6 +2090,15 @@ Object.assign(A,{
  countryPin(code,on){const pins=sortCountries().filter(c=>c.sort<1000&&c.code!==code);if(on){const c=S.geoCountries.find(x=>x.code===code);if(c)pins.push(c);return saveCountryOrder(pins)}return saveCountryOrder(pins,code)},
  countryMove(code,dir){const pins=sortCountries().filter(c=>c.sort<1000);const i=pins.findIndex(c=>c.code===code),j=i+dir;if(i<0||j<0||j>=pins.length)return;[pins[i],pins[j]]=[pins[j],pins[i]];return saveCountryOrder(pins)},
 });
+
+// ---------- Teslimat yeri: seçilebilir liste + elle giriş ----------
+function placeField(pre,cur,cc){
+ const cities=cc?sortByName((S.geoCities||[]).filter(c=>c.countryCode===cc)).map(c=>tx(c.name)).filter(Boolean):[];
+ const used=[...new Set((S.tenders||[]).map(x=>(x.place||'').trim()).filter(Boolean))].filter(p=>!cities.includes(p)).sort((a,b)=>a.localeCompare(b,'tr'));
+ const known=cities.concat(used),other=!!cur&&!known.includes(cur);
+ const o=v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`;
+ return`<label class="f">${t('delivery_place')}<select class="in" id="${pre}_place_sel" onchange="A.placeSel('${pre}',this.value)"><option value="">${t('delivery_pick')}</option>${cities.length?`<optgroup label="${esc(t('delivery_cities',{c:countryName(cc)}))}">${cities.map(o).join('')}</optgroup>`:''}${used.length?`<optgroup label="${t('delivery_used')}">${used.map(o).join('')}</optgroup>`:''}<option value="__other" ${other?'selected':''}>${t('delivery_other')}</option></select><input class="in" id="${pre}_place" value="${esc(cur)}" placeholder="${t('delivery_other_ph')}" style="margin-top:6px;${other?'':'display:none'}"></label>`}
+Object.assign(A,{placeSel(pre,v){const i=document.getElementById(pre+'_place');if(!i)return;if(v==='__other'){i.style.display='';i.value='';i.focus()}else{i.style.display='none';i.value=v}}});
 
 // ---------- yönetici ekranları: etiketler, ülkeler ve şehirler ----------
 function admTags(){
