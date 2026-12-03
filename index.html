@@ -341,6 +341,10 @@ details.cat[open] summary::before{transform:rotate(90deg)}
 }
 @media(prefers-reduced-motion:reduce){.side{transition:none}}
 
+.secbox{display:flex;align-items:center;gap:6px;width:100%}
+.sectog{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:38px;padding:0 12px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.sectog:hover{border-color:var(--line2)}
+.secbox.open .sectog{background:var(--acc-soft);border-color:transparent;color:var(--acc)}
 /* mobil alt menü */
 .bnav{display:none}
 @media(max-width:760px){
@@ -822,7 +826,7 @@ function vTenders(){
  const presetLbl={active:'k_active',new7:'k_new',due14:'k_due'}[f.preset];
  return shell(ph(t('nav_tenders'),t('tenders_sub'),`<button class="btn" onclick="A.exportTenders()">${ic('download')} ${t('xl_export')}</button>`+(can('tender_create')?`<button class="btn pri" onclick="A.newTender()">${ic('add')} ${t('new_tender')}</button>`:''))+
  `<div class="card"><div class="ch" style="gap:12px">
- <div class="chips scrollx"><button class="chip ${!f.sector?'on':''}" onclick="A.tSet('sector','')">${t('all_sectors')}</button>${S.sectors.map(s=>`<button class="chip ${f.sector===s.id?'on':''}" onclick="A.tSet('sector','${s.id}')">${ic(s.icon,'s')} ${esc(tx(s.name))}</button>`).join('')}</div>
+ ${(()=>{const sel=sectorById(f.sector);return`<div class="secbox${UI.secOpen?' open':''}"><button class="sectog" aria-expanded="${UI.secOpen?'true':'false'}" aria-controls="secchips" onclick="A.secToggle()">${ic('category','s')}<span>${t('nav_sectors')}</span>${sel?`<span class="tag acc tsm">${esc(tx(sel.name))}</span>`:`<span class="sm mut">${t('all_sectors')}</span>`}${ic(UI.secOpen?'expand_less':'expand_more','s')}</button>${sel&&!UI.secOpen?`<button class="btn ico ghost" style="width:32px;min-height:32px" aria-label="${t('remove')}" onclick="A.tSet('sector','')">${ic('close','s')}</button>`:''}</div>${UI.secOpen?`<div class="chips scrollx" id="secchips"><button class="chip ${!f.sector?'on':''}" onclick="A.tSet('sector','')">${t('all_sectors')}</button>${S.sectors.map(s=>`<button class="chip ${f.sector===s.id?'on':''}" onclick="A.tSet('sector','${s.id}')">${ic(s.icon,'s')} ${esc(tx(s.name))}</button>`).join('')}</div>`:''}`})()}
  <div class="row tfbar" style="width:100%">${presetLbl?`<span class="tag acc">${t(presetLbl)} <button class="btn ico ghost" style="width:22px;min-height:22px" onclick="A.tSet('preset','')" aria-label="${t('remove')}">${ic('close','s')}</button></span>`:''}
   <input class="in grow" id="tq" placeholder="${t('search')}" value="${esc(f.q)}" oninput="A.tQ(this.value)">
  ${tagFilterHtml()}
@@ -1849,6 +1853,10 @@ Object.assign(T,{
 
 try{UI.sideMini=localStorage.getItem('agc_side')==='1'}catch(_){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.nav){UI.nav=false;render()}});
+
+// sektör filtresi: aç/kapa (tercih tarayıcıda saklanır)
+try{UI.secOpen=localStorage.getItem('agc_sec')==='1'}catch(_){}
+Object.assign(A,{secToggle(){UI.secOpen=!UI.secOpen;try{localStorage.setItem('agc_sec',UI.secOpen?'1':'0')}catch(_){}render()}});
 
 // ---------- yönetici ekranları: etiketler, ülkeler ve şehirler ----------
 function admTags(){
