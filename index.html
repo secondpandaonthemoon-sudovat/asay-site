@@ -679,7 +679,7 @@ async function reload(){
  N.notifs=no.data.map(n=>({id:n.id,to:n.to_user,at:ts(n.created_at),k:n.k,p:n.p,link:n.link,read:n.read}));
  N.products=pd.data.map(p=>({id:p.id,name:p.name||{},sectorId:p.sector_id,catId:p.cat_id,desc:p.descr||{},specs:p.specs||{},partnerVisible:p.partner_visible,docs:fi.data.filter(f=>f.owner_type==='product'&&f.owner_id===p.id).map(f=>({fileId:f.id,kind:f.kind}))}));
  const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort')]);
- N.geoCountries=(gx[0].data||[]).map(c=>({code:c.code,name:c.name||{}}));
+ N.geoCountries=(gx[0].data||[]).map(c=>({code:c.code,name:c.name||{},sort:c.sort??1000}));
  N.geoCities=(gx[1].data||[]).map(c=>({id:c.id,countryCode:c.country_code,name:c.name||{}}));
  N.customers=(gx[2].data||[]).map(c=>({id:c.id,name:c.name||{},countryCode:c.country_code||'',cityId:c.city_id||''}));
  N.tags=(gx[3].data||[]).map(x=>({id:x.id,name:x.name||{},color:x.color||'acc'}));
@@ -1511,6 +1511,12 @@ Object.assign(T,{
  cc_role:['Görevi','Role','Посада'],
  cc_role_ph:['ör. Satın alma müdürü','e.g. Purchasing manager','напр. менеджер із закупівель'],
  cc_need_name:['Her kişinin bir adı olmalı.','Every contact needs a name.','Кожна особа повинна мати ім’я.'],
+ geo_pinned:['Üstte sabit ülkeler','Pinned countries','Закріплені країни'],
+ geo_others:['Diğer ülkeler (alfabetik)','Other countries (A–Z)','Інші країни (за абеткою)'],
+ geo_pin:['Üste sabitle','Pin to top','Закріпити вгорі'],
+ geo_unpin:['Sabitlemeyi kaldır','Unpin','Відкріпити'],
+ move_up:['Yukarı taşı','Move up','Перемістити вгору'],
+ move_down:['Aşağı taşı','Move down','Перемістити вниз'],
  theme:['Tema','Theme','Тема'],
  tag_mode:['Etiket eşleşmesi','Tag match','Збіг міток'],
  tag_any:['Herhangi biri','Any','Будь-який'],
@@ -1549,7 +1555,7 @@ const countryName=c=>tx((S.geoCountries||[]).find(x=>x.code===c)?.name)||c||'';
 const cityName=id=>tx((S.geoCities||[]).find(x=>x.id===id)?.name)||'';
 const custName=id=>tx((S.customers||[]).find(x=>x.id===id)?.name)||'';
 const sortByName=arr=>arr.slice().sort((a,b)=>String(tx(a.name)).localeCompare(String(tx(b.name)),lang()));
-function countryOpts(sel){return `<option value="">${t('select')}</option>`+sortByName(S.geoCountries||[]).map(c=>`<option value="${esc(c.code)}" ${c.code===sel?'selected':''}>${esc(tx(c.name))}</option>`).join('')}
+function countryOpts(sel){return `<option value="">${t('select')}</option>`+sortCountries().map(c=>`<option value="${esc(c.code)}" ${c.code===sel?'selected':''}>${esc(tx(c.name))}</option>`).join('')}
 function cityOpts(cc,sel){if(!cc)return `<option value="">${t('pick_country')}</option>`;return `<option value="">${t('select')}</option>`+sortByName((S.geoCities||[]).filter(c=>c.countryCode===cc)).map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(tx(c.name))}</option>`).join('')}
 
 // talep detayındaki etiket bölümü (etiket ekleme/çıkarma: dahili kullanıcılar ve tender_edit yetkisi)
@@ -1629,7 +1635,7 @@ Object.assign(A,{
   const name=getTrio('gc_n');if(!(name.tr||name.uk))return toast(t('cust_need_name'),'bad');name._src=name.tr?'tr':'uk';
   if(!await saveX(SB.from('geo_countries').insert({code,name})))return;
   trn('geo_countries',code);closeModal();toast(t('saved'),'ok');await reload();render()},
- cityModal(){const cs=sortByName(S.geoCountries||[]);openModal(mHead(t('add_city'))+`<div class="mb"><div class="fg"><label class="f"><span class="req">${t('country')}</span><select class="in" id="gy_c">${cs.map(c=>`<option value="${esc(c.code)}">${esc(tx(c.name))}</option>`).join('')}</select></label>${trio('gy_n',['in_tr','in_en','in_uk'],null,1)}</div></div>`+mFoot('A.saveCity()'))},
+ cityModal(){const cs=sortCountries();openModal(mHead(t('add_city'))+`<div class="mb"><div class="fg"><label class="f"><span class="req">${t('country')}</span><select class="in" id="gy_c">${cs.map(c=>`<option value="${esc(c.code)}">${esc(tx(c.name))}</option>`).join('')}</select></label>${trio('gy_n',['in_tr','in_en','in_uk'],null,1)}</div></div>`+mFoot('A.saveCity()'))},
  async saveCity(){const cc=v('gy_c');const name=getTrio('gy_n');if(!cc)return toast(t('pick_country'),'bad');if(!(name.tr||name.uk))return toast(t('cust_need_name'),'bad');
   name._src=name.tr?'tr':'uk';const id=cc.toLowerCase()+'_'+Date.now().toString(36);
   if(!await saveX(SB.from('geo_cities').insert({id,country_code:cc,name})))return;
@@ -1773,7 +1779,7 @@ Object.assign(A,{
 });
 
 // ---------- Kurum ekle / düzenle / sil (kurumlar sayfası) ----------
-function custFormCountryOpts(sel){return sortByName(S.geoCountries||[]).map(c=>`<option value="${esc(c.code)}" ${c.code===sel?'selected':''}>${esc(tx(c.name))}</option>`).join('')}
+function custFormCountryOpts(sel){return sortCountries().map(c=>`<option value="${esc(c.code)}" ${c.code===sel?'selected':''}>${esc(tx(c.name))}</option>`).join('')}
 function custFormCityOpts(cc,sel){const list=sortByName((S.geoCities||[]).filter(c=>c.countryCode===cc));return `<option value="">—</option>`+list.map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(tx(c.name))}</option>`).join('')}
 Object.assign(A,{
  custModal(id){
@@ -1975,6 +1981,18 @@ Object.assign(A,{
  ccPrimary(i){UI.cm.contacts.forEach((r,j)=>r.primary=j===i);ccRefresh()},
 });
 
+// ---------- Ülke sıralaması (admin): sabit ülkeler üstte, diğerleri alfabetik ----------
+function sortCountries(){const a=S.geoCountries||[];const pin=a.filter(c=>c.sort<1000).sort((x,y)=>x.sort-y.sort||tx(x.name).localeCompare(tx(y.name),'tr'));return pin.concat(sortByName(a.filter(c=>!(c.sort<1000))))}
+async function saveCountryOrder(pins,unpin){
+ const ups=pins.map((c,i)=>({code:c.code,sort:i+1})).filter(u=>{const c=S.geoCountries.find(x=>x.code===u.code);return c&&c.sort!==u.sort});
+ if(unpin)ups.push({code:unpin,sort:1000});
+ try{for(const u of ups)await q(SB.from('geo_countries').update({sort:u.sort}).eq('code',u.code))}catch(_){toast(t('err_generic'),'bad')}
+ await reload();render()}
+Object.assign(A,{
+ countryPin(code,on){const pins=sortCountries().filter(c=>c.sort<1000&&c.code!==code);if(on){const c=S.geoCountries.find(x=>x.code===code);if(c)pins.push(c);return saveCountryOrder(pins)}return saveCountryOrder(pins,code)},
+ countryMove(code,dir){const pins=sortCountries().filter(c=>c.sort<1000);const i=pins.findIndex(c=>c.code===code),j=i+dir;if(i<0||j<0||j>=pins.length)return;[pins[i],pins[j]]=[pins[j],pins[i]];return saveCountryOrder(pins)},
+});
+
 // ---------- yönetici ekranları: etiketler, ülkeler ve şehirler ----------
 function admTags(){
  const uses=id=>(S.tenders||[]).filter(x=>(x.tagIds||[]).includes(id)).length;
@@ -1985,9 +2003,9 @@ function admTags(){
 }
 
 function admGeo(){
- const cs=sortByName(S.geoCountries||[]);
+ const cs=sortCountries();
  return `<div class="row sb" style="margin-bottom:12px"><span class="mut sm">${t('geo_hint')}</span><div class="row" style="gap:6px"><button class="btn sm" onclick="A.countryModal()">${ic('add','s')} ${t('add_country')}</button><button class="btn pri sm" onclick="A.cityModal()">${ic('add','s')} ${t('add_city')}</button></div></div>`+
- `<div class="col" style="gap:12px">${cs.map(c=>{const cities=sortByName((S.geoCities||[]).filter(x=>x.countryCode===c.code));return `<section class="card cp"><div class="row sb"><div><b>${esc(tx(c.name))}</b> <span class="xs mut">${esc(c.code)} · ${esc([c.name.tr,c.name.uk].filter(Boolean).join(' / '))}</span></div><button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delCountry('${c.code}')">${ic('delete','s')}</button></div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${cities.map(x=>`<span class="tag">${esc(tx(x.name))} <button class="btn ico ghost" style="height:20px;width:20px;padding:0" title="${t('del')}" aria-label="${t('del')}" onclick="A.delCity('${x.id}')">${ic('close','s')}</button></span>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></section>`}).join('')}</div>`;
+ `<div class="col" style="gap:12px">${cs.map((c,ci)=>{const pin=c.sort<1000,pins=cs.filter(x=>x.sort<1000),pi=pins.indexOf(c);const head=ci===0&&pin?`<div class="subh">${ic('push_pin','s')} ${t('geo_pinned')}</div>`:(!pin&&(ci===0||cs[ci-1].sort<1000))?`<div class="subh">${ic('sort_by_alpha','s')} ${t('geo_others')}</div>`:'';const cities=sortByName((S.geoCities||[]).filter(x=>x.countryCode===c.code));return head+`<section class="card cp"><div class="row sb"><div><b>${esc(tx(c.name))}</b> <span class="xs mut">${esc(c.code)} · ${esc([c.name.tr,c.name.uk].filter(Boolean).join(' / '))}</span></div><div class="row" style="gap:2px">${pin?`<span class="tag acc tsm">${pi+1}</span><button class="btn ico ghost" title="${t('move_up')}" aria-label="${t('move_up')}" ${pi===0?'disabled':''} onclick="A.countryMove('${c.code}',-1)">${ic('arrow_upward','s')}</button><button class="btn ico ghost" title="${t('move_down')}" aria-label="${t('move_down')}" ${pi===pins.length-1?'disabled':''} onclick="A.countryMove('${c.code}',1)">${ic('arrow_downward','s')}</button>`:''}<button class="btn sm ${pin?'ghost':''}" onclick="A.countryPin('${c.code}',${pin?'false':'true'})">${ic(pin?'keep_off':'keep','s')} ${t(pin?'geo_unpin':'geo_pin')}</button><button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delCountry('${c.code}')">${ic('delete','s')}</button></div></div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${cities.map(x=>`<span class="tag">${esc(tx(x.name))} <button class="btn ico ghost" style="height:20px;width:20px;padding:0" title="${t('del')}" aria-label="${t('del')}" onclick="A.delCity('${x.id}')">${ic('close','s')}</button></span>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></section>`}).join('')}</div>`;
 }
 
 
