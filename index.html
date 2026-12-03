@@ -345,6 +345,16 @@ details.cat[open] summary::before{transform:rotate(90deg)}
 .sectog{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:38px;padding:0 12px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer}
 .sectog:hover{border-color:var(--line2)}
 .secbox.open .sectog{background:var(--acc-soft);border-color:transparent;color:var(--acc)}
+.sechead{display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:start;cursor:pointer;flex:1;min-width:0}
+.sechead h3{margin:0}
+.sechead>.ic:last-child{margin-left:auto;color:var(--mut)}
+.seccard:not(.open) .ch{border-bottom:0}
+.more{position:relative}
+.moremenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:260px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2);padding:6px;display:flex;flex-direction:column}
+.moremenu button{display:flex;align-items:flex-start;gap:10px;border:0;background:none;padding:10px 12px;border-radius:8px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:start}
+.moremenu button:hover{background:var(--bg2)}
+.moremenu button span{display:flex;flex-direction:column;gap:2px}.moremenu small{color:var(--mut);font-size:12px}
+@media(max-width:760px){.moremenu{right:auto;left:0}}
 /* mobil alt menü */
 .bnav{display:none}
 @media(max-width:760px){
@@ -824,7 +834,7 @@ function filteredTenders(){
 function vTenders(){
  const f=UI.tf;
  const presetLbl={active:'k_active',new7:'k_new',due14:'k_due'}[f.preset];
- return shell(ph(t('nav_tenders'),t('tenders_sub'),`<button class="btn" onclick="A.exportTenders()">${ic('download')} ${t('xl_export')}</button>`+(can('tender_create')?`<button class="btn pri" onclick="A.newTender()">${ic('add')} ${t('new_tender')}</button>`:''))+
+ return shell(ph(t('nav_tenders'),t('tenders_sub'),`<div class="more"><button class="btn" aria-haspopup="true" aria-expanded="${UI.xlMenu?'true':'false'}" onclick="event.stopPropagation();A.xlMenu()">${ic('download')} ${t('xl_export')} ${ic(UI.xlMenu?'expand_less':'expand_more','s')}</button>${UI.xlMenu?`<div class="moremenu" role="menu"><button role="menuitem" onclick="A.xlMenu();A.exportTenders()">${ic('filter_alt','s')}<span><b>${t('xl_filtered')}</b><small>${t('xl_filtered_sub',{n:filteredTenders().length})}</small></span></button><button role="menuitem" onclick="A.xlMenu();A.exportAllTenders()">${ic('table_view','s')}<span><b>${t('xl_all')}</b><small>${t('xl_all_sub',{n:visTenders().length})}</small></span></button></div>`:''}</div>`+(can('tender_create')?`<button class="btn pri" onclick="A.newTender()">${ic('add')} ${t('new_tender')}</button>`:''))+
  `<div class="card"><div class="ch" style="gap:12px">
  ${(()=>{const sel=sectorById(f.sector);return`<div class="secbox${UI.secOpen?' open':''}"><button class="sectog" aria-expanded="${UI.secOpen?'true':'false'}" aria-controls="secchips" onclick="A.secToggle()">${ic('category','s')}<span>${t('nav_sectors')}</span>${sel?`<span class="tag acc tsm">${esc(tx(sel.name))}</span>`:`<span class="sm mut">${t('all_sectors')}</span>`}${ic(UI.secOpen?'expand_less':'expand_more','s')}</button>${sel&&!UI.secOpen?`<button class="btn ico ghost" style="width:32px;min-height:32px" aria-label="${t('remove')}" onclick="A.tSet('sector','')">${ic('close','s')}</button>`:''}</div>${UI.secOpen?`<div class="chips scrollx" id="secchips"><button class="chip ${!f.sector?'on':''}" onclick="A.tSet('sector','')">${t('all_sectors')}</button>${S.sectors.map(s=>`<button class="chip ${f.sector===s.id?'on':''}" onclick="A.tSet('sector','${s.id}')">${ic(s.icon,'s')} ${esc(tx(s.name))}</button>`).join('')}</div>`:''}`})()}
  <div class="row tfbar" style="width:100%">${presetLbl?`<span class="tag acc">${t(presetLbl)} <button class="btn ico ghost" style="width:22px;min-height:22px" onclick="A.tSet('preset','')" aria-label="${t('remove')}">${ic('close','s')}</button></span>`:''}
@@ -1024,13 +1034,13 @@ function vSectors(){
  const box=(n,l,icn)=>`<div class="card cp row" style="gap:14px"><span class="sic">${ic(icn)}</span><div><div style="font-size:26px;font-weight:650;line-height:1">${n}</div><div class="sm mut">${l}</div></div></div>`;
  return shell(ph(t('nav_sectors'),t('sectors_sub'),can('sector_manage')&&isAdminUser()?`<button class="btn" onclick="A.go('admin');A.aTab('sectors')">${ic('settings')} ${t('t_sectors')}</button>`:'')+
  `<div class="grid ${inner?'g3':'g2'}" style="margin-bottom:16px">${box(S.sectors.length,t('n_sectors'),'category')}${box(S.sectors.reduce((a,s)=>a+s.cats.length,0),t('n_cats'),'account_tree')}${inner?box(tv.filter(x=>ACTIVE.includes(x.status)).length,t('n_active'),'request_quote'):''}</div>
- <div class="row" style="margin-bottom:14px"><div class="chips">${[['all','all'],['active','f_with_active'],['cat','f_with_cat']].map(([k,l])=>`<button class="chip ${f.f===k?'on':''}" onclick="A.sSet('${k}')">${t(l)}</button>`).join('')}</div><input class="in grow" id="sq" style="max-width:360px" placeholder="${t('search')}" value="${esc(f.q)}" oninput="A.sQ(this.value)"></div>
- <div class="grid g2" id="slist">${ss.map(s=>{const act=tv.filter(x=>x.sectorId===s.id&&ACTIVE.includes(x.status)),tot=tv.filter(x=>x.sectorId===s.id),prods=pv.filter(p=>p.sectorId===s.id);return`<section class="card">
- <div class="ch"><div class="row"><span class="sic">${ic(s.icon)}</span><div><h3>${esc(tx(s.name))}</h3><div class="row xs mut" style="gap:10px;margin-top:3px"><span>${s.cats.length} ${t('n_cats').toLowerCase()}</span>${inner?`<span>${act.length} ${t('n_active').toLowerCase()}</span><span>${tot.length} ${t('n_total').toLowerCase()}</span>`:''}<span>${prods.length} ${t('n_products').toLowerCase()}</span></div></div></div>${inner?`<button class="btn sm" onclick="A.tSector('${s.id}')">${t('nav_tenders')} ${ic('chevron_right','s')}</button>`:''}</div>
- ${s.defense?`<div class="note warn" style="margin:12px 18px 0">${ic('gavel','s')}<div class="sm">${t('defense_note')}</div></div>`:''}
+ <div class="row" style="margin-bottom:14px"><div class="chips">${[['all','all'],['active','f_with_active'],['cat','f_with_cat']].map(([k,l])=>`<button class="chip ${f.f===k?'on':''}" onclick="A.sSet('${k}')">${t(l)}</button>`).join('')}</div><input class="in grow" id="sq" style="max-width:360px" placeholder="${t('search')}" value="${esc(f.q)}" oninput="A.sQ(this.value)"><button class="btn sm" onclick="A.secAll(${ss.every(s=>secIsOpen(s.id))?'false':'true'})">${ic(ss.every(s=>secIsOpen(s.id))?'unfold_less':'unfold_more','s')} ${t(ss.every(s=>secIsOpen(s.id))?'collapse_all':'expand_all')}</button></div>
+ <div class="grid g2" id="slist" style="align-items:start">${ss.map(s=>{const op=secIsOpen(s.id);const act=tv.filter(x=>x.sectorId===s.id&&ACTIVE.includes(x.status)),tot=tv.filter(x=>x.sectorId===s.id),prods=pv.filter(p=>p.sectorId===s.id);return`<section class="card seccard${op?' open':''}">
+ <div class="ch"><button class="sechead" aria-expanded="${op}" onclick="A.secExp('${s.id}')"><span class="sic">${ic(s.icon)}</span><div><h3>${esc(tx(s.name))}</h3><div class="row xs mut" style="gap:10px;margin-top:3px"><span>${s.cats.length} ${t('n_cats').toLowerCase()}</span>${inner?`<span>${act.length} ${t('n_active').toLowerCase()}</span><span>${tot.length} ${t('n_total').toLowerCase()}</span>`:''}<span>${prods.length} ${t('n_products').toLowerCase()}</span></div></div>${ic(op?'expand_less':'expand_more')}</button>${inner?`<button class="btn sm" onclick="A.tSector('${s.id}')">${t('nav_tenders')} ${ic('chevron_right','s')}</button>`:''}</div>
+ ${op?`${s.defense?`<div class="note warn" style="margin:12px 18px 0">${ic('gavel','s')}<div class="sm">${t('defense_note')}</div></div>`:''}
  ${s.cats.map(c=>`<details class="cat" open><summary><b class="grow">${esc(tx(c.name))}</b><span class="tag">${t('unit')}: ${esc(c.unit)}</span><span class="tag">${t('fields_n',{n:c.fields.length})}</span>${inner?`<span class="tag acc">${t('used_n',{n:used(c.id)})}</span>`:''}</summary><div style="padding:0 18px 12px 44px" class="row xs">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')||`<span class="faint">${t('no_fields')}</span>`}</div></details>`).join('')}
  ${inner&&tot.length?`<div style="border-top:1px solid var(--line);padding:10px 18px"><div class="xs mut" style="margin-bottom:6px">${t('recent_tenders')}</div>${tot.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,3).map(x=>`<div class="row sm" style="padding:4px 0;cursor:pointer" onclick="A.open('${x.id}')"><span class="mono faint">${esc(x.ref)}</span><span class="grow">${esc(tx(x.title))}</span>${stTag(x.status)}</div>`).join('')}</div>`:''}
- ${prods.length?`<div style="border-top:1px solid var(--line);padding:10px 18px"><div class="xs mut" style="margin-bottom:6px">${t('nav_catalog')}</div><div class="chips">${prods.map(p=>`<button class="chip" onclick="A.go('catalog');A.cSel('${p.id}')">${ic('description','s')} ${esc(tx(p.name))}</button>`).join('')}</div></div>`:''}
+ ${prods.length?`<div style="border-top:1px solid var(--line);padding:10px 18px"><div class="xs mut" style="margin-bottom:6px">${t('nav_catalog')}</div><div class="chips">${prods.map(p=>`<button class="chip" onclick="A.go('catalog');A.cSel('${p.id}')">${ic('description','s')} ${esc(tx(p.name))}</button>`).join('')}</div></div>`:''}`:''}
  </section>`}).join('')||`<div class="card">${emptyBox('search_off',t('none'))}</div>`}</div>`)}
 
 // ---------- admin ----------
@@ -1160,7 +1170,7 @@ const tid2=x=>x;
 
 // ---------- eylemler ----------
 const A={
- go(r,p){UI.menu=false;UI.nav=false;UI.route=r;UI.param=p||null;setHash(r==='tender'?'tender-'+p:r);render();window.scrollTo(0,0)},
+ go(r,p){UI.menu=false;UI.nav=false;UI.xlMenu=false;UI.route=r;UI.param=p||null;setHash(r==='tender'?'tender-'+p:r);render();window.scrollTo(0,0)},
  open(id){UI.openItem=null;A.go('tender',id)},
  lang(i){LI=i;try{localStorage.setItem('agc_lang',LANGS[i])}catch(_){}if(me())SB.from('profiles').update({lang:LANGS[i]}).eq('id',UI.uid).then(()=>{});render()},
  toggleMenu(){UI.menu=!UI.menu;render()},
@@ -1476,6 +1486,15 @@ Object.assign(T,{
  side_expand:['Menüyü genişlet','Expand menu','Розгорнути меню'],
  m_panel:['Panel','Home','Панель'],
  m_menu:['Menü','Menu','Меню'],
+ expand_all:['Tümünü aç','Expand all','Розгорнути всі'],
+ collapse_all:['Tümünü kapat','Collapse all','Згорнути всі'],
+ xl_filtered:['Ekrandaki liste','Current list','Поточний список'],
+ xl_filtered_sub:['Seçili filtrelerle · {n} talep','With current filters · {n} requests','З поточними фільтрами · {n}'],
+ xl_all:['Tüm talepler (ayrıntılı)','All requests (detailed)','Усі запити (детально)'],
+ xl_all_sub:['Filtresiz · {n} talep, kalemler ve görevler','No filters · {n} requests, items and tasks','Без фільтрів · {n} запитів, пункти й завдання'],
+ xl_sheet_all:['Tüm talepler','All requests','Усі запити'],
+ xl_items_n:['Kalem sayısı','Items','Пунктів'],
+ xl_docs_n:['Belge sayısı','Documents','Документів'],
  theme:['Tema','Theme','Тема'],
  tag_mode:['Etiket eşleşmesi','Tag match','Збіг міток'],
  tag_any:['Herhangi biri','Any','Будь-який'],
@@ -1857,6 +1876,34 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.nav){UI.nav=fals
 // sektör filtresi: aç/kapa (tercih tarayıcıda saklanır)
 try{UI.secOpen=localStorage.getItem('agc_sec')==='1'}catch(_){}
 Object.assign(A,{secToggle(){UI.secOpen=!UI.secOpen;try{localStorage.setItem('agc_sec',UI.secOpen?'1':'0')}catch(_){}render()}});
+
+// ---------- Sektörler sayfası: kartları aç/kapa ----------
+try{UI.secExpSet=new Set(JSON.parse(localStorage.getItem('agc_secexp')||'[]'))}catch(_){UI.secExpSet=new Set()}
+function secIsOpen(id){return UI.secExpSet.has(id)||!!(UI.sf&&UI.sf.q)}
+function secSave(){try{localStorage.setItem('agc_secexp',JSON.stringify([...UI.secExpSet]))}catch(_){}}
+// ---------- Tüm talepler: ayrıntılı Excel ----------
+async function exportAllTenders(){
+ const all=visTenders().slice().sort((a,b)=>(a.ref||'').localeCompare(b.ref||''));
+ if(!all.length)return toast(t('none'),'bad');
+ const dep=x=>{const d=(S.departments||[]).find(d=>d.id===x.deptId);return d?tx(d.name):''};
+ const head=[...tenderHeaders(),t('source'),t('orig_ref'),t('delivery_place'),t('req_date'),t('app_deadline'),t('owner_dept'),t('description'),t('tech_desc'),t('notes'),t('link'),t('xl_items_n'),t('xl_docs_n')];
+ const rows=all.map(x=>[...tenderSummaryRow(x),x.source?t('src_'+x.source):'',x.origRef||'',x.place||'',x.reqDate||'',[x.appDeadline,x.appTime].filter(Boolean).join(' '),dep(x),tx(x.desc),tx(x.techNote),tx(x.notes),x.link||'',(x.items||[]).length,(x.docs||[]).length]);
+ const items=[[t('xl_ref'),t('title'),t('xl_sheet_items'),t('sector'),t('xl_qty'),t('xl_unit'),t('xl_specs')]];
+ all.forEach(x=>(x.items||[]).forEach(i=>{const c=catById(i.catId);items.push([x.ref,tx(x.title),tx(i.name),c?tx(c.name):'',i.qty||'',i.unit||'',specsText(i.specs)])}));
+ const tasks=[[t('xl_ref'),t('title'),t('xl_sheet_tasks'),t('xl_assignee'),t('xl_assigner'),t('due'),t('xl_done')]];
+ all.forEach(x=>S.tasks.filter(k=>k.tenderId===x.id).forEach(k=>tasks.push([x.ref,tx(x.title),tx(k.title),uName(k.assigneeId),uName(k.assignerId),k.due||'',k.done?t('yes'):t('no')])));
+ try{await xlsxDownload(t('xl_sheet_all').replace(/\s+/g,'_'),[
+  {name:t('xl_sheet_all'),rows:[head,...rows],widths:[...TENDER_WIDTHS,18,18,22,12,18,20,50,40,40,30,10,10]},
+  {name:t('xl_sheet_items'),rows:items,widths:[16,36,36,22,10,10,50]},
+  {name:t('xl_sheet_tasks'),rows:tasks,widths:[16,36,36,22,22,12,12]}])}catch(_){toast(t('err_generic'),'bad')}
+}
+Object.assign(A,{
+ secExp(id){if(UI.secExpSet.has(id))UI.secExpSet.delete(id);else UI.secExpSet.add(id);secSave();render()},
+ secAll(open){UI.secExpSet=open?new Set(S.sectors.map(s=>s.id)):new Set();secSave();render()},
+ xlMenu(){UI.xlMenu=!UI.xlMenu;render()},
+ exportAllTenders(){return exportAllTenders()},
+});
+document.addEventListener('click',e=>{if(UI.xlMenu&&!e.target.closest('.more')){UI.xlMenu=false;render()}});
 
 // ---------- yönetici ekranları: etiketler, ülkeler ve şehirler ----------
 function admTags(){
