@@ -440,6 +440,12 @@ select.secsel[class*=sc-]{border-left:5px solid var(--sc);background-color:var(-
 .shtbl td,.shtbl th{padding:8px 10px}
 .shtbl .in.shq{min-height:34px;text-align:right;max-width:140px;margin-left:auto}
 @media(max-width:760px){.shsteps.sm5{grid-template-columns:repeat(5,minmax(0,1fr))}.shsteps.sm5 li:nth-child(4)::before{display:block}.shsteps.sm5 .shl{font-size:10.5px}.shpick.sp5{grid-template-columns:repeat(3,minmax(0,1fr))}.shb{padding:12px}}
+.tbl tr.rs-won td{background:color-mix(in srgb,var(--ok-soft) 75%,var(--card))}
+.tbl tr.rs-dlv td{background:color-mix(in srgb,var(--indigo-soft) 85%,var(--card))}
+.tbl tr.rs-won:hover td{background:var(--ok-soft)}.tbl tr.rs-dlv:hover td{background:var(--indigo-soft)}
+.tbl tr.rs-dlv .ttl{color:var(--mut)}
+.tcard.rs-won{background:color-mix(in srgb,var(--ok-soft) 75%,var(--card))}
+.tcard.rs-dlv{background:color-mix(in srgb,var(--indigo-soft) 85%,var(--card))}
 .flash{animation:flash 1.6s ease}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
 @media(max-width:760px){.shsteps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.shsteps li:nth-child(4)::before{display:none}.shstats{grid-template-columns:repeat(4,minmax(0,1fr))}.shpick{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.shbox{min-height:78px;padding:10px 4px 8px}.shlbl{font-size:12px}}
@@ -917,7 +923,7 @@ function filteredTenders(){
  const f=UI.tf;let a=visTenders();
  if(f.sector)a=a.filter(x=>x.sectorId===f.sector);
  if(f.customer)a=a.filter(x=>x.customerId===f.customer);
- if(f.status)a=a.filter(x=>x.status===f.status);
+ if(f.status==='won_ship')a=a.filter(x=>x.status==='won'&&shipAgg(x).st!=='delivered');else if(f.status==='won_dlv')a=a.filter(x=>x.status==='won'&&shipAgg(x).st==='delivered');else if(f.status)a=a.filter(x=>x.status===f.status);
  if(f.tags&&f.tags.length){const all=f.tagMode==='all';a=a.filter(x=>all?f.tags.every(id=>(x.tagIds||[]).includes(id)):f.tags.some(id=>(x.tagIds||[]).includes(id)))}
  if(f.preset==='active')a=a.filter(x=>ACTIVE.includes(x.status));
  if(f.preset==='new7')a=a.filter(x=>Date.now()-x.createdAt<=7*DAY);
@@ -934,7 +940,7 @@ function vTenders(){
   <input class="in grow" id="tq" placeholder="${t('search')}" value="${esc(f.q)}" oninput="A.tQ(this.value)">
  ${tagFilterHtml()}
  ${isPartner()?'':`<select class="in" style="width:auto;max-width:240px" aria-label="${t('institution')}" onchange="A.tSet('customer',this.value)"><option value="">${t('all_customers')}</option>${sortByName(S.customers||[]).map(c=>`<option value="${c.id}" ${f.customer===c.id?'selected':''}>${esc(tx(c.name))}</option>`).join('')}</select>`}
- <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${['new','rev','off','won','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${t('s_'+s)}</option>`).join('')}</select></div></div>
+ <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${['new','rev','off','won','won_ship','won_dlv','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${s.startsWith('won_')?'— '+t('sf_'+s):t('s_'+s)}</option>`).join('')}</select></div></div>
  <div id="tlist">${tList()}</div></div>`)}
 function tList(){
  const a=filteredTenders(),f=UI.tf;const pages=Math.max(1,Math.ceil(a.length/10));if(f.page>pages)f.page=pages;
@@ -946,11 +952,12 @@ function tList(){
  const partOf=x=>x.companyIds.map(c=>esc((compById(c)||{}).name||'')).filter(Boolean).join(', ');
  const unr=x=>{const un=unreadCount(x);return un?`<span class="tag bad">${ic('chat','s')} ${un}</span>`:''};
  const meta=x=>{const s=sectorById(x.sectorId);return `${s?secTag(s,'tsm'):''}${priTag(x.priority)}`};
- const scl=x=>{const s=sectorById(x.sectorId);return s?' sc sc-'+secColor(s):''};
+ const scl=x=>{const s=sectorById(x.sectorId);return (s?' sc sc-'+secColor(s):'')+rowState(x)};
+ const stc=x=>stTag(x.status)+shipMini(x);
  const table=`<div class="scroll tdesk"><table class="tbl"><thead><tr><th>${t('ref')}</th><th>${t('title')}</th><th>${t('institution')}</th><th>${t('status')}</th><th>${t('offer_deadline')}</th><th class="r">${t('unread')}</th></tr></thead><tbody>
- ${rows.map(x=>{const tg=tagsOf(x),pt=partOf(x);return`<tr class="click${scl(x)}" onclick="A.open('${x.id}')"><td class="mono nw sm">${esc(x.ref)}</td><td><div class="ttl">${esc(tx(x.title))}</div><div class="tmeta">${meta(x)}</div>${tg?`<div class="ttags">${tg}</div>`:''}</td><td class="sm"><div>${instOf(x)||'—'}</div>${placeOf(x)?`<div class="xs mut">${placeOf(x)}</div>`:''}${pt?`<div class="xs mut">${ic('handshake','s')} ${pt}</div>`:''}</td><td>${stTag(x.status)}</td><td class="nw">${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</td><td class="r">${unr(x)||'<span class="faint">—</span>'}</td></tr>`}).join('')}
+ ${rows.map(x=>{const tg=tagsOf(x),pt=partOf(x);return`<tr class="click${scl(x)}" onclick="A.open('${x.id}')"><td class="mono nw sm">${esc(x.ref)}</td><td><div class="ttl">${esc(tx(x.title))}</div><div class="tmeta">${meta(x)}</div>${tg?`<div class="ttags">${tg}</div>`:''}</td><td class="sm"><div>${instOf(x)||'—'}</div>${placeOf(x)?`<div class="xs mut">${placeOf(x)}</div>`:''}${pt?`<div class="xs mut">${ic('handshake','s')} ${pt}</div>`:''}</td><td><div class="col" style="gap:4px;align-items:flex-start">${stc(x)}</div></td><td class="nw">${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</td><td class="r">${unr(x)||'<span class="faint">—</span>'}</td></tr>`}).join('')}
  </tbody></table></div>`;
- const cards=`<div class="tcards">${rows.map(x=>{const tg=tagsOf(x),inst=instOf(x),pl=placeOf(x);return`<button class="tcard${scl(x)}" onclick="A.open('${x.id}')"><span class="row sb" style="gap:8px"><span class="mono xs mut">${esc(x.ref)}</span>${stTag(x.status)}</span><span class="ttl">${esc(tx(x.title))}</span>${inst||pl?`<span class="sm mut">${ic('apartment','s')} ${[inst,pl].filter(Boolean).join(' · ')}</span>`:''}<span class="tmeta">${meta(x)}</span>${tg?`<span class="ttags">${tg}</span>`:''}<span class="row sb" style="gap:8px">${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}${unr(x)}</span></button>`}).join('')}</div>`;
+ const cards=`<div class="tcards">${rows.map(x=>{const tg=tagsOf(x),inst=instOf(x),pl=placeOf(x);return`<button class="tcard${scl(x)}" onclick="A.open('${x.id}')"><span class="row sb" style="gap:8px"><span class="mono xs mut">${esc(x.ref)}</span><span class="row" style="gap:4px">${stc(x)}</span></span><span class="ttl">${esc(tx(x.title))}</span>${inst||pl?`<span class="sm mut">${ic('apartment','s')} ${[inst,pl].filter(Boolean).join(' · ')}</span>`:''}<span class="tmeta">${meta(x)}</span>${tg?`<span class="ttags">${tg}</span>`:''}<span class="row sb" style="gap:8px">${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}${unr(x)}</span></button>`}).join('')}</div>`;
  return table+cards+`<div class="pager" style="justify-content:space-between"><span>${t('results',{n:a.length})}</span>${pager(a.length,f.page,'A.tPage').replace('<div class="pager">','<div class="row">')}</div>`}
 
 // ---------- talep detayı ----------
@@ -965,7 +972,7 @@ function vTender(){
  const showPrice=can('price_view')&&!isPartner();
  const docs=x.docs.filter(d=>d.kind!=='price'||showPrice);
  return shell(`<div class="crumb"><button onclick="A.go('tenders')">${t('nav_tenders')}</button>${ic('chevron_right','s')}<span class="mono">${esc(x.ref)}</span></div>
- ${ph(esc(tx(x.title)),`<span class="row" style="gap:8px">${stTag(x.status)} ${priTag(x.priority)} ${s?secTag(s):''} <span class="tag">${ic('person','s')} ${esc(uName(x.ownerId))}</span> ${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</span>`,
+ ${ph(esc(tx(x.title)),`<span class="row" style="gap:8px">${stTag(x.status)} ${shipMini(x)} ${priTag(x.priority)} ${s?secTag(s):''} <span class="tag">${ic('person','s')} ${esc(uName(x.ownerId))}</span> ${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</span>`,
  `<button class="btn" onclick="A.exportTender('${x.id}')">${ic('download')} ${t('xl_export')}</button>${isAdminUser()?`<button class="btn dan" onclick="A.deleteTender('${x.id}')">${ic('delete')} ${t('delete_tender')}</button>`:''}${can('tender_status')?`<button class="btn" onclick="A.statusModal('${x.id}')">${ic('swap_horiz')} ${t('change_status')}</button>`:''}${can('tender_edit')?`<button class="btn pri" onclick="A.editInfo('${x.id}')">${ic('edit')} ${t('edit_info')}</button>`:''}`)}
  ${s&&s.defense?`<div class="note warn" style="margin-bottom:14px">${ic('gavel')}<div>${t('defense_note')}</div></div>`:''}
  <div class="dlay"><div class="col" style="gap:16px">
@@ -977,7 +984,7 @@ function vTender(){
   <div class="subh">${ic('notes','s')} ${t('g_desc')}</div><div class="col sm"><div><div class="xs mut">${t('description')}</div>${txm(x.desc)||'—'}</div><div><div class="xs mut">${t('tech_desc')}</div>${txm(x.techNote)||'—'}</div><div><div class="xs mut">${t('notes')}</div>${txm(x.notes)||'—'}</div></div>
  </section>
  <section class="card" id="sec-items"><div class="ch"><h2>${t('items')}</h2>${can('item_add')?`<button class="btn sm pri" onclick="A.itemModal('${x.id}')">${ic('add','s')} ${t('add_item')}</button>`:''}</div>
-  ${x.items.length?x.items.map(it=>{const c=catById(it.catId);const open=UI.openItem===it.id;return`<div class="li" style="flex-direction:column;gap:8px"><div class="row sb" style="width:100%"><div><b>${esc(tx(it.name))}</b> <span class="mut sm">· ${esc(c?tx(c.name):'—')} · ${esc(it.qty)} ${esc(it.unit)}</span></div><div class="row" style="gap:4px"><button class="btn sm ${open?'pri':''}" onclick="A.toggleItem('${it.id}')">${ic('attach_file','s')} ${t('item_files')} (${it.files.length})</button>${can('item_add')?`<button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.itemModal('${x.id}','${it.id}')">${ic('edit','s')}</button>`:''}${can('item_delete')?`<button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delItem('${x.id}','${it.id}')">${ic('delete','s')}</button>`:''}</div></div><div class="row" style="gap:6px">${specTags(it.catId,it.specs)||`<span class="xs faint">${t('no_fields')}</span>`}</div>${open?`<div style="width:100%">${filePanel('item:'+x.id+':'+it.id,it.files.map(id=>({fileId:id})),{up:can('file_upload'),del:can('file_delete')})}</div>`:''}</div>`}).join(''):emptyBox('inventory_2',t('none'))}
+  ${x.items.length?x.items.map(it=>{const c=catById(it.catId);const open=UI.openItem===it.id;return`<div class="li" style="flex-direction:column;gap:8px"><div class="row sb" style="width:100%"><div><b>${esc(tx(it.name))}</b> <span class="mut sm">· ${esc(c?tx(c.name):'—')} · ${esc(it.qty)} ${esc(unitShort(it.unit))}</span></div><div class="row" style="gap:4px"><button class="btn sm ${open?'pri':''}" onclick="A.toggleItem('${it.id}')">${ic('attach_file','s')} ${t('item_files')} (${it.files.length})</button>${can('item_add')?`<button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.itemModal('${x.id}','${it.id}')">${ic('edit','s')}</button>`:''}${can('item_delete')?`<button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delItem('${x.id}','${it.id}')">${ic('delete','s')}</button>`:''}</div></div><div class="row" style="gap:6px">${specTags(it.catId,it.specs)||`<span class="xs faint">${t('no_fields')}</span>`}</div>${open?`<div style="width:100%">${filePanel('item:'+x.id+':'+it.id,it.files.map(id=>({fileId:id})),{up:can('file_upload'),del:can('file_delete')})}</div>`:''}</div>`}).join(''):emptyBox('inventory_2',t('none'))}
  </section>
  ${shipSection(x)}
  <section class="card" id="sec-docs"><div class="ch"><h2>${t('docs')}</h2></div><div class="cp">${filePanel('doc:'+x.id,docs,{up:can('file_upload'),del:can('file_delete'),kinds:true,price:showPrice})}</div></section>
@@ -1133,7 +1140,7 @@ function vSectors(){
  <div class="grid g2" id="slist" style="align-items:start">${ss.map(s=>{const op=secIsOpen(s.id);const act=tv.filter(x=>x.sectorId===s.id&&ACTIVE.includes(x.status)),tot=tv.filter(x=>x.sectorId===s.id),prods=pv.filter(p=>p.sectorId===s.id);return`<section class="card seccard${op?' open':''}">
  <div class="ch"><button class="sechead" aria-expanded="${op}" onclick="A.secExp('${s.id}')"><span class="sic sc-${secColor(s)}">${ic(s.icon)}</span><div><h3>${esc(tx(s.name))}</h3><div class="row xs mut" style="gap:10px;margin-top:3px"><span>${s.cats.length} ${t('n_cats').toLowerCase()}</span>${inner?`<span>${act.length} ${t('n_active').toLowerCase()}</span><span>${tot.length} ${t('n_total').toLowerCase()}</span>`:''}<span>${prods.length} ${t('n_products').toLowerCase()}</span></div></div>${ic(op?'expand_less':'expand_more')}</button>${inner?`<button class="btn sm" onclick="A.tSector('${s.id}')">${t('nav_tenders')} ${ic('chevron_right','s')}</button>`:''}</div>
  ${op?`${s.defense?`<div class="note warn" style="margin:12px 18px 0">${ic('gavel','s')}<div class="sm">${t('defense_note')}</div></div>`:''}
- ${s.cats.map(c=>`<details class="cat" open><summary><b class="grow">${esc(tx(c.name))}</b><span class="tag">${t('unit')}: ${esc(c.unit)}</span><span class="tag">${t('fields_n',{n:c.fields.length})}</span>${inner?`<span class="tag acc">${t('used_n',{n:used(c.id)})}</span>`:''}</summary><div style="padding:0 18px 12px 44px" class="row xs">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')||`<span class="faint">${t('no_fields')}</span>`}</div></details>`).join('')}
+ ${s.cats.map(c=>`<details class="cat" open><summary><b class="grow">${esc(tx(c.name))}</b><span class="tag">${t('unit')}: ${esc(unitLabel(c.unit))}</span><span class="tag">${t('fields_n',{n:c.fields.length})}</span>${inner?`<span class="tag acc">${t('used_n',{n:used(c.id)})}</span>`:''}</summary><div style="padding:0 18px 12px 44px" class="row xs">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')||`<span class="faint">${t('no_fields')}</span>`}</div></details>`).join('')}
  ${inner&&tot.length?`<div style="border-top:1px solid var(--line);padding:10px 18px"><div class="xs mut" style="margin-bottom:6px">${t('recent_tenders')}</div>${tot.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,3).map(x=>`<div class="row sm" style="padding:4px 0;cursor:pointer" onclick="A.open('${x.id}')"><span class="mono faint">${esc(x.ref)}</span><span class="grow">${esc(tx(x.title))}</span>${stTag(x.status)}</div>`).join('')}</div>`:''}
  ${prods.length?`<div style="border-top:1px solid var(--line);padding:10px 18px"><div class="xs mut" style="margin-bottom:6px">${t('nav_catalog')}</div><div class="chips">${prods.map(p=>`<button class="chip" onclick="A.go('catalog');A.cSel('${p.id}')">${ic('description','s')} ${esc(tx(p.name))}</button>`).join('')}</div></div>`:''}`:''}
  </section>`}).join('')||`<div class="card">${emptyBox('search_off',t('none'))}</div>`}</div>`)}
@@ -1165,7 +1172,7 @@ function admPartners(){return`<div class="card"><div class="ch"><h3>${t('t_partn
 function admDepts(){return`<div class="card"><div class="ch"><h3>${t('t_depts')}</h3></div><div class="cp col"><form class="row" onsubmit="event.preventDefault();A.addDept()"><input class="in grow" id="nd_tr" placeholder="${t('in_tr')}" style="max-width:220px"><input class="in grow" id="nd_uk" placeholder="${t('in_uk')}" style="max-width:220px"><button class="btn pri" type="submit">${ic('add','s')} ${t('add_dept')}</button></form>
  ${S.departments.map(d=>{const n=S.users.filter(u=>u.deptId===d.id).length;return`<div class="row sb" style="border-top:1px solid var(--line);padding-top:10px"><div><b>${esc(tx(d.name))}</b> <span class="xs mut">${esc([d.name.tr,d.name.uk].filter(Boolean).join(' / '))}</span></div><div class="row"><span class="tag">${n} ${t('s_users').toLowerCase()}</span><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delDept('${d.id}')">${ic('delete','s')}</button></div></div>`}).join('')}</div></div>`}
 function admSectors(){return`<div class="row sb" style="margin-bottom:12px"><span></span><button class="btn pri sm" onclick="A.sectorModal()">${ic('add','s')} ${t('add_sector')}</button></div><div class="col" style="gap:12px">${S.sectors.map((s,i)=>`<section class="card"><div class="ch"><div class="row"><span class="sic sc-${secColor(s)}">${ic(s.icon)}</span><div><h3>${esc(tx(s.name))}</h3><div class="xs mut">${esc([s.name.tr,s.name.en,s.name.uk].join(' / '))}</div></div></div><div class="row" style="gap:2px"><button class="btn ico ghost" ${i?'':'disabled'} aria-label="${t('move_up')}" title="${t('move_up')}" onclick="A.moveSector(${i},-1)">${ic('arrow_upward','s')}</button><button class="btn ico ghost" ${i<S.sectors.length-1?'':'disabled'} aria-label="${t('move_down')}" title="${t('move_down')}" onclick="A.moveSector(${i},1)">${ic('arrow_downward','s')}</button><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.sectorModal('${s.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delSector('${s.id}')">${ic('delete','s')}</button></div></div>
- <div class="cp col" style="gap:8px">${s.cats.map(c=>`<div class="row sb" style="padding:6px 0;border-bottom:1px dashed var(--line)"><div><b>${esc(tx(c.name))}</b> <span class="xs mut">· ${t('unit')}: ${esc(c.unit)} · ${t('fields_n',{n:c.fields.length})}</span><div class="row xs" style="gap:4px;margin-top:4px">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')}</div></div><div class="row" style="gap:2px"><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.catModal('${s.id}','${c.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delCat('${s.id}','${c.id}')">${ic('delete','s')}</button></div></div>`).join('')||`<div class="xs faint">${t('none')}</div>`}<div><button class="btn sm" onclick="A.catModal('${s.id}')">${ic('add','s')} ${t('add_cat')}</button></div></div></section>`).join('')}</div>`}
+ <div class="cp col" style="gap:8px">${s.cats.map(c=>`<div class="row sb" style="padding:6px 0;border-bottom:1px dashed var(--line)"><div><b>${esc(tx(c.name))}</b> <span class="xs mut">· ${t('unit')}: ${esc(unitLabel(c.unit))} · ${t('fields_n',{n:c.fields.length})}</span><div class="row xs" style="gap:4px;margin-top:4px">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')}</div></div><div class="row" style="gap:2px"><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.catModal('${s.id}','${c.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delCat('${s.id}','${c.id}')">${ic('delete','s')}</button></div></div>`).join('')||`<div class="xs faint">${t('none')}</div>`}<div><button class="btn sm" onclick="A.catModal('${s.id}')">${ic('add','s')} ${t('add_cat')}</button></div></div></section>`).join('')}</div>`}
 function admDeepl(){const d=S.settings.deepl;return`<div class="card cp col" style="max-width:720px"><div class="note">${ic('lock')}<div class="sm">${t('deepl_server')}</div></div>
  <label class="f">${t('deepl_key')}<input class="in" type="password" id="dk" autocomplete="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx"></label>${d.last4?`<div class="row sm"><span class="tag ok">${ic('check_circle','s')} ${t('deepl_saved_key',{x:esc(d.last4)})} · DeepL API ${d.plan==='pro'?'Pro':'Free'}</span><button class="btn sm" onclick="A.deeplUsage()">${ic('data_usage','s')} ${t('deepl_check')}</button><button class="btn sm dan" onclick="A.deeplRemove()">${t('deepl_remove')}</button></div>`:''}
  <div class="row"><button class="btn pri" onclick="A.saveDeeplKey()">${ic('key','s')} ${t('save')} · ${t('deepl_test')}</button></div><div id="dres" class="sm"></div>
@@ -1222,7 +1229,7 @@ function ceFields(){const F=UI.ce.fields;if(!F.length)return`<div class="xs fain
 function syncCE(){UI.ce.fields.forEach((fl,i)=>{const g=id=>document.getElementById(id);if(!g('cef_'+i+'_tr'))return;fl.label={tr:g('cef_'+i+'_tr').value.trim(),uk:g('cef_'+i+'_uk').value.trim()};fl.type=g('cet_'+i).value;fl.req=g('cer_'+i).checked;if(fl.type!=='select')fl.options=fl.options||[]})}
 function ntItems(){const sid=UI.nt.sectorId;return UI.nt.items.map((it,i)=>`<div class="fcard" style="margin-bottom:10px"><div class="row sb"><b class="sm">#${i+1}</b>${UI.nt.items.length>1?`<button class="btn sm ghost dan" onclick="A.ntDel(${i})">${ic('delete','s')} ${t('remove')}</button>`:''}</div>
  <div class="fg"><label class="f"><span class="req">${t('item_name')}</span><input class="in" id="nti_name_${i}" value="${esc(it.name)}"></label><label class="f"><span class="req">${t('category')}</span><select class="in" id="nti_cat_${i}" onchange="A.ntCat(${i},this.value)" ${sid?'':'disabled'}>${catOpts(sid,it.catId)}</select></label>
- <label class="f"><span class="req">${t('qty')}</span><input class="in" type="number" min="0" step="any" id="nti_qty_${i}" value="${esc(it.qty)}"></label><label class="f">${t('unit')}<input class="in" id="nti_unit_${i}" value="${esc(it.unit)}"></label></div>
+ <label class="f"><span class="req">${t('qty')}</span><input class="in" type="number" min="0" step="any" id="nti_qty_${i}" value="${esc(it.qty)}"></label>${unitField('nti_unit_'+i,it.unit)}</div>
  ${it.catId?`<div class="sect" style="margin-top:4px">${ic('tune','s')} ${t('tech_fields')}</div>`:''}${sid?fieldsBlock(it.catId,it.specs,`nts_${i}_`):''}</div>`).join('')}
 function syncNT(){if(!UI.nt)return;syncNTX();const s=$('#nt_sector');if(s)UI.nt.sectorId=s.value;UI.nt.items.forEach((it,i)=>{const g=id=>document.getElementById(id);if(!g('nti_name_'+i))return;it.name=g('nti_name_'+i).value.trim();it.catId=g('nti_cat_'+i).value;it.qty=g('nti_qty_'+i).value;it.unit=g('nti_unit_'+i).value.trim();const c=catById(it.catId);if(c){const sp={};c.fields.forEach(fl=>{const e=g(`nts_${i}_`+fl.id);if(e&&e.value!=='')sp[fl.id]=e.value});it.specs=sp}})}
 function checkFile(f){const e=extOf(f.name);if(!ALLOWED.includes(e)){toast(t('bad_type',{f:f.name}),'bad');return false}if(f.size>S.settings.maxMB*1048576){toast(t('too_big',{f:f.name}),'bad');return false}return true}
@@ -1409,9 +1416,9 @@ const A={
  itemModal(tid,iid){const x=tenderById(tid);const it=iid?x.items.find(i=>i.id===iid):null;UI.im={tid,iid:iid||null,catId:it?it.catId:''};
   openModal(mHead(it?t('edit_item'):t('add_item'))+`<div class="mb"><div class="fg">${tin('im_name',t('item_name'),it&&it.name,{req:1,w:1})}
   <label class="f"><span class="req">${t('category')}</span><select class="in" id="im_cat" onchange="A.imCat(this.value)">${catOpts(x.sectorId,UI.im.catId)}</select></label>
-  <div class="row" style="gap:10px;align-items:flex-end"><label class="f grow"><span class="req">${t('qty')}</span><input class="in" type="number" min="0" step="any" id="im_qty" value="${esc(it?it.qty:1)}"></label><label class="f" style="width:110px">${t('unit')}<input class="in" id="im_unit" value="${esc(it?it.unit:'')}"></label></div></div>
+  <div class="row" style="gap:10px;align-items:flex-end"><label class="f grow"><span class="req">${t('qty')}</span><input class="in" type="number" min="0" step="any" id="im_qty" value="${esc(it?it.qty:1)}"></label>${unitField('im_unit',it?it.unit:'',{style:'width:200px'})}</div></div>
   <div class="sect">${ic('tune','s')} ${t('tech_fields')}</div><div id="imFields">${fieldsBlock(UI.im.catId,it&&it.specs,'ims_')}</div></div>`+mFoot('A.saveItem()'))},
- imCat(cid){UI.im.catId=cid;const c=catById(cid);if(c)$('#im_unit').value=c.unit;$('#imFields').innerHTML=fieldsBlock(cid,null,'ims_')},
+ imCat(cid){UI.im.catId=cid;const c=catById(cid);if(c)A.unitSet('im_unit',c.unit);$('#imFields').innerHTML=fieldsBlock(cid,null,'ims_')},
  async saveItem(){const ok=markReq(['im_name_main','im_cat','im_qty']);const r=readSpecs(UI.im.catId,'ims_');if(!ok||r.miss.length)return toast(t('required_missing')+(r.miss.length?': '+r.miss.join(', '):''),'bad');
   const x=tenderById(UI.im.tid);const old=UI.im.iid?x.items.find(i=>i.id===UI.im.iid):null;const name=tget('im_name',old&&old.name);
   const row={name,cat_id:UI.im.catId,qty:v('im_qty'),unit:v('im_unit'),specs:r.specs};let id=UI.im.iid;
@@ -1521,7 +1528,7 @@ const A={
   if(needsTr(name))trn('sectors',id);closeModal();toast(t('saved'),'ok');await reload();render()},
  delSector(id){const s=sectorById(id);if(s.cats.length||S.tenders.some(x=>x.sectorId===id)||S.products.some(p=>p.sectorId===id))return toast(t('sector_in_use'),'bad');A.confirm(t('del_confirm'),async()=>{if(await saveX(SB.from('sectors').delete().eq('id',id))){await reload();render()}})},
  catModal(sid,cid){const c=cid?catById(cid):null;UI.ce={sid,cid:cid||null,fields:c?JSON.parse(JSON.stringify(c.fields)):[]};
-  openModal(mHead(c?t('edit_cat'):t('add_cat'))+`<div class="mb"><div class="fg"><label class="f"><span class="req">${t('in_tr')}</span><input class="in" id="ce_n_tr" value="${esc(c?c.name.tr:'')}" ${c?'readonly':''}>${c?`<span class="xs faint">${t('cat_name_lock')}</span>`:''}</label><label class="f">${t('in_en')}<input class="in" id="ce_n_en" value="${esc(c?c.name.en:'')}"></label><label class="f">${t('in_uk')}<input class="in" id="ce_n_uk" value="${esc(c?c.name.uk:'')}"></label><label class="f"><span class="req">${t('unit')}</span><input class="in" id="ce_u" value="${esc(c?c.unit:'adet')}"></label></div><p class="xs faint">${t('other_langs_hint')}</p>
+  openModal(mHead(c?t('edit_cat'):t('add_cat'))+`<div class="mb"><div class="fg"><label class="f"><span class="req">${t('in_tr')}</span><input class="in" id="ce_n_tr" value="${esc(c?c.name.tr:'')}" ${c?'readonly':''}>${c?`<span class="xs faint">${t('cat_name_lock')}</span>`:''}</label><label class="f">${t('in_en')}<input class="in" id="ce_n_en" value="${esc(c?c.name.en:'')}"></label><label class="f">${t('in_uk')}<input class="in" id="ce_n_uk" value="${esc(c?c.name.uk:'')}"></label>${unitField('ce_u',c?c.unit:'adet',{req:1})}</div><p class="xs faint">${t('other_langs_hint')}</p>
   <div class="sect">${ic('tune','s')} ${t('tech_fields')}</div><div id="ceF" class="col">${ceFields()}</div><button class="btn sm" style="margin-top:10px" onclick="A.ceAdd()">${ic('add','s')} ${t('add_field')}</button></div>`+mFoot('A.saveCat()'),'wide')},
  ceAdd(){syncCE();UI.ce.fields.push({id:'f'+Math.random().toString(36).slice(2,8),label:{tr:'',en:'',uk:''},type:'text',req:false,options:[]});$('#ceF').innerHTML=ceFields()},
  ceDel(i){syncCE();UI.ce.fields.splice(i,1);$('#ceF').innerHTML=ceFields()},
@@ -1866,7 +1873,7 @@ async function exportTender(tid){
   [t('owner'),uName(x.ownerId)],[t('req_date'),x.reqDate||''],[t('offer_deadline'),x.offerDeadline||''],[t('deadline'),x.deadline||''],
   [t('tags'),tenderTagNames(x)],[t('xl_partners'),tenderPartnerNames(x)],
   [t('description'),tx(x.desc)],[t('tech_desc'),tx(x.techNote)],[t('notes'),tx(x.notes)],[t('link'),x.link||'']];
- const items=[[t('title'),t('sector'),t('xl_qty'),t('xl_unit'),t('xl_specs')],...(x.items||[]).map(i=>{const c=catById(i.catId);return [tx(i.name),c?tx(c.name):'',i.qty||'',i.unit||'',specsText(i.specs)]})];
+ const items=[[t('title'),t('sector'),t('xl_qty'),t('xl_unit'),t('xl_specs')],...(x.items||[]).map(i=>{const c=catById(i.catId);return [tx(i.name),c?tx(c.name):'',i.qty||'',unitLabel(i.unit),specsText(i.specs)]})];
  const tasks=[[t('title'),t('xl_assignee'),t('xl_assigner'),t('due'),t('xl_done')],...S.tasks.filter(k=>k.tenderId===x.id).map(k=>[tx(k.title),uName(k.assigneeId),uName(k.assignerId),k.due||'',k.done?t('yes'):t('no')])];
  try{await xlsxDownload(x.ref,[{name:t('xl_sheet_detail'),rows:info,widths:[24,70]},{name:t('xl_sheet_items'),rows:items,widths:[36,22,10,10,50]},{name:t('xl_sheet_tasks'),rows:tasks,widths:[36,22,22,14,12]}])}catch(_){toast(t('err_generic'),'bad')}
 }
@@ -2124,7 +2131,7 @@ async function exportAllTenders(){
  const head=[...tenderHeaders(),t('source'),t('orig_ref'),t('delivery_place'),t('req_date'),t('app_deadline'),t('owner_dept'),t('description'),t('tech_desc'),t('notes'),t('link'),t('xl_items_n'),t('xl_docs_n'),t('sh_title')];
  const rows=all.map(x=>[...tenderSummaryRow(x),x.source?t('src_'+x.source):'',x.origRef||'',x.place||'',x.reqDate||'',[x.appDeadline,x.appTime].filter(Boolean).join(' '),dep(x),tx(x.desc),tx(x.techNote),tx(x.notes),x.link||'',(x.items||[]).length,(x.docs||[]).length,shipSummaryTxt(x)]);
  const items=[[t('xl_ref'),t('title'),t('xl_sheet_items'),t('sector'),t('xl_qty'),t('xl_unit'),t('xl_specs')]];
- all.forEach(x=>(x.items||[]).forEach(i=>{const c=catById(i.catId);items.push([x.ref,tx(x.title),tx(i.name),c?tx(c.name):'',i.qty||'',i.unit||'',specsText(i.specs)])}));
+ all.forEach(x=>(x.items||[]).forEach(i=>{const c=catById(i.catId);items.push([x.ref,tx(x.title),tx(i.name),c?tx(c.name):'',i.qty||'',unitLabel(i.unit),specsText(i.specs)])}));
  const tasks=[[t('xl_ref'),t('title'),t('xl_sheet_tasks'),t('xl_assignee'),t('xl_assigner'),t('due'),t('xl_done')]];
  all.forEach(x=>S.tasks.filter(k=>k.tenderId===x.id).forEach(k=>tasks.push([x.ref,tx(x.title),tx(k.title),uName(k.assigneeId),uName(k.assignerId),k.due||'',k.done?t('yes'):t('no')])));
  try{await xlsxDownload(t('xl_sheet_all').replace(/\s+/g,'_'),[
@@ -2424,6 +2431,7 @@ Object.assign(A,{custPanel(mode){syncNT();const N=UI.nt;N.cm=mode;N.cf=null;
 
 // ---------- Parti bazlı sevkiyat (kısmi teslimat) + parti belgeleri ----------
 Object.assign(T,{
+ sf_won_ship:['Kazanıldı · sevkiyat sürüyor','Won · shipping','Виграно · відвантаження'],sf_won_dlv:['Kazanıldı · teslim edildi','Won · delivered','Виграно · доставлено'],
  sb_new:['Yeni sevkiyat kaydı','New shipment','Нове відвантаження'],
  sb_batch:['Parti {n}','Batch {n}','Партія {n}'],
  sb_batches:['{n} parti','{n} batches','{n} партій'],
@@ -2458,9 +2466,13 @@ function shipAgg(x){const bs=x.batches||[];
  let st='none';
  if(bs.length){if(tot?(dl>=tot):allDel)st='delivered';else if(bs.some(b=>b.stage==='delivered'))st='partial';else st=SB_STAGES[Math.max(...bs.map(b=>SB_STAGES.indexOf(b.stage)))]}
  return{rows,tot,dl,sn,pct,st,bs,allSent:tot>0&&sn>=tot}}
+// talep listesi: kazanılan (sevkiyat sürüyor) ve teslim edilen talepler ayrı renkte
+function rowState(x){if(x.status!=='won')return'';return shipAgg(x).st==='delivered'?' rs-dlv':' rs-won'}
+function shipMini(x){if(x.status!=='won')return'';const a=shipAgg(x);if(a.st==='none')return`<span class="tag tsm">${ic('hourglass_empty','s')} ${t('sh_waiting')}</span>`;
+ return`<span class="tag tsm ${a.st==='delivered'?'indigo':'acc'}">${ic(SH_ICONS[a.st],'s')} ${t('sh_'+a.st)}${a.tot&&a.st!=='delivered'?' · %'+a.pct:''}</span>`}
 function shipSummaryTxt(x){const a=shipAgg(x);if(!a.bs.length)return'';return[t('sh_'+a.st),t('sb_batches',{n:a.bs.length}),a.tot?t('sb_pct',{n:a.pct}):'',a.bs.map(b=>b.tracking+(b.plate?' '+b.plate:'')).join(', ')].filter(Boolean).join(' · ')}
 function shipBar(p){return`<div class="prog shprog" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>`}
-function batchItemsTxt(x,b){return b.items.map(r=>{const it=x.items.find(i=>i.id===r.itemId);return it?`${tx(it.name)} × ${shFmt(r.qty)} ${it.unit||''}`.trim():''}).filter(Boolean).join(', ')}
+function batchItemsTxt(x,b){return b.items.map(r=>{const it=x.items.find(i=>i.id===r.itemId);return it?`${tx(it.name)} × ${shFmt(r.qty)} ${unitShort(it.unit)}`.trim():''}).filter(Boolean).join(', ')}
 
 function shipSection(x){
  const a=shipAgg(x);if(x.status!=='won'&&!a.bs.length)return'';
@@ -2468,7 +2480,7 @@ function shipSection(x){
  const head=`<div class="ch"><h2>${ic('local_shipping','s')} ${t('sh_title')}</h2>${man&&!a.allSent?`<button class="btn sm pri" onclick="A.shipModal('${x.id}')">${ic('add','s')} ${t('sb_new')}</button>`:''}</div>`;
  if(!a.bs.length)return`<section class="card" id="sec-ship">${head}<div class="cp"><div class="sm mut">${t('sh_none')}</div></div></section>`;
  const sum=`<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">${shipTag(a.st==='none'?'prep':a.st)}<span class="sm"><b>${t('sb_batches',{n:a.bs.length})}</b></span>${a.tot?`<span class="sm mut">${t('sb_pct',{n:a.pct})}</span>`:''}</div>${a.tot?shipBar(a.pct):''}`;
- const itbl=a.rows.length?`<div class="scroll"><table class="tbl shtbl"><thead><tr><th>${t('sb_item')}</th><th class="r">${t('sb_ordered')}</th><th class="r">${t('sb_sent')}</th><th class="r">${t('sb_delivered')}</th><th class="r">${t('sb_left')}</th></tr></thead><tbody>${a.rows.map(r=>`<tr><td>${esc(tx(r.it.name))}</td><td class="r nw">${shFmt(r.ord)} <span class="xs mut">${esc(r.it.unit||'')}</span></td><td class="r nw">${shFmt(r.sent)}</td><td class="r nw">${shFmt(r.dlv)}</td><td class="r nw">${r.left===0?`<span class="tag ok tsm">${ic('check','s')} 0</span>`:shFmt(r.left)}</td></tr>`).join('')}</tbody></table></div>${a.allSent?`<div class="xs mut">${ic('check_circle','s')} ${t('sb_all_sent')}</div>`:''}`:'';
+ const itbl=a.rows.length?`<div class="scroll"><table class="tbl shtbl"><thead><tr><th>${t('sb_item')}</th><th class="r">${t('sb_ordered')}</th><th class="r">${t('sb_sent')}</th><th class="r">${t('sb_delivered')}</th><th class="r">${t('sb_left')}</th></tr></thead><tbody>${a.rows.map(r=>`<tr><td>${esc(tx(r.it.name))}</td><td class="r nw">${shFmt(r.ord)} <span class="xs mut">${esc(unitShort(r.it.unit))}</span></td><td class="r nw">${shFmt(r.sent)}</td><td class="r nw">${shFmt(r.dlv)}</td><td class="r nw">${r.left===0?`<span class="tag ok tsm">${ic('check','s')} 0</span>`:shFmt(r.left)}</td></tr>`).join('')}</tbody></table></div>${a.allSent?`<div class="xs mut">${ic('check_circle','s')} ${t('sb_all_sent')}</div>`:''}`:'';
  const cards=a.bs.slice().reverse().map(b=>{const ci=SB_STAGES.indexOf(b.stage);const open=!!UI.shOpen[b.id];const own=b.by===UI.uid||isAdminUser();
   const kv=[[t('sh_eta'),b.eta?fd(b.eta):''],[t('sh_carrier'),b.carrier],[t('sh_plate'),b.plate],[t('sb_items'),batchItemsTxt(x,b)]].filter(r=>r[1]);
   const ev=b.events.slice().reverse();
@@ -2503,7 +2515,7 @@ Object.assign(A,{
   const rows=a.rows.filter(r=>r.left===null||r.left>0);
   openModal(mHead(t('sb_new'))+`<div class="mb cmp">${shStageTiles('prep')}
   <div class="sect">${ic('inventory_2','s')} ${t('sb_items')}</div>
-  ${x.items.length?`<div class="scroll"><table class="tbl shtbl"><thead><tr><th>${t('sb_item')}</th><th class="r">${t('sb_ordered')}</th><th class="r">${t('sb_left')}</th><th class="r" style="width:150px">${t('sb_this')}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(tx(r.it.name))}</td><td class="r nw">${shFmt(r.ord)} <span class="xs mut">${esc(r.it.unit||'')}</span></td><td class="r nw">${shFmt(r.left)}</td><td class="r"><input class="in shq" type="number" inputmode="decimal" min="0" step="any" ${r.left!=null?`max="${r.left}"`:''} data-item="${r.it.id}" data-left="${r.left==null?'':r.left}" value="${r.left!=null?r.left:''}" aria-label="${esc(tx(r.it.name))} · ${t('sb_this')}"></td></tr>`).join('')}</tbody></table></div>`:`<p class="xs mut">${t('sb_no_items')}</p>`}
+  ${x.items.length?`<div class="scroll"><table class="tbl shtbl"><thead><tr><th>${t('sb_item')}</th><th class="r">${t('sb_ordered')}</th><th class="r">${t('sb_left')}</th><th class="r" style="width:150px">${t('sb_this')}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(tx(r.it.name))}</td><td class="r nw">${shFmt(r.ord)} <span class="xs mut">${esc(unitShort(r.it.unit))}</span></td><td class="r nw">${shFmt(r.left)}</td><td class="r"><input class="in shq" type="number" inputmode="decimal" min="0" step="any" ${r.left!=null?`max="${r.left}"`:''} data-item="${r.it.id}" data-left="${r.left==null?'':r.left}" value="${r.left!=null?r.left:''}" aria-label="${esc(tx(r.it.name))} · ${t('sb_this')}"></td></tr>`).join('')}</tbody></table></div>`:`<p class="xs mut">${t('sb_no_items')}</p>`}
   <div class="sect">${ic('local_shipping','s')} ${t('sh_title')}</div>
   <div class="fg"><label class="f">${t('sh_tracking')}<span class="in shtrk">${ic('tag','s')}<span class="mut">${t('sh_trk_new')}</span></span></label>
   <label class="f">${t('sh_eta')}<input class="in" type="date" id="sh_eta"></label>
@@ -2547,6 +2559,34 @@ Object.assign(A,{
    try{await act(tid,'sb_del_log',{n:b.no,x:b.tracking})}catch(_){}
    closeModal();toast(t('deleted'),'ok');await reload();render()})},
  shipUndo(){},
+});
+
+// ---------- Birimler: tüm birim alanları seçim listesi; değer kısa kod (TR kısaltması), gösterim dile göre ----------
+const UNIT_GROUPS=[
+ ['ug_count',[['adet','Adet','pcs','шт'],['takım','Takım','set','компл.'],['set','Set','kit','набір'],['çift','Çift','pair','пара'],['düzine','Düzine','dozen','дюжина'],['lot','Lot','lot','лот']]],
+ ['ug_pack',[['paket','Paket','pack','пачка'],['kutu','Kutu','box','коробка'],['koli','Koli','carton','ящик'],['kasa','Kasa','crate','каса'],['palet','Palet','pallet','палета'],['çuval','Çuval','sack','мішок'],['big bag','Big bag','big bag','біг-бег'],['varil','Varil','drum','бочка'],['bidon','Bidon','canister','каністра'],['şişe','Şişe','bottle','пляшка'],['rulo','Rulo','roll','рулон'],['bobin','Bobin','coil','бобіна'],['top','Top','bolt','сувій'],['demet','Demet','bundle','в’язка']]],
+ ['ug_weight',[['g','Gram (g)','gram (g)','г'],['kg','Kilogram (kg)','kilogram (kg)','кг'],['ton','Ton','tonne','т']]],
+ ['ug_volume',[['ml','Mililitre (ml)','millilitre (ml)','мл'],['lt','Litre (lt)','litre (l)','л'],['m³','Metreküp (m³)','cubic metre (m³)','м³']]],
+ ['ug_length',[['mm','Milimetre (mm)','millimetre (mm)','мм'],['cm','Santimetre (cm)','centimetre (cm)','см'],['m','Metre (m)','metre (m)','м'],['km','Kilometre (km)','kilometre (km)','км']]],
+ ['ug_area',[['m²','Metrekare (m²)','square metre (m²)','м²'],['hektar','Hektar','hectare','га']]],
+ ['ug_energy',[['kW','kW','kW','кВт'],['MW','MW','MW','МВт'],['kVA','kVA','kVA','кВА'],['kWh','kWh','kWh','кВт·год'],['MWh','MWh','MWh','МВт·год']]],
+ ['ug_transport',[['konteyner','Konteyner','container','контейнер'],['tır','Tır (araç)','truckload','фура'],['vagon','Vagon','wagon','вагон']]],
+ ['ug_time',[['saat','Saat','hour','год'],['gün','Gün','day','день'],['ay','Ay','month','місяць'],['yıl','Yıl','year','рік'],['hizmet','Hizmet','service','послуга']]],
+];
+Object.assign(T,{ug_count:['Adet','Count','Кількість'],ug_pack:['Ambalaj','Packaging','Упаковка'],ug_weight:['Ağırlık','Weight','Вага'],ug_volume:['Hacim','Volume','Об’єм'],ug_length:['Uzunluk','Length','Довжина'],ug_area:['Alan','Area','Площа'],ug_energy:['Enerji / güç','Energy / power','Енергія / потужність'],ug_transport:['Taşıma','Transport','Транспорт'],ug_time:['Süre / hizmet','Time / service','Час / послуга'],unit_other:['Diğer (elle yaz)','Other (type)','Інше (ввести)'],unit_pick:['Birim seçin','Select unit','Оберіть одиницю']});
+const UNIT_MAP=new Map();UNIT_GROUPS.forEach(g=>g[1].forEach(u=>UNIT_MAP.set(u[0],u)));
+const _ulc=s=>String(s||'').trim().toLocaleLowerCase('tr').replace(/\.$/,'');
+// eski serbest metin değerleri koda çevir (ör. "Adet", "pcs", "шт", "kilogram")
+function unitCode(v){const s=String(v||'').trim();if(!s)return'';if(UNIT_MAP.has(s))return s;const q=_ulc(s);
+ for(const [k,u] of UNIT_MAP){if([u[0],u[1],u[2],u[3]].some(n=>_ulc(n)===q||_ulc(String(n).replace(/\s*\(.*\)$/,''))===q))return k}
+ const alias={'m2':'m²','m3':'m³','l':'lt','litre':'lt','pcs':'adet','pc':'adet','piece':'adet','ad':'adet','ad.':'adet','tonne':'ton','t':'ton','kilo':'kg'};return alias[q]||s}
+function unitLabel(v){const c=unitCode(v);const u=UNIT_MAP.get(c);if(!u)return String(v||'');const L=lang();const i=L==='uk'?3:L==='en'?2:1;return String(u[i]).replace(/\s*\((.*)\)$/,'')||c}
+function unitShort(v){const c=unitCode(v);const u=UNIT_MAP.get(c);if(!u)return String(v||'');const L=lang();if(L==='uk')return u[3];const m=String(u[L==='en'?2:1]).match(/\(([^)]+)\)$/);return m?m[1]:(L==='en'?u[2]:u[1])}
+function unitField(id,cur,o={}){const c=unitCode(cur);const known=UNIT_MAP.has(c);const other=!!c&&!known;const L=lang(),li=L==='uk'?3:L==='en'?2:1;
+ return`<label class="f ${o.cls||''}" ${o.style?`style="${o.style}"`:''}>${o.req?`<span class="req">${t('unit')}</span>`:t('unit')}<select class="in usel" id="${id}_sel" onchange="A.unitSel('${id}',this.value)"><option value="">${t('unit_pick')}</option>${UNIT_GROUPS.map(g=>`<optgroup label="${esc(t(g[0]))}">${g[1].map(u=>`<option value="${esc(u[0])}" ${u[0]===c?'selected':''}>${esc(u[li])}</option>`).join('')}</optgroup>`).join('')}<option value="__other" ${other?'selected':''}>${t('unit_other')}</option></select><input class="in" id="${id}" value="${esc(known?c:(cur||''))}" maxlength="20" style="margin-top:6px;${other?'':'display:none'}"></label>`}
+Object.assign(A,{
+ unitSel(id,val){const i=document.getElementById(id);if(!i)return;if(val==='__other'){i.style.display='';i.value='';i.focus()}else{i.style.display='none';i.value=val}},
+ unitSet(id,val){const c=unitCode(val);const s=document.getElementById(id+'_sel'),i=document.getElementById(id);if(!s||!i)return;if(UNIT_MAP.has(c)){s.value=c;i.value=c;i.style.display='none'}else if(c){s.value='__other';i.value=c;i.style.display=''}else{s.value='';i.value='';i.style.display='none'}},
 });
 
 
