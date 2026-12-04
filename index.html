@@ -545,6 +545,74 @@ select.secsel[class*=sc-]{border-left:5px solid var(--sc);background-color:var(-
 @media(max-width:1100px){.hide-sm{display:none}}
 .mtm{color:var(--faint);margin-left:2px;white-space:nowrap}.mtm .ic{font-size:14px}
 details.ol summary{cursor:pointer;list-style:none;display:inline-flex;gap:4px;align-items:center;padding:2px 0}details.ol summary::-webkit-details-marker{display:none}
+/* ===== Kur, kârlılık, belge, rapor, arama, hatırlatma ===== */
+/* gruplu menü */
+.sgrp{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);padding:14px 12px 4px}
+.sgrp:first-child{padding-top:4px}.app.mini .sgrp{font-size:0;padding:8px 0 4px;border-top:1px solid var(--line);margin:6px 14px 0}.app.mini .sgrp:first-child{border:0;margin-top:0}
+/* genel arama */
+.gsearch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg2);color:var(--mut);border-radius:999px;padding:6px 8px 6px 12px;min-height:38px;cursor:pointer;font:inherit;font-size:13.5px;width:min(420px,40vw);margin-left:8px}
+.gsearch:hover{border-color:var(--acc)}.gs-ph{flex:1;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsearch kbd{font:inherit;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--card)}
+@media(max-width:860px){.gsearch{width:auto;padding:6px 10px;margin-left:4px}.gsearch .gs-ph,.gsearch kbd{display:none}}
+.modal.gsm{width:min(640px,100%);align-self:flex-start;margin-top:8vh}
+.gs-in{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}.gs-in .in{border:0;box-shadow:none;font-size:16px;background:none}
+.gs-list{max-height:60vh;overflow:auto;padding:6px}.gs-g{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);padding:10px 10px 4px}
+.gs-r{display:flex;gap:10px;align-items:center;width:100%;text-align:start;border:0;background:none;padding:8px 10px;border-radius:10px;cursor:pointer;font:inherit;color:var(--ink)}
+.gs-r small{display:block;color:var(--mut);font-size:12px}.gs-r.on,.gs-r:hover{background:var(--acc-soft)}.gs-empty{padding:18px 12px;text-align:center}
+/* kârlılık */
+#sec-profit{container-type:inline-size}
+.pf-tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 16px 12px}.pf-tot>div{background:var(--bg2);border-radius:var(--ri);padding:8px 10px;display:flex;flex-direction:column;min-width:0}.pf-tot b{font-size:15px;overflow-wrap:anywhere}
+.pf-l{font-size:11.5px;color:var(--mut)}.pf-pos{color:var(--ok)}.pf-neg{color:var(--bad)}
+.pf-it{padding:10px 16px;border-top:1px solid var(--line)}.pf-h{margin-bottom:6px}
+.pf-g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr);gap:10px;align-items:start}
+.pf-c{display:flex;flex-direction:column;gap:2px;min-width:0}.pf-c.r{align-items:flex-end;text-align:end}
+.pf-inp{display:flex;gap:4px}.pf-inp .in{min-height:34px;padding:5px 8px}.pf-inp .in:first-child{flex:1;min-width:0}.pf-inp select.in{width:auto}
+@container (max-width:560px){.pf-tot{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 12px 12px}.pf-it{padding:10px 12px}.pf-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pf-g .pf-c:first-child{grid-column:1/-1}.pf-c.r{align-items:flex-start;text-align:start}}
+/* alım karşılaştırma */
+.pl-tag.ok{background:var(--ok-soft);color:var(--ok);margin-left:6px}.pl-tag.sel{background:var(--warn-soft);color:var(--warn);margin-left:6px}
+.pl-ln.sel{box-shadow:inset 3px 0 0 var(--warn)}.btn.star{color:var(--warn)}
+.fxeq{display:inline-block;color:var(--mut);font-weight:500;font-size:.92em;white-space:nowrap}
+.fxg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}@media(max-width:600px){.fxg{grid-template-columns:minmax(0,1fr)}}
+/* belge */
+.dg-list{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto}
+.dg-r{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:var(--ri);background:var(--bg2)}.dg-r .in{min-height:34px}
+.docwrap{background:var(--bg2)}.docscale{background:#fff;border-radius:6px;box-shadow:var(--sh1);overflow:auto}
+.doc{color:#111;background:#fff;font-family:"Inter",Arial,sans-serif;font-size:12.5px;padding:28px 32px;max-width:820px;margin:0 auto;line-height:1.45}
+.doc-h{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #0f6cbd;padding-bottom:14px;margin-bottom:16px;flex-wrap:wrap}
+.doc-co{display:flex;gap:12px;align-items:center;max-width:55%}.doc-co img{max-height:56px;max-width:120px}.doc-co b{font-size:16px;display:block}.doc-co small{color:#555;font-size:11px;display:block;margin-top:2px}
+.doc-t{text-align:end}.doc-t h1{margin:0 0 6px;font-size:20px;letter-spacing:.04em;color:#0f6cbd}.doc-t table,.doc-terms table{border-collapse:collapse;margin-left:auto}.doc-t th,.doc-terms th{text-align:start;color:#555;font-weight:500;padding:1px 10px 1px 0}.doc-t td{text-align:end}
+.doc-to{background:#f4f7fb;border-radius:6px;padding:10px 12px;margin-bottom:12px}.doc-to span{display:block;font-size:10.5px;color:#666;text-transform:uppercase;letter-spacing:.06em}.doc-to b{font-size:14px}
+.doc-subj{margin:4px 0 10px;font-size:13.5px}
+.doc-tb{width:100%;border-collapse:collapse;margin-bottom:14px}.doc-tb th{background:#0f6cbd;color:#fff;font-weight:600;text-align:start;padding:6px 8px;font-size:11.5px}.doc-tb td{border-bottom:1px solid #e3e8ef;padding:6px 8px;vertical-align:top}.doc-tb .r{text-align:end;white-space:nowrap}.doc-tb tfoot td{border:0;font-size:14px;padding-top:10px}
+.doc-terms h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#0f6cbd;margin:0 0 4px}.doc-terms table{margin-left:0}.doc-terms td{padding:1px 0}
+.doc-sign{display:flex;justify-content:flex-end;margin-top:36px}.doc-sign div{border-top:1px solid #999;padding-top:4px;width:220px;text-align:center;color:#555;font-size:11px}
+.doc-foot{margin-top:24px;color:#888;font-size:10.5px;text-align:center}
+@media(max-width:640px){.doc{padding:16px;font-size:11px}.doc-co{max-width:100%}.doc-t{text-align:start}.doc-t table{margin-left:0}.doc-tb th,.doc-tb td{padding:5px 4px}}
+#printdoc{display:none}
+@media print{body>*:not(#printdoc){display:none!important}#printdoc{display:block!important}.doc{padding:0;max-width:none}@page{margin:14mm}}
+/* raporlar */
+.rp-f{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.rkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px;align-items:start}
+.rk{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh1);min-width:0}
+.rk-i{color:var(--mut)}.rk-l{font-size:12.5px;color:var(--mut)}.rk-v{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rk-s{font-size:11.5px;color:var(--faint)}.rk.ok .rk-v{color:var(--ok)}.rk.bad .rk-v{color:var(--bad)}
+.rpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.rpg .rp-w{grid-column:1/-1}@media(max-width:900px){.rpg{grid-template-columns:minmax(0,1fr)}}
+.vb{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:6px}
+.vb-c{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.vb-n{font-size:11px;color:var(--mut);min-height:14px}.vb-bar{flex:1;width:100%;max-width:38px;position:relative;background:var(--bg2);border-radius:6px 6px 2px 2px;overflow:hidden}
+.vb-bar i,.vb-bar em{position:absolute;left:0;right:0;bottom:0}.vb-bar i{background:var(--acc-soft);border-top:2px solid var(--acc)}.vb-bar em{background:var(--ok)}
+.vb-l{font-size:10.5px;color:var(--mut);white-space:nowrap}@media(max-width:560px){.vb{gap:3px}.vb-l{font-size:9px;writing-mode:vertical-rl;transform:rotate(180deg);height:34px}}
+.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}.lg.a{background:var(--acc-soft);border:1px solid var(--acc);margin-left:0}.lg.b{background:var(--ok)}
+.hb{display:flex;flex-direction:column;gap:7px}.hb-r{display:grid;grid-template-columns:minmax(80px,32%) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
+.hb-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb-t{height:10px;background:var(--bg2);border-radius:999px;overflow:hidden}.hb-t i{display:block;height:100%;background:var(--acc);border-radius:999px}
+.hb-t i.st-won{background:var(--ok)}.hb-t i.st-lost{background:var(--bad)}.hb-t i.st-off{background:var(--vio)}.hb-t i.st-rev{background:var(--warn)}.hb-t i.st-arc{background:var(--faint)}.hb-v{font-size:12.5px;white-space:nowrap}
+/* hatırlatmalar */
+.rm-l{display:flex;flex-direction:column;padding:0 8px 8px}
+.rm-r{display:flex;gap:10px;align-items:center;width:100%;text-align:start;border:0;background:none;padding:8px;border-radius:10px;cursor:pointer;font:inherit;color:var(--ink)}
+.rm-r:hover{background:var(--bg2)}.rm-r small{display:block;color:var(--mut);font-size:12px}.rm-i{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--bg2);color:var(--mut)}
+.rm-r.warn .rm-i{background:var(--warn-soft);color:var(--warn)}.rm-r.bad .rm-i{background:var(--bad-soft);color:var(--bad)}.rm-d{font-size:12px;font-weight:600;white-space:nowrap;color:var(--mut)}.rm-r.bad .rm-d{color:var(--bad)}.rm-r.warn .rm-d{color:var(--warn)}
+.mail{border:1px solid var(--line);border-radius:var(--r);padding:16px;background:var(--card)}.mail-h{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px;flex-wrap:wrap}.mail-h small{display:block;color:var(--mut)}
+.mail table{width:100%;border-collapse:collapse;font-size:13px}.mail td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}.mail td:first-child{color:var(--mut);white-space:nowrap}.mail td:last-child{text-align:end;white-space:nowrap}
+.pl-tot small.fxeq{display:block;font-size:11.5px;margin-top:1px}.fx-x{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}.fx-x b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -764,6 +832,8 @@ retranslate:['Yeniden çevir','Translate again','Перекласти знову
 unit_pcs:['adet','pcs','шт.'],
 };
 const LANGS=['tr','uk'];
+// ekranda Ukraynaca 'UA' olarak gösterilir (kod 'uk' kalır)
+const langLbl=l=>l==='uk'?'UA':String(l).toUpperCase();
 
 // ---------- yardımcılar ----------
 const DAY=864e5;
@@ -822,7 +892,7 @@ async function reload(){
  N.sectors=se.data.map(s=>({id:s.id,icon:s.icon,color:s.color||'',name:s.name,defense:s.defense,sort:s.sort,cats:ca.data.filter(c=>c.sector_id===s.id).map(c=>({id:c.id,name:c.name,unit:c.unit,fields:c.fields||[],sort:c.sort}))}));
  N.fileMeta={};fi.data.forEach(f=>{N.fileMeta[f.id]={name:f.name,size:f.size,type:f.type,by:f.uploaded_by,at:ts(f.created_at),path:f.path,kind:f.kind,ownerType:f.owner_type,ownerId:f.owner_id,tenderId:f.tender_id}});
  const reads={};mr.data.forEach(r=>{(reads[r.message_id]=reads[r.message_id]||[]).push(r.user_id)});
- N.tenders=te.data.map(x=>({id:x.id,ref:x.ref,title:x.title||{},desc:x.descr||{},sectorId:x.sector_id,companyIds:x.company_ids||[],status:x.status,priority:x.priority,source:x.source,srcLang:x.src_lang,country:x.country,city:x.city,place:x.place,institution:x.institution,countryCode:x.country_code||'',cityId:x.city_id||'',customerId:x.customer_id||'',tagIds:[],origRef:x.orig_ref,link:x.link,reqDate:x.req_date||'',appDeadline:x.app_deadline||'',appTime:x.app_time||'',offerDeadline:x.offer_deadline||'',deadline:x.deadline||'',ownerId:x.owner_id,deptId:x.dept_id||'',techNote:x.tech_note||{},notes:x.notes||{},createdBy:x.created_by,createdAt:ts(x.created_at),
+ N.tenders=te.data.map(x=>({id:x.id,ref:x.ref,title:x.title||{},desc:x.descr||{},sectorId:x.sector_id,companyIds:x.company_ids||[],status:x.status,priority:x.priority,source:x.source,srcLang:x.src_lang,country:x.country,city:x.city,place:x.place,institution:x.institution,countryCode:x.country_code||'',cityId:x.city_id||'',customerId:x.customer_id||'',tagIds:[],origRef:x.orig_ref,link:x.link,reqDate:x.req_date||'',appDeadline:x.app_deadline||'',appTime:x.app_time||'',offerDeadline:x.offer_deadline||'',currency:x.currency||'',deadline:x.deadline||'',ownerId:x.owner_id,deptId:x.dept_id||'',techNote:x.tech_note||{},notes:x.notes||{},createdBy:x.created_by,createdAt:ts(x.created_at),
   items:it.data.filter(i=>i.tender_id===x.id).map(i=>({id:i.id,name:i.name||{},catId:i.cat_id,qty:i.qty,unit:i.unit,specs:i.specs||{},files:fi.data.filter(f=>f.owner_type==='item'&&f.owner_id===i.id).map(f=>f.id)})),
   docs:fi.data.filter(f=>f.owner_type==='tender'&&f.owner_id===x.id).map(f=>({fileId:f.id,kind:f.kind})),
   log:ac.data.filter(a=>a.tender_id===x.id).map(a=>({id:a.id,at:ts(a.at),uid:a.user_id,k:a.k,p:a.p,note:a.note||{}})),
@@ -830,14 +900,14 @@ async function reload(){
  N.tasks=ta.data.map(k=>({id:k.id,tenderId:k.tender_id||'',title:k.title||{},desc:k.descr||{},assigneeId:k.assignee_id,assignerId:k.assigner_id,due:k.due||'',priority:k.priority,done:k.done,doneAt:ts(k.done_at),createdAt:ts(k.created_at)}));
  N.notifs=no.data.map(n=>({id:n.id,to:n.to_user,at:ts(n.created_at),k:n.k,p:n.p,link:n.link,read:n.read}));
  N.products=pd.data.map(p=>({id:p.id,name:p.name||{},sectorId:p.sector_id,catId:p.cat_id,desc:p.descr||{},specs:p.specs||{},partnerVisible:p.partner_visible,docs:fi.data.filter(f=>f.owner_type==='product'&&f.owner_id===p.id).map(f=>({fileId:f.id,kind:f.kind}))}));
- const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at'),g('user_perms').order('created_at')]);
+ const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at'),g('user_perms').order('created_at'),g('item_sales')]);
  N.geoCountries=(gx[0].data||[]).map(c=>({code:c.code,name:c.name||{},sort:c.sort??1000}));
  N.geoCities=(gx[1].data||[]).map(c=>({id:c.id,countryCode:c.country_code,name:c.name||{}}));
  N.customers=(gx[2].data||[]).map(c=>({id:c.id,name:c.name||{},countryCode:c.country_code||'',cityId:c.city_id||'',kind:c.kind||'inst',contact:c.contact||'',phone:c.phone||'',email:c.email||'',address:c.address||'',taxNo:c.tax_no||'',website:c.website||'',note:c.note||''}));
  N.tags=(gx[3].data||[]).map(x=>({id:x.id,name:x.name||{},color:x.color||'acc'}));
  N.compContacts=(gx[5].data||[]).map(r=>({id:r.id,companyId:r.company_id,userId:r.user_id||'',name:r.name||'',email:r.email||'',phone:r.phone||'',title:r.title||'',primary:!!r.is_primary,sort:r.sort||0}));
  const tt=gx[4].data||[],sh=(gx[6]&&gx[6].data)||[];N.tenders.forEach(x=>{x.tagIds=tt.filter(r=>r.tender_id===x.id).map(r=>r.tag_id);x.ship=sh.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,stage:r.stage,eta:r.eta||'',carrier:r.carrier||'',plate:r.plate||'',tracking:r.tracking||'',qty:r.qty||'',note:r.note||'',by:r.created_by||'',at:ts(r.created_at),sid:r.shipment_id||''}))});
- N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||''}));const tsup=(gx[10]&&gx[10].data)||[];N.userPerms=((gx[12]&&gx[12].data)||[]).map(r=>({userId:r.user_id,perm:r.perm,at:ts(r.created_at)}));const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
+ N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||''}));const tsup=(gx[10]&&gx[10].data)||[];N.itemSales={};(((gx[13]&&gx[13].data)||[])).forEach(r=>{N.itemSales[r.item_id]={price:r.price==null?null:Number(r.price),cur:r.currency||'USD',by:r.updated_by,at:r.updated_at}});N.userPerms=((gx[12]&&gx[12].data)||[]).map(r=>({userId:r.user_id,perm:r.perm,at:ts(r.created_at)}));const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,sel:!!r.selected,at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
  const bt=(gx[7]&&gx[7].data)||[],bi=(gx[8]&&gx[8].data)||[];N.tenders.forEach(x=>{x.batches=bt.filter(b=>b.tender_id===x.id).map(b=>({id:b.id,no:b.no,tracking:b.tracking||'',stage:b.stage,eta:b.eta||'',carrier:b.carrier||'',plate:b.plate||'',note:b.note||'',by:b.created_by||'',at:ts(b.created_at),up:ts(b.updated_at),items:bi.filter(r=>r.shipment_id===b.id).map(r=>({itemId:r.item_id,qty:Number(r.qty)})),docs:fi.data.filter(f=>f.owner_type==='ship'&&f.owner_id===b.id).map(f=>({fileId:f.id,kind:f.kind})),events:x.ship.filter(e=>e.sid===b.id)}))});
  S=N;
 }
@@ -903,14 +973,17 @@ function shell(inner){
  <aside class="side${UI.nav?' open':''}" id="mainnav" aria-label="${t('nav_menu')}">
  <button class="brand" onclick="A.go('dash')" title="${esc(S.settings.company)}"><span class="logo">${logo}</span><span class="bname">${esc(S.settings.company)}</span></button>
  <nav class="snav" aria-label="menu">
+ <div class="sgrp">${t('g_work')}</div>
  ${navBtn('dash','space_dashboard',t('nav_dash'))}
  ${navBtn('tenders','request_quote',t('nav_tenders'),totalUnread?`<span class="tag bad nb">${totalUnread}</span>`:'')}
  ${navBtn('tasks','task_alt',t('nav_tasks'))}
+ <div class="sgrp">${t('g_records')}</div>
  ${isPartner()?'':navBtn('customers','corporate_fare',t('nav_customers'))}
  ${spAllowed()?navBtn('suppliers','storefront',t('nav_suppliers')):''}
  ${navBtn('catalog','menu_book',t('nav_catalog'))}
  ${navBtn('sectors','category',t('nav_sectors'))}
- ${isAdminUser()?`<div class="sdiv"></div>`+navBtn('admin','admin_panel_settings',t('nav_admin')):''}
+ ${areaOk('rpt')?`<div class="sgrp">${t('g_analysis')}</div>${navBtn('reports','monitoring',t('nav_reports'))}`:''}
+ ${isAdminUser()?`<div class="sgrp">${t('g_manage')}</div>`+navBtn('admin','admin_panel_settings',t('nav_admin')):''}
  </nav>
  <button class="sidecol" onclick="A.sideMini()" title="${t(UI.sideMini?'side_expand':'side_collapse')}" aria-label="${t(UI.sideMini?'side_expand':'side_collapse')}">${ic(UI.sideMini?'left_panel_open':'left_panel_close')}<span class="nl">${t('side_collapse')}</span></button>
  </aside>
@@ -919,9 +992,10 @@ function shell(inner){
  <header class="top"><div class="topin">
  <button class="burger" aria-label="${t('nav_menu')}" aria-expanded="${UI.nav?'true':'false'}" aria-controls="mainnav" onclick="A.toggleNav()">${ic(UI.nav?'close':'menu')}</button>
  <button class="brand mbrand" onclick="A.go('dash')"><span class="logo">${logo}</span></button>
+ ${areaOk('srch')?`<button class="gsearch" onclick="A.gsOpen()" aria-label="${t('gs_ph')}">${ic('search','s')}<span class="gs-ph">${t('gs_ph')}</span><kbd>/</kbd></button>`:''}
  <div class="grow"></div>
  <div class="tright">
- <div class="seg" role="group" aria-label="dil">${LANGS.map((l,i)=>`<button class="${i===LI?'on':''}" onclick="A.lang(${i})">${l.toUpperCase()}</button>`).join('')}</div>
+ <div class="seg" role="group" aria-label="dil">${LANGS.map((l,i)=>`<button class="${i===LI?'on':''}" onclick="A.lang(${i})">${langLbl(l)}</button>`).join('')}</div>
  <button class="iconbtn" title="${t('theme')}" aria-label="${t('theme')}" onclick="A.theme()">${ic(effTheme()==='dark'?'light_mode':'dark_mode')}</button>
  <button class="iconbtn" title="${t('nav_notif')}" aria-label="${t('nav_notif')}" onclick="A.go('notifs')">${ic('notifications',UI.route==='notifs'?'f':'')}${nUn?`<span class="badge">${nUn}</span>`:''}</button>
  <button class="me" onclick="A.toggleMenu()" aria-haspopup="true"><span class="av ${isPartner()?'p':''}">${esc(initials(u.name))}</span><span class="mename">${esc(u.name)}</span>${ic('expand_more','s')}</button>
@@ -946,7 +1020,7 @@ function vLogin(){
  <rect x="70" y="60" width="150" height="96" rx="14" fill="url(#g1)" stroke="#fff" stroke-opacity=".4"/><rect x="86" y="78" width="70" height="8" rx="4" fill="#fff" fill-opacity=".8"/><rect x="86" y="96" width="110" height="6" rx="3" fill="#fff" fill-opacity=".45"/><rect x="86" y="110" width="90" height="6" rx="3" fill="#fff" fill-opacity=".45"/><rect x="86" y="128" width="40" height="14" rx="7" fill="#4cc2ff"/>
  <rect x="230" y="190" width="130" height="70" rx="14" fill="url(#g1)" stroke="#fff" stroke-opacity=".4"/><circle cx="252" cy="212" r="10" fill="#fff" fill-opacity=".8"/><rect x="270" y="206" width="70" height="6" rx="3" fill="#fff" fill-opacity=".6"/><rect x="246" y="232" width="98" height="6" rx="3" fill="#fff" fill-opacity=".4"/>
  <path d="M220 110 C 300 100, 330 140, 300 190" fill="none" stroke="#fff" stroke-opacity=".6" stroke-dasharray="4 6"/></svg></section>
- <section class="lform"><div class="row sb"><span></span><div class="seg">${LANGS.map((l,i)=>`<button class="${i===LI?'on':''}" onclick="A.lang(${i})">${l.toUpperCase()}</button>`).join('')}</div></div>
+ <section class="lform"><div class="row sb"><span></span><div class="seg">${LANGS.map((l,i)=>`<button class="${i===LI?'on':''}" onclick="A.lang(${i})">${langLbl(l)}</button>`).join('')}</div></div>
  ${S.settings.initialized?`<div><h1>${t('login_title')}</h1><p class="mut" style="margin:6px 0 0">${t('login_sub')}</p></div>
  <form class="col" onsubmit="event.preventDefault();A.signIn()"><label class="f">${t('email')}<input class="in" type="email" id="li_e" autocomplete="username" required></label><label class="f">${t('password')}<input class="in" type="password" id="li_p" autocomplete="current-password" required></label><div id="liErr" class="sm" style="color:var(--bad)"></div><button class="btn pri" type="submit" id="li_b">${ic('login','s')} ${t('login_btn')}</button></form>`
  :`<div><h1>${t('setup_title')}</h1><p class="mut" style="margin:6px 0 0">${t('setup_sub')}</p></div>
@@ -1040,13 +1114,13 @@ function vTender(){
   <div class="subh">${ic('info','s')} ${t('g_general')}</div><div class="kv">${kv('institution',x.customerId&&custById(x.customerId)?`<a href="javascript:void 0" onclick="A.customerOpen('${x.customerId}')">${esc(custName(x.customerId))}</a> ${pkTag(custById(x.customerId).kind||'inst')}`:esc(x.institution))}${kv('orig_ref',esc(x.origRef))}${kv('country',esc(x.countryCode?countryName(x.countryCode):x.country))}${kv('city',esc(x.cityId?cityName(x.cityId):x.city))}${kv('src_lang',x.srcLang?t('lang_'+x.srcLang):'')}${kv('source',x.source?t('src_'+x.source):'')}${kv('partners',x.companyIds.map(c=>esc((compById(c)||{}).name||'')).join(', '))}${kv('link',/^https:\/\//.test(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.link.replace(/^https:\/\//,''))}</a>`:esc(x.link))}</div>
   ${tagsBlock(x)}
   <div class="subh">${ic('event','s')} ${t('g_dates')}</div><div class="kv">${kv('req_date',fd(x.reqDate))}${kv('app_deadline',fd(x.appDeadline)+(x.appTime?' · '+esc(x.appTime):''))}${kv('offer_deadline',fd(x.offerDeadline))}${kv('deadline',fd(x.deadline))}${kv('delivery_place',esc(x.place))}</div>
-  <div class="subh">${ic('groups','s')} ${t('g_resp')}</div><div class="kv">${kv('owner',esc(uName(x.ownerId)))}${kv('created_by_lbl',esc(uName(x.createdBy))+(x.createdAt?` <span class="xs mut">· ${fdt(x.createdAt)}</span>`:''))}${kv('owner_dept',esc(tx((deptById(x.deptId)||{}).name)))}${kv('priority',t('p_'+x.priority))}</div>
+  <div class="subh">${ic('groups','s')} ${t('g_resp')}</div><div class="kv">${kv('owner',esc(uName(x.ownerId)))}${kv('created_by_lbl',esc(uName(x.createdBy))+(x.createdAt?` <span class="xs mut">· ${fdt(x.createdAt)}</span>`:''))}${kv('owner_dept',esc(tx((deptById(x.deptId)||{}).name)))}${kv('priority',t('p_'+x.priority))}${kv('t_cur',esc(tenderCur(x)))}</div>
   <div class="subh">${ic('notes','s')} ${t('g_desc')}</div><div class="col sm"><div><div class="xs mut">${t('description')}</div>${txm(x.desc)||'—'}</div><div><div class="xs mut">${t('tech_desc')}</div>${txm(x.techNote)||'—'}</div><div><div class="xs mut">${t('notes')}</div>${txm(x.notes)||'—'}</div></div>
  </section>
  <section class="card" id="sec-items"><div class="ch"><h2>${t('items')}</h2>${itemSecSummary(x)}${can('item_add')?`<div class="row" style="gap:6px"><button class="btn sm" onclick="A.impModal('${x.id}')">${ic('upload_file','s')} ${t('imp_btn')}</button><button class="btn sm pri" onclick="A.itemModal('${x.id}')">${ic('add','s')} ${t('add_item')}</button></div>`:''}</div>
   ${x.items.length?x.items.map(it=>{const c=catById(it.catId);const open=UI.openItem===it.id;return`<div class="li" style="flex-direction:column;gap:8px"><div class="row sb" style="width:100%"><div><b>${esc(tx(it.name))}</b> <span class="mut sm">· ${esc(c?tx(c.name):'—')} · ${esc(it.qty)} ${esc(unitShort(it.unit))}</span>${itemSecTag(x,it)}</div><div class="row" style="gap:4px"><button class="btn sm ${open?'pri':''}" onclick="A.toggleItem('${it.id}')">${ic('attach_file','s')} ${t('item_files')} (${it.files.length})</button>${can('item_add')?`<button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.itemModal('${x.id}','${it.id}')">${ic('edit','s')}</button>`:''}${can('item_delete')?`<button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delItem('${x.id}','${it.id}')">${ic('delete','s')}</button>`:''}</div></div><div class="row" style="gap:6px">${specTags(it.catId,it.specs)||`<span class="xs faint">${t('no_fields')}</span>`}</div>${open?`<div style="width:100%">${filePanel('item:'+x.id+':'+it.id,it.files.map(id=>({fileId:id})),{up:can('file_upload'),del:can('file_delete')})}</div>`:''}</div>`}).join(''):emptyBox('inventory_2',t('none'))}
  </section>
- ${supSection(x)}${shipSection(x)}
+ ${supSection(x)}${profitSection(x)}${shipSection(x)}${docGenCard(x)}
  <section class="card" id="sec-docs"><div class="ch"><h2>${t('docs')}</h2></div><div class="cp">${filePanel('doc:'+x.id,docs,{up:can('file_upload'),del:can('file_delete'),kinds:true,price:showPrice})}</div></section>
  <section class="card" id="sec-check"><div class="ch"><h2>${t('checklist')}</h2>${can('task_manage')&&!isPartner()?`<button class="btn sm pri" onclick="A.taskModal(null,'${x.id}')">${ic('add','s')} ${t('add_check')}</button>`:''}</div><div class="cp">
   <div class="row sb sm" style="margin-bottom:6px"><span id="clp">${t('cl_progress',{a:doneN,b:tasks.length})}</span><b id="clpct">%${pct}</b></div><div class="prog"><i id="clbar" style="width:${pct}%"></i></div>
@@ -1301,7 +1375,7 @@ function render(){
  const ae=document.activeElement,aid=ae&&ae.id&&app.contains(ae)?ae.id:null,sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
  if(UI.loading)html=`<div class="lock" style="margin-top:30vh">${ic('progress_activity','l')}<p class="mut">${t('loading')}</p></div>`;
  else if(!me())html=vLogin();
- else switch(UI.route){case'tenders':html=vTenders();break;case'tender':html=vTender();break;case'tasks':html=vTasks();break;case'notifs':html=vNotifs();break;case'catalog':html=vCatalog();break;case'customers':html=vCustomers();break;case'suppliers':html=vSuppliers();break;case'sectors':html=vSectors();break;case'admin':html=vAdmin();break;default:html=vDash()}
+ else switch(UI.route){case'tenders':html=vTenders();break;case'tender':html=vTender();break;case'tasks':html=vTasks();break;case'notifs':html=vNotifs();break;case'catalog':html=vCatalog();break;case'customers':html=vCustomers();break;case'suppliers':html=vSuppliers();break;case'reports':html=vReports();break;case'sectors':html=vSectors();break;case'admin':html=vAdmin();break;default:html=vDash()}
  app.innerHTML=html;document.documentElement.lang=lang();document.title=(me()?t('nav_'+({tender:'tenders',notifs:'notif'}[UI.route]||UI.route))+' · ':'')+S.settings.company;
  for(const id in keep){const e=document.getElementById(id);if(e&&id==='chatIn')e.value=keep[id]}
  if(aid){const e=document.getElementById(aid);if(e){e.focus();if(sel&&e.setSelectionRange)try{e.setSelectionRange(sel[0],sel[1])}catch(_){}}}
@@ -1313,7 +1387,7 @@ function post(){
  for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,q=c;while(q=q.previousElementSibling)i+=q.colSpan;const th=c.closest('table').rows[0].cells[i];c.dataset.l=th?th.textContent.trim():''}
  document.querySelectorAll('img[data-fid]:not([src])').forEach(async im=>{const f=await ensureFile(im.dataset.fid);if(f)im.src=objUrl(im.dataset.fid)});
  const pw=$('#pw');if(pw)pw.focus()}
-function routeFromHash(){const h=location.hash.slice(1);if(h.startsWith('tender-')){UI.route='tender';UI.param=h.slice(7)}else if(['dash','tenders','tasks','notifs','catalog','customers','suppliers','sectors','admin'].includes(h)){UI.route=h;UI.param=null}else{UI.route='dash';UI.param=null}}
+function routeFromHash(){const h=location.hash.slice(1);if(h.startsWith('tender-')){UI.route='tender';UI.param=h.slice(7)}else if(['dash','tenders','tasks','notifs','catalog','customers','suppliers','sectors','admin','reports'].includes(h)){UI.route=h;UI.param=null}else{UI.route='dash';UI.param=null}}
 function setHash(h){if(location.hash.slice(1)!==h){try{history.replaceState(null,'','#'+h)}catch(_){}}}
 let CH=null;
 function subscribe(){if(CH)return;CH=SB.channel('agc-db').on('postgres_changes',{event:'*',schema:'public'},()=>schedule()).subscribe()}
@@ -2418,6 +2492,7 @@ Object.assign(A,{
   ${sec('request_quote','nt_sec_req')}<div class="fg">
    <label class="f s2"><span class="req">${t('sector')}</span><select class="in secsel" id="nt_sector" onchange="A.ntSector(this.value)" ><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}" ${sel(N.sectorId,s.id)}>${esc(tx(s.name))}</option>`).join('')}</select></label>
    <label class="f">${t('priority')}<select class="in" id="nt_pri">${['h','m','n'].map(p=>`<option value="${p}" ${sel(val('priority','m'),p)}>${t('p_'+p)}</option>`).join('')}</select></label>
+   <label class="f">${t('t_cur')}<select class="in" id="nt_cur">${['USD','EUR','TRY','UAH'].map(c=>`<option value="${c}" ${sel(val('currency','')||(['USD','EUR','TRY','UAH'].includes(S.settings.currency)?S.settings.currency:'USD'),c)}>${c}</option>`).join('')}</select></label>
    <label class="f">${t('src_lang')}<select class="in" id="nt_lang">${LANGS.map(l=>`<option value="${l}" ${sel(val('srcLang',lang()),l)}>${t('lang_'+l)}</option>`).join('')}</select></label>
    ${tin('nt_title',t('title'),x&&x.title,{req:1,w:1})}
    <div class="f w fpart">${t('partners')}<div class="row">${parts.map(c=>`<label class="chk pchk"><input type="checkbox" class="nt_p" value="${c.id}" ${x&&x.companyIds.includes(c.id)?'checked':''}> ${esc(c.name)}</label>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></div>
@@ -2441,12 +2516,12 @@ Object.assign(A,{
   N.sectorId=id;secSelPaint('nt_sector');{const tp=document.getElementById('ntTpl');if(tp)tp.innerHTML=tplPickHtml(id,1)}const el=$('#ntItems');if(el)el.innerHTML=ntItems()},
  ntReadCommon(old){const N=UI.nt;old=old||{};
   return{title:tget('nt_title',old.title),desc:tget('nt_desc',old.desc),techNote:tget('nt_tech',old.techNote),notes:tget('nt_notes',old.notes),
-   sectorId:v('nt_sector'),priority:v('nt_pri'),source:v('nt_src'),srcLang:v('nt_lang'),origRef:v('nt_oref'),link:v('nt_link'),
+   sectorId:v('nt_sector'),priority:v('nt_pri'),currency:v('nt_cur')||'',source:v('nt_src'),srcLang:v('nt_lang'),origRef:v('nt_oref'),link:v('nt_link'),
    companyIds:[...document.querySelectorAll('.nt_p:checked')].map(e=>e.value),
    customerId:N.cust||'',countryCode:N.country||'',cityId:N.city||'',
    institution:N.cust?custName(N.cust):(old.institution||''),country:N.country?countryName(N.country):(old.country||''),city:N.city?cityName(N.city):(old.city||''),
    place:v('nt_place'),ownerId:v('nt_owner'),deptId:v('nt_dept'),offerDeadline:v('nt_offer'),deadline:v('nt_dead'),reqDate:v('nt_req'),appDeadline:v('nt_app'),appTime:v('nt_time')}},
- ntRow(n){return{title:n.title,descr:n.desc,tech_note:n.techNote,notes:n.notes,sector_id:n.sectorId,priority:n.priority,source:n.source,src_lang:n.srcLang,orig_ref:n.origRef,link:n.link,company_ids:n.companyIds,
+ ntRow(n){return{title:n.title,descr:n.desc,tech_note:n.techNote,notes:n.notes,sector_id:n.sectorId,priority:n.priority,currency:n.currency||null,source:n.source,src_lang:n.srcLang,orig_ref:n.origRef,link:n.link,company_ids:n.companyIds,
    customer_id:n.customerId||null,country_code:n.countryCode||null,city_id:n.cityId||null,institution:n.institution,country:n.country,city:n.city,place:n.place,
    owner_id:n.ownerId,dept_id:n.deptId||null,offer_deadline:n.offerDeadline,deadline:n.deadline,req_date:n.reqDate||null,app_deadline:n.appDeadline||null,app_time:n.appTime}},
  async saveTender(){syncNT();const N=UI.nt;const ok=markReq(['nt_sector','nt_title_main','nt_country','nt_city','nt_owner','nt_offer','nt_dead']);let miss=[];
@@ -3248,6 +3323,21 @@ const ADMIN_AREAS=[
   name:['Alım yapılacak firma ve tedarikçiler','Suppliers and purchase list','Постачальники та список закупівель'],
   desc:['Talep sayfasındaki alım listesi (kalem firmaları, ek ürünler, fiyatlar), Tedarikçiler sayfası ve tedarikçi Excel\'i.','Purchase list on the request page (item suppliers, extra products, prices), Suppliers page and supplier Excel.','Список закупівель на сторінці запиту (постачальники, дод. товари, ціни), сторінка «Постачальники» та Excel.'],
   where:[['nav_suppliers'],['sup_title']]},
+ {key:'prf',icon:'payments',view:'prf_view',edit:'prf_edit',
+  name:['Satış fiyatları ve kârlılık','Sales prices and profitability','Ціни продажу та прибутковість'],
+  desc:['Kalem satış fiyatları ve talep sayfasındaki Kârlılık bölümü (alış maliyeti, kâr, marj).','Item sales prices and the Profitability section (cost, profit, margin).','Ціни продажу позицій і розділ «Прибутковість».']},
+ {key:'doc',icon:'picture_as_pdf',view:'doc_view',edit:'doc_edit',
+  name:['Belge oluşturma (teklif / proforma)','Document creation (quote / proforma)','Створення документів (пропозиція / проформа)'],
+  desc:['Talep sayfasında antetli teklif ve proforma fatura hazırlama; yazdırma / PDF. Fiyatların otomatik gelmesi için satış fiyatı yetkisi de gerekir.','Letterhead quote and proforma invoice from the request page; print / PDF. Prices are prefilled only with sales price access.','Пропозиція та проформа зі сторінки запиту; друк / PDF.']},
+ {key:'rpt',icon:'monitoring',view:'rpt_view',edit:'rpt_edit',
+  name:['Raporlar','Reports','Звіти'],
+  desc:['Raporlar sayfası: kazanma oranı, aylık talepler, sektör/ülke/kurum dağılımı. Satış-kâr ve tedarikçi rakamları ayrıca ilgili yetkiyi ister. Düzenler: Excel\'e aktarma.','Reports page: win rate, monthly requests, distributions. Sales/profit and supplier figures need their own access. Edit: Excel export.','Сторінка звітів. Редагування: експорт в Excel.']},
+ {key:'srch',icon:'search',view:'srch_view',edit:'srch_edit',
+  name:['Genel arama','Global search','Глобальний пошук'],
+  desc:['Üst çubuktaki arama kutusu ("/" tuşu): talep, kalem, kurum, tedarikçi ve katalogda birlikte arama.','Top bar search ("/" key) across requests, items, customers, suppliers and catalog.','Пошук у верхній панелі ("/").']},
+ {key:'fx',icon:'currency_exchange',view:'fx_view',edit:'fx_edit',
+  name:['Döviz kuru ayarı','Exchange rate settings','Налаштування курсів'],
+  desc:['TCMB kurları (alış / satış), ana para birimi ve elle kur girişi. Görür: kurları görür; Düzenler: ayarı değiştirir.','TCMB rates (buying / selling), base currency and manual rates.','Курси НБТ, базова валюта та ручні курси.']},
 ];
 Object.assign(T,{
  sup_admin_only:['Kısıtlı alan','Restricted area','Обмежений розділ'],
@@ -3299,6 +3389,9 @@ function areaCard(){if(!isAdminUser())return'';
    ${grants.length?grants.map(u=>`<div class="area-r"><div class="grow" style="min-width:0"><span class="sm" style="font-weight:600">${esc(u.name)}</span> <span class="xs mut">· ${esc(roleName(roleById(u.roleId)||{}))}</span></div>${areaSeg(areaLevelOf(userAreaPerms(u),a),l=>`A.areaUser('${u.id}',${ai},'${l}')`)}</div>`).join(''):`<div class="xs faint" style="padding:4px 0 8px">${t('area_no_people')}</div>`}
    ${cand.length?`<div class="area-add"><select class="in" id="area_u_${ai}" aria-label="${t('area_add_person')}"><option value="">${t('area_add_person')}</option>${cand.map(u=>`<option value="${u.id}">${esc(u.name)} · ${esc(roleName(roleById(u.roleId)||{}))}</option>`).join('')}</select><select class="in" id="area_l_${ai}" aria-label="${t('area_view')}"><option value="view">${t('area_view')}</option><option value="edit">${t('area_edit')}</option></select><button class="btn sm pri" onclick="A.areaAdd(${ai})">${ic('add','s')} ${t('area_add')}</button></div>`:''}</div></div>
   <div class="area-who"><span class="xs mut" style="font-weight:600">${t('area_who')}:</span> ${who.map(z=>`<span class="tag tsm ${z.acc.lv==='edit'?'acc':''}" title="${esc(t(z.acc.via==='admin'?'area_admin':z.acc.via==='role'?'area_via_role':'area_via_person'))}">${esc(z.u.name)} · ${t('area_'+z.acc.lv)}${z.acc.via==='admin'?' · '+t('area_admin'):z.acc.via==='person'?' · '+t('area_via_person'):''}</span>`).join(' ')}</div></div>`}).join('')}</section>`}
+// genel kısıtlı alan kontrolü: areaOk('rpt') görür, areaEdit('rpt') düzenler (admin her zaman, iş ortağı hiçbir zaman)
+function areaOk(k){const a=ADMIN_AREAS.find(z=>z.key===k);if(!a||isPartner())return false;return isAdminUser()||can(a.view)||can(a.edit)}
+function areaEdit(k){const a=ADMIN_AREAS.find(z=>z.key===k);if(!a||isPartner())return false;return isAdminUser()||can(a.edit)}
 function tx3(a){const L=lang();return a[L==='uk'?2:L==='en'?1:0]||a[0]}
 
 Object.assign(A,{
@@ -3324,6 +3417,341 @@ const _busy={};
 function guardBtns(on){document.querySelectorAll('#modal .mf .btn.pri').forEach(b=>{if(on){if(!b.dataset.lbl)b.dataset.lbl=b.innerHTML;b.disabled=true;b.setAttribute('aria-busy','true');b.innerHTML=`${ic('progress_activity','s')} ${t('saving')}`}else{b.disabled=false;b.removeAttribute('aria-busy');if(b.dataset.lbl){b.innerHTML=b.dataset.lbl;delete b.dataset.lbl}}})}
 SAVE_GUARD.forEach(k=>{const f=A[k];if(typeof f!=='function')return;
  A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;guardBtns(true);try{return await f.apply(this,a)}finally{_busy[k]=false;guardBtns(false)}}});
+
+// ================= Döviz kurları (TCMB), talep para birimi, karşılaştırma, kârlılık =================
+// Kısıtlı alanlar: fx (kurlar), prf (satış fiyatı + kârlılık). Tedarikçi karşılaştırması sup alanına bağlıdır.
+Object.assign(T,{
+ t_cur:['Talep para birimi','Request currency','Валюта запиту'],
+ fx_title:['Döviz kurları','Exchange rates','Курси валют'],
+ fx_sub:['Kurlar Türkiye Cumhuriyet Merkez Bankası günlük kurlarından otomatik alınır (UAH: Ukrayna Merkez Bankası USD/UAH kuru üzerinden). Tutarlar talebin para birimine çevrilir (≈).','Rates are fetched automatically from the Central Bank of the Republic of Türkiye (UAH via the National Bank of Ukraine USD/UAH rate). Amounts are converted to the request currency (≈).','Курси автоматично беруться з Центрального банку Туреччини (UAH — через курс USD/UAH НБУ). Суми конвертуються у валюту запиту (≈).'],
+ fx_base:['Varsayılan para birimi','Default currency','Валюта за замовчуванням'],fx_mode:['Kur kaynağı','Rate source','Джерело курсу'],
+ fx_auto:['Merkez Bankası (otomatik)','Central bank (automatic)','Центробанк (автоматично)'],fx_manual:['Elle','Manual','Вручну'],
+ fx_kind:['Kur türü','Rate type','Тип курсу'],fx_buy:['Döviz alış','Forex buying','Купівля'],fx_sell:['Döviz satış','Forex selling','Продаж'],
+ fx_rate:['1 {c} =','1 {c} =','1 {c} ='],fx_fetch:['Kurları yenile','Refresh rates','Оновити курси'],
+ fx_src_tcmb:['TCMB {d} · bülten {b}','CBRT {d} · bulletin {b}','ЦБРТ {d} · бюлетень {b}'],fx_src_man:['Elle girildi · {t}','Entered manually · {t}','Введено вручну · {t}'],
+ fx_none:['Kur bilgisi yok — tutarlar çevrilemiyor.','No rates — amounts cannot be converted.','Немає курсів — суми не конвертуються.'],
+ fx_fail:['Merkez Bankası kurları alınamadı; kayıtlı son kurlar kullanılıyor.','Could not fetch central bank rates; using the last saved rates.','Не вдалося отримати курси; використовуються останні збережені.'],
+ fx_cross:['Çapraz kurlar','Cross rates','Крос-курси'],fx_open:['Kurlar','Rates','Курси'],
+ fx_eq:['{c} karşılığı','in {c}','у {c}'],
+ pf_title:['Kârlılık','Profitability','Прибутковість'],pf_sale:['Satış','Sale','Продаж'],pf_cost:['Maliyet','Cost','Собівартість'],pf_profit:['Kâr','Profit','Прибуток'],pf_margin:['Marj','Margin','Маржа'],
+ pf_sale_u:['Satış birim fiyatı','Sales unit price','Ціна продажу за од.'],pf_buy_from:['Alış: {s}','Buy: {s}','Закупівля: {s}'],pf_extras:['Ek ürünler','Extra products','Дод. товари'],
+ pf_nocost:['Alış fiyatı yok','No purchase price','Немає ціни закупівлі'],pf_nosale:['Satış fiyatı yok','No sales price','Немає ціни продажу'],
+ pf_hint:['Maliyet: seçilen firma (★), seçim yoksa en ucuz firma + bu kaleme bağlı ek ürünler. Genel ek ürünler talep toplamına eklenir. Tüm tutarlar talep para birimine çevrilir.','Cost: selected supplier (★), otherwise the cheapest + extra products of the item. General extras are added to the total. All amounts are converted to the request currency.','Собівартість: вибраний постачальник (★), інакше найдешевший + дод. товари. Усі суми у валюті запиту.'],
+ pf_general_ex:['Genel ek ürünler','General extra products','Загальні дод. товари'],pf_in_cur:['Tutarlar {c} cinsinden','Amounts in {c}','Суми в {c}'],
+ pf_cheapest:['En ucuz','Cheapest','Найдешевший'],pf_selected:['Seçilen','Selected','Вибраний'],pf_select:['Bu firmayı seç','Select this supplier','Вибрати'],
+ pf_partial:['Bazı kalemlerde fiyat eksik; toplamlar eksik kalemler hariçtir.','Some items lack prices; totals exclude them.','Деякі позиції без цін; підсумки без них.'],
+ pf_sup_hint:['Maliyet için alım yapılacak firma bölümüne alış fiyatı girilmelidir.','Enter purchase prices in the purchasing section to calculate cost.','Для собівартості введіть ціни закупівлі.'],
+});
+const _mapSettingsFx=mapSettings;mapSettings=function(r){const o=_mapSettingsFx(r);o.fx=r.fx||null;o.rem=r.reminders||null;return o};
+const FX_CUR=ISUP_CUR;
+UI.fxLive=null;
+function fxCfg(){const f=S.settings.fx||{};return{base:FX_CUR.includes(f.base)?f.base:(FX_CUR.includes(S.settings.currency)?S.settings.currency:'USD'),mode:f.mode==='manual'?'manual':'auto',kind:f.kind==='sell'?'sell':'buy',rates:f.rates||null,at:f.at||'',src:f.src||null}}
+// kurlar: 1 birim dövizin TL karşılığı {TRY:1,USD:..,EUR:..,UAH:..}
+function fxRates(){const c=fxCfg();if(c.mode==='auto'&&UI.fxLive&&UI.fxLive[c.kind])return UI.fxLive[c.kind];return c.rates}
+function fxBase(){return fxCfg().base}
+function fxConv(v,from,to){if(v==null||isNaN(v))return null;if(from===to)return v;const r=fxRates();if(!r||!r[from]||!r[to])return null;return v*r[from]/r[to]}
+function tenderCur(x){return x&&FX_CUR.includes(x.currency)?x.currency:fxBase()}
+// hedef para birimi: talep sayfasında talebin para birimi
+UI.fxTo=null;
+function fxTarget(){return UI.fxTo||fxBase()}
+function fxEqTxt(o,to){const k=Object.keys(o||{});if(!k.length)return'';to=to||fxTarget();if(k.length===1&&k[0]===to)return'';let tot=0;for(const c of k){const v=fxConv(o[c],c,to);if(v==null)return'';tot+=v}return`<span class="fxeq" title="${esc(t('fx_eq',{c:to}))}">≈ ${money(tot,to)}</span>`}
+const _curSumTxtFx=curSumTxt;curSumTxt=function(o){return _curSumTxtFx(o)+(Object.keys(o||{}).length?' '+fxEqTxt(o):'')};
+async function fxFetch(force){const c=fxCfg();
+ try{const ck=JSON.parse(localStorage.getItem('fx_live')||'null');if(!force&&ck&&ck.buy&&Date.now()-ck.t<30*6e4){UI.fxLive=ck;return true}}catch(_){}
+ try{const r=await fetch('/api/fx',{cache:'no-store'});const j=await r.json();if(!j||!j.ok||!j.buy||!j.buy.USD)throw new Error('fx');
+  UI.fxLive={buy:j.buy,sell:j.sell,src:j.src,at:j.at,t:Date.now()};UI.fxErr=false;try{localStorage.setItem('fx_live',JSON.stringify(UI.fxLive))}catch(_){}
+  // admin: otomatik modda kayıtlı kurları günde bir güncelle (çevrimdışı/yedek için)
+  let mayWrite=false;try{mayWrite=typeof me==='function'&&!!me()&&(isAdminUser()||areaEdit('fx'))}catch(_){}
+  if(c.mode==='auto'&&mayWrite){const d=(j.src&&j.src.tcmb&&j.src.tcmb.date)||'';const old=(c.src&&c.src.tcmb&&c.src.tcmb.date)||'';if(d&&d!==old){const fx=Object.assign({},S.settings.fx||{},{base:c.base,mode:'auto',kind:c.kind,rates:j[c.kind],at:j.at,src:j.src});try{const r2=await SB.rpc('set_fx',{p:fx});if(!r2.error)S.settings.fx=fx}catch(_){}}}
+  return true}
+ catch(e){UI.fxErr=true;return false}}
+function fxSrcTxt(){const c=fxCfg();if(c.mode==='manual')return c.at?t('fx_src_man',{t:fdt(new Date(c.at).getTime())}):'';const s=(UI.fxLive&&UI.fxLive.src)||c.src;return s&&s.tcmb?t('fx_src_tcmb',{d:s.tcmb.date,b:s.tcmb.bulten})+(s.nbu?' · NBU '+s.nbu.date+' (USD/UAH '+String(s.nbu.usd_uah).replace('.',',')+')':''):''}
+// ---- kârlılık ----
+function saleOf(it){const s=(S.itemSales||{})[it.id];return s&&s.price!=null?s:null}
+function linkUnitIn(l,to){return l.price==null?null:fxConv(l.price,l.cur,to)}
+function itemCostLink(it,to){const L=isupOfItem(it.id).filter(l=>l.price!=null);if(!L.length)return null;const s=L.find(l=>l.sel);if(s)return s;
+ return L.slice().sort((a,c)=>{const x=linkUnitIn(a,to),y=linkUnitIn(c,to);return(x==null?1e18:x)-(y==null?1e18:y)})[0]}
+function cheapestId(it,to){const L=isupOfItem(it.id).filter(l=>l.price!=null);if(L.length<2)return null;let best=null,bv=1e18;L.forEach(l=>{const v=linkUnitIn(l,to);if(v!=null&&v<bv){bv=v;best=l.id}});return best}
+function profitOf(x){const b=tenderCur(x);const ex=(S.itemSups||[]).filter(l=>l.tenderId===x.id&&!l.itemId);let noRate=false;const cv=(v,c)=>{if(v==null)return null;const r=fxConv(v,c,b);if(r==null)noRate=true;return r};
+ const rows=(x.items||[]).map(it=>{const q=itemQtyN(it);const l=itemCostLink(it,b);const sp=saleOf(it);const sale=sp?cv(sp.price*q,sp.cur):null;
+  const cost=l?cv(linkQty(l)*l.price,l.cur):null;const exT=ex.filter(e=>e.parentId===it.id).reduce((a,e)=>{const v=linkTotal(e);const c=v==null?null:cv(v,e.cur);return a+(c||0)},0);
+  const costT=cost==null&&!exT?null:(cost||0)+exT;const profit=sale!=null&&costT!=null?sale-costT:null;
+  return{it,q,l,sp,sale,cost,exT,costT,profit,margin:profit!=null&&sale?profit/sale*100:null}});
+ const genEx=ex.filter(e=>!e.parentId||!(x.items||[]).some(i=>i.id===e.parentId)).reduce((a,e)=>{const v=linkTotal(e);const c=v==null?null:cv(v,e.cur);return a+(c||0)},0);
+ const sale=rows.reduce((a,r)=>a+(r.sale||0),0);const cost=rows.reduce((a,r)=>a+(r.costT||0),0)+genEx;const profit=sale-cost;
+ return{base:b,rows,genEx,sale,cost,profit,margin:sale?profit/sale*100:null,hasSale:rows.some(r=>r.sale!=null),partial:rows.some(r=>r.sale==null||r.costT==null),noRate}}
+const lockTag=()=>`<span class="tag tsm" title="${t('sup_admin_only')}">${ic('lock','s')}<span class="hm">${t('sup_admin_only')}</span></span>`;
+function profitSection(x){if(!areaOk('prf'))return'';const p=profitOf(x);const E=areaEdit('prf');const b=p.base;const sc=spAllowed();
+ const mcls=v=>v==null?'':v>=0?'pf-pos':'pf-neg';const dec=v=>v==null?'':esc(String(Math.round(v*10000)/10000).replace('.',','));
+ const rows=p.rows.map(r=>{const it=r.it;const s=r.l&&sc?supById(r.l.supplierId):null;const sp=r.sp;
+  const costCell=sc?`<b>${r.l?money(r.l.price,r.l.cur):`<span class="faint">${t('pf_nocost')}</span>`}</b>${r.l&&r.l.cur!==b&&linkUnitIn(r.l,b)!=null?`<span class="xs mut">≈ ${money(linkUnitIn(r.l,b),b)}</span>`:''}${r.exT?`<span class="xs mut">+ ${t('pf_extras')}: ${money(r.exT,b)}</span>`:''}`:`<b>${r.costT==null?`<span class="faint">${t('pf_nocost')}</span>`:money(r.costT,b)}</b>`;
+  return`<div class="pf-it"><div class="pf-h"><b>${esc(tx(it.name))}</b><span class="xs mut"> · ${esc(it.qty)} ${esc(unitShort(it.unit))}</span></div>
+  <div class="pf-g">
+   <div class="pf-c"><span class="pf-l">${t('pf_sale_u')}</span>${E?`<span class="pf-inp"><input class="in" type="text" inputmode="decimal" id="sp_${it.id}" value="${sp?dec(sp.price):''}" placeholder="0,00" aria-label="${t('pf_sale_u')} · ${esc(tx(it.name))}" onchange="A.salePrice('${x.id}','${it.id}')"><select class="in" id="sc_${it.id}" aria-label="${t('dg_cur')}" onchange="A.salePrice('${x.id}','${it.id}')">${FX_CUR.map(c=>`<option ${c===(sp?sp.cur:b)?'selected':''}>${c}</option>`).join('')}</select></span>`:`<b>${sp?money(sp.price,sp.cur):'—'}</b>`}${sp&&sp.cur!==b&&fxConv(sp.price,sp.cur,b)!=null?`<span class="xs mut">≈ ${money(fxConv(sp.price,sp.cur,b),b)}</span>`:''}</div>
+   <div class="pf-c"><span class="pf-l">${s?t('pf_buy_from',{s:esc(s.name)}):t('pf_cost')}${r.l&&r.l.sel&&sc?` <span class="pl-tag sel">★</span>`:''}</span>${costCell}</div>
+   <div class="pf-c r"><span class="pf-l">${t('pf_profit')}</span><b class="${mcls(r.profit)}">${r.profit==null?'—':money(r.profit,b)}</b><span class="xs ${mcls(r.margin)}">${r.margin==null?(r.sale==null?t('pf_nosale'):''):'%'+r.margin.toFixed(1)}</span></div>
+  </div></div>`}).join('');
+ const tot=`<div class="pf-tot"><div><span class="pf-l">${t('pf_sale')}</span><b>${money(p.sale,b)}</b></div><div><span class="pf-l">${t('pf_cost')}</span><b>${money(p.cost,b)}</b></div><div><span class="pf-l">${t('pf_profit')}</span><b class="${mcls(p.profit)}">${money(p.profit,b)}</b></div><div><span class="pf-l">${t('pf_margin')}</span><b class="${mcls(p.margin)}">${p.margin==null?'—':'%'+p.margin.toFixed(1)}</b></div></div>`;
+ return`<section class="card" id="sec-profit"><div class="ch pl-top"><h2>${ic('payments','s')} ${t('pf_title')}</h2><div class="pl-tb">${lockTag()}<span class="tag tsm">${t('pf_in_cur',{c:b})}</span>${areaOk('fx')?`<button class="btn sm ghost" onclick="A.fxModal()">${ic('currency_exchange','s')}<span class="hm">${t('fx_open')}</span></button>`:''}</div></div>
+ ${tot}
+ ${p.noRate?`<div class="note warn" style="margin:0 16px 10px">${ic('currency_exchange')}<div>${t('fx_none')}</div></div>`:''}${p.partial&&p.hasSale?`<p class="xs mut" style="margin:0 16px 8px">${ic('info','s')} ${t('pf_partial')}</p>`:''}
+ <div class="pf">${rows||`<div class="cp">${emptyBox('inventory_2',t('none'))}</div>`}${p.genEx?`<div class="pf-it"><div class="pf-h"><b>${t('pf_general_ex')}</b></div><div class="pf-g"><div class="pf-c"></div><div class="pf-c"><span class="pf-l">${t('pf_cost')}</span><b>${money(p.genEx,b)}</b></div><div class="pf-c"></div></div></div>`:''}</div>
+ <p class="xs faint" style="margin:0;padding:10px 16px 14px">${t('pf_hint')}</p></section>`}
+// ---- alım listesi: karşılaştırma (en ucuz + ★ seçilen) ve talep para birimi karşılığı ----
+plLine=function(x,l){const s=supById(l.supplierId)||{name:'?'};const u=esc(unitShort(linkUnit(l)));const ex=!l.itemId;const to=tenderCur(x);
+ let badge='';if(!ex){const o=itemOf(l.itemId);const ch=o?cheapestId(o.it,to):null;if(l.sel)badge+=`<span class="pl-tag sel">★ ${t('pf_selected')}</span>`;if(ch===l.id)badge+=`<span class="pl-tag ok">${t('pf_cheapest')}</span>`}
+ const who=ex?`<span class="pl-tag">${t('px_tag')}</span><b>${esc(l.name)}</b> <span class="mut">· ${esc(s.name)}</span>`:`<b>${esc(s.name)}</b>${badge}`;
+ const many=!ex&&isupOfItem(l.itemId).length>1;const tot=linkTotal(l);const eq=tot!=null&&l.cur!==to?fxConv(tot,l.cur,to):null;
+ return`<div class="pl-ln${ex?' ex':''}${l.sel?' sel':''}"><div class="pl-who">${who}${l.note?`<div class="pl-note">${esc(l.note)}</div>`:''}</div>
+ <div class="pl-calc">${shFmt(linkQty(l))} ${u} × ${money(l.price,l.cur)}</div><div class="pl-tot">${money(tot,l.cur)}${eq!=null?`<small class="fxeq">≈ ${money(eq,to)}</small>`:''}</div>
+ ${spCanEdit()?`<div class="pl-a">${many?`<button class="btn ico ghost${l.sel?' star':''}" title="${t('pf_select')}" aria-label="${t('pf_select')}" aria-pressed="${!!l.sel}" onclick="A.isupSel('${l.id}')">${ic('star',l.sel?'f':'s')}</button>`:''}<button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="${ex?`A.pxModal('${x.id}','${l.id}')`:`A.isupModal('${x.id}','','${l.id}')`}">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('remove')}" aria-label="${t('remove')}" onclick="A.isupDel('${l.id}')">${ic('delete','s')}</button></div>`:''}</div>`};
+const _supSectionFx=supSection;supSection=function(x){const prev=UI.fxTo;UI.fxTo=tenderCur(x);try{let h=_supSectionFx(x);if(h&&areaOk('fx')){const m='<div class="pl-tb">';const i=h.indexOf(m);if(i>=0)h=h.slice(0,i+m.length)+`<span class="tag tsm" title="${t('t_cur')}">${ic('currency_exchange','s')} ${esc(tenderCur(x))}</span>`+h.slice(i+m.length)}return h}finally{UI.fxTo=prev}};
+Object.assign(A,{
+ async isupSel(lid){if(!spCanEdit())return;const l=(S.itemSups||[]).find(z=>z.id===lid);if(!l||!l.itemId)return;const on=!l.sel;
+  for(const o of isupOfItem(l.itemId))if(o.sel&&o.id!==lid){if(!await saveX(SB.from('item_suppliers').update({selected:false}).eq('id',o.id)))return}
+  if(!await saveX(SB.from('item_suppliers').update({selected:on}).eq('id',lid)))return;await reload();render()},
+ async salePrice(tid,iid){if(!areaEdit('prf'))return;const e=document.getElementById('sp_'+iid),c=document.getElementById('sc_'+iid);if(!e)return;const raw=e.value.trim();const val=raw===''?null:decNum(raw);
+  if(raw!==''&&(val==null||val<0)){e.classList.add('bad');return toast(t('required_missing'),'bad')}e.classList.remove('bad');
+  const cur=c?c.value:tenderCur(tenderById(tid));const has=!!(S.itemSales||{})[iid];let ok;
+  if(val==null)ok=has?await saveX(SB.from('item_sales').delete().eq('item_id',iid)):true;
+  else ok=has?await saveX(SB.from('item_sales').update({price:val,currency:cur}).eq('item_id',iid)):await saveX(SB.from('item_sales').insert({item_id:iid,tender_id:tid,price:val,currency:cur}));
+  if(!ok)return;await reload();render()},
+ // kur ayarları
+ fxDraft(){return UI.fxd||(UI.fxd=Object.assign({},fxCfg(),{rates:Object.assign({},fxRates()||{})}))},
+ fxSet(k,v){const d=A.fxDraft();d[k]=v;if((k==='kind'||k==='mode')&&d.mode==='auto'&&UI.fxLive)d.rates=Object.assign({},UI.fxLive[d.kind]);fxRepaint()},
+ fxRate(c,val){const d=A.fxDraft();const n=decNum(val);if(n&&n>0)d.rates[c]=n},
+ async fxNow(){const ok=await fxFetch(true);if(!ok)toast(t('fx_fail'),'bad');else{const d=A.fxDraft();if(d.mode==='auto')d.rates=Object.assign({},UI.fxLive[d.kind]);toast(t('saved'),'ok')}fxRepaint();render()},
+ async fxSave(){if(!isAdminUser()&&!areaEdit('fx'))return;const d=A.fxDraft();const auto=d.mode==='auto';const rates=auto?(UI.fxLive?UI.fxLive[d.kind]:d.rates):d.rates;
+  if(!rates||!rates.USD||!rates.EUR)return toast(t('fx_none'),'bad');rates.TRY=1;
+  const fx={base:d.base,mode:d.mode,kind:d.kind,rates,at:auto&&UI.fxLive?UI.fxLive.at:new Date().toISOString(),src:auto?((UI.fxLive&&UI.fxLive.src)||d.src):null};
+  const r=await SB.rpc('set_fx',{p:fx});if(r.error)return toast(errText(r.error),'bad');S.settings.fx=fx;UI.fxd=null;toast(t('saved'),'ok');if(document.getElementById('fxModalBody'))closeModal();render()},
+ fxModal(){if(!areaOk('fx')&&!isAdminUser())return;UI.fxd=null;openModal(mHead(t('fx_title'))+`<div class="mb" id="fxModalBody">${fxBody(true)}</div>`,'');},
+});
+function fxRepaint(){const m=document.getElementById('fxModalBody');if(m){m.innerHTML=fxBody(true);return}const c=document.getElementById('fxCard');if(c)c.outerHTML=fxCard()}
+function fxBody(inModal){const E=isAdminUser()||areaEdit('fx');const d=UI.fxd||Object.assign({},fxCfg(),{rates:Object.assign({},fxRates()||{})});const src=fxSrcTxt();
+ const R=d.rates||{};const dec=v=>v?esc(String(Math.round(v*10000)/10000).replace('.',',')):'';
+ const cross=R.USD&&R.EUR?`<div class="fx-x"><span>1 EUR = <b>${(R.EUR/R.USD).toLocaleString(LOC[lang()],{maximumFractionDigits:4})}</b> USD</span><span>1 USD = <b>${(R.USD/R.EUR).toLocaleString(LOC[lang()],{maximumFractionDigits:4})}</b> EUR</span>${R.UAH?`<span>1 USD = <b>${(R.USD/R.UAH).toLocaleString(LOC[lang()],{maximumFractionDigits:2})}</b> UAH</span><span>1 EUR = <b>${(R.EUR/R.UAH).toLocaleString(LOC[lang()],{maximumFractionDigits:2})}</b> UAH</span>`:''}</div>`:'';
+ return`<p class="sm mut" style="margin:0 0 12px">${t('fx_sub')}</p>
+ <div class="fg"><label class="f">${t('fx_base')}<select class="in" ${E?'':'disabled'} onchange="A.fxSet('base',this.value)">${FX_CUR.map(c=>`<option ${c===d.base?'selected':''}>${c}</option>`).join('')}</select></label>
+ <label class="f">${t('fx_mode')}<select class="in" ${E?'':'disabled'} onchange="A.fxSet('mode',this.value)"><option value="auto" ${d.mode==='auto'?'selected':''}>${t('fx_auto')}</option><option value="manual" ${d.mode==='manual'?'selected':''}>${t('fx_manual')}</option></select></label>
+ <label class="f">${t('fx_kind')}<select class="in" ${E&&d.mode==='auto'?'':'disabled'} onchange="A.fxSet('kind',this.value)"><option value="buy" ${d.kind==='buy'?'selected':''}>${t('fx_buy')}</option><option value="sell" ${d.kind==='sell'?'selected':''}>${t('fx_sell')}</option></select></label></div>
+ <div class="fxg">${['USD','EUR','UAH'].map(c=>`<label class="f">${t('fx_rate',{c})} TRY<input class="in" type="text" inputmode="decimal" value="${dec(R[c])}" ${E&&d.mode==='manual'?'':'readonly'} onchange="A.fxRate('${c}',this.value)"></label>`).join('')}</div>
+ ${cross?`<div class="subh" style="margin-top:10px">${t('fx_cross')}</div>${cross}`:''}
+ ${src?`<p class="xs mut" style="margin:8px 0 0">${ic('account_balance','s')} ${esc(src)}</p>`:''}${UI.fxErr&&d.mode==='auto'?`<p class="xs" style="margin:6px 0 0;color:var(--warn)">${t('fx_fail')}</p>`:''}${!R.USD?`<p class="xs" style="margin:8px 0 0;color:var(--warn)">${t('fx_none')}</p>`:''}
+ <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">${d.mode==='auto'?`<button class="btn" onclick="A.fxNow()">${ic('sync','s')} ${t('fx_fetch')}</button>`:''}${E?`<button class="btn pri" onclick="A.fxSave()">${ic('save','s')} ${t('save')}</button>`:''}${inModal?`<button class="btn" onclick="closeModal()">${t('close')}</button>`:''}</div>`}
+function fxCard(){if(!isAdminUser())return'';return`<div class="card cp" style="margin-top:16px" id="fxCard"><h3 style="margin:0 0 4px">${ic('currency_exchange','s')} ${t('fx_title')}</h3>${fxBody(false)}</div>`}
+const _appIconCardFx=appIconCard;appIconCard=function(){return _appIconCardFx()+fxCard()+(typeof remCard==='function'?remCard():'')};
+const _loadSettingsFx=loadSettings;loadSettings=async function(){await _loadSettingsFx.apply(this,arguments);fxFetch(false).then(ok=>{if(ok&&typeof render==='function'&&typeof me==='function'&&me())render()})};
+
+// ================= Belge: teklif / proforma (TR / EN / UK) — kısıtlı alan: doc =================
+Object.assign(T,{
+ dg_title:['Belge oluştur','Create document','Створити документ'],
+ dg_sub:['Kalemlerin satış fiyatlarından antetli teklif veya proforma fatura hazırlanır; yazdırılabilir ya da PDF olarak kaydedilebilir.','Create a letterhead quote or proforma invoice from item sales prices; print or save as PDF.','Створіть пропозицію або проформу з цін продажу; друк або PDF.'],
+ dg_quote:['Teklif','Quotation','Пропозиція'],dg_proforma:['Proforma fatura','Proforma invoice','Проформа-рахунок'],
+ dg_type:['Belge türü','Document type','Тип документа'],dg_lang:['Belge dili','Document language','Мова документа'],dg_cur:['Para birimi','Currency','Валюта'],dg_no:['Belge no','Document no','Номер'],
+ dg_valid:['Geçerlilik tarihi','Valid until','Дійсна до'],dg_inco:['Teslim şekli (Incoterms)','Delivery terms (Incoterms)','Умови поставки (Incoterms)'],dg_place:['Teslim yeri','Delivery place','Місце поставки'],
+ dg_pay:['Ödeme şartı','Payment terms','Умови оплати'],dg_lead:['Teslim süresi','Lead time','Термін поставки'],dg_note:['Not','Note','Примітка'],
+ dg_items:['Belgeye girecek kalemler','Items on the document','Позиції в документі'],dg_preview:['Önizle','Preview','Перегляд'],dg_print:['Yazdır / PDF kaydet','Print / save PDF','Друк / зберегти PDF'],
+ dg_noprice:['Satış fiyatı olmayan kalemlerde birim fiyatı burada girin.','Enter a unit price for items without a sales price.','Введіть ціну для позицій без ціни продажу.'],
+ dg_need:['En az bir kalem seçin','Select at least one item','Виберіть хоча б одну позицію'],
+ dg_pay_ph:['ör. %30 peşin, %70 yüklemede','e.g. 30% advance, 70% on loading','напр. 30% аванс, 70% при відвантаженні'],dg_lead_ph:['ör. 60 gün','e.g. 60 days','напр. 60 днів'],
+ dg_pdf_tip:['iPhone/iPad: Yazdır ekranında Paylaş › "PDF olarak kaydet" veya iki parmakla büyütüp paylaşın.','iPhone/iPad: in the print screen use Share › Save as PDF.','iPhone/iPad: у вікні друку Поділитися › Зберегти як PDF.'],
+});
+// belge metinleri arayüz dilinden bağımsız: belge dili seçilir
+const DOCL={
+ tr:{quote:'TEKLİF',proforma:'PROFORMA FATURA',no:'Belge no',date:'Tarih',ref:'Talep ref.',to:'Alıcı',orig:'Kurum ref.',item:'Açıklama',qty:'Miktar',unit:'Birim',up:'Birim fiyat',amt:'Tutar',sub:'Ara toplam',total:'Toplam',terms:'Şartlar',inco:'Teslim şekli',place:'Teslim yeri',pay:'Ödeme',lead:'Teslim süresi',valid:'Geçerlilik',note:'Not',sign:'Yetkili imza / kaşe',page:'Bu belge {c} tarafından hazırlanmıştır.'},
+ en:{quote:'QUOTATION',proforma:'PROFORMA INVOICE',no:'Document no',date:'Date',ref:'Request ref.',to:'Buyer',orig:'Buyer ref.',item:'Description',qty:'Qty',unit:'Unit',up:'Unit price',amt:'Amount',sub:'Subtotal',total:'Total',terms:'Terms',inco:'Delivery terms',place:'Delivery place',pay:'Payment',lead:'Lead time',valid:'Valid until',note:'Note',sign:'Authorized signature / stamp',page:'This document was prepared by {c}.'},
+ uk:{quote:'КОМЕРЦІЙНА ПРОПОЗИЦІЯ',proforma:'РАХУНОК-ПРОФОРМА',no:'Номер',date:'Дата',ref:'Запит',to:'Покупець',orig:'Номер покупця',item:'Найменування',qty:'К-сть',unit:'Од.',up:'Ціна за од.',amt:'Сума',sub:'Проміжний підсумок',total:'Разом',terms:'Умови',inco:'Умови поставки',place:'Місце поставки',pay:'Оплата',lead:'Термін поставки',valid:'Дійсна до',note:'Примітка',sign:'Підпис / печатка',page:'Документ підготовлено {c}.'}};
+const INCO=['EXW','FCA','FAS','FOB','CPT','CIP','CFR','CIF','DAP','DPU','DDP'];
+function unitIn(u,L){const c=unitCode(u||'adet');const li=L==='uk'?3:L==='en'?2:1;for(const g of UNIT_GROUPS)for(const x of g[1])if(x[0]===c)return x[li]||c;return c}
+function nameIn(o,L){return o&&typeof o==='object'?(o[L]||o.tr||o.en||o.uk||''):String(o||'')}
+function docGenCard(x){if(!areaOk('doc'))return'';
+ return`<section class="card" id="sec-docgen"><div class="ch"><h2>${ic('picture_as_pdf','s')} ${t('dg_title')}</h2>${lockTag()}</div>
+ <div class="cp" style="padding-top:0"><p class="sm mut" style="margin:0 0 10px">${t('dg_sub')}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" onclick="A.docModal('${x.id}','quote')">${ic('request_quote','s')} ${t('dg_quote')}</button><button class="btn" onclick="A.docModal('${x.id}','proforma')">${ic('receipt_long','s')} ${t('dg_proforma')}</button></div></div></section>`}
+function docNo(kind){const y=new Date().getFullYear();const k=kind==='quote'?'TKL':'PRF';const n=(+(localStorage.getItem('docno_'+k+y)||0))+1;return{k,y,n,txt:`${k}-${y}-${String(n).padStart(3,'0')}`}}
+function docData(){const D=UI.doc;const x=tenderById(D.tid);const L=D.lang;const cur=D.cur;
+ const rows=(x.items||[]).filter(it=>D.sel[it.id]).map(it=>{const q=itemQtyN(it);const up=D.price[it.id];return{name:nameIn(it.name,L),q,qs:it.qty,unit:unitIn(it.unit,L),up,amt:up==null?null:up*q}});
+ return{x,L,cur,rows,total:rows.reduce((a,r)=>a+(r.amt||0),0)}}
+function docHtml(){const D=UI.doc;const {x,L,cur,rows,total}=docData();const W=DOCL[L];const st=S.settings;const lt=st.loginText||{};
+ const m=v=>v==null?'—':Number(v).toLocaleString(L==='en'?'en-GB':L==='uk'?'uk-UA':'tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const cu=x.customerId?custById(x.customerId):null;const buyer=cu?custName(x.customerId):(x.institution||'');
+ const place=[x.cityId?cityName(x.cityId):x.city,x.countryCode?countryName(x.countryCode):x.country].filter(Boolean).join(', ');
+ const contact=[lt.address,lt.phone,lt.email,lt.web].filter(Boolean).map(esc).join(' · ');
+ const dt=new Date().toLocaleDateString(L==='en'?'en-GB':L==='uk'?'uk-UA':'tr-TR');
+ const T2=(k,v)=>v?`<tr><th>${W[k]}</th><td>${esc(v)}</td></tr>`:'';
+ return`<div class="doc"><div class="doc-h"><div class="doc-co">${st.logo?`<img src="${esc(st.logo)}" alt="">`:''}<div><b>${esc(st.company||'')}</b>${contact?`<small>${contact}</small>`:''}</div></div>
+ <div class="doc-t"><h1>${W[D.kind]}</h1><table>${T2('no',D.no)}${T2('date',dt)}${T2('ref',x.ref)}${x.origRef?T2('orig',x.origRef):''}</table></div></div>
+ <div class="doc-to"><span>${W.to}</span><b>${esc(buyer)}</b>${cu&&cu.contact?`<div>${esc(cu.contact)}</div>`:''}${cu&&cu.address?`<div>${esc(cu.address)}</div>`:''}${place?`<div>${esc(place)}</div>`:''}${cu&&cu.taxNo?`<div>VAT/Tax: ${esc(cu.taxNo)}</div>`:''}</div>
+ <div class="doc-subj"><b>${esc(nameIn(x.title,L))}</b></div>
+ <table class="doc-tb"><thead><tr><th>#</th><th>${W.item}</th><th class="r">${W.qty}</th><th>${W.unit}</th><th class="r">${W.up} (${cur})</th><th class="r">${W.amt} (${cur})</th></tr></thead>
+ <tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td class="r">${esc(r.qs)}</td><td>${esc(r.unit)}</td><td class="r">${m(r.up)}</td><td class="r">${m(r.amt)}</td></tr>`).join('')}</tbody>
+ <tfoot><tr><td colspan="5" class="r"><b>${W.total}</b></td><td class="r"><b>${m(total)} ${cur}</b></td></tr></tfoot></table>
+ <div class="doc-terms"><h3>${W.terms}</h3><table>${T2('inco',D.inco)}${T2('place',D.place)}${T2('pay',D.pay)}${T2('lead',D.lead)}${D.kind==='quote'&&D.valid?T2('valid',new Date(D.valid).toLocaleDateString(L==='en'?'en-GB':L==='uk'?'uk-UA':'tr-TR')):''}${T2('note',D.note)}</table></div>
+ <div class="doc-sign"><div>${W.sign}</div></div><div class="doc-foot">${esc(W.page.replace('{c}',st.company||''))}</div></div>`}
+function docFormHtml(){const D=UI.doc;const x=tenderById(D.tid);
+ const rows=(x.items||[]).map(it=>`<div class="dg-r"><label class="chk"><input type="checkbox" ${D.sel[it.id]?'checked':''} onchange="A.docSel('${it.id}',this.checked)"> <b class="sm">${esc(tx(it.name))}</b> <span class="xs mut">· ${esc(it.qty)} ${esc(unitShort(it.unit))}</span></label><input class="in" type="text" inputmode="decimal" aria-label="${t('isup_price')}" value="${D.price[it.id]==null?'':esc(String(Math.round(D.price[it.id]*100)/100).replace('.',','))}" placeholder="0,00" onchange="A.docPrice('${it.id}',this.value)"></div>`).join('');
+ return`<div class="fg"><label class="f">${t('dg_type')}<select class="in" onchange="A.docSet('kind',this.value)"><option value="quote" ${D.kind==='quote'?'selected':''}>${t('dg_quote')}</option><option value="proforma" ${D.kind==='proforma'?'selected':''}>${t('dg_proforma')}</option></select></label>
+ <label class="f">${t('dg_lang')}<select class="in" onchange="A.docSet('lang',this.value)">${[['tr','Türkçe'],['en','English'],['uk','Українська']].map(([k,l])=>`<option value="${k}" ${D.lang===k?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label class="f">${t('dg_cur')}<select class="in" onchange="A.docSet('cur',this.value)">${FX_CUR.map(c=>`<option ${c===D.cur?'selected':''}>${c}</option>`).join('')}</select></label>
+ <label class="f">${t('dg_no')}<input class="in" value="${esc(D.no)}" onchange="UI.doc.no=this.value"></label></div>
+ <div class="subh">${ic('inventory_2','s')} ${t('dg_items')}</div><p class="xs mut" style="margin:0 0 6px">${t('dg_noprice')}</p><div class="dg-list">${rows}</div>
+ <div class="fg" style="margin-top:10px"><label class="f">${t('dg_inco')}<select class="in" onchange="UI.doc.inco=this.value"><option value="">—</option>${INCO.map(k=>`<option ${D.inco===k?'selected':''}>${k}</option>`).join('')}</select></label>
+ <label class="f">${t('dg_place')}<input class="in" value="${esc(D.place)}" onchange="UI.doc.place=this.value"></label>
+ <label class="f">${t('dg_pay')}<input class="in" value="${esc(D.pay)}" placeholder="${esc(t('dg_pay_ph'))}" onchange="UI.doc.pay=this.value"></label>
+ <label class="f">${t('dg_lead')}<input class="in" value="${esc(D.lead)}" placeholder="${esc(t('dg_lead_ph'))}" onchange="UI.doc.lead=this.value"></label>
+ ${D.kind==='quote'?`<label class="f">${t('dg_valid')}<input class="in" type="date" value="${esc(D.valid)}" onchange="UI.doc.valid=this.value"></label>`:''}
+ <label class="f w">${t('dg_note')}<textarea class="in" rows="2" onchange="UI.doc.note=this.value">${esc(D.note)}</textarea></label></div>`}
+function docPrices(D){const x=tenderById(D.tid);const P={};const pr=areaOk('prf');(x.items||[]).forEach(it=>{const sp=pr?saleOf(it):null;P[it.id]=sp?fxConv(sp.price,sp.cur,D.cur):null});return P}
+Object.assign(A,{
+ docModal(tid,kind){if(!areaOk('doc'))return;const x=tenderById(tid);const no=docNo(kind);const v=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+  UI.doc={tid,kind,lang:x.srcLang&&DOCL[x.srcLang]?x.srcLang:'en',cur:tenderCur(x),no:no.txt,nometa:no,sel:{},price:{},inco:'',place:x.place||'',pay:'',lead:'',valid:v,note:''};
+  (x.items||[]).forEach(it=>UI.doc.sel[it.id]=true);UI.doc.price=docPrices(UI.doc);
+  openModal(mHead((kind==='quote'?t('dg_quote'):t('dg_proforma'))+' · '+esc(x.ref))+`<div class="mb" id="dgform">${docFormHtml()}</div><div class="mf"><button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" onclick="A.docPreview()">${ic('visibility','s')} ${t('dg_preview')}</button></div>`,'wide')},
+ docSet(k,v){const D=UI.doc;if(k==='cur'){const old=D.cur;Object.keys(D.price).forEach(id=>{if(D.price[id]!=null){const c=fxConv(D.price[id],old,v);D.price[id]=c==null?D.price[id]:c}})}
+  D[k]=v;if(k==='kind'){const no=docNo(v);D.no=no.txt;D.nometa=no}const f=document.getElementById('dgform');if(f)f.innerHTML=docFormHtml()},
+ docSel(id,on){UI.doc.sel[id]=on},
+ docPrice(id,val){const n=val.trim()===''?null:decNum(val);UI.doc.price[id]=n},
+ docPreview(){const D=UI.doc;if(!Object.values(D.sel).some(Boolean))return toast(t('dg_need'),'bad');
+  openModal(mHead(t('dg_preview'))+`<div class="mb docwrap"><div class="docscale">${docHtml()}</div><p class="xs mut" style="margin:10px 0 0">${ic('info','s')} ${t('dg_pdf_tip')}</p></div><div class="mf"><button class="btn" onclick="A.docBack()">${ic('arrow_back','s')} ${t('back')}</button><button class="btn pri" onclick="A.docPrint()">${ic('print','s')} ${t('dg_print')}</button></div>`,'wide')},
+ docBack(){const D=UI.doc;const x=tenderById(D.tid);openModal(mHead((D.kind==='quote'?t('dg_quote'):t('dg_proforma'))+' · '+esc(x.ref))+`<div class="mb" id="dgform">${docFormHtml()}</div><div class="mf"><button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" onclick="A.docPreview()">${ic('visibility','s')} ${t('dg_preview')}</button></div>`,'wide')},
+ docPrint(){const D=UI.doc;let p=document.getElementById('printdoc');if(!p){p=document.createElement('div');p.id='printdoc';document.body.appendChild(p)}p.innerHTML=docHtml();
+  try{localStorage.setItem('docno_'+D.nometa.k+D.nometa.y,String(D.nometa.n))}catch(_){}
+  const old=document.title;document.title=D.no;setTimeout(()=>{window.print();setTimeout(()=>{document.title=old},500)},60)},
+});
+
+// ================= Raporlar — kısıtlı alan: rpt (satış/kâr: prf, tedarikçi: sup) =================
+Object.assign(T,{
+ rp_sub:['Talep, kazanma ve satış özetleri. Fiyat ve tedarikçi rakamlarını yalnızca yetkililer görür.','Requests, win rate and sales. Price and supplier figures are shown only to authorized users.','Запити, виграші та продажі. Ціни бачать лише уповноважені.'],
+ rp_p12:['Son 12 ay','Last 12 months','Останні 12 міс.'],rp_ytd:['Bu yıl','This year','Цей рік'],rp_all:['Tümü','All','Усі'],
+ rp_total:['Toplam talep','Total requests','Усього запитів'],rp_active:['Aktif','Active','Активні'],rp_won:['Kazanılan','Won','Виграні'],rp_lost:['Kaybedilen','Lost','Програні'],
+ rp_rate:['Kazanma oranı','Win rate','Частка виграшів'],rp_rate_sub:['kazanılan / (kazanılan + kaybedilen)','won / (won + lost)','виграні / (виграні + програні)'],
+ rp_sales:['Satış (kazanılan)','Sales (won)','Продажі (виграні)'],rp_profit:['Kâr (kazanılan)','Profit (won)','Прибуток (виграні)'],rp_margin:['Ort. marj','Avg. margin','Сер. маржа'],
+ rp_monthly:['Aylık talepler','Requests by month','Запити за місяцями'],rp_status:['Durumlara göre','By status','За статусом'],rp_sector:['Sektöre göre','By sector','За сектором'],
+ rp_country:['Ülkeye göre','By country','За країною'],rp_cust:['En çok talep gelen kurum ve müşteriler','Top customers','Найактивніші клієнти'],rp_spend:['Tedarikçi bazında alım tutarı','Purchase amount by supplier','Закупівлі за постачальниками'],
+ rp_new_won:['gelen · kazanılan','received · won','отримано · виграно'],rp_noprice:['Kazanılan taleplerde satış fiyatı girilmemiş.','No sales prices on won requests.','Немає цін продажу у виграних запитах.'],
+ rp_xl:['Raporu Excel\'e aktar','Export report to Excel','Експорт звіту в Excel'],rp_empty:['Bu dönemde talep yok.','No requests in this period.','Немає запитів за цей період.'],
+});
+function rpRange(){const p=(UI.rp&&UI.rp.p)||'p12';const n=new Date();if(p==='all')return 0;if(p==='ytd')return new Date(n.getFullYear(),0,1).getTime();return new Date(n.getFullYear(),n.getMonth()-11,1).getTime()}
+function rpData(){const from=rpRange();const sec=(UI.rp&&UI.rp.sec)||'';
+ const a=visTenders().filter(x=>(x.createdAt||0)>=from&&(!sec||tenderSecIds(x).includes(sec)));
+ const won=a.filter(x=>x.status==='won'),lost=a.filter(x=>x.status==='lost');
+ const cnt=(arr,key)=>{const m={};arr.forEach(x=>{const k=key(x);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((p,q)=>q[1]-p[1])};
+ const months=[];const n=new Date();const span=from?Math.min(12,(n.getFullYear()-new Date(from).getFullYear())*12+n.getMonth()-new Date(from).getMonth()+1):12;
+ for(let i=span-1;i>=0;i--){const d=new Date(n.getFullYear(),n.getMonth()-i,1);const e=new Date(n.getFullYear(),n.getMonth()-i+1,1);const inM=visTenders().filter(x=>x.createdAt>=d.getTime()&&x.createdAt<e.getTime()&&(!sec||tenderSecIds(x).includes(sec)));months.push({l:d.toLocaleDateString(LOC[lang()],{month:'short'})+(d.getMonth()===0||i===span-1?' '+String(d.getFullYear()).slice(2):''),n:inM.length,w:inM.filter(x=>x.status==='won').length})}
+ let sales=0,profit=0,hasSale=false,noRate=false;const rb=fxBase();if(areaOk('prf'))won.forEach(x=>{const p=profitOf(x);if(p.hasSale){const s1=fxConv(p.sale,p.base,rb),p1=fxConv(p.profit,p.base,rb);if(s1==null||p1==null){noRate=true;return}hasSale=true;sales+=s1;profit+=p1}if(p.noRate)noRate=true});
+ const spend={};if(spAllowed()){const b=fxBase();(S.itemSups||[]).filter(l=>a.some(x=>x.id===l.tenderId)).forEach(l=>{const v=linkTotal(l);const c=v==null?null:fxConv(v,l.cur,b);if(c!=null)spend[l.supplierId]=(spend[l.supplierId]||0)+c})}
+ return{a,won,lost,months,
+  status:['new','rev','off','won','lost','arc'].map(s=>[t('s_'+s),a.filter(x=>x.status===s).length,s]).filter(z=>z[1]),
+  sector:cnt(a,x=>{const s=sectorById(x.sectorId);return s?tx(s.name):''}),
+  country:cnt(a,x=>x.countryCode?countryName(x.countryCode):x.country),
+  cust:cnt(a,x=>x.customerId?custName(x.customerId):x.institution).slice(0,8),
+  sales,profit,hasSale,noRate,spend:Object.entries(spend).map(([id,v])=>[(supById(id)||{}).name||'?',v]).sort((p,q)=>q[1]-p[1]).slice(0,8)}}
+function rpBars(rows,o={}){if(!rows.length)return`<div class="xs faint" style="padding:6px 0">${t('none')}</div>`;const max=Math.max(...rows.map(r=>r[1]))||1;
+ return`<div class="hb">${rows.map(r=>`<div class="hb-r"><span class="hb-l" title="${esc(r[0])}">${esc(r[0])}</span><span class="hb-t"><i class="${o.cls?o.cls(r):''}" style="width:${Math.max(2,r[1]/max*100)}%"></i></span><b class="hb-v">${o.fmt?o.fmt(r[1]):r[1]}</b></div>`).join('')}</div>`}
+function vReports(){if(!areaOk('rpt'))return shell(ph(t('nav_reports'),'')+emptyBox('lock',t('no_access')));
+ UI.rp=UI.rp||{p:'p12',sec:''};const d=rpData();const b=fxBase();const rate=d.won.length+d.lost.length?d.won.length/(d.won.length+d.lost.length)*100:null;
+ const kp=(i,l,v,s,cls='')=>`<div class="rk ${cls}"><span class="rk-i">${ic(i,'s')}</span><span class="rk-l">${l}</span><span class="rk-v">${v}</span>${s?`<span class="rk-s">${s}</span>`:''}</div>`;
+ const maxM=Math.max(1,...d.months.map(m=>m.n));
+ const monthly=`<div class="vb">${d.months.map(m=>`<div class="vb-c" title="${esc(m.l)}: ${m.n} · ${m.w}"><span class="vb-n">${m.n||''}</span><span class="vb-bar"><i style="height:${m.n/maxM*100}%"></i><em style="height:${m.w/maxM*100}%"></em></span><span class="vb-l">${esc(m.l)}</span></div>`).join('')}</div><div class="xs mut" style="margin-top:6px"><span class="lg a"></span>${t('rp_new_won').split(' · ')[0]} <span class="lg b"></span>${t('rp_new_won').split(' · ')[1]}</div>`;
+ const card=(i,h,body,span)=>`<section class="card${span?' rp-w':''}"><div class="ch"><h3>${ic(i,'s')} ${h}</h3></div><div class="cp" style="padding-top:4px">${body}</div></section>`;
+ return shell(ph(t('nav_reports'),t('rp_sub'),areaEdit('rpt')?`<button class="btn" onclick="A.rpXl()">${ic('download')} ${t('rp_xl')}</button>`:'')+
+ `<div class="rp-f"><div class="seg" role="group">${[['p12','rp_p12'],['ytd','rp_ytd'],['all','rp_all']].map(([k,l])=>`<button class="${UI.rp.p===k?'on':''}" onclick="UI.rp.p='${k}';render()">${t(l)}</button>`).join('')}</div>
+ <select class="in" style="width:auto" onchange="UI.rp.sec=this.value;render()"><option value="">${t('all_sectors')}</option>${S.sectors.map(s=>`<option value="${s.id}" ${UI.rp.sec===s.id?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select></div>
+ <div class="rkg">${kp('request_quote',t('rp_total'),d.a.length,'')}${kp('pending_actions',t('rp_active'),d.a.filter(x=>ACTIVE.includes(x.status)).length,'')}${kp('emoji_events',t('rp_won'),d.won.length,'','ok')}${kp('block',t('rp_lost'),d.lost.length,'','bad')}${kp('percent',t('rp_rate'),rate==null?'—':'%'+rate.toFixed(0),t('rp_rate_sub'))}
+ ${areaOk('prf')?kp('payments',t('rp_sales'),d.hasSale?money(d.sales,b):'—',d.hasSale?'':t('rp_noprice'))+kp('trending_up',t('rp_profit'),d.hasSale?money(d.profit,b):'—',d.hasSale&&d.sales?t('rp_margin')+' %'+(d.profit/d.sales*100).toFixed(1):'',d.hasSale?(d.profit>=0?'ok':'bad'):''):''}</div>
+ ${d.a.length?`<div class="rpg">${card('bar_chart',t('rp_monthly'),monthly,1)}${card('donut_large',t('rp_status'),rpBars(d.status,{cls:r=>'st-'+r[2]}))}${card('category',t('rp_sector'),rpBars(d.sector))}${card('public',t('rp_country'),rpBars(d.country.slice(0,8)))}${card('corporate_fare',t('rp_cust'),rpBars(d.cust))}
+ ${spAllowed()?card('storefront',t('rp_spend')+` <span class="tag tsm">${b}</span>`,rpBars(d.spend,{fmt:v=>money(v,b)})):''}</div>`:`<div class="card cp">${emptyBox('monitoring',t('rp_empty'))}</div>`}`)}
+Object.assign(A,{rpXl(){if(!areaEdit('rpt'))return;const d=rpData();const b=fxBase();const sh=[];
+ sh.push({name:t('rp_status').slice(0,31),rows:[[t('status'),t('rp_total')],...d.status.map(r=>[r[0],r[1]])],widths:[24,12]});
+ sh.push({name:t('rp_monthly').slice(0,31),rows:[['',t('rp_total'),t('rp_won')],...d.months.map(m=>[m.l,m.n,m.w])],widths:[14,12,12]});
+ sh.push({name:t('rp_sector').slice(0,31),rows:[['',t('rp_total')],...d.sector],widths:[28,12]});
+ sh.push({name:t('rp_country').slice(0,31),rows:[['',t('rp_total')],...d.country],widths:[24,12]});
+ if(spAllowed())sh.push({name:t('rp_spend').slice(0,31),rows:[[t('sup_title'),b],...d.spend.map(r=>[r[0],Math.round(r[1]*100)/100])],widths:[30,16]});
+ return xlsxDownload(t('nav_reports'),sh).catch(()=>toast(t('err_generic'),'bad'))}});
+
+// ================= Gruplu menü metinleri + genel arama — kısıtlı alan: srch =================
+Object.assign(T,{
+ g_work:['Çalışma','Work','Робота'],g_records:['Kayıtlar','Records','Записи'],g_analysis:['Analiz','Analysis','Аналітика'],g_manage:['Yönetim','Management','Керування'],
+ nav_reports:['Raporlar','Reports','Звіти'],
+ gs_ph:['Ara: talep, kalem, kurum, tedarikçi…','Search: request, item, customer, supplier…','Пошук: запит, позиція, клієнт, постачальник…'],
+ gs_tenders:['Talepler','Requests','Запити'],gs_items:['Kalemler','Items','Позиції'],gs_cust:['Kurum ve müşteriler','Customers','Клієнти'],gs_sup:['Tedarikçiler','Suppliers','Постачальники'],gs_prod:['Ürün kataloğu','Catalog','Каталог'],
+ gs_none:['Sonuç yok','No results','Немає результатів'],gs_hint:['Yazmaya başlayın · ↑↓ ile seçin · Enter ile açın · Esc ile kapatın','Start typing · ↑↓ to select · Enter to open · Esc to close','Почніть вводити · ↑↓ вибір · Enter відкрити · Esc закрити'],
+});
+// ---- genel arama ----
+function gsNorm(s){return _in(String(s||''))}
+function gsAll3(o){return o&&typeof o==='object'?Object.values(o).filter(v=>typeof v==='string').join(' '):String(o||'')}
+function gsResults(q){q=gsNorm(q).trim();if(q.length<2)return[];const hit=s=>gsNorm(s).includes(q);const R=[];
+ const ts=visTenders();
+ ts.filter(x=>hit([x.ref,gsAll3(x.title),x.institution,x.customerId?custName(x.customerId):'',x.origRef].join(' '))).slice(0,6).forEach(x=>R.push({g:'gs_tenders',i:'request_quote',h:tx(x.title),s:x.ref+' · '+t('s_'+x.status),go:`A.open('${x.id}')`}));
+ const its=[];ts.forEach(x=>(x.items||[]).forEach(it=>{if(hit(gsAll3(it.name)))its.push({x,it})}));
+ its.slice(0,6).forEach(({x,it})=>R.push({g:'gs_items',i:'inventory_2',h:tx(it.name),s:x.ref+' · '+it.qty+' '+unitShort(it.unit),go:`A.openTab('${x.id}','items')`}));
+ if(!isPartner())customerRows().filter(c=>hit([c.name,c.contact,c.email,c.country].join(' '))).slice(0,5).forEach(c=>R.push({g:'gs_cust',i:'corporate_fare',h:c.name,s:t(c.kind==='cust'?'pk_cust':'pk_inst'),go:`A.customerOpen('${c.id}')`}));
+ if(spAllowed())(S.suppliers||[]).filter(s=>hit([s.name,s.contact,s.country].join(' '))).slice(0,5).forEach(s=>R.push({g:'gs_sup',i:'storefront',h:s.name,s:s.country||'',go:`A.spOpen('${s.id}')`}));
+ (S.products||[]).filter(p=>hit(gsAll3(p.name))).slice(0,4).forEach(p=>R.push({g:'gs_prod',i:'menu_book',h:tx(p.name),s:'',go:`A.go('catalog')`}));
+ return R}
+function gsListHtml(){const R=gsResults(UI.gs.q);if(!UI.gs.q||UI.gs.q.trim().length<2)return`<div class="gs-empty xs mut">${t('gs_hint')}</div>`;if(!R.length)return`<div class="gs-empty sm mut">${t('gs_none')}</div>`;
+ let last='',k=-1;return R.map(r=>{k++;const hd=r.g!==last?`<div class="gs-g">${t(r.g)}</div>`:'';last=r.g;return hd+`<button class="gs-r${k===UI.gs.sel?' on':''}" data-k="${k}" onclick="A.gsGo(${k})">${ic(r.i,'s')}<span><b>${esc(r.h)}</b>${r.s?`<small>${esc(r.s)}</small>`:''}</span></button>`}).join('')}
+Object.assign(A,{
+ gsOpen(){if(!areaOk('srch'))return;UI.gs={q:'',sel:0};openModal(`<div class="gs"><div class="gs-in">${ic('search')}<input id="gs_q" class="in" autocomplete="off" placeholder="${esc(t('gs_ph'))}" oninput="A.gsQ(this.value)" onkeydown="A.gsKey(event)"><button class="btn ico ghost" aria-label="${t('close')}" onclick="closeModal()">${ic('close','s')}</button></div><div class="gs-list" id="gs_list">${gsListHtml()}</div></div>`,'gsm');setTimeout(()=>{const e=document.getElementById('gs_q');if(e)e.focus()},30)},
+ gsQ(q){UI.gs.q=q;UI.gs.sel=0;const l=document.getElementById('gs_list');if(l)l.innerHTML=gsListHtml()},
+ gsKey(e){const R=gsResults(UI.gs.q);if(e.key==='ArrowDown'){UI.gs.sel=Math.min(R.length-1,UI.gs.sel+1);e.preventDefault()}else if(e.key==='ArrowUp'){UI.gs.sel=Math.max(0,UI.gs.sel-1);e.preventDefault()}else if(e.key==='Enter'){if(R[UI.gs.sel])A.gsGo(UI.gs.sel);return}else if(e.key==='Escape'){closeModal();return}else return;
+  const l=document.getElementById('gs_list');if(l){l.innerHTML=gsListHtml();const on=l.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}},
+ gsGo(k){const r=gsResults(UI.gs.q)[k];if(!r)return;closeModal();new Function(r.go)()},
+ openTab(tid,sec){A.open(tid);const id={items:'sec-items',tasks:'sec-check',ship:'sec-ship',general:''}[sec]||'';if(id)setTimeout(()=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},90)},
+});
+document.addEventListener('keydown',e=>{const tg=(e.target&&e.target.tagName)||'';const typing=/INPUT|TEXTAREA|SELECT/.test(tg)||(e.target&&e.target.isContentEditable);
+ if(((e.key==='k'||e.key==='K')&&(e.metaKey||e.ctrlKey))||(e.key==='/'&&!typing)){if(typeof me==='function'&&me()&&areaOk('srch')&&!document.querySelector('.gs')){e.preventDefault();A.gsOpen()}}});
+
+
+// ================= Hatırlatmalar (herkes görür; ayarlar yalnızca admin) =================
+Object.assign(T,{
+ rm_title:['Hatırlatmalar','Reminders','Нагадування'],rm_sub:['Yaklaşan son tarihler ve geciken görevler. Ayarlar: Admin › Ayarlar › Hatırlatmalar.','Upcoming deadlines and overdue tasks. Settings: Admin › Settings › Reminders.','Найближчі терміни та прострочені завдання.'],
+ rm_none:['Şu an hatırlatma yok','No reminders right now','Наразі нагадувань немає'],rm_mail:['Günlük özet e-postası','Daily summary email','Щоденний підсумок'],
+ rm_offer:['Teklif son tarihi','Offer deadline','Термін пропозиції'],rm_app:['Son başvuru','Application deadline','Термін подання'],rm_due:['Teslim tarihi','Delivery date','Дата поставки'],rm_task:['Görev','Task','Завдання'],
+ rm_in:['{n} gün kaldı','in {n} days','через {n} дн.'],rm_today:['bugün','today','сьогодні'],rm_late:['{n} gün gecikti','{n} days late','прострочено {n} дн.'],
+ rm_set:['Hatırlatma ayarları','Reminder settings','Налаштування нагадувань'],rm_set_sub:['Kaç gün kala hatırlatılacağı (virgülle). Hatırlatma, talebin sorumlusuna ve görevin atanan kişisine gider; admin hepsini görür.','Days before (comma-separated). Goes to the request owner and task assignee; admins see all.','За скільки днів (через кому). Отримує відповідальний; адмін бачить усе.'],
+ rm_days:['gün önce','days before','днів до'],rm_tasks:['Geciken ve bugün biten görevler','Overdue and due-today tasks','Прострочені та сьогоднішні завдання'],
+ rm_email:['Her sabah e-posta ile özet gönder','Send a summary email every morning','Надсилати щоранку підсумок'],rm_time:['Gönderim saati','Send time','Час надсилання'],
+ rm_email_note:['Günlük özet e-postası henüz gönderilmiyor; "Önizle" ile içeriğini görebilirsiniz. Gönderim için bir e-posta servisi bağlanmalı.','The daily summary email is not sent yet; use Preview to see its content. Sending needs an email service.','Щоденний лист поки не надсилається; перегляньте вміст через «Перегляд».'],
+ rm_preview:['Önizle','Preview','Перегляд'],rm_mail_subj:['Günlük özet · {d}','Daily summary · {d}','Щоденний підсумок · {d}'],rm_mail_hi:['Merhaba {n}, bugün dikkat etmeniz gerekenler:','Hello {n}, here is what needs your attention today:','Вітаємо, {n}! Сьогодні варто звернути увагу:'],
+});
+// ---- hatırlatmalar ----
+function remCfg(){const r=S.settings.rem||{};return{offer:Array.isArray(r.offer)?r.offer:[7,3,1],app:Array.isArray(r.app)?r.app:[3,1],due:Array.isArray(r.due)?r.due:[7],tasks:r.tasks!==false,email:!!r.email,time:r.time||'08:30'}}
+function remList(u){u=u||me();const c=remCfg();const adm=isAdminUser(u);const R=[];
+ const mine=x=>adm||x.ownerId===u.id;
+ const push=(x,kind,date,maxD)=>{if(!date)return;const d=daysTo(date);if(d===null)return;if(d<0||d<=maxD)R.push({x,kind,date,d})};
+ visTenders().filter(mine).forEach(x=>{
+  if(ACTIVE.includes(x.status)){push(x,'offer',x.offerDeadline,Math.max(0,...c.offer));push(x,'app',x.appDeadline,Math.max(0,...c.app))}
+  if(x.status==='won'&&shipAgg(x).st!=='delivered')push(x,'due',x.deadline,Math.max(0,...c.due))});
+ if(c.tasks)S.tasks.filter(k=>canSeeTask(k)&&!k.done&&k.due&&(adm||k.assigneeId===u.id)).forEach(k=>{const d=daysTo(k.due);if(d!==null&&d<=0)R.push({k,kind:'task',date:k.due,d})});
+ return R.sort((a,b)=>a.d-b.d)}
+function remWhen(d){return d<0?t('rm_late',{n:-d}):d===0?t('rm_today'):t('rm_in',{n:d})}
+function remRow(r){const late=r.d<0,soon=r.d>=0&&r.d<=1;const cls=late?'bad':soon?'warn':'';
+ if(r.kind==='task'){const x=r.k.tenderId?tenderById(r.k.tenderId):null;return`<button class="rm-r ${cls}" onclick="${x?`A.openTab('${x.id}','tasks')`:`A.kFilter('mine')`}"><span class="rm-i">${ic('task_alt','s')}</span><span class="grow"><b>${esc(tx(r.k.title))}</b><small>${t('rm_task')}${x?' · '+esc(x.ref):''}</small></span><span class="rm-d">${remWhen(r.d)}</span></button>`}
+ const lbl={offer:'rm_offer',app:'rm_app',due:'rm_due'}[r.kind];const tab=r.kind==='due'?'ship':'general';
+ return`<button class="rm-r ${cls}" onclick="A.openTab('${r.x.id}','${tab}')"><span class="rm-i">${ic(r.kind==='due'?'local_shipping':'alarm','s')}</span><span class="grow"><b>${esc(tx(r.x.title))}</b><small>${t(lbl)} · ${esc(r.x.ref)} · ${fd(r.date)}</small></span><span class="rm-d">${remWhen(r.d)}</span></button>`}
+function remPanel(){const R=remList();return`<section class="card rm-card" style="margin-bottom:16px"><div class="ch"><h3>${ic('notifications_active','s')} ${t('rm_title')}${R.length?` <span class="tag ${R.some(r=>r.d<0)?'bad':'warn'} tsm">${R.length}</span>`:''}</h3><button class="btn sm ghost" onclick="A.remMail()">${ic('mail','s')} ${t('rm_mail')}</button></div>
+ ${R.length?`<div class="rm-l">${R.slice(0,8).map(remRow).join('')}</div>`:`<div class="cp" style="padding-top:0">${emptyBox('notifications_off',t('rm_none'))}</div>`}</section>`}
+function remMailHtml(){const u=me();const R=remList(u);const d=new Date().toLocaleDateString(LOC[lang()],{day:'numeric',month:'long',year:'numeric'});
+ return`<div class="mail"><div class="mail-h"><div><small>${esc(S.settings.company||'')}</small><b>${esc(t('rm_mail_subj',{d}))}</b></div><span class="xs mut">→ ${esc(u.email||'')}</span></div>
+ <p>${esc(t('rm_mail_hi',{n:u.name.split(' ')[0]}))}</p>${R.length?`<table>${R.map(r=>r.kind==='task'?`<tr><td>${t('rm_task')}</td><td><b>${esc(tx(r.k.title))}</b></td><td>${remWhen(r.d)}</td></tr>`:`<tr><td>${t({offer:'rm_offer',app:'rm_app',due:'rm_due'}[r.kind])}</td><td><b>${esc(r.x.ref)}</b> ${esc(tx(r.x.title))}</td><td>${remWhen(r.d)}</td></tr>`).join('')}</table>`:`<p class="mut">${t('rm_none')}</p>`}
+ <p class="xs mut">${esc(location.origin)}</p></div>`}
+const _vDashBase=vDash;vDash=function(){const h=_vDashBase();const m='<div class="grid g2">';const i=h.indexOf(m);return i<0?h:h.slice(0,i)+remPanel()+h.slice(i)};
+function remCard(){if(!isAdminUser())return'';const c=UI.remd||remCfg();const days=a=>a.join(', ');
+ return`<div class="card cp" style="margin-top:16px" id="remCard"><h3 style="margin:0 0 4px">${ic('notifications_active','s')} ${t('rm_set')}</h3><p class="sm mut" style="margin:0 0 12px">${t('rm_set_sub')}</p>
+ <div class="fg"><label class="f">${t('rm_offer')} · ${t('rm_days')}<input class="in" id="rm_offer" value="${esc(days(c.offer))}"></label><label class="f">${t('rm_app')} · ${t('rm_days')}<input class="in" id="rm_app" value="${esc(days(c.app))}"></label><label class="f">${t('rm_due')} · ${t('rm_days')}<input class="in" id="rm_due" value="${esc(days(c.due))}"></label></div>
+ <div class="col" style="gap:6px;margin-top:10px"><label class="chk"><input type="checkbox" id="rm_tasks" ${c.tasks?'checked':''}> ${t('rm_tasks')}</label></div>
+ <p class="xs mut" style="margin:8px 0 0">${ic('info','s')} ${t('rm_email_note')}</p>
+ <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" onclick="A.remMail()">${ic('mail','s')} ${t('rm_preview')}</button><button class="btn pri" onclick="A.remSave()">${ic('save','s')} ${t('save')}</button></div></div>`}
+Object.assign(A,{
+ remSave(){if(!isAdminUser())return;const num=id=>v(id).split(/[,; ]+/).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=365).sort((a,b)=>b-a);
+  const rem={offer:num('rm_offer'),app:num('rm_app'),due:num('rm_due'),tasks:document.getElementById('rm_tasks').checked,email:false,time:v('rm_time')||'08:30'};
+  saveX(SB.from('settings').update({reminders:rem}).eq('id',1)).then(ok=>{if(!ok)return;S.settings.rem=rem;UI.remd=null;toast(t('saved'),'ok');render()})},
+ remMail(){openModal(mHead(t('rm_mail'))+`<div class="mb">${remMailHtml()}<p class="xs mut" style="margin:10px 0 0">${ic('info','s')} ${t('rm_email_note')}</p></div><div class="mf"><button class="btn pri" onclick="A.close()">${t('close')}</button></div>`,'wide')},
+});
+// çift kayıt koruması (yeni eylemler): aynı eylem + aynı kayıt için tamamlanana kadar tekrar çalışmaz
+['salePrice','isupSel','fxSave','remSave'].forEach(k=>{const f=A[k];if(typeof f!=='function')return;
+ A[k]=async function(...a){const key=k+':'+a.join(',');if(_busy[key])return;_busy[key]=true;try{return await f.apply(this,a)}finally{_busy[key]=false}}});
 
 
 // ---------- açılış ----------
