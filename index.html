@@ -480,6 +480,15 @@ select.secsel[class*=sc-]{border-left:5px solid var(--sc);background-color:var(-
  .pl-ln{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who a" "calc tot";padding:6px 4px 6px 10px}
  .pl-lns,.pl-none{margin-left:0}.pl-it{padding:10px 12px}.pl-stat{padding:8px 12px}.pl-sum{padding:10px 12px 12px}.hm{display:none}.pl-statt{margin-left:0;width:100%}
  .pl-sr{grid-template-columns:minmax(0,1fr) auto 28px}.pl-sr>.xs{display:none}.pl-grand{padding-right:0}}
+.area-card{margin-bottom:16px;container-type:inline-size}.area{border-top:1px solid var(--line);padding:12px 16px 14px}
+.area-h{display:flex;gap:12px;align-items:flex-start}.area-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc)}
+.area-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;margin-top:10px}
+.area-col .subh{margin:4px 0 4px}.area-r{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line)}.area-r:last-child{border-bottom:0}
+.area-seg{flex:none}.area-seg button{padding:4px 10px;min-height:28px;font-size:12px}.area-seg button.on{color:var(--acc)}.area-seg button.on:first-child{color:var(--ink)}
+.area-add{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px;margin-top:8px}
+.area-who{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+@container (max-width:720px){.area-g{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:460px){.area{padding:12px}.area-r{flex-wrap:wrap}.area-seg{width:100%;display:flex}.area-seg button{flex:1}.area-add{grid-template-columns:minmax(0,1fr) auto}.area-add select:first-child{grid-column:1/-1}}
 .px-rows{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .px-r{display:grid;grid-template-columns:minmax(0,1fr) 96px 130px 120px 34px;gap:8px;align-items:end;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2)}
 .px-r .f{margin:0}.px-x{margin-bottom:2px}
@@ -823,14 +832,14 @@ async function reload(){
  N.tasks=ta.data.map(k=>({id:k.id,tenderId:k.tender_id||'',title:k.title||{},desc:k.descr||{},assigneeId:k.assignee_id,assignerId:k.assigner_id,due:k.due||'',priority:k.priority,done:k.done,doneAt:ts(k.done_at),createdAt:ts(k.created_at)}));
  N.notifs=no.data.map(n=>({id:n.id,to:n.to_user,at:ts(n.created_at),k:n.k,p:n.p,link:n.link,read:n.read}));
  N.products=pd.data.map(p=>({id:p.id,name:p.name||{},sectorId:p.sector_id,catId:p.cat_id,desc:p.descr||{},specs:p.specs||{},partnerVisible:p.partner_visible,docs:fi.data.filter(f=>f.owner_type==='product'&&f.owner_id===p.id).map(f=>({fileId:f.id,kind:f.kind}))}));
- const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at')]);
+ const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at'),g('user_perms').order('created_at')]);
  N.geoCountries=(gx[0].data||[]).map(c=>({code:c.code,name:c.name||{},sort:c.sort??1000}));
  N.geoCities=(gx[1].data||[]).map(c=>({id:c.id,countryCode:c.country_code,name:c.name||{}}));
  N.customers=(gx[2].data||[]).map(c=>({id:c.id,name:c.name||{},countryCode:c.country_code||'',cityId:c.city_id||'',kind:c.kind||'inst',contact:c.contact||'',phone:c.phone||'',email:c.email||'',address:c.address||'',taxNo:c.tax_no||'',website:c.website||'',note:c.note||''}));
  N.tags=(gx[3].data||[]).map(x=>({id:x.id,name:x.name||{},color:x.color||'acc'}));
  N.compContacts=(gx[5].data||[]).map(r=>({id:r.id,companyId:r.company_id,userId:r.user_id||'',name:r.name||'',email:r.email||'',phone:r.phone||'',title:r.title||'',primary:!!r.is_primary,sort:r.sort||0}));
  const tt=gx[4].data||[],sh=(gx[6]&&gx[6].data)||[];N.tenders.forEach(x=>{x.tagIds=tt.filter(r=>r.tender_id===x.id).map(r=>r.tag_id);x.ship=sh.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,stage:r.stage,eta:r.eta||'',carrier:r.carrier||'',plate:r.plate||'',tracking:r.tracking||'',qty:r.qty||'',note:r.note||'',by:r.created_by||'',at:ts(r.created_at),sid:r.shipment_id||''}))});
- N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||''}));const tsup=(gx[10]&&gx[10].data)||[];const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
+ N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||''}));const tsup=(gx[10]&&gx[10].data)||[];N.userPerms=((gx[12]&&gx[12].data)||[]).map(r=>({userId:r.user_id,perm:r.perm,at:ts(r.created_at)}));const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
  const bt=(gx[7]&&gx[7].data)||[],bi=(gx[8]&&gx[8].data)||[];N.tenders.forEach(x=>{x.batches=bt.filter(b=>b.tender_id===x.id).map(b=>({id:b.id,no:b.no,tracking:b.tracking||'',stage:b.stage,eta:b.eta||'',carrier:b.carrier||'',plate:b.plate||'',note:b.note||'',by:b.created_by||'',at:ts(b.created_at),up:ts(b.updated_at),items:bi.filter(r=>r.shipment_id===b.id).map(r=>({itemId:r.item_id,qty:Number(r.qty)})),docs:fi.data.filter(f=>f.owner_type==='ship'&&f.owner_id===b.id).map(f=>({fileId:f.id,kind:f.kind})),events:x.ship.filter(e=>e.sid===b.id)}))});
  S=N;
 }
@@ -900,7 +909,7 @@ function shell(inner){
  ${navBtn('tenders','request_quote',t('nav_tenders'),totalUnread?`<span class="tag bad nb">${totalUnread}</span>`:'')}
  ${navBtn('tasks','task_alt',t('nav_tasks'))}
  ${isPartner()?'':navBtn('customers','corporate_fare',t('nav_customers'))}
- ${isAdminUser()&&!isPartner()?navBtn('suppliers','storefront',t('nav_suppliers')):''}
+ ${spAllowed()?navBtn('suppliers','storefront',t('nav_suppliers')):''}
  ${navBtn('catalog','menu_book',t('nav_catalog'))}
  ${navBtn('sectors','category',t('nav_sectors'))}
  ${isAdminUser()?`<div class="sdiv"></div>`+navBtn('admin','admin_panel_settings',t('nav_admin')):''}
@@ -3101,7 +3110,8 @@ function linkTotal(l){return l.price==null?null:linkQty(l)*l.price}
 function curSums(links){const o={};links.forEach(l=>{const v=linkTotal(l);if(v!=null)o[l.cur]=(o[l.cur]||0)+v});return o}
 function curSumTxt(o){const k=Object.keys(o);return k.length?k.map(c=>money(o[c],c)).join(' + '):'—'}
 function isupOfItem(iid){return(S.itemSups||[]).filter(l=>l.itemId===iid)}
-const spAllowed=()=>isAdminUser()&&!isPartner();
+const spAllowed=()=>!isPartner()&&(isAdminUser()||can('sup_view')||can('sup_edit'));
+const spCanEdit=()=>!isPartner()&&(isAdminUser()||can('sup_edit'));
 
 // ---- talep sayfası: alım yapılacak firma (kalem listesi) ----
 // ---- talep sayfası: alım listesi (talep kalemleri + talep dışı ek ürünler), kompakt ve duyarlı ----
@@ -3112,24 +3122,24 @@ function plLine(x,l){const s=supById(l.supplierId)||{name:'?'};const u=esc(unitS
  const who=ex?`<span class="pl-tag">${t('px_tag')}</span><b>${esc(l.name)}</b> <span class="mut">· ${esc(s.name)}</span>`:`<b>${esc(s.name)}</b>`;
  return`<div class="pl-ln${ex?' ex':''}"><div class="pl-who">${who}${l.note?`<div class="pl-note">${esc(l.note)}</div>`:''}</div>
  <div class="pl-calc">${shFmt(linkQty(l))} ${u} × ${money(l.price,l.cur)}</div><div class="pl-tot">${money(linkTotal(l),l.cur)}</div>
- <div class="pl-a"><button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="${ex?`A.pxModal('${x.id}','${l.id}')`:`A.isupModal('${x.id}','','${l.id}')`}">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('remove')}" aria-label="${t('remove')}" onclick="A.isupDel('${l.id}')">${ic('delete','s')}</button></div></div>`}
-function supSection(x){if(!spAllowed())return'';
+ ${spCanEdit()?`<div class="pl-a"><button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="${ex?`A.pxModal('${x.id}','${l.id}')`:`A.isupModal('${x.id}','','${l.id}')`}">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('remove')}" aria-label="${t('remove')}" onclick="A.isupDel('${l.id}')">${ic('delete','s')}</button></div>`:''}</div>`}
+function supSection(x){if(!spAllowed())return'';const E=spCanEdit();
  UI.isel=UI.isel||{};const items=x.items||[];const links=(S.itemSups||[]).filter(l=>l.tenderId===x.id);
  const extras=links.filter(l=>!l.itemId);const loose=extras.filter(l=>!l.parentId||!items.some(i=>i.id===l.parentId));
  const selIds=items.filter(it=>UI.isel[it.id]).map(it=>it.id);const allOn=items.length&&selIds.length===items.length;
  const unassigned=items.filter(it=>!isupOfItem(it.id).length).length;
  const bySup={};links.forEach(l=>{(bySup[l.supplierId]=bySup[l.supplierId]||[]).push(l)});
  const blocks=items.map(it=>{const c=catById(it.catId);const L=isupOfItem(it.id);const P=extras.filter(l=>l.parentId===it.id);
-  return`<div class="pl-it"><div class="pl-h"><input type="checkbox" aria-label="${esc(tx(it.name))}" ${UI.isel[it.id]?'checked':''} onchange="A.isel('${it.id}',this.checked)">
+  return`<div class="pl-it"><div class="pl-h">${E?`<input type="checkbox" aria-label="${esc(tx(it.name))}" ${UI.isel[it.id]?'checked':''} onchange="A.isel('${it.id}',this.checked)">`:`<span class="pl-ico">${ic('inventory_2','s')}</span>`}
   <div class="pl-nm"><b>${esc(tx(it.name))}</b><span class="xs mut"> · ${esc(it.qty)} ${esc(unitShort(it.unit))}${c?' · '+esc(tx(c.name)):''}</span>${itemSecTag(x,it)}</div>
-  <div class="pl-act"><button class="btn sm ghost" onclick="A.isupModal('${x.id}','${it.id}')">${ic('add_business','s')}<span>${t('isup_assign')}</span></button><button class="btn sm ghost" onclick="A.pxModal('${x.id}','','${it.id}')">${ic('build','s')}<span>${t('px_part')}</span></button></div></div>
+  ${E?`<div class="pl-act"><button class="btn sm ghost" onclick="A.isupModal('${x.id}','${it.id}')">${ic('add_business','s')}<span>${t('isup_assign')}</span></button><button class="btn sm ghost" onclick="A.pxModal('${x.id}','','${it.id}')">${ic('build','s')}<span>${t('px_part')}</span></button></div>`:''}</div>
   ${L.length||P.length?`<div class="pl-lns">${L.map(l=>plLine(x,l)).join('')}${P.map(l=>plLine(x,l)).join('')}</div>`:`<div class="pl-none">${t('isup_none')}</div>`}</div>`}).join('');
- const looseBlk=`<div class="pl-it pl-xt"><div class="pl-h"><span class="pl-ico">${ic('inventory_2','s')}</span><div class="pl-nm"><b>${t('px_extras')}</b>${loose.length?`<span class="xs mut"> · ${loose.length}</span>`:''}</div><div class="pl-act"><button class="btn sm ghost" onclick="A.pxModal('${x.id}','','')">${ic('add','s')}<span>${t('px_add')}</span></button></div></div>
-  ${loose.length?`<div class="pl-lns">${loose.map(l=>plLine(x,l)).join('')}</div>`:`<div class="pl-none">${t('px_hint')}</div>`}</div>`;
+ const looseBlk=`<div class="pl-it pl-xt"><div class="pl-h"><span class="pl-ico">${ic('inventory_2','s')}</span><div class="pl-nm"><b>${t('px_extras')}</b>${loose.length?`<span class="xs mut"> · ${loose.length}</span>`:''}</div>${E?`<div class="pl-act"><button class="btn sm ghost" onclick="A.pxModal('${x.id}','','')">${ic('add','s')}<span>${t('px_add')}</span></button></div>`:''}</div>
+  ${loose.length?`<div class="pl-lns">${loose.map(l=>plLine(x,l)).join('')}</div>`:`<div class="pl-none">${E?t('px_hint'):t('none')}</div>`}</div>`;
  const tot=curSums(links);
- const sum=Object.keys(bySup).length?`<div class="pl-sum"><div class="pl-sumh">${t('isup_by_sup')}</div>${Object.entries(bySup).map(([sid,L])=>{const s=supById(sid)||{name:'?'};return`<div class="pl-sr"><button class="lnk" onclick="A.spOpen('${sid}')">${esc(s.name)}</button><span class="xs mut">${t('isup_n_items',{n:L.length})}</span><b>${curSumTxt(curSums(L))}</b><button class="btn ico ghost" title="${t('px_add')}" aria-label="${t('px_add')} · ${esc(s.name)}" onclick="A.pxModal('${x.id}','','','${sid}')">${ic('add','s')}</button></div>`}).join('')}<div class="pl-grand"><span>${t('isup_total')}</span><b>${curSumTxt(tot)}</b></div></div>`:'';
+ const sum=Object.keys(bySup).length?`<div class="pl-sum"><div class="pl-sumh">${t('isup_by_sup')}</div>${Object.entries(bySup).map(([sid,L])=>{const s=supById(sid)||{name:'?'};return`<div class="pl-sr"><button class="lnk" onclick="A.spOpen('${sid}')">${esc(s.name)}</button><span class="xs mut">${t('isup_n_items',{n:L.length})}</span><b>${curSumTxt(curSums(L))}</b>${E?`<button class="btn ico ghost" title="${t('px_add')}" aria-label="${t('px_add')} · ${esc(s.name)}" onclick="A.pxModal('${x.id}','','','${sid}')">${ic('add','s')}</button>`:'<span></span>'}</div>`}).join('')}<div class="pl-grand"><span>${t('isup_total')}</span><b>${curSumTxt(tot)}</b></div></div>`:'';
  return`<section class="card supsec" id="sec-sup"><div class="ch pl-top"><h2>${ic('storefront','s')} ${t('sup_title')}</h2>
- <div class="pl-tb"><span class="tag tsm" title="${t('sup_admin_only')}">${ic('lock','s')}<span class="hm">${t('sup_admin_only')}</span></span>${items.length?`<label class="pl-all" title="${t('isup_sel_all')}"><input type="checkbox" aria-label="${t('isup_sel_all')}" ${allOn?'checked':''} onchange="A.iselAll('${x.id}',this.checked)"><span class="hm">${t('isup_sel_all')}</span></label>`:''}${selIds.length?`<button class="btn sm pri" onclick="A.isupModal('${x.id}','${selIds.join(',')}')">${ic('playlist_add','s')} ${t('isup_assign_sel')} (${selIds.length})</button>`:''}<button class="btn sm" onclick="A.pxModal('${x.id}','','')">${ic('add','s')} ${t('px_add')}</button><button class="btn ico ghost" title="${t('nav_suppliers')}" aria-label="${t('nav_suppliers')}" onclick="A.go('suppliers')">${ic('open_in_new','s')}</button></div></div>
+ <div class="pl-tb"><span class="tag tsm" title="${t('sup_admin_only')}">${ic('lock','s')}<span class="hm">${t('sup_admin_only')}</span></span>${E&&items.length?`<label class="pl-all" title="${t('isup_sel_all')}"><input type="checkbox" aria-label="${t('isup_sel_all')}" ${allOn?'checked':''} onchange="A.iselAll('${x.id}',this.checked)"><span class="hm">${t('isup_sel_all')}</span></label>`:''}${E&&selIds.length?`<button class="btn sm pri" onclick="A.isupModal('${x.id}','${selIds.join(',')}')">${ic('playlist_add','s')} ${t('isup_assign_sel')} (${selIds.length})</button>`:''}${E?`<button class="btn sm" onclick="A.pxModal('${x.id}','','')">${ic('add','s')} ${t('px_add')}</button>`:`<span class="tag tsm">${ic('visibility','s')} ${t('area_view')}</span>`}<button class="btn ico ghost" title="${t('nav_suppliers')}" aria-label="${t('nav_suppliers')}" onclick="A.go('suppliers')">${ic('open_in_new','s')}</button></div></div>
  <div class="pl-stat"><span>${t('isup_n_items',{n:items.length})}</span>${extras.length?`<span>${t('px_n',{n:extras.length})}</span>`:''}${unassigned&&items.length?`<span class="pl-warn">${ic('info','s')} ${t('isup_unassigned',{n:unassigned})}</span>`:''}${Object.keys(tot).length?`<span class="pl-statt">${t('isup_total')}: <b>${curSumTxt(tot)}</b></span>`:''}</div>
  <div class="pl">${blocks}${looseBlk}</div>${sum}</section>`}
 
@@ -3142,7 +3152,7 @@ function pxRowHtml(r,i,one){return`<div class="px-r"><label class="f px-n"><span
 function pxReadRows(){const P=UI.px;if(!P)return[];return P.rows.map((r,i)=>{const g=k=>{const e=document.getElementById(`px_${k}_${i}`);return e?e.value:''};return{name:g('n').trim(),qty:g('q'),unit:g('u')||'adet',price:g('p')}})}
 function pxPaint(){const el=document.getElementById('pxRows');if(!el)return;const P=UI.px;el.innerHTML=P.rows.map((r,i)=>pxRowHtml(r,i,P.lid||P.rows.length===1)).join('')}
 Object.assign(A,{
- pxModal(tid,lid,parentId,supId){if(!spAllowed())return;const x=tenderById(tid);if(!x)return;const l=lid?(S.itemSups||[]).find(z=>z.id===lid):null;
+ pxModal(tid,lid,parentId,supId){if(!spCanEdit())return;const x=tenderById(tid);if(!x)return;const l=lid?(S.itemSups||[]).find(z=>z.id===lid):null;
   const sups=S.suppliers||[];const curSup=l?l.supplierId:(supId||'');const cur=l?l.cur:(ISUP_CUR.includes(S.settings.currency)?S.settings.currency:'USD');
   const par=l?(l.parentId||''):(parentId||'');
   UI.px={tid,lid:l?l.id:'',rows:l?[{name:l.name,qty:l.qty,unit:l.unit,price:l.price}]:[{name:'',qty:1,unit:'adet',price:null}]};
@@ -3154,7 +3164,7 @@ Object.assign(A,{
   <div class="fg" style="margin-top:12px"><label class="f">${t('set_cur')}<select class="in" id="px_cur">${ISUP_CUR.map(c=>`<option ${c===cur?'selected':''}>${c}</option>`).join('')}</select></label><label class="f w">${t('isup_note')}<textarea class="in" id="px_note" rows="2">${esc(l?l.note:'')}</textarea></label></div></div>`+mFoot('A.pxSave()'),'wide');
   pxPaint();setTimeout(()=>{const e=document.getElementById('px_n_0');if(e&&!l)e.focus()},50)},
  pxRow(d,i){const P=UI.px;if(!P)return;P.rows=pxReadRows();if(d>0)P.rows.push({name:'',qty:1,unit:P.rows.length?P.rows[P.rows.length-1].unit:'adet',price:null});else if(P.rows.length>1)P.rows.splice(i,1);pxPaint();if(d>0){const e=document.getElementById('px_n_'+(P.rows.length-1));if(e)e.focus()}},
- async pxSave(){const P=UI.px;if(!P||!spAllowed())return;const rows=pxReadRows().filter(r=>r.name);
+ async pxSave(){const P=UI.px;if(!P||!spCanEdit())return;const rows=pxReadRows().filter(r=>r.name);
   if(!rows.length){const e=document.getElementById('px_n_0');if(e)e.classList.add('bad');return toast(t('px_need_row'),'bad')}
   const sid=await spEnsure();if(!sid)return;const base={supplier_id:sid,parent_item_id:v('px_par')||null,currency:v('px_cur'),note:v('px_note')};
   const rec=r=>({...base,name:r.name,unit:r.unit,qty:r.qty===''?null:decNum(r.qty),unit_price:r.price===''?null:decNum(r.price)});
@@ -3174,7 +3184,7 @@ async function spEnsure(){// seçili veya yeni firma -> id
 Object.assign(A,{
  isel(iid,on){UI.isel=UI.isel||{};UI.isel[iid]=!!on;render()},
  iselAll(tid,on){UI.isel=UI.isel||{};(tenderById(tid).items||[]).forEach(it=>UI.isel[it.id]=!!on);render()},
- isupModal(tid,ids,lid){if(!spAllowed())return;const x=tenderById(tid);const l=lid?(S.itemSups||[]).find(z=>z.id===lid):null;
+ isupModal(tid,ids,lid){if(!spCanEdit())return;const x=tenderById(tid);const l=lid?(S.itemSups||[]).find(z=>z.id===lid):null;
   const list=l?[l.itemId]:String(ids||'').split(',').filter(Boolean);const its=list.map(id=>(x.items||[]).find(i=>i.id===id)).filter(Boolean);if(!its.length)return;
   UI.isup={tid,lid:l?l.id:'',ids:its.map(i=>i.id)};const cur=l?l.cur:(ISUP_CUR.includes(S.settings.currency)?S.settings.currency:'USD');const sups=S.suppliers||[];
   const supBlock=l?`<div class="note" style="margin:0">${ic('storefront','s')}<div class="grow"><b>${esc((supById(l.supplierId)||{}).name||'?')}</b></div><button class="btn sm ghost" onclick="A.spModal('${l.supplierId}')">${ic('edit','s')} ${t('sup_edit')}</button></div>`
@@ -3183,7 +3193,7 @@ Object.assign(A,{
   openModal(mHead(l?t('isup_edit'):t('isup_assign'))+`<div class="mb"><p class="xs mut" style="margin-top:0">${ic('lock','s')} ${t('sup_admin_only')}</p>${supBlock}
   <div class="scroll" style="margin-top:12px"><table class="tbl stack"><thead><tr><th>${t('isup_item')}</th><th>${t('isup_qty')}</th><th>${t('isup_price')}</th></tr></thead><tbody>${rows}</tbody></table></div>
   <div class="fg" style="margin-top:12px"><label class="f">${t('set_cur')}<select class="in" id="is_cur">${ISUP_CUR.map(c=>`<option ${c===cur?'selected':''}>${c}</option>`).join('')}</select></label><label class="f w">${t('isup_note')}<textarea class="in" id="is_note" rows="2">${esc(l?l.note:'')}</textarea></label></div></div>`+mFoot('A.isupSave()'),'wide')},
- async isupSave(){const U=UI.isup;if(!U||!spAllowed())return;const cur=v('is_cur'),note=v('is_note');
+ async isupSave(){const U=UI.isup;if(!U||!spCanEdit())return;const cur=v('is_cur'),note=v('is_note');
   const num=id=>{const e=document.getElementById(id);if(!e||e.value==='')return null;const n=decNum(e.value);return n==null||n<0?null:n};
   if(U.lid){const r={qty:num('is_q_0'),unit_price:num('is_p_0'),currency:cur,note};if(!await saveX(SB.from('item_suppliers').update(r).eq('id',U.lid)))return}
   else{const sid=await spEnsure();if(!sid)return;
@@ -3191,19 +3201,19 @@ Object.assign(A,{
     const ok=ex?await saveX(SB.from('item_suppliers').update(r).eq('id',ex.id)):await saveX(SB.from('item_suppliers').insert({...r,item_id:iid,supplier_id:sid}));if(!ok)return}
    U.ids.forEach(id=>{if(UI.isel)delete UI.isel[id]})}
   closeModal();toast(t('saved'),'ok');await reload();render()},
- isupDel(lid){if(!spAllowed())return;A.confirm(t('isup_remove_q'),async()=>{if(!await saveX(SB.from('item_suppliers').delete().eq('id',lid)))return;closeModal();toast(t('deleted'),'ok');await reload();render()})},
+ isupDel(lid){if(!spCanEdit())return;A.confirm(t('isup_remove_q'),async()=>{if(!await saveX(SB.from('item_suppliers').delete().eq('id',lid)))return;closeModal();toast(t('deleted'),'ok');await reload();render()})},
  // tedarikçi carisi
  spOpen(id){UI.sp=UI.sp||{q:'',pq:''};UI.sp.sel=id;UI.sp.pq='';if(UI.route!=='suppliers')A.go('suppliers');else{render();window.scrollTo(0,0)}},
  spBack(){UI.sp.sel='';render()},
  spQ(q){UI.sp.q=q;const el=document.getElementById('splist');if(el)el.innerHTML=spListHtml(spRows())},
  spPQ(q){UI.sp.pq=q;const el=document.getElementById('spprices');if(el)el.innerHTML=spPriceHtml(supById(UI.sp.sel))},
- spModal(id){if(!spAllowed())return;const s=id?supById(id):null;UI.spm={id:id||''};
+ spModal(id){if(!spCanEdit())return;const s=id?supById(id):null;UI.spm={id:id||''};
   openModal(mHead(s?t('sup_edit'):t('sp_new'))+`<div class="mb"><p class="xs mut" style="margin-top:0">${ic('lock','s')} ${t('sup_admin_only')}</p>${spFields(s||{})}</div>`+mFoot('A.spSave()'))},
- async spSave(){if(!spAllowed())return;if(!markReq(['sp_name']))return toast(t('required_missing'),'bad');const f=spRead();const id=UI.spm&&UI.spm.id;
+ async spSave(){if(!spCanEdit())return;if(!markReq(['sp_name']))return toast(t('required_missing'),'bad');const f=spRead();const id=UI.spm&&UI.spm.id;
   const dup=(S.suppliers||[]).find(z=>z.id!==id&&_in(z.name)===_in(f.name));if(dup)return toast(t('sup_dup'),'bad');
   const r=id?await SB.from('suppliers').update(f).eq('id',id):await SB.from('suppliers').insert(f);if(r.error)return toast(/duplicate|unique/i.test(r.error.message)?t('sup_dup'):errText(r.error),'bad');
   closeModal();toast(t('saved'),'ok');await reload();render()},
- spDel(id){if(!spAllowed())return;if((S.itemSups||[]).some(l=>l.supplierId===id)||S.tenders.some(x=>(x.sups||[]).some(k=>k.supplierId===id)))return toast(t('sp_in_use'),'bad');
+ spDel(id){if(!spCanEdit())return;if((S.itemSups||[]).some(l=>l.supplierId===id)||S.tenders.some(x=>(x.sups||[]).some(k=>k.supplierId===id)))return toast(t('sp_in_use'),'bad');
   A.confirm(t('sp_del_q'),async()=>{if(!await saveX(SB.from('suppliers').delete().eq('id',id)))return;closeModal();UI.sp.sel='';toast(t('deleted'),'ok');await reload();render()})},
  spExport(id){if(!spAllowed())return;const list=id?[supById(id)]:sortSup();
   const head=[t('sup_title'),t('country'),t('sp_date'),t('ref'),t('title'),t('isup_item'),t('px_for'),t('sector'),t('category'),t('isup_qty'),t('unit'),t('isup_price'),t('set_cur'),t('isup_total'),t('sp_note')];const rows=[head];
@@ -3217,7 +3227,7 @@ function spLinks(sid){return(S.itemSups||[]).filter(l=>l.supplierId===sid).map(l
 function spRows(){const q=_in(UI.sp.q||'');return sortSup().map(s=>{const L=(S.itemSups||[]).filter(l=>l.supplierId===s.id);return{s,n:L.length,reqs:new Set(L.map(l=>l.tenderId)).size,sum:curSums(L),last:L.reduce((m,l)=>Math.max(m,l.up||l.at||0),0)}}).filter(r=>!q||_in([r.s.name,r.s.contact,r.s.country,r.s.email].join(' ')).includes(q))}
 function spListHtml(rows){if(!rows.length)return emptyBox('storefront',t((S.suppliers||[]).length?'cu_empty':'sp_empty'));
  return`<div class="scroll"><table class="tbl stack"><thead><tr><th>${t('sup_name')}</th><th>${t('country')}</th><th>${t('sup_contact')}</th><th class="r">${t('sp_items')}</th><th class="r">${t('sp_reqs')}</th><th class="r">${t('sp_totals')}</th><th>${t('sp_last')}</th><th></th></tr></thead><tbody>
- ${rows.map(r=>`<tr class="click" onclick="A.spOpen('${r.s.id}')"><td data-l="${t('sup_name')}" style="font-weight:550">${esc(r.s.name)}</td><td data-l="${t('country')}" class="sm">${esc(r.s.country)||'—'}</td><td data-l="${t('sup_contact')}" class="sm">${esc(r.s.contact)||'—'}${r.s.phone?`<div class="xs mut">${esc(r.s.phone)}</div>`:''}</td><td data-l="${t('sp_items')}" class="r">${r.n||'<span class="faint">—</span>'}</td><td data-l="${t('sp_reqs')}" class="r">${r.reqs||'<span class="faint">—</span>'}</td><td data-l="${t('sp_totals')}" class="r nw">${curSumTxt(r.sum)}</td><td data-l="${t('sp_last')}" class="sm">${r.last?fdt(r.last):'—'}</td><td class="nw" onclick="event.stopPropagation()"><button class="btn ico ghost" title="${t('sup_edit')}" aria-label="${t('sup_edit')}" onclick="A.spModal('${r.s.id}')">${ic('edit','s')}</button></td></tr>`).join('')}</tbody></table></div>`}
+ ${rows.map(r=>`<tr class="click" onclick="A.spOpen('${r.s.id}')"><td data-l="${t('sup_name')}" style="font-weight:550">${esc(r.s.name)}</td><td data-l="${t('country')}" class="sm">${esc(r.s.country)||'—'}</td><td data-l="${t('sup_contact')}" class="sm">${esc(r.s.contact)||'—'}${r.s.phone?`<div class="xs mut">${esc(r.s.phone)}</div>`:''}</td><td data-l="${t('sp_items')}" class="r">${r.n||'<span class="faint">—</span>'}</td><td data-l="${t('sp_reqs')}" class="r">${r.reqs||'<span class="faint">—</span>'}</td><td data-l="${t('sp_totals')}" class="r nw">${curSumTxt(r.sum)}</td><td data-l="${t('sp_last')}" class="sm">${r.last?fdt(r.last):'—'}</td><td class="nw" onclick="event.stopPropagation()">${spCanEdit()?`<button class="btn ico ghost" title="${t('sup_edit')}" aria-label="${t('sup_edit')}" onclick="A.spModal('${r.s.id}')">${ic('edit','s')}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`}
 function spPriceHtml(s){const q=_in(UI.sp.pq||'');const L=spLinks(s.id).filter(r=>!q||_in([r.x&&r.x.ref,r.x&&tx(r.x.title),r.nm,r.par&&tx(r.par.name),r.cat&&tx(r.cat.name),r.l.note].join(' ')).includes(q));
  if(!L.length)return`<div class="cp sm mut">${t(spLinks(s.id).length?'cu_empty':'sp_no_prices')}</div>`;
  return`<div class="scroll"><table class="tbl stack"><thead><tr><th>${t('sp_date')}</th><th>${t('ref')}</th><th>${t('isup_item')}</th><th class="r">${t('isup_qty')}</th><th class="r">${t('isup_price')}</th><th class="r">${t('isup_total')}</th><th>${t('sp_note')}</th></tr></thead><tbody>
@@ -3228,11 +3238,85 @@ function vSuppliers(){
  if(s){const L=(S.itemSups||[]).filter(l=>l.supplierId===s.id);const kv=(k,v)=>v?`<div><span class="k">${t(k)}</span><span class="v">${v}</span></div>`:'';
   const info=`<div class="kv">${kv('country',esc(s.country))}${kv('sup_contact',esc(s.contact))}${kv('cc_phone',s.phone?`<a href="tel:${esc(s.phone.replace(/[^0-9+]/g,''))}">${esc(s.phone)}</a>`:'')}${kv('email',s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:'')}${kv('sp_items',String(L.length))}${kv('sp_reqs',String(new Set(L.map(l=>l.tenderId)).size))}${kv('sp_totals',curSumTxt(curSums(L)))}</div>${s.note?`<div class="sm" style="margin-top:10px;white-space:pre-wrap">${esc(s.note)}</div>`:''}`;
   return shell(`<div class="crumb"><button class="btn sm ghost" onclick="A.spBack()">${ic('arrow_back','s')} ${t('pk_back')}</button></div>`+
-   ph(esc(s.name),`<span class="tag tsm">${ic('lock','s')} ${t('sup_admin_only')}</span>`,`<button class="btn" onclick="A.spExport('${s.id}')">${ic('download')} ${t('xl_export')}</button><button class="btn" onclick="A.spModal('${s.id}')">${ic('edit')} ${t('sup_edit')}</button>${L.length?'':`<button class="btn dan" onclick="A.spDel('${s.id}')">${ic('delete')} ${t('del')}</button>`}`)+
+   ph(esc(s.name),`<span class="tag tsm">${ic('lock','s')} ${t('sup_admin_only')}</span>`,`<button class="btn" onclick="A.spExport('${s.id}')">${ic('download')} ${t('xl_export')}</button>${spCanEdit()?`<button class="btn" onclick="A.spModal('${s.id}')">${ic('edit')} ${t('sup_edit')}</button>${L.length?'':`<button class="btn dan" onclick="A.spDel('${s.id}')">${ic('delete')} ${t('del')}</button>`}`:''}`)+
    `<section class="card"><div class="ch"><h2>${ic('badge','s')} ${t('pk_info')}</h2></div><div class="cp">${info}</div></section>
    <section class="card" style="margin-top:16px"><div class="ch" style="gap:10px;flex-wrap:wrap"><h2>${ic('sell','s')} ${t('sp_prices')} (${L.length})</h2><input class="in" style="max-width:280px" placeholder="${t('sp_price_q')}" value="${esc(UI.sp.pq||'')}" oninput="A.spPQ(this.value)"></div><div id="spprices">${spPriceHtml(s)}</div></section>`)}
- return shell(ph(t('nav_suppliers'),t('sp_sub'),`<button class="btn" onclick="A.spExport('')">${ic('download')} ${t('xl_export')}</button><button class="btn pri" onclick="A.spModal('')">${ic('add')} ${t('sp_new')}</button>`)+
+ return shell(ph(t('nav_suppliers'),t('sp_sub'),`<button class="btn" onclick="A.spExport('')">${ic('download')} ${t('xl_export')}</button>${spCanEdit()?`<button class="btn pri" onclick="A.spModal('')">${ic('add')} ${t('sp_new')}</button>`:''}`)+
   `<div class="card"><div class="ch" style="gap:12px;flex-wrap:wrap"><span class="tag tsm">${ic('lock','s')} ${t('sup_admin_only')}</span><input class="in grow" style="max-width:420px" placeholder="${t('sp_search')}" value="${esc(UI.sp.q)}" oninput="A.spQ(this.value)"></div><div id="splist">${spListHtml(spRows())}</div></div>`)}
+
+// ---------- Kısıtlı alanlar: "yalnız admin" bölümlerini admin'in seçtiği rollere / kişilere açması ----------
+// KURAL: Yeni bir "yalnız admin görür" özelliği eklendiğinde buraya bir alan eklenir
+// (+ sql: public.area_perms() listesine view/edit anahtarları ve tablolarda sup_can_view/edit benzeri kural).
+const ADMIN_AREAS=[
+ {key:'sup',icon:'storefront',view:'sup_view',edit:'sup_edit',
+  name:['Alım yapılacak firma ve tedarikçiler','Suppliers and purchase list','Постачальники та список закупівель'],
+  desc:['Talep sayfasındaki alım listesi (kalem firmaları, ek ürünler, fiyatlar), Tedarikçiler sayfası ve tedarikçi Excel\'i.','Purchase list on the request page (item suppliers, extra products, prices), Suppliers page and supplier Excel.','Список закупівель на сторінці запиту (постачальники, дод. товари, ціни), сторінка «Постачальники» та Excel.'],
+  where:[['nav_suppliers'],['sup_title']]},
+];
+Object.assign(T,{
+ sup_admin_only:['Kısıtlı alan','Restricted area','Обмежений розділ'],
+ area_title:['Kısıtlı alanlar','Restricted areas','Обмежені розділи'],
+ area_sub:['Normalde yalnızca adminin gördüğü bölümleri seçtiğiniz rollere veya kişilere açın. Admin her zaman tam yetkilidir; iş ortağı hesaplarına açılamaz.','Open admin-only sections to chosen roles or people. Admins always have full access; partner accounts cannot be granted.','Відкрийте розділи лише для адміністратора вибраним ролям або людям. Адміністратор має повний доступ; партнерам відкрити не можна.'],
+ area_only_admin:['Bu kartı yalnızca admin görür ve değiştirir.','Only admins see and change this card.','Цю картку бачить і змінює лише адміністратор.'],
+ area_off:['Kapalı','Off','Вимк.'],
+ area_view:['Görür','View','Перегляд'],
+ area_edit:['Düzenler','Edit','Редагування'],
+ area_roles:['Rollere göre','By role','За роллю'],
+ area_people:['Kişiye özel','Per person','Персонально'],
+ area_who:['Erişimi olanlar','Who has access','Хто має доступ'],
+ area_add_person:['Kişi seçin…','Choose a person…','Оберіть особу…'],
+ area_add:['Ekle','Add','Додати'],
+ area_no_people:['Kişiye özel izin yok.','No individual access.','Персонального доступу немає.'],
+ area_via_role:['rol','role','роль'],
+ area_via_person:['kişisel','personal','особисто'],
+ area_admin:['Admin','Admin','Адмін'],
+ area_n:['{n} kişi','{n} people','{n} осіб'],
+ area_users:['{n} kullanıcı','{n} users','{n} корист.'],
+ area_partner_no:['İş ortağı rolü — açılamaz','Partner role — not allowed','Роль партнера — недоступно'],
+ area_saved:['Erişim güncellendi','Access updated','Доступ оновлено'],
+ area_where:['Nerede','Where','Де'],
+});
+
+// etkin yetki: rol + kişiye özel kısıtlı alan izinleri (iş ortağına kısıtlı alan eklenmez)
+const AREA_PERMS=ADMIN_AREAS.flatMap(a=>[a.view,a.edit]);
+function isPartnerUser(u){return !!u&&isPartner(u)}
+function userAreaPerms(u){if(!u||isPartnerUser(u))return[];return(S.userPerms||[]).filter(g=>g.userId===u.id).map(g=>g.perm)}
+function can(p,u){u=u||me();if(!u)return false;const r=roleById(u.roleId);
+ if(AREA_PERMS.includes(p)){if(isPartnerUser(u))return false;return !!(r&&r.perms.includes(p))||userAreaPerms(u).includes(p)}
+ return !!(r&&r.perms.includes(p))}
+function areaLevelOf(perms,a){return perms.includes(a.edit)?'edit':perms.includes(a.view)?'view':'off'}
+function areaUserLevel(u,a){if(!u||!u.active||isPartnerUser(u))return null;const r=roleById(u.roleId);
+ if(r&&r.perms.includes('admin_panel'))return{lv:'edit',via:'admin'};
+ const rl=areaLevelOf(r?r.perms:[],a),pl=areaLevelOf(userAreaPerms(u),a);const rank={off:0,view:1,edit:2};
+ if(rank[pl]>rank[rl])return{lv:pl,via:'person'};if(rl!=='off')return{lv:rl,via:'role'};return null}
+function areaSeg(cur,on,disabled){return`<div class="seg area-seg" role="group">${['off','view','edit'].map(l=>`<button type="button" class="${cur===l?'on':''}" ${disabled?'disabled':''} aria-pressed="${cur===l}" onclick="${on(l)}">${t('area_'+l)}</button>`).join('')}</div>`}
+function areaCard(){if(!isAdminUser())return'';
+ return`<section class="card area-card" id="area-card"><div class="ch"><div><h3>${ic('admin_panel_settings','s')} ${t('area_title')}</h3><div class="xs mut" style="margin-top:2px">${t('area_sub')}</div></div><span class="tag tsm" title="${t('area_only_admin')}">${ic('lock','s')} ${t('area_admin')}</span></div>
+ ${ADMIN_AREAS.map((a,ai)=>{const roles=S.roles.filter(r=>r.id!=='admin'&&!r.perms.includes('admin_panel'));
+  const grants=S.users.filter(u=>!isPartnerUser(u)&&userAreaPerms(u).some(p=>p===a.view||p===a.edit));
+  const cand=S.users.filter(u=>u.active&&!isPartnerUser(u)&&!can('admin_panel',u)&&!grants.includes(u)).sort((x,y)=>x.name.localeCompare(y.name,LOC[lang()]));
+  const who=S.users.map(u=>({u,acc:areaUserLevel(u,a)})).filter(z=>z.acc);
+  return`<div class="area"><div class="area-h"><span class="area-ic">${ic(a.icon)}</span><div class="grow" style="min-width:0"><b>${esc(tx3(a.name))}</b><div class="xs mut">${esc(tx3(a.desc))}</div></div><span class="tag tsm">${t('area_n',{n:who.length})}</span></div>
+  <div class="area-g"><div class="area-col"><div class="subh">${ic('badge','s')} ${t('area_roles')}</div>
+   ${roles.map(r=>{const part=r.scope==='partner';const n=S.users.filter(u=>u.roleId===r.id).length;return`<div class="area-r"><div class="grow" style="min-width:0"><span class="sm" style="font-weight:600">${esc(roleName(r))}</span> <span class="xs mut">· ${t('area_users',{n})}</span>${part?`<div class="xs faint">${t('area_partner_no')}</div>`:''}</div>${part?'':areaSeg(areaLevelOf(r.perms,a),l=>`A.areaRole('${r.id}',${ai},'${l}')`)}</div>`}).join('')}</div>
+  <div class="area-col"><div class="subh">${ic('person','s')} ${t('area_people')}</div>
+   ${grants.length?grants.map(u=>`<div class="area-r"><div class="grow" style="min-width:0"><span class="sm" style="font-weight:600">${esc(u.name)}</span> <span class="xs mut">· ${esc(roleName(roleById(u.roleId)||{}))}</span></div>${areaSeg(areaLevelOf(userAreaPerms(u),a),l=>`A.areaUser('${u.id}',${ai},'${l}')`)}</div>`).join(''):`<div class="xs faint" style="padding:4px 0 8px">${t('area_no_people')}</div>`}
+   ${cand.length?`<div class="area-add"><select class="in" id="area_u_${ai}" aria-label="${t('area_add_person')}"><option value="">${t('area_add_person')}</option>${cand.map(u=>`<option value="${u.id}">${esc(u.name)} · ${esc(roleName(roleById(u.roleId)||{}))}</option>`).join('')}</select><select class="in" id="area_l_${ai}" aria-label="${t('area_view')}"><option value="view">${t('area_view')}</option><option value="edit">${t('area_edit')}</option></select><button class="btn sm pri" onclick="A.areaAdd(${ai})">${ic('add','s')} ${t('area_add')}</button></div>`:''}</div></div>
+  <div class="area-who"><span class="xs mut" style="font-weight:600">${t('area_who')}:</span> ${who.map(z=>`<span class="tag tsm ${z.acc.lv==='edit'?'acc':''}" title="${esc(t(z.acc.via==='admin'?'area_admin':z.acc.via==='role'?'area_via_role':'area_via_person'))}">${esc(z.u.name)} · ${t('area_'+z.acc.lv)}${z.acc.via==='admin'?' · '+t('area_admin'):z.acc.via==='person'?' · '+t('area_via_person'):''}</span>`).join(' ')}</div></div>`}).join('')}</section>`}
+function tx3(a){const L=lang();return a[L==='uk'?2:L==='en'?1:0]||a[0]}
+
+Object.assign(A,{
+ async areaRole(rid,ai,lv){if(!isAdminUser())return;const a=ADMIN_AREAS[ai],r=roleById(rid);if(!a||!r||rid==='admin'||r.scope==='partner')return;
+  const perms=r.perms.filter(p=>p!==a.view&&p!==a.edit).concat(lv==='edit'?[a.edit]:lv==='view'?[a.view]:[]);
+  if(!await saveX(SB.from('roles').update({perms}).eq('id',rid)))return;toast(t('area_saved'),'ok');await reload();render()},
+ async areaUser(uid,ai,lv){if(!isAdminUser())return;const a=ADMIN_AREAS[ai];const u=userById(uid);if(!a||!u||isPartnerUser(u))return;
+  if(!await saveX(SB.from('user_perms').delete().eq('user_id',uid).in('perm',[a.view,a.edit])))return;
+  if(lv!=='off'&&!await saveX(SB.from('user_perms').insert({user_id:uid,perm:lv==='edit'?a.edit:a.view})))return;
+  toast(t('area_saved'),'ok');await reload();render()},
+ areaAdd(ai){const uid=v('area_u_'+ai);if(!uid){const e=document.getElementById('area_u_'+ai);if(e)e.classList.add('bad');return}A.areaUser(uid,ai,v('area_l_'+ai)||'view')},
+});
+// Rol ve yetkiler sekmesinin başına (yalnız admin)
+const _admRolesBase=admRoles;admRoles=function(){return areaCard()+_admRolesBase()};
 
 
 // ---------- açılış ----------
