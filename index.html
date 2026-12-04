@@ -390,6 +390,7 @@ details.cat[open] summary::before{transform:rotate(90deg)}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
 @media(max-width:760px){.shsteps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.shsteps li:nth-child(4)::before{display:none}.shstats{grid-template-columns:repeat(4,minmax(0,1fr))}.shpick{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.flash{animation:none}}
+.tagnew{margin-top:10px;padding:12px;border:1px dashed var(--line2);border-radius:12px;background:var(--bg2)}
 /* mobil alt menü */
 .bnav{display:none}
 @media(max-width:760px){
@@ -1591,6 +1592,9 @@ Object.assign(T,{
  sh_log:['Sevkiyat durumu: {s}','Shipment status: {s}','Статус відвантаження: {s}'],
  n_ship:['{r} sevkiyat durumu: {s}','{r} shipment status: {s}','{r} статус відвантаження: {s}'],
  notif_gone:['Bu kayıt artık görüntülenemiyor.','This record is no longer available.','Цей запис більше недоступний.'],
+ tag_new_btn:['Yeni etiket','New tag','Нова мітка'],
+ tag_new_add:['Etiketi ekle','Add tag','Додати мітку'],
+ tag_exists:['Bu etiket zaten var; seçildi.','This tag already exists; it was selected.','Така мітка вже є; її вибрано.'],
  theme:['Tema','Theme','Тема'],
  tag_mode:['Etiket eşleşmesi','Tag match','Збіг міток'],
  tag_any:['Herhangi biri','Any','Будь-який'],
@@ -1750,8 +1754,9 @@ Object.assign(A,{theme(){const next=effTheme()==='dark'?'light':'dark';document.
 // ---------- etiketler: renk seçici, talep formu etiket seçici, filtre paneli ----------
 const TAG_COLORS=['acc', 'ok', 'warn', 'bad', 'vio', 'teal', 'pink', 'orange', 'indigo', 'lime', 'cyan', 'slate'];
 function swatchHtml(id,sel){const s=sel||'acc';return `<input type="hidden" id="${id}" value="${esc(s)}"><div class="swatches" role="group" aria-label="${t('tag_color')}">${TAG_COLORS.map(c=>`<button type="button" class="sw ${c}" title="${c}" aria-label="${c}" aria-pressed="${s===c}" onclick="A.pickColor('${id}','${c}',this)"></button>`).join('')}</div>`}
-function tagPickHtml(scope){if(!canTag())return'';const sel=(scope==='nt'?UI.nt.tags:UI.ei.tags)||[];const tg=sortByName(S.tags||[]);const mine=tg.filter(g=>sel.includes(g.id)),rest=tg.filter(g=>!sel.includes(g.id));
- return `<div class="f w"><span>${t('tags')}</span><div class="tagpick" id="tp_${scope}">${mine.map(g=>`<span class="tag ${esc(g.color)}">${esc(tx(g.name))} <button type="button" class="btn ico ghost" style="width:20px;min-height:20px;padding:0" aria-label="${t('remove')}" onclick="A.tagPick('${scope}','${g.id}',0)">${ic('close','s')}</button></span>`).join('')}${rest.length?`<select class="in" style="width:auto" aria-label="${t('tag_add')}" onchange="if(this.value)A.tagPick('${scope}',this.value,1)"><option value="">${t('tag_add')}</option>${rest.map(g=>`<option value="${g.id}">${esc(tx(g.name))}</option>`).join('')}</select>`:''}${!tg.length?`<span class="xs faint">${t('none')}</span>`:''}</div></div>`}
+const canTagNew=()=>!isPartner()&&(can('tender_edit')||can('tender_create'));
+function tagPickHtml(scope){if(!(scope==='nt'?canTagNew():canTag()))return'';const sel=(scope==='nt'?UI.nt.tags:UI.ei.tags)||[];const tg=sortByName(S.tags||[]);const mine=tg.filter(g=>sel.includes(g.id)),rest=tg.filter(g=>!sel.includes(g.id));
+ return `<div class="f w"><span>${t('tags')}</span><div class="tagpick" id="tp_${scope}">${mine.map(g=>`<span class="tag ${esc(g.color)}">${esc(tx(g.name))} <button type="button" class="btn ico ghost" style="width:20px;min-height:20px;padding:0" aria-label="${t('remove')}" onclick="A.tagPick('${scope}','${g.id}',0)">${ic('close','s')}</button></span>`).join('')}${rest.length?`<select class="in" style="width:auto" aria-label="${t('tag_add')}" onchange="if(this.value)A.tagPick('${scope}',this.value,1)"><option value="">${t('tag_add')}</option>${rest.map(g=>`<option value="${g.id}">${esc(tx(g.name))}</option>`).join('')}</select>`:''}${!tg.length?`<span class="xs faint">${t('none')}</span>`:''}</div>${tagNewHtml(scope)}</div>`}
 function tagFilterList(){const q=(UI.tf.tagQ||'').trim().toLocaleLowerCase('tr');const sel=UI.tf.tags||[];
  const list=sortByName(S.tags||[]).filter(g=>!q||[g.name.tr,g.name.uk,g.name.en].some(n=>String(n||'').toLocaleLowerCase('tr').includes(q)));
  const cnt=id=>(S.tenders||[]).filter(x=>(x.tagIds||[]).includes(id)).length;
@@ -2186,6 +2191,26 @@ Object.assign(A,{
   try{await act(tid,'sh_log',{s:'sh_'+st})}catch(_){}
   closeModal();toast(t('saved'),'ok');await reload();render()},
  shipUndo(tid,id){A.confirm(t('sh_undo_q'),async()=>{if(await saveX(SB.from('tender_shipments').delete().eq('id',id))){closeModal();await reload();render()}})},
+});
+
+// ---------- Formdan yeni etiket (talep oluşturabilen iç kullanıcılar) ----------
+function tagNewHtml(scope){UI.tagNew=UI.tagNew||{};
+ if(!UI.tagNew[scope])return`<button type="button" class="btn sm ghost" style="margin-top:8px" onclick="A.tagNewToggle('${scope}')">${ic('add','s')} ${t('tag_new_btn')}</button>`;
+ return`<div class="tagnew" id="tn_${scope}"><div class="fg" style="gap:10px 12px"><label class="f">${t('tag_new_btn')} · TR<input class="in" id="tn_${scope}_tr" maxlength="40" onkeydown="if(event.key==='Enter'){event.preventDefault();A.tagNewSave('${scope}')}"></label><label class="f">${t('tag_new_btn')} · UK<input class="in" id="tn_${scope}_uk" maxlength="40" onkeydown="if(event.key==='Enter'){event.preventDefault();A.tagNewSave('${scope}')}"></label></div>
+ <div class="f" style="margin-top:8px">${t('tag_color')}${swatchHtml('tn_'+scope+'_c','acc')}</div>
+ <div class="row" style="gap:8px;margin-top:10px;justify-content:flex-end"><button type="button" class="btn sm" onclick="A.tagNewToggle('${scope}')">${t('cancel')}</button><button type="button" class="btn sm pri" onclick="A.tagNewSave('${scope}')">${ic('add','s')} ${t('tag_new_add')}</button></div></div>`}
+Object.assign(A,{
+ tagNewToggle(scope){UI.tagNew=UI.tagNew||{};UI.tagNew[scope]=!UI.tagNew[scope];const el=document.getElementById('tp_'+scope);if(el)el.parentElement.outerHTML=tagPickHtml(scope);const f=document.getElementById('tn_'+scope+'_tr');if(f)f.focus()},
+ async tagNewSave(scope){if(!canTagNew())return;const g=id=>((document.getElementById(id)||{}).value||'').trim();
+  const tr=g('tn_'+scope+'_tr'),uk=g('tn_'+scope+'_uk'),color=g('tn_'+scope+'_c')||'acc';
+  if(!tr&&!uk)return toast(t('required_missing'),'bad');
+  const low=x=>x.toLocaleLowerCase('tr');
+  const ex=(S.tags||[]).find(x=>[x.name.tr,x.name.uk].some(n=>n&&(low(n)===low(tr||'\u0000')||low(n)===low(uk||'\u0000'))));
+  const arr=scope==='nt'?UI.nt.tags:UI.ei.tags;
+  if(ex){if(!arr.includes(ex.id))arr.push(ex.id);toast(t('tag_exists'),'ok')}
+  else{let d=null;try{d=await q(SB.from('tags').insert({name:{tr,uk,_src:tr?'tr':'uk'},color}).select('id').single())}catch(_){return}
+   S.tags.push({id:d.id,name:{tr,uk},color});arr.push(d.id);if(!tr||!uk){try{trn('tags',d.id)}catch(_){}}toast(t('saved'),'ok')}
+  UI.tagNew[scope]=false;const el=document.getElementById('tp_'+scope);if(el)el.parentElement.outerHTML=tagPickHtml(scope)},
 });
 
 // ---------- yönetici ekranları: etiketler, ülkeler ve şehirler ----------
