@@ -2774,6 +2774,7 @@ async function tplBuildXJ(sectorId,catId){await loadLib(EXCELJS_URL);if(typeof E
   const ex=ws.getRow(2);ex.values=[t('imp_example'),1,unitLabel(c.unit),...c.fields.map(f=>f.type==='select'&&(f.options||[])[0]?tx(f.options[0]):f.type==='bool'?t('yes'):f.type==='number'?1:'')];ex.font={italic:true,color:{argb:grey}};
   ws.autoFilter={from:'A1',to:`${xlCol(cols.length)}1`};
  });
+ wb.views=[{x:0,y:0,width:20000,height:12000,firstSheet:0,activeTab:3,visibility:'visible'}];
  return{buf:await wb.xlsx.writeBuffer(),name:'kalem_sablonu_'+(catId&&cats[0]?tx(cats[0].name):tx(s.name))}}
 function tplSave(buf,name){const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=String(name).replace(/[\\\/:*?"<>|]+/g,' ').trim()+'_'+ymd()+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 // yedek: ExcelJS yüklenemezse SheetJS ile sade şablon (açılır liste olmadan)
