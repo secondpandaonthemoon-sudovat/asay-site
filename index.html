@@ -455,6 +455,8 @@ select.secsel[class*=sc-]{border-left:5px solid var(--sc);background-color:var(-
 .supsec{border-left:4px solid var(--vio)}
 .supc{display:flex;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg2)}
 .supc a{color:inherit}
+.isl{display:flex;gap:6px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg2);margin-bottom:6px}.isl:last-child{margin-bottom:0}
+.isuptbl td{vertical-align:top}.isuptbl td:nth-child(3){min-width:220px}.isuptbl td:first-child,.isuptbl th:first-child{width:34px}
 .warnbox{border-color:var(--warn);background:var(--warn-soft)}
 .implist{margin:6px 0 0;padding-left:18px}
 .tplsel{min-height:32px;padding:4px 8px;font-size:13px;width:auto;max-width:260px}
@@ -794,14 +796,14 @@ async function reload(){
  N.tasks=ta.data.map(k=>({id:k.id,tenderId:k.tender_id||'',title:k.title||{},desc:k.descr||{},assigneeId:k.assignee_id,assignerId:k.assigner_id,due:k.due||'',priority:k.priority,done:k.done,doneAt:ts(k.done_at),createdAt:ts(k.created_at)}));
  N.notifs=no.data.map(n=>({id:n.id,to:n.to_user,at:ts(n.created_at),k:n.k,p:n.p,link:n.link,read:n.read}));
  N.products=pd.data.map(p=>({id:p.id,name:p.name||{},sectorId:p.sector_id,catId:p.cat_id,desc:p.descr||{},specs:p.specs||{},partnerVisible:p.partner_visible,docs:fi.data.filter(f=>f.owner_type==='product'&&f.owner_id===p.id).map(f=>({fileId:f.id,kind:f.kind}))}));
- const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at')]);
+ const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at')]);
  N.geoCountries=(gx[0].data||[]).map(c=>({code:c.code,name:c.name||{},sort:c.sort??1000}));
  N.geoCities=(gx[1].data||[]).map(c=>({id:c.id,countryCode:c.country_code,name:c.name||{}}));
  N.customers=(gx[2].data||[]).map(c=>({id:c.id,name:c.name||{},countryCode:c.country_code||'',cityId:c.city_id||'',kind:c.kind||'inst',contact:c.contact||'',phone:c.phone||'',email:c.email||'',address:c.address||'',taxNo:c.tax_no||'',website:c.website||'',note:c.note||''}));
  N.tags=(gx[3].data||[]).map(x=>({id:x.id,name:x.name||{},color:x.color||'acc'}));
  N.compContacts=(gx[5].data||[]).map(r=>({id:r.id,companyId:r.company_id,userId:r.user_id||'',name:r.name||'',email:r.email||'',phone:r.phone||'',title:r.title||'',primary:!!r.is_primary,sort:r.sort||0}));
  const tt=gx[4].data||[],sh=(gx[6]&&gx[6].data)||[];N.tenders.forEach(x=>{x.tagIds=tt.filter(r=>r.tender_id===x.id).map(r=>r.tag_id);x.ship=sh.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,stage:r.stage,eta:r.eta||'',carrier:r.carrier||'',plate:r.plate||'',tracking:r.tracking||'',qty:r.qty||'',note:r.note||'',by:r.created_by||'',at:ts(r.created_at),sid:r.shipment_id||''}))});
- N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||''}));const tsup=(gx[10]&&gx[10].data)||[];N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
+ N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||''}));const tsup=(gx[10]&&gx[10].data)||[];const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
  const bt=(gx[7]&&gx[7].data)||[],bi=(gx[8]&&gx[8].data)||[];N.tenders.forEach(x=>{x.batches=bt.filter(b=>b.tender_id===x.id).map(b=>({id:b.id,no:b.no,tracking:b.tracking||'',stage:b.stage,eta:b.eta||'',carrier:b.carrier||'',plate:b.plate||'',note:b.note||'',by:b.created_by||'',at:ts(b.created_at),up:ts(b.updated_at),items:bi.filter(r=>r.shipment_id===b.id).map(r=>({itemId:r.item_id,qty:Number(r.qty)})),docs:fi.data.filter(f=>f.owner_type==='ship'&&f.owner_id===b.id).map(f=>({fileId:f.id,kind:f.kind})),events:x.ship.filter(e=>e.sid===b.id)}))});
  S=N;
 }
@@ -871,6 +873,7 @@ function shell(inner){
  ${navBtn('tenders','request_quote',t('nav_tenders'),totalUnread?`<span class="tag bad nb">${totalUnread}</span>`:'')}
  ${navBtn('tasks','task_alt',t('nav_tasks'))}
  ${isPartner()?'':navBtn('customers','corporate_fare',t('nav_customers'))}
+ ${isAdminUser()&&!isPartner()?navBtn('suppliers','storefront',t('nav_suppliers')):''}
  ${navBtn('catalog','menu_book',t('nav_catalog'))}
  ${navBtn('sectors','category',t('nav_sectors'))}
  ${isAdminUser()?`<div class="sdiv"></div>`+navBtn('admin','admin_panel_settings',t('nav_admin')):''}
@@ -944,7 +947,7 @@ function vDash(){
 // ---------- talepler ----------
 function filteredTenders(){
  const f=UI.tf;let a=visTenders();
- if(f.sector)a=a.filter(x=>x.sectorId===f.sector);
+ if(f.sector)a=a.filter(x=>tenderSecIds(x).includes(f.sector));
  if(f.customer)a=a.filter(x=>x.customerId===f.customer);
  if(f.status==='won_ship')a=a.filter(x=>x.status==='won'&&shipAgg(x).st!=='delivered');else if(f.status==='won_dlv')a=a.filter(x=>x.status==='won'&&shipAgg(x).st==='delivered');else if(f.status)a=a.filter(x=>x.status===f.status);
  if(f.tags&&f.tags.length){const all=f.tagMode==='all';a=a.filter(x=>all?f.tags.every(id=>(x.tagIds||[]).includes(id)):f.tags.some(id=>(x.tagIds||[]).includes(id)))}
@@ -974,7 +977,7 @@ function tList(){
  const placeOf=x=>esc([x.cityId?cityName(x.cityId):x.city,x.countryCode?countryName(x.countryCode):x.country].filter(Boolean).join(', '));
  const partOf=x=>x.companyIds.map(c=>esc((compById(c)||{}).name||'')).filter(Boolean).join(', ');
  const unr=x=>{const un=unreadCount(x);return un?`<span class="tag bad">${ic('chat','s')} ${un}</span>`:''};
- const meta=x=>{const s=sectorById(x.sectorId);return `${s?secTag(s,'tsm'):''}${priTag(x.priority)}`};
+ const meta=x=>{const s=sectorById(x.sectorId);return `${s?secTag(s,'tsm'):''}${xsecTags(x)}${priTag(x.priority)}`};
  const scl=x=>{const s=sectorById(x.sectorId);return (s?' sc sc-'+secColor(s):'')+rowState(x)};
  const stc=x=>stTag(x.status)+shipMini(x);
  const table=`<div class="scroll tdesk"><table class="tbl"><thead><tr><th>${t('ref')}</th><th>${t('title')}</th><th>${t('institution')}</th><th>${t('status')}</th><th>${t('offer_deadline')}</th><th class="r">${t('unread')}</th></tr></thead><tbody>
@@ -1006,8 +1009,8 @@ function vTender(){
   <div class="subh">${ic('groups','s')} ${t('g_resp')}</div><div class="kv">${kv('owner',esc(uName(x.ownerId)))}${kv('owner_dept',esc(tx((deptById(x.deptId)||{}).name)))}${kv('priority',t('p_'+x.priority))}</div>
   <div class="subh">${ic('notes','s')} ${t('g_desc')}</div><div class="col sm"><div><div class="xs mut">${t('description')}</div>${txm(x.desc)||'—'}</div><div><div class="xs mut">${t('tech_desc')}</div>${txm(x.techNote)||'—'}</div><div><div class="xs mut">${t('notes')}</div>${txm(x.notes)||'—'}</div></div>
  </section>
- <section class="card" id="sec-items"><div class="ch"><h2>${t('items')}</h2>${can('item_add')?`<div class="row" style="gap:6px"><button class="btn sm" onclick="A.impModal('${x.id}')">${ic('upload_file','s')} ${t('imp_btn')}</button><button class="btn sm pri" onclick="A.itemModal('${x.id}')">${ic('add','s')} ${t('add_item')}</button></div>`:''}</div>
-  ${x.items.length?x.items.map(it=>{const c=catById(it.catId);const open=UI.openItem===it.id;return`<div class="li" style="flex-direction:column;gap:8px"><div class="row sb" style="width:100%"><div><b>${esc(tx(it.name))}</b> <span class="mut sm">· ${esc(c?tx(c.name):'—')} · ${esc(it.qty)} ${esc(unitShort(it.unit))}</span></div><div class="row" style="gap:4px"><button class="btn sm ${open?'pri':''}" onclick="A.toggleItem('${it.id}')">${ic('attach_file','s')} ${t('item_files')} (${it.files.length})</button>${can('item_add')?`<button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.itemModal('${x.id}','${it.id}')">${ic('edit','s')}</button>`:''}${can('item_delete')?`<button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delItem('${x.id}','${it.id}')">${ic('delete','s')}</button>`:''}</div></div><div class="row" style="gap:6px">${specTags(it.catId,it.specs)||`<span class="xs faint">${t('no_fields')}</span>`}</div>${open?`<div style="width:100%">${filePanel('item:'+x.id+':'+it.id,it.files.map(id=>({fileId:id})),{up:can('file_upload'),del:can('file_delete')})}</div>`:''}</div>`}).join(''):emptyBox('inventory_2',t('none'))}
+ <section class="card" id="sec-items"><div class="ch"><h2>${t('items')}</h2>${itemSecSummary(x)}${can('item_add')?`<div class="row" style="gap:6px"><button class="btn sm" onclick="A.impModal('${x.id}')">${ic('upload_file','s')} ${t('imp_btn')}</button><button class="btn sm pri" onclick="A.itemModal('${x.id}')">${ic('add','s')} ${t('add_item')}</button></div>`:''}</div>
+  ${x.items.length?x.items.map(it=>{const c=catById(it.catId);const open=UI.openItem===it.id;return`<div class="li" style="flex-direction:column;gap:8px"><div class="row sb" style="width:100%"><div><b>${esc(tx(it.name))}</b> <span class="mut sm">· ${esc(c?tx(c.name):'—')} · ${esc(it.qty)} ${esc(unitShort(it.unit))}</span>${itemSecTag(x,it)}</div><div class="row" style="gap:4px"><button class="btn sm ${open?'pri':''}" onclick="A.toggleItem('${it.id}')">${ic('attach_file','s')} ${t('item_files')} (${it.files.length})</button>${can('item_add')?`<button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.itemModal('${x.id}','${it.id}')">${ic('edit','s')}</button>`:''}${can('item_delete')?`<button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delItem('${x.id}','${it.id}')">${ic('delete','s')}</button>`:''}</div></div><div class="row" style="gap:6px">${specTags(it.catId,it.specs)||`<span class="xs faint">${t('no_fields')}</span>`}</div>${open?`<div style="width:100%">${filePanel('item:'+x.id+':'+it.id,it.files.map(id=>({fileId:id})),{up:can('file_upload'),del:can('file_delete')})}</div>`:''}</div>`}).join(''):emptyBox('inventory_2',t('none'))}
  </section>
  ${supSection(x)}${shipSection(x)}
  <section class="card" id="sec-docs"><div class="ch"><h2>${t('docs')}</h2></div><div class="cp">${filePanel('doc:'+x.id,docs,{up:can('file_upload'),del:can('file_delete'),kinds:true,price:showPrice})}</div></section>
@@ -1251,7 +1254,7 @@ function ceFields(){const F=UI.ce.fields;if(!F.length)return`<div class="xs fain
  ${fl.type==='select'?`<div class="f">${t('options')}<div class="row" style="gap:6px;margin-top:4px">${fl.options.map((o,j)=>`<span class="opt">${esc(o.tr)}<button type="button" aria-label="${t('remove')}" onclick="A.ceOptDel(${i},${j})">${ic('close','s')}</button></span>`).join('')}<input class="in" id="ceo_${i}" style="max-width:240px" placeholder="${t('opt_hint')}" onkeydown="A.ceOptKey(event,${i})"></div></div>`:''}</div>`).join('')}
 function syncCE(){UI.ce.fields.forEach((fl,i)=>{const g=id=>document.getElementById(id);if(!g('cef_'+i+'_tr'))return;fl.label={tr:g('cef_'+i+'_tr').value.trim(),uk:g('cef_'+i+'_uk').value.trim()};fl.type=g('cet_'+i).value;fl.req=g('cer_'+i).checked;if(fl.type!=='select')fl.options=fl.options||[]})}
 function ntItems(){const sid=UI.nt.sectorId;return UI.nt.items.map((it,i)=>`<div class="fcard" style="margin-bottom:10px"><div class="row sb"><b class="sm">#${i+1}</b>${UI.nt.items.length>1?`<button class="btn sm ghost dan" onclick="A.ntDel(${i})">${ic('delete','s')} ${t('remove')}</button>`:''}</div>
- <div class="fg"><label class="f"><span class="req">${t('item_name')}</span><input class="in" id="nti_name_${i}" value="${esc(it.name)}"></label><label class="f"><span class="req">${t('category')}</span><select class="in" id="nti_cat_${i}" onchange="A.ntCat(${i},this.value)" ${sid?'':'disabled'}>${catOpts(sid,it.catId)}</select></label>
+ <div class="fg"><label class="f"><span class="req">${t('item_name')}</span><input class="in" id="nti_name_${i}" value="${esc(it.name)}"></label><label class="f"><span class="req">${t('category')}</span><select class="in" id="nti_cat_${i}" onchange="A.ntCat(${i},this.value)">${itemCatOpts(sid,it.catId)}</select></label>
  <label class="f"><span class="req">${t('qty')}</span><input class="in" type="number" min="0" step="any" id="nti_qty_${i}" value="${esc(it.qty)}"></label>${unitField('nti_unit_'+i,it.unit)}</div>
  ${it.catId?`<div class="sect" style="margin-top:4px">${ic('tune','s')} ${t('tech_fields')}</div>`:''}${sid?fieldsBlock(it.catId,it.specs,`nts_${i}_`):''}</div>`).join('')}
 function syncNT(){if(!UI.nt)return;syncNTX();const s=$('#nt_sector');if(s)UI.nt.sectorId=s.value;UI.nt.items.forEach((it,i)=>{const g=id=>document.getElementById(id);if(!g('nti_name_'+i))return;it.name=g('nti_name_'+i).value.trim();it.catId=g('nti_cat_'+i).value;it.qty=g('nti_qty_'+i).value;it.unit=g('nti_unit_'+i).value.trim();const c=catById(it.catId);if(c){const sp={};c.fields.forEach(fl=>{const e=g(`nts_${i}_`+fl.id);if(e&&e.value!=='')sp[fl.id]=e.value});it.specs=sp}})}
@@ -1264,7 +1267,7 @@ function render(){
  const ae=document.activeElement,aid=ae&&ae.id&&app.contains(ae)?ae.id:null,sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
  if(UI.loading)html=`<div class="lock" style="margin-top:30vh">${ic('progress_activity','l')}<p class="mut">${t('loading')}</p></div>`;
  else if(!me())html=vLogin();
- else switch(UI.route){case'tenders':html=vTenders();break;case'tender':html=vTender();break;case'tasks':html=vTasks();break;case'notifs':html=vNotifs();break;case'catalog':html=vCatalog();break;case'customers':html=vCustomers();break;case'sectors':html=vSectors();break;case'admin':html=vAdmin();break;default:html=vDash()}
+ else switch(UI.route){case'tenders':html=vTenders();break;case'tender':html=vTender();break;case'tasks':html=vTasks();break;case'notifs':html=vNotifs();break;case'catalog':html=vCatalog();break;case'customers':html=vCustomers();break;case'suppliers':html=vSuppliers();break;case'sectors':html=vSectors();break;case'admin':html=vAdmin();break;default:html=vDash()}
  app.innerHTML=html;document.documentElement.lang=lang();document.title=(me()?t('nav_'+({tender:'tenders',notifs:'notif'}[UI.route]||UI.route))+' · ':'')+S.settings.company;
  for(const id in keep){const e=document.getElementById(id);if(e&&id==='chatIn')e.value=keep[id]}
  if(aid){const e=document.getElementById(aid);if(e){e.focus();if(sel&&e.setSelectionRange)try{e.setSelectionRange(sel[0],sel[1])}catch(_){}}}
@@ -1276,7 +1279,7 @@ function post(){
  for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,q=c;while(q=q.previousElementSibling)i+=q.colSpan;const th=c.closest('table').rows[0].cells[i];c.dataset.l=th?th.textContent.trim():''}
  document.querySelectorAll('img[data-fid]:not([src])').forEach(async im=>{const f=await ensureFile(im.dataset.fid);if(f)im.src=objUrl(im.dataset.fid)});
  const pw=$('#pw');if(pw)pw.focus()}
-function routeFromHash(){const h=location.hash.slice(1);if(h.startsWith('tender-')){UI.route='tender';UI.param=h.slice(7)}else if(['dash','tenders','tasks','notifs','catalog','sectors','admin'].includes(h)){UI.route=h;UI.param=null}else{UI.route='dash';UI.param=null}}
+function routeFromHash(){const h=location.hash.slice(1);if(h.startsWith('tender-')){UI.route='tender';UI.param=h.slice(7)}else if(['dash','tenders','tasks','notifs','catalog','customers','suppliers','sectors','admin'].includes(h)){UI.route=h;UI.param=null}else{UI.route='dash';UI.param=null}}
 function setHash(h){if(location.hash.slice(1)!==h){try{history.replaceState(null,'','#'+h)}catch(_){}}}
 let CH=null;
 function subscribe(){if(CH)return;CH=SB.channel('agc-db').on('postgres_changes',{event:'*',schema:'public'},()=>schedule()).subscribe()}
@@ -1438,7 +1441,7 @@ const A={
  // kalem
  itemModal(tid,iid){const x=tenderById(tid);const it=iid?x.items.find(i=>i.id===iid):null;UI.im={tid,iid:iid||null,catId:it?it.catId:''};
   openModal(mHead(it?t('edit_item'):t('add_item'))+`<div class="mb"><div class="fg">${tin('im_name',t('item_name'),it&&it.name,{req:1,w:1})}
-  <label class="f"><span class="req">${t('category')}</span><select class="in" id="im_cat" onchange="A.imCat(this.value)">${catOpts(x.sectorId,UI.im.catId)}</select></label>
+  <label class="f"><span class="req">${t('category')}</span><select class="in" id="im_cat" onchange="A.imCat(this.value)">${itemCatOpts(x.sectorId,UI.im.catId)}</select></label>
   <div class="row" style="gap:10px;align-items:flex-end"><label class="f grow"><span class="req">${t('qty')}</span><input class="in" type="number" min="0" step="any" id="im_qty" value="${esc(it?it.qty:1)}"></label>${unitField('im_unit',it?it.unit:'',{style:'width:200px'})}</div></div>
   <div class="sect">${ic('tune','s')} ${t('tech_fields')}</div><div id="imFields">${fieldsBlock(UI.im.catId,it&&it.specs,'ims_')}</div></div>`+mFoot('A.saveItem()'))},
  imCat(cid){UI.im.catId=cid;const c=catById(cid);if(c)A.unitSet('im_unit',c.unit);$('#imFields').innerHTML=fieldsBlock(cid,null,'ims_')},
@@ -2379,7 +2382,7 @@ Object.assign(A,{
    <label class="f w">${t('link')}<input class="in" id="nt_link" placeholder="https://" value="${esc(val('link'))}"></label>
   </div>
   ${sec('request_quote','nt_sec_req')}<div class="fg">
-   <label class="f s2"><span class="req">${t('sector')}</span><select class="in secsel" id="nt_sector" onchange="A.ntSector(this.value)" ${sectorLocked?`title="${esc(t('sector_items_conflict'))}"`:''}><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}" ${sel(N.sectorId,s.id)}>${esc(tx(s.name))}</option>`).join('')}</select></label>
+   <label class="f s2"><span class="req">${t('sector')}</span><select class="in secsel" id="nt_sector" onchange="A.ntSector(this.value)" ><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}" ${sel(N.sectorId,s.id)}>${esc(tx(s.name))}</option>`).join('')}</select></label>
    <label class="f">${t('priority')}<select class="in" id="nt_pri">${['h','m','n'].map(p=>`<option value="${p}" ${sel(val('priority','m'),p)}>${t('p_'+p)}</option>`).join('')}</select></label>
    <label class="f">${t('src_lang')}<select class="in" id="nt_lang">${LANGS.map(l=>`<option value="${l}" ${sel(val('srcLang',lang()),l)}>${t('lang_'+l)}</option>`).join('')}</select></label>
    ${tin('nt_title',t('title'),x&&x.title,{req:1,w:1})}
@@ -2400,9 +2403,8 @@ Object.assign(A,{
   <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" onclick="A.ntAdd()">${ic('add','s')} ${t('add_item')}</button><label class="btn sm">${ic('upload_file','s')} ${t('imp_btn')}<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="A.ntImport(this)"></label><span id="ntTpl">${tplPickHtml(N.sectorId,1)}</span></div>`}</div>`+mFoot(ed?`A.saveInfo('${N.tid}')`:'A.saveTender()',ed?undefined:t('new_tender'))},
  ntSector(id){syncNT();const N=UI.nt;
   if(N.mode==='edit'){const x=tenderById(N.tid);const s=sectorById(id);
-   if(id&&x.items.some(it=>it.catId&&!(s?s.cats:[]).some(c=>c.id===it.catId))){toast(t('sector_items_conflict'),'bad');const el=document.getElementById('nt_sector');el.value=N.sectorId=x.sectorId;secSelPaint('nt_sector');return}
    N.sectorId=id;secSelPaint('nt_sector');return}
-  N.sectorId=id;secSelPaint('nt_sector');{const tp=document.getElementById('ntTpl');if(tp)tp.innerHTML=tplPickHtml(id,1)}N.items.forEach(it=>{if(it.catId&&!(sectorById(id)||{cats:[]}).cats.some(c=>c.id===it.catId)){it.catId='';it.specs={}}});const el=$('#ntItems');if(el)el.innerHTML=ntItems()},
+  N.sectorId=id;secSelPaint('nt_sector');{const tp=document.getElementById('ntTpl');if(tp)tp.innerHTML=tplPickHtml(id,1)}const el=$('#ntItems');if(el)el.innerHTML=ntItems()},
  ntReadCommon(old){const N=UI.nt;old=old||{};
   return{title:tget('nt_title',old.title),desc:tget('nt_desc',old.desc),techNote:tget('nt_tech',old.techNote),notes:tget('nt_notes',old.notes),
    sectorId:v('nt_sector'),priority:v('nt_pri'),source:v('nt_src'),srcLang:v('nt_lang'),origRef:v('nt_oref'),link:v('nt_link'),
@@ -2432,7 +2434,6 @@ Object.assign(A,{
    const x0=tenderById(tid);const bad=['nt_sector','nt_title_main','nt_owner','nt_offer','nt_dead'].some(id=>!v(id))||(!N.country&&!x0.country)||(!N.city&&!x0.city);
    if(bad)return toast(t('required_missing'),'bad');['nt_country','nt_city'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('err')})}
   const x=tenderById(tid);const s=sectorById(v('nt_sector'));
-  if(x.items.some(it=>it.catId&&!(s?s.cats:[]).some(c=>c.id===it.catId)))return toast(t('sector_items_conflict'),'bad');
   const nv=A.ntReadCommon(x);
   const lbl={title:'title',desc:'description',techNote:'tech_desc',notes:'notes',sectorId:'sector',priority:'priority',source:'source',srcLang:'src_lang',origRef:'orig_ref',link:'link',companyIds:'partners',customerId:'institution',institution:'institution',countryCode:'country',country:'country',cityId:'city',city:'city',place:'delivery_place',ownerId:'owner',deptId:'owner_dept',offerDeadline:'offer_deadline',deadline:'deadline',reqDate:'req_date',appDeadline:'app_deadline',appTime:'app_time'};
   const norm=z=>JSON.stringify(z==null?'':z);
@@ -2655,7 +2656,7 @@ async function impTemplateDownload(sectorId){const s=sectorById(sectorId);const 
   c.fields.forEach((f,i)=>catRows.push([i?'':tx(c.name),i?'':unitLabel(c.unit),tx(f.label),f.type||'text',f.req?t('yes'):'',f.type==='select'?(f.options||[]).map(o=>tx(o)).join(' | '):f.type==='bool'?t('yes')+' | '+t('no'):'']))});
  const unitRows=[[t('unit'),'']];UNIT_GROUPS.forEach(g=>g[1].forEach(u=>unitRows.push([unitLabel(u[0]),t(g[0])])));
  await xlsxDownload('kalem_sablonu'+(s?'_'+tx(s.name):''),[{name:t('imp_sh_items'),rows:[head,ex],widths:[34,22,10,12,...fields.map(()=>18)]},{name:t('imp_sh_cats'),rows:catRows,widths:[24,12,24,10,10,40]},{name:t('imp_sh_units'),rows:unitRows,widths:[22,22]}])}
-function impMatchCat(s,txt){const q=_in(txt);if(!q)return null;return s.cats.find(c=>trioNames(c.name).some(n=>_in(n)===q))||null}
+function impMatchCat(s,txt){const q=_in(txt);if(!q)return null;const m=c=>trioNames(c.name).some(n=>_in(n)===q);return(s?s.cats.find(m):null)||S.sectors.flatMap(z=>z.cats).find(m)||null}
 function impVal(f,raw){const v=String(raw==null?'':raw).trim();if(v==='')return{v:''};
  if(f.type==='select'){const o=(f.options||[]).find(o=>trioNames(o).some(n=>_in(n)===_in(v)));return o?{v:o.tr}:{e:t('imp_e_opt',{f:tx(f.label),x:v})}}
  if(f.type==='bool'){const y=['evet','yes','так','да','1','true','x','var'],n=['hayir','no','ні','нет','0','false','yok'];if(y.includes(_in(v)))return{v:'Evet'};if(n.includes(_in(v)))return{v:'Hayır'};return{e:t('imp_e_opt',{f:tx(f.label),x:v})}}
@@ -2672,7 +2673,7 @@ async function impParse(file,sectorId){const s=sectorById(sectorId);if(!s)return
   if(hi<0)continue;anyHead=true;
   const H=G[hi].map(_in);const col=k=>H.findIndex(h=>IMP_COLS[k].includes(h));const ci={name:col('name'),cat:col('cat'),qty:col('qty'),unit:col('unit')};
   // sayfanın sabit kategorisi: _meta, yoksa kategori sütunu yoksa sayfa adı
-  let sheetCat=null;if(meta[sn])sheetCat=s.cats.find(c=>c.id===meta[sn])||null;if(!sheetCat&&ci.cat<0)sheetCat=impMatchCat(s,sn)||(s.cats.length===1?s.cats[0]:null);
+  let sheetCat=null;if(meta[sn])sheetCat=catById(meta[sn]);if(!sheetCat&&ci.cat<0)sheetCat=impMatchCat(s,sn)||(s.cats.length===1?s.cats[0]:null);
   for(let r=hi+1;r<G.length;r++){const g=G[r];if(!g||g.every(c=>String(c).trim()===''))continue;
    const get=i=>i<0?'':String(g[i]==null?'':g[i]).trim();const name=get(ci.name);
    if(_in(name)===_in(t('imp_example'))||/^(örnek kalem|example item|приклад)/i.test(name))continue;
@@ -2990,6 +2991,162 @@ Object.assign(A,{
   if(!await saveX(SB.from('settings').update({app_icon:val}).eq('id',1)))return;if(old&&old.paths)SB.storage.from('branding').remove(old.paths).catch(()=>{});
   S.settings.appIcon=val;closeModal();applyAppIcon();toast(t('saved'),'ok');render()})},
 });
+
+// ---------- kalem bazında alım yapılacak firma + tedarikçi carisi (YALNIZCA admin) + sektörler arası kalemler ----------
+Object.assign(T,{
+ xs_main:['talebin sektörü','request sector','сектор запиту'],
+ xs_other:['Bu talepte başka sektörden kalem var','This request has items from another sector','У запиті є позиції з іншого сектору'],
+ nt_items_hint:['Kalemler talebin sektörüyle sınırlı değildir; kategori listesinde diğer sektörlerin kategorileri de vardır (ör. kazan alımında tesisat ve montaj malzemeleri).','Items are not limited to the request sector; the category list also includes other sectors (e.g. piping and mounting materials in a boiler purchase).','Позиції не обмежені сектором запиту; у списку категорій є й інші сектори.'],
+ tpl_other:['Diğer sektörler','Other sectors','Інші сектори'],
+ nav_suppliers:['Tedarikçiler','Suppliers','Постачальники'],
+ sp_sub:['Alım yapılan firmalar ve kalem fiyatları — yalnızca admin görür','Suppliers and item prices — visible to admins only','Постачальники та ціни — бачать лише адміністратори'],
+ isup_hint:['Her kalem için alım yapılacak firmayı ve fiyatı girin. Bir kaleme birden fazla firma eklenebilir (teklif karşılaştırma veya bölünmüş alım). Bu bilgiler talep geçmişine, bildirimlere ve Excel\'e yazılmaz.','Enter the supplier and price for each item. An item can have several suppliers (quote comparison or split purchase). This is not written to history, notifications or Excel.','Вкажіть постачальника та ціну для кожної позиції. Позиція може мати кількох постачальників. Ці дані не потрапляють в історію, сповіщення чи Excel.'],
+ isup_assign:['Firma ata','Assign supplier','Призначити'],
+ isup_assign_sel:['Seçilenlere firma ata','Assign to selected','Призначити вибраним'],
+ isup_none:['Firma atanmadı','No supplier yet','Постачальника не призначено'],
+ isup_price:['Birim fiyat','Unit price','Ціна за од.'],
+ isup_total:['Toplam','Total','Разом'],
+ isup_qty:['Alınacak miktar','Qty to buy','Кількість'],
+ isup_note:['Not (teslim süresi, ödeme şartı…)','Note (lead time, payment terms…)','Примітка (термін, умови оплати…)'],
+ isup_by_sup:['Firma bazında özet','Summary by supplier','Підсумок за постачальниками'],
+ isup_n_items:['{n} kalem','{n} items','{n} поз.'],
+ isup_sel_all:['Tümünü seç','Select all','Вибрати всі'],
+ isup_remove_q:['Bu kalemden firma ataması kaldırılacak. Firma kaydı tedarikçi listesinde kalır.','The assignment will be removed from this item; the supplier record stays.','Призначення буде видалено; запис постачальника залишиться.'],
+ isup_edit:['Atamayı düzenle','Edit assignment','Редагувати призначення'],
+ isup_unassigned:['{n} kaleme henüz firma atanmadı','{n} items have no supplier yet','{n} позицій без постачальника'],
+ sp_new:['Yeni firma','New supplier','Новий постачальник'],
+ sp_search:['Firma, kişi veya ülke ara…','Search supplier, person or country…','Пошук постачальника, особи або країни…'],
+ sp_items:['Kalem','Items','Позиції'],
+ sp_reqs:['Talep','Requests','Запити'],
+ sp_totals:['Toplam tutar','Total amount','Загальна сума'],
+ sp_last:['Son işlem','Last activity','Остання дія'],
+ sp_prices:['Ürün fiyatları','Product prices','Ціни на продукцію'],
+ sp_no_prices:['Bu firmaya henüz kalem atanmadı. Talep sayfasındaki "Alım yapılacak firma" bölümünden atama yapılır.','No items assigned yet. Assign from the "Supplier to buy from" section of a request.','Ще немає позицій. Призначайте у розділі «Постачальник для закупівлі» запиту.'],
+ sp_empty:['Henüz tedarikçi yok.','No suppliers yet.','Постачальників ще немає.'],
+ sp_del_q:['Firma kaydı silinecek. Emin misiniz?','The supplier will be deleted. Are you sure?','Постачальника буде видалено. Ви впевнені?'],
+ sp_in_use:['Bu firmaya atanmış kalemler var; önce atamaları kaldırın.','This supplier has assigned items; remove them first.','Постачальник має призначені позиції; спершу видаліть їх.'],
+ sp_date:['Tarih','Date','Дата'],
+ isup_item:['Kalem','Item','Позиція'],
+ sp_note:['Not','Note','Примітка'],
+ sp_price_q:['Kalem veya talep ara…','Search item or request…','Пошук позиції або запиту…'],
+});
+
+// ---- sektörler arası kalemler ----
+function catSector(cid){return cid?S.sectors.find(s=>s.cats.some(c=>c.id===cid))||null:null}
+function tenderSecIds(x){const ids=x.sectorId?[x.sectorId]:[];(x.items||[]).forEach(it=>{const s=catSector(it.catId);if(s&&!ids.includes(s.id))ids.push(s.id)});return ids}
+function xsecTags(x){return tenderSecIds(x).filter(id=>id!==x.sectorId).map(id=>{const s=sectorById(id);return s?`<span class="tag tsm" title="${esc(t('xs_other'))}">+ ${esc(tx(s.name))}</span>`:''}).join('')}
+function itemSecTag(x,it){const s=catSector(it.catId);return s&&s.id!==x.sectorId?' '+secTag(s,'tsm'):''}
+function itemSecSummary(x){const ids=tenderSecIds(x);if(ids.length<2)return'';
+ const n=id=>x.items.filter(it=>{const s=catSector(it.catId);return(s?s.id:x.sectorId)===id}).length;
+ return`<span class="row grow" style="gap:6px;flex-wrap:wrap;margin-left:10px">${ids.map(id=>{const s=sectorById(id);return s?`${secTag(s,'tsm')}<span class="xs mut">${n(id)}</span>`:''}).join(' ')}</span>`}
+function itemCatOpts(sid,sel){const main=sectorById(sid);
+ const og=(s,lbl)=>`<optgroup label="${esc(lbl)}">${s.cats.map(c=>`<option value="${c.id}" ${sel===c.id?'selected':''}>${esc(tx(c.name))}</option>`).join('')}</optgroup>`;
+ return`<option value="">${t('select')}</option>`+(main&&main.cats.length?og(main,tx(main.name)+' · '+t('xs_main')):'')+S.sectors.filter(s=>s.id!==sid&&s.cats.length).map(s=>og(s,tx(s.name))).join('')}
+// şablon seçici: önce talebin sektörü, sonra diğer sektörler
+function tplPickHtml(sid,small){const main=sectorById(sid);
+ const grp=s=>`<option value="${s.id}|__all">${esc(tx(s.name))} · ${t('tpl_all')}</option>${s.cats.map(c=>`<option value="${s.id}|${c.id}">${esc(tx(c.name))}</option>`).join('')}`;
+ const others=S.sectors.filter(s=>s.id!==sid&&s.cats.length);
+ return`<select class="in ${small?'tplsel':''}" aria-label="${t('tpl_pick')}" onchange="if(this.value){const p=this.value.split('|');A.impTemplate(p[0],p[1]==='__all'?'':p[1])};this.value=''"><option value="">${t('tpl_pick')}</option>${main?`<optgroup label="${esc(tx(main.name))} · ${esc(t('xs_main'))}">${grp(main)}</optgroup>`:''}${others.length?`<optgroup label="${esc(t('tpl_other'))}">${others.map(grp).join('')}</optgroup>`:''}</select>`}
+
+// ---- yardımcılar ----
+// 1.250,50 / 1,250.50 / 12,5 / 12.5 hepsi doğru okunur
+function decNum(v){let s=String(v==null?'':v).replace(/[\s\u00a0']/g,'').replace(/[^0-9.,-]/g,'');if(!s)return null;const c=s.lastIndexOf(','),d=s.lastIndexOf('.');if(c>-1&&d>-1){const dec=c>d?',':'.';s=s.split(dec==','?'.':',').join('').replace(dec,'.')}else if(c>-1){s=(s.split(',').length>2)?s.split(',').join(''):s.replace(',','.')}else if(d>-1&&(s.split('.').length>2||/^-?[1-9]\d{0,2}\.\d{3}$/.test(s)))s=s.split('.').join('');const n=parseFloat(s);return isNaN(n)?null:n}
+const ISUP_CUR=['USD','EUR','TRY','UAH'];
+function money(n,cur){if(n==null||isNaN(n))return'—';return Number(n).toLocaleString(LOC[lang()],{minimumFractionDigits:2,maximumFractionDigits:2})+(cur?' '+cur:'')}
+function itemQtyN(it){const n=shNum(it&&it.qty);return n==null?0:n}
+function itemOf(id){for(const x of S.tenders){const it=(x.items||[]).find(i=>i.id===id);if(it)return{x,it}}return null}
+function linkQty(l){if(l.qty!=null)return l.qty;const o=itemOf(l.itemId);return o?itemQtyN(o.it):0}
+function linkTotal(l){return l.price==null?null:linkQty(l)*l.price}
+function curSums(links){const o={};links.forEach(l=>{const v=linkTotal(l);if(v!=null)o[l.cur]=(o[l.cur]||0)+v});return o}
+function curSumTxt(o){const k=Object.keys(o);return k.length?k.map(c=>money(o[c],c)).join(' + '):'—'}
+function isupOfItem(iid){return(S.itemSups||[]).filter(l=>l.itemId===iid)}
+const spAllowed=()=>isAdminUser()&&!isPartner();
+
+// ---- talep sayfası: alım yapılacak firma (kalem listesi) ----
+function supSection(x){if(!spAllowed())return'';
+ UI.isel=UI.isel||{};const items=x.items||[];const links=(S.itemSups||[]).filter(l=>l.tenderId===x.id);
+ const selIds=items.filter(it=>UI.isel[it.id]).map(it=>it.id);const allOn=items.length&&selIds.length===items.length;
+ const unassigned=items.filter(it=>!isupOfItem(it.id).length).length;
+ const bySup={};links.forEach(l=>{(bySup[l.supplierId]=bySup[l.supplierId]||[]).push(l)});
+ const rows=items.map(it=>{const c=catById(it.catId);const L=isupOfItem(it.id);
+  return`<tr><td style="width:34px"><input type="checkbox" aria-label="${esc(tx(it.name))}" ${UI.isel[it.id]?'checked':''} onchange="A.isel('${it.id}',this.checked)"></td>
+  <td data-l="${t('isup_item')}"><b>${esc(tx(it.name))}</b><div class="xs mut">${esc(c?tx(c.name):'—')} · ${esc(it.qty)} ${esc(unitShort(it.unit))}${itemSecTag(x,it)}</div></td>
+  <td data-l="${t('sup_title')}">${L.length?L.map(l=>{const s=supById(l.supplierId)||{name:'?'};return`<div class="isl"><div class="grow"><b class="sm">${esc(s.name)}</b><div class="xs mut">${shFmt(linkQty(l))} ${esc(unitShort(it.unit))} × ${money(l.price,l.cur)} = <b>${money(linkTotal(l),l.cur)}</b></div>${l.note?`<div class="xs mut" style="white-space:pre-wrap">${esc(l.note)}</div>`:''}</div><button class="btn ico ghost" title="${t('isup_edit')}" aria-label="${t('isup_edit')}" onclick="A.isupModal('${x.id}','','${l.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('remove')}" aria-label="${t('remove')}" onclick="A.isupDel('${l.id}')">${ic('link_off','s')}</button></div>`}).join(''):`<div class="xs faint" style="margin-bottom:4px">${t('isup_none')}</div>`}<button class="btn sm ghost" style="margin-top:4px" onclick="A.isupModal('${x.id}','${it.id}')">${ic('add','s')} ${t('isup_assign')}</button></td></tr>`}).join('');
+ const sum=Object.keys(bySup).length?`<div class="cp" style="border-top:1px solid var(--line)"><div class="sect" style="margin-top:0">${ic('summarize','s')} ${t('isup_by_sup')}</div><div class="col" style="gap:6px">${Object.entries(bySup).map(([sid,L])=>{const s=supById(sid)||{name:'?'};return`<div class="row sb sm" style="gap:10px"><button class="btn sm ghost" style="padding-left:0" onclick="A.spOpen('${sid}')">${ic('storefront','s')} <b>${esc(s.name)}</b></button><span class="mut">${t('isup_n_items',{n:L.length})} · <b>${curSumTxt(curSums(L))}</b></span></div>`}).join('')}<div class="row sb sm" style="border-top:1px dashed var(--line);padding-top:6px"><b>${t('isup_total')}</b><b>${curSumTxt(curSums(links))}</b></div></div></div>`:'';
+ return`<section class="card supsec" id="sec-sup"><div class="ch" style="flex-wrap:wrap;gap:8px"><h2>${ic('storefront','s')} ${t('sup_title')}</h2><div class="row" style="gap:8px;flex-wrap:wrap"><span class="tag tsm">${ic('lock','s')} ${t('sup_admin_only')}</span>${selIds.length?`<button class="btn sm pri" onclick="A.isupModal('${x.id}','${selIds.join(',')}')">${ic('playlist_add','s')} ${t('isup_assign_sel')} (${selIds.length})</button>`:''}<button class="btn sm ghost" onclick="A.go('suppliers')">${ic('open_in_new','s')} ${t('nav_suppliers')}</button></div></div>
+ <div class="cp" style="padding-bottom:0"><p class="xs mut" style="margin:0">${t('isup_hint')}</p>${unassigned&&items.length?`<p class="xs" style="margin:6px 0 0;color:var(--warn)">${ic('info','s')} ${t('isup_unassigned',{n:unassigned})}</p>`:''}</div>
+ ${items.length?`<div class="scroll"><table class="tbl stack isuptbl"><thead><tr><th><input type="checkbox" aria-label="${t('isup_sel_all')}" title="${t('isup_sel_all')}" ${allOn?'checked':''} onchange="A.iselAll('${x.id}',this.checked)"></th><th>${t('isup_item')}</th><th>${t('sup_title')}</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="cp">${emptyBox('inventory_2',t('none'))}</div>`}${sum}</section>`}
+
+function spFields(o){return`<div class="fg"><label class="f w"><span class="req">${t('sup_name')}</span><input class="in" id="sp_name" value="${esc(o.name||'')}"></label><label class="f">${t('sup_contact')}<input class="in" id="sp_contact" value="${esc(o.contact||'')}"></label><label class="f">${t('cc_phone')}<input class="in" id="sp_phone" type="tel" value="${esc(o.phone||'')}"></label><label class="f">${t('email')}<input class="in" id="sp_email" type="email" value="${esc(o.email||'')}"></label><label class="f">${t('country')}<input class="in" id="sp_country" value="${esc(o.country||'')}"></label><label class="f w">${t('sup_note_firm')}<input class="in" id="sp_fnote" value="${esc(o.note||'')}"></label></div>`}
+function spRead(){return{name:v('sp_name'),contact:v('sp_contact'),phone:v('sp_phone'),email:v('sp_email'),country:v('sp_country'),note:v('sp_fnote')}}
+async function spEnsure(){// seçili veya yeni firma -> id
+ const pick=document.getElementById('sp_pick');if(pick&&pick.value&&pick.value!=='__new')return pick.value;
+ if(!markReq(['sp_name'])){toast(t('required_missing'),'bad');return null}
+ const f=spRead();const ex=(S.suppliers||[]).find(z=>_in(z.name)===_in(f.name));if(ex)return ex.id;
+ const r=await SB.from('suppliers').insert(f).select('id').single();if(r.error){toast(/duplicate|unique/i.test(r.error.message)?t('sup_dup'):errText(r.error),'bad');return null}return r.data.id}
+
+Object.assign(A,{
+ isel(iid,on){UI.isel=UI.isel||{};UI.isel[iid]=!!on;render()},
+ iselAll(tid,on){UI.isel=UI.isel||{};(tenderById(tid).items||[]).forEach(it=>UI.isel[it.id]=!!on);render()},
+ isupModal(tid,ids,lid){if(!spAllowed())return;const x=tenderById(tid);const l=lid?(S.itemSups||[]).find(z=>z.id===lid):null;
+  const list=l?[l.itemId]:String(ids||'').split(',').filter(Boolean);const its=list.map(id=>(x.items||[]).find(i=>i.id===id)).filter(Boolean);if(!its.length)return;
+  UI.isup={tid,lid:l?l.id:'',ids:its.map(i=>i.id)};const cur=l?l.cur:(ISUP_CUR.includes(S.settings.currency)?S.settings.currency:'USD');const sups=S.suppliers||[];
+  const supBlock=l?`<div class="note" style="margin:0">${ic('storefront','s')}<div class="grow"><b>${esc((supById(l.supplierId)||{}).name||'?')}</b></div><button class="btn sm ghost" onclick="A.spModal('${l.supplierId}')">${ic('edit','s')} ${t('sup_edit')}</button></div>`
+   :`${sups.length?`<label class="f">${t('sup_pick')}<select class="in" id="sp_pick" onchange="document.getElementById('spNew').style.display=this.value==='__new'?'':'none'">${sups.map(z=>`<option value="${z.id}">${esc(z.name)}${z.country?' · '+esc(z.country):''}</option>`).join('')}<option value="__new">${t('sup_new')}</option></select></label>`:''}<div id="spNew" style="${sups.length?'display:none;':''}margin-top:10px">${spFields({})}</div>`;
+  const rows=its.map((it,i)=>{const q=l?(l.qty!=null?l.qty:itemQtyN(it)):itemQtyN(it);return`<tr><td data-l="${t('isup_item')}"><b class="sm">${esc(tx(it.name))}</b><div class="xs mut">${t('qty')}: ${esc(it.qty)} ${esc(unitShort(it.unit))}</div></td><td data-l="${t('isup_qty')}"><input class="in" type="text" inputmode="decimal" id="is_q_${i}" value="${esc(String(q).replace('.',','))}" style="min-width:90px"></td><td data-l="${t('isup_price')}"><input class="in" type="text" inputmode="decimal" id="is_p_${i}" value="${l&&l.price!=null?esc(String(l.price).replace('.',',')):''}" placeholder="0,00" style="min-width:110px"></td></tr>`}).join('');
+  openModal(mHead(l?t('isup_edit'):t('isup_assign'))+`<div class="mb"><p class="xs mut" style="margin-top:0">${ic('lock','s')} ${t('sup_admin_only')}</p>${supBlock}
+  <div class="scroll" style="margin-top:12px"><table class="tbl stack"><thead><tr><th>${t('isup_item')}</th><th>${t('isup_qty')}</th><th>${t('isup_price')}</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="fg" style="margin-top:12px"><label class="f">${t('set_cur')}<select class="in" id="is_cur">${ISUP_CUR.map(c=>`<option ${c===cur?'selected':''}>${c}</option>`).join('')}</select></label><label class="f w">${t('isup_note')}<textarea class="in" id="is_note" rows="2">${esc(l?l.note:'')}</textarea></label></div></div>`+mFoot('A.isupSave()'),'wide')},
+ async isupSave(){const U=UI.isup;if(!U||!spAllowed())return;const cur=v('is_cur'),note=v('is_note');
+  const num=id=>{const e=document.getElementById(id);if(!e||e.value==='')return null;const n=decNum(e.value);return n==null||n<0?null:n};
+  if(U.lid){const r={qty:num('is_q_0'),unit_price:num('is_p_0'),currency:cur,note};if(!await saveX(SB.from('item_suppliers').update(r).eq('id',U.lid)))return}
+  else{const sid=await spEnsure();if(!sid)return;
+   for(let i=0;i<U.ids.length;i++){const iid=U.ids[i];const r={qty:num('is_q_'+i),unit_price:num('is_p_'+i),currency:cur,note};const ex=(S.itemSups||[]).find(z=>z.itemId===iid&&z.supplierId===sid);
+    const ok=ex?await saveX(SB.from('item_suppliers').update(r).eq('id',ex.id)):await saveX(SB.from('item_suppliers').insert({...r,item_id:iid,supplier_id:sid}));if(!ok)return}
+   U.ids.forEach(id=>{if(UI.isel)delete UI.isel[id]})}
+  closeModal();toast(t('saved'),'ok');await reload();render()},
+ isupDel(lid){if(!spAllowed())return;A.confirm(t('isup_remove_q'),async()=>{if(!await saveX(SB.from('item_suppliers').delete().eq('id',lid)))return;closeModal();toast(t('deleted'),'ok');await reload();render()})},
+ // tedarikçi carisi
+ spOpen(id){UI.sp=UI.sp||{q:'',pq:''};UI.sp.sel=id;UI.sp.pq='';if(UI.route!=='suppliers')A.go('suppliers');else{render();window.scrollTo(0,0)}},
+ spBack(){UI.sp.sel='';render()},
+ spQ(q){UI.sp.q=q;const el=document.getElementById('splist');if(el)el.innerHTML=spListHtml(spRows())},
+ spPQ(q){UI.sp.pq=q;const el=document.getElementById('spprices');if(el)el.innerHTML=spPriceHtml(supById(UI.sp.sel))},
+ spModal(id){if(!spAllowed())return;const s=id?supById(id):null;UI.spm={id:id||''};
+  openModal(mHead(s?t('sup_edit'):t('sp_new'))+`<div class="mb"><p class="xs mut" style="margin-top:0">${ic('lock','s')} ${t('sup_admin_only')}</p>${spFields(s||{})}</div>`+mFoot('A.spSave()'))},
+ async spSave(){if(!spAllowed())return;if(!markReq(['sp_name']))return toast(t('required_missing'),'bad');const f=spRead();const id=UI.spm&&UI.spm.id;
+  const dup=(S.suppliers||[]).find(z=>z.id!==id&&_in(z.name)===_in(f.name));if(dup)return toast(t('sup_dup'),'bad');
+  const r=id?await SB.from('suppliers').update(f).eq('id',id):await SB.from('suppliers').insert(f);if(r.error)return toast(/duplicate|unique/i.test(r.error.message)?t('sup_dup'):errText(r.error),'bad');
+  closeModal();toast(t('saved'),'ok');await reload();render()},
+ spDel(id){if(!spAllowed())return;if((S.itemSups||[]).some(l=>l.supplierId===id)||S.tenders.some(x=>(x.sups||[]).some(k=>k.supplierId===id)))return toast(t('sp_in_use'),'bad');
+  A.confirm(t('sp_del_q'),async()=>{if(!await saveX(SB.from('suppliers').delete().eq('id',id)))return;closeModal();UI.sp.sel='';toast(t('deleted'),'ok');await reload();render()})},
+ spExport(id){if(!spAllowed())return;const list=id?[supById(id)]:sortSup();
+  const head=[t('sup_title'),t('country'),t('sp_date'),t('ref'),t('title'),t('isup_item'),t('sector'),t('category'),t('isup_qty'),t('unit'),t('isup_price'),t('set_cur'),t('isup_total'),t('sp_note')];const rows=[head];
+  list.forEach(s=>spLinks(s.id).forEach(r=>rows.push([s.name,s.country,r.date,r.x?r.x.ref:'',r.x?tx(r.x.title):'',r.it?tx(r.it.name):'',r.sec?tx(r.sec.name):'',r.cat?tx(r.cat.name):'',linkQty(r.l),r.it?unitShort(r.it.unit):'',r.l.price==null?'':r.l.price,r.l.cur,linkTotal(r.l)==null?'':Math.round(linkTotal(r.l)*100)/100,r.l.note])));
+  const nm=(id?list[0].name:t('nav_suppliers')).replace(/[^\p{L}\p{N}]+/gu,'_');
+  return xlsxDownload(nm,[{name:t('sp_prices').slice(0,31),rows,widths:[28,14,12,14,34,34,16,18,10,10,12,8,14,30]}]).catch(()=>toast(t('err_generic'),'bad'))},
+});
+
+function sortSup(){return(S.suppliers||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,LOC[lang()]))}
+function spLinks(sid){return(S.itemSups||[]).filter(l=>l.supplierId===sid).map(l=>{const o=itemOf(l.itemId)||{};const cat=o.it?catById(o.it.catId):null;return{l,x:o.x,it:o.it,cat,sec:o.it?catSector(o.it.catId):null,date:new Date(l.up||l.at||Date.now()).toISOString().slice(0,10)}}).sort((a,b)=>(b.l.up||b.l.at)-(a.l.up||a.l.at))}
+function spRows(){const q=_in(UI.sp.q||'');return sortSup().map(s=>{const L=(S.itemSups||[]).filter(l=>l.supplierId===s.id);return{s,n:L.length,reqs:new Set(L.map(l=>l.tenderId)).size,sum:curSums(L),last:L.reduce((m,l)=>Math.max(m,l.up||l.at||0),0)}}).filter(r=>!q||_in([r.s.name,r.s.contact,r.s.country,r.s.email].join(' ')).includes(q))}
+function spListHtml(rows){if(!rows.length)return emptyBox('storefront',t((S.suppliers||[]).length?'cu_empty':'sp_empty'));
+ return`<div class="scroll"><table class="tbl stack"><thead><tr><th>${t('sup_name')}</th><th>${t('country')}</th><th>${t('sup_contact')}</th><th class="r">${t('sp_items')}</th><th class="r">${t('sp_reqs')}</th><th class="r">${t('sp_totals')}</th><th>${t('sp_last')}</th><th></th></tr></thead><tbody>
+ ${rows.map(r=>`<tr class="click" onclick="A.spOpen('${r.s.id}')"><td data-l="${t('sup_name')}" style="font-weight:550">${esc(r.s.name)}</td><td data-l="${t('country')}" class="sm">${esc(r.s.country)||'—'}</td><td data-l="${t('sup_contact')}" class="sm">${esc(r.s.contact)||'—'}${r.s.phone?`<div class="xs mut">${esc(r.s.phone)}</div>`:''}</td><td data-l="${t('sp_items')}" class="r">${r.n||'<span class="faint">—</span>'}</td><td data-l="${t('sp_reqs')}" class="r">${r.reqs||'<span class="faint">—</span>'}</td><td data-l="${t('sp_totals')}" class="r nw">${curSumTxt(r.sum)}</td><td data-l="${t('sp_last')}" class="sm">${r.last?fdt(r.last):'—'}</td><td class="nw" onclick="event.stopPropagation()"><button class="btn ico ghost" title="${t('sup_edit')}" aria-label="${t('sup_edit')}" onclick="A.spModal('${r.s.id}')">${ic('edit','s')}</button></td></tr>`).join('')}</tbody></table></div>`}
+function spPriceHtml(s){const q=_in(UI.sp.pq||'');const L=spLinks(s.id).filter(r=>!q||_in([r.x&&r.x.ref,r.x&&tx(r.x.title),r.it&&tx(r.it.name),r.cat&&tx(r.cat.name),r.l.note].join(' ')).includes(q));
+ if(!L.length)return`<div class="cp sm mut">${t(spLinks(s.id).length?'cu_empty':'sp_no_prices')}</div>`;
+ return`<div class="scroll"><table class="tbl stack"><thead><tr><th>${t('sp_date')}</th><th>${t('ref')}</th><th>${t('isup_item')}</th><th class="r">${t('isup_qty')}</th><th class="r">${t('isup_price')}</th><th class="r">${t('isup_total')}</th><th>${t('sp_note')}</th></tr></thead><tbody>
+ ${L.map(r=>`<tr class="${r.x?'click':''}" ${r.x?`onclick="A.open('${r.x.id}')"`:''}><td data-l="${t('sp_date')}" class="sm nw">${fd(r.date)}</td><td data-l="${t('ref')}" class="mono sm nw">${r.x?esc(r.x.ref):'—'}<div class="xs mut" style="font-family:inherit;white-space:normal">${r.x?esc(tx(r.x.title)):''}</div></td><td data-l="${t('isup_item')}"><b class="sm">${r.it?esc(tx(r.it.name)):'—'}</b><div class="xs mut">${r.cat?esc(tx(r.cat.name)):''}${r.sec?' · '+esc(tx(r.sec.name)):''}</div></td><td data-l="${t('isup_qty')}" class="r nw sm">${shFmt(linkQty(r.l))} ${r.it?esc(unitShort(r.it.unit)):''}</td><td data-l="${t('isup_price')}" class="r nw">${money(r.l.price,r.l.cur)}</td><td data-l="${t('isup_total')}" class="r nw"><b>${money(linkTotal(r.l),r.l.cur)}</b></td><td data-l="${t('sp_note')}" class="xs mut" style="white-space:pre-wrap">${esc(r.l.note)||''}</td></tr>`).join('')}</tbody></table></div>`}
+function vSuppliers(){
+ if(!spAllowed())return shell(ph(t('nav_suppliers'),'')+emptyBox('lock',t('no_access')));
+ UI.sp=UI.sp||{q:'',pq:'',sel:''};const s=UI.sp.sel&&supById(UI.sp.sel);
+ if(s){const L=(S.itemSups||[]).filter(l=>l.supplierId===s.id);const kv=(k,v)=>v?`<div><span class="k">${t(k)}</span><span class="v">${v}</span></div>`:'';
+  const info=`<div class="kv">${kv('country',esc(s.country))}${kv('sup_contact',esc(s.contact))}${kv('cc_phone',s.phone?`<a href="tel:${esc(s.phone.replace(/[^0-9+]/g,''))}">${esc(s.phone)}</a>`:'')}${kv('email',s.email?`<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`:'')}${kv('sp_items',String(L.length))}${kv('sp_reqs',String(new Set(L.map(l=>l.tenderId)).size))}${kv('sp_totals',curSumTxt(curSums(L)))}</div>${s.note?`<div class="sm" style="margin-top:10px;white-space:pre-wrap">${esc(s.note)}</div>`:''}`;
+  return shell(`<div class="crumb"><button class="btn sm ghost" onclick="A.spBack()">${ic('arrow_back','s')} ${t('pk_back')}</button></div>`+
+   ph(esc(s.name),`<span class="tag tsm">${ic('lock','s')} ${t('sup_admin_only')}</span>`,`<button class="btn" onclick="A.spExport('${s.id}')">${ic('download')} ${t('xl_export')}</button><button class="btn" onclick="A.spModal('${s.id}')">${ic('edit')} ${t('sup_edit')}</button>${L.length?'':`<button class="btn dan" onclick="A.spDel('${s.id}')">${ic('delete')} ${t('del')}</button>`}`)+
+   `<section class="card"><div class="ch"><h2>${ic('badge','s')} ${t('pk_info')}</h2></div><div class="cp">${info}</div></section>
+   <section class="card" style="margin-top:16px"><div class="ch" style="gap:10px;flex-wrap:wrap"><h2>${ic('sell','s')} ${t('sp_prices')} (${L.length})</h2><input class="in" style="max-width:280px" placeholder="${t('sp_price_q')}" value="${esc(UI.sp.pq||'')}" oninput="A.spPQ(this.value)"></div><div id="spprices">${spPriceHtml(s)}</div></section>`)}
+ return shell(ph(t('nav_suppliers'),t('sp_sub'),`<button class="btn" onclick="A.spExport('')">${ic('download')} ${t('xl_export')}</button><button class="btn pri" onclick="A.spModal('')">${ic('add')} ${t('sp_new')}</button>`)+
+  `<div class="card"><div class="ch" style="gap:12px;flex-wrap:wrap"><span class="tag tsm">${ic('lock','s')} ${t('sup_admin_only')}</span><input class="in grow" style="max-width:420px" placeholder="${t('sp_search')}" value="${esc(UI.sp.q)}" oninput="A.spQ(this.value)"></div><div id="splist">${spListHtml(spRows())}</div></div>`)}
 
 
 // ---------- açılış ----------
