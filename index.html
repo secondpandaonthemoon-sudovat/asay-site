@@ -613,6 +613,26 @@ details.ol summary{cursor:pointer;list-style:none;display:inline-flex;gap:4px;al
 .mail{border:1px solid var(--line);border-radius:var(--r);padding:16px;background:var(--card)}.mail-h{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px;flex-wrap:wrap}.mail-h small{display:block;color:var(--mut)}
 .mail table{width:100%;border-collapse:collapse;font-size:13px}.mail td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}.mail td:first-child{color:var(--mut);white-space:nowrap}.mail td:last-child{text-align:end;white-space:nowrap}
 .pl-tot small.fxeq{display:block;font-size:11.5px;margin-top:1px}.fx-x{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}.fx-x b{color:var(--ink)}
+
+/* talep: özet + açılır/kapanır bölümler */
+#sec-ovw .ch{gap:8px}
+.ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0 16px 16px;align-items:start}
+.ovb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;border:1px solid var(--line);background:var(--bg2);border-radius:var(--r);padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink);min-width:0}
+.ovb:hover{border-color:var(--acc)}.ovb-i{color:var(--mut)}.ovb-l{font-size:12px;color:var(--mut)}.ovb-v{font-size:16px;font-weight:700;overflow-wrap:anywhere}.ovb-s{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.ovb.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}.ovb.warn .ovb-i{color:var(--warn)}.ovb.ok .ovb-v{color:var(--ok)}.ovb.bad .ovb-v{color:var(--bad)}
+@media(max-width:560px){.ovg{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 12px 12px;gap:8px}.ovb{padding:8px 10px}.ovb-v{font-size:15px}}
+section.acc>.acc-h{cursor:pointer;position:relative;padding-inline-end:44px!important;user-select:none}
+section.acc>.acc-h::after{content:'expand_more';font-family:'Material Symbols Rounded';font-size:22px;line-height:1;position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%) rotate(180deg);color:var(--mut);transition:transform .15s;pointer-events:none}
+section.acc.shut>.acc-h::after{transform:translateY(-50%)}
+section.acc>.acc-h:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:var(--r)}
+section.acc.shut>:not(.acc-h){display:none!important}
+section.acc.shut>.acc-h{border-bottom:0;margin-bottom:0!important}
+section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
+.own-l{display:inline-flex;flex-wrap:wrap;gap:4px}
+.co-d summary{cursor:pointer;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:38px;border:1px solid var(--line);border-radius:var(--ri);padding:6px 10px;background:var(--card)}.co-d[open] summary{margin-bottom:6px}.co-names{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.co-row{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0}.co-chk{font-size:13.5px}.co-chk.dis{opacity:.6}
+.fxs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:10px 16px 12px;font-size:13px;color:var(--mut)}.fxs b{color:var(--ink)}
+@media(max-width:560px){.fxs{padding:8px 12px 10px;gap:4px 10px;font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -892,7 +912,7 @@ async function reload(){
  N.sectors=se.data.map(s=>({id:s.id,icon:s.icon,color:s.color||'',name:s.name,defense:s.defense,sort:s.sort,cats:ca.data.filter(c=>c.sector_id===s.id).map(c=>({id:c.id,name:c.name,unit:c.unit,fields:c.fields||[],sort:c.sort}))}));
  N.fileMeta={};fi.data.forEach(f=>{N.fileMeta[f.id]={name:f.name,size:f.size,type:f.type,by:f.uploaded_by,at:ts(f.created_at),path:f.path,kind:f.kind,ownerType:f.owner_type,ownerId:f.owner_id,tenderId:f.tender_id}});
  const reads={};mr.data.forEach(r=>{(reads[r.message_id]=reads[r.message_id]||[]).push(r.user_id)});
- N.tenders=te.data.map(x=>({id:x.id,ref:x.ref,title:x.title||{},desc:x.descr||{},sectorId:x.sector_id,companyIds:x.company_ids||[],status:x.status,priority:x.priority,source:x.source,srcLang:x.src_lang,country:x.country,city:x.city,place:x.place,institution:x.institution,countryCode:x.country_code||'',cityId:x.city_id||'',customerId:x.customer_id||'',tagIds:[],origRef:x.orig_ref,link:x.link,reqDate:x.req_date||'',appDeadline:x.app_deadline||'',appTime:x.app_time||'',offerDeadline:x.offer_deadline||'',currency:x.currency||'',deadline:x.deadline||'',ownerId:x.owner_id,deptId:x.dept_id||'',techNote:x.tech_note||{},notes:x.notes||{},createdBy:x.created_by,createdAt:ts(x.created_at),
+ N.tenders=te.data.map(x=>({id:x.id,ref:x.ref,title:x.title||{},desc:x.descr||{},sectorId:x.sector_id,companyIds:x.company_ids||[],status:x.status,priority:x.priority,source:x.source,srcLang:x.src_lang,country:x.country,city:x.city,place:x.place,institution:x.institution,countryCode:x.country_code||'',cityId:x.city_id||'',customerId:x.customer_id||'',tagIds:[],origRef:x.orig_ref,link:x.link,reqDate:x.req_date||'',appDeadline:x.app_deadline||'',appTime:x.app_time||'',offerDeadline:x.offer_deadline||'',currency:x.currency||'',deadline:x.deadline||'',ownerId:x.owner_id,coOwners:(x.co_owners||[]).slice().sort(),deptId:x.dept_id||'',techNote:x.tech_note||{},notes:x.notes||{},createdBy:x.created_by,createdAt:ts(x.created_at),
   items:it.data.filter(i=>i.tender_id===x.id).map(i=>({id:i.id,name:i.name||{},catId:i.cat_id,qty:i.qty,unit:i.unit,specs:i.specs||{},files:fi.data.filter(f=>f.owner_type==='item'&&f.owner_id===i.id).map(f=>f.id)})),
   docs:fi.data.filter(f=>f.owner_type==='tender'&&f.owner_id===x.id).map(f=>({fileId:f.id,kind:f.kind})),
   log:ac.data.filter(a=>a.tender_id===x.id).map(a=>({id:a.id,at:ts(a.at),uid:a.user_id,k:a.k,p:a.p,note:a.note||{}})),
@@ -949,7 +969,7 @@ const sectorOfCat=id=>S.sectors.find(s=>s.cats.some(c=>c.id===id));
 const compById=id=>S.companies.find(c=>c.id===id);
 const deptById=id=>S.departments.find(d=>d.id===id);
 const tenderById=id=>S.tenders.find(x=>x.id===id);
-function canSeeTender(x,u){u=u||me();if(!u)return false;if(isPartner(u))return x.companyIds.includes(u.companyId);if(can('tender_view_all',u))return true;return x.ownerId===u.id||S.tasks.some(k=>k.tenderId===x.id&&k.assigneeId===u.id)}
+function canSeeTender(x,u){u=u||me();if(!u)return false;if(isPartner(u))return x.companyIds.includes(u.companyId);if(can('tender_view_all',u))return true;return x.ownerId===u.id||(x.coOwners||[]).includes(u.id)||S.tasks.some(k=>k.tenderId===x.id&&k.assigneeId===u.id)}
 const visTenders=()=>S.tenders.filter(x=>canSeeTender(x));
 function canSeeTask(k,u){u=u||me();if(isPartner(u))return k.assigneeId===u.id;if(can('task_manage',u)&&can('tender_view_all',u))return true;return k.assigneeId===u.id||k.assignerId===u.id}
 const ACTIVE=['new','rev','off'];
@@ -1106,7 +1126,7 @@ function vTender(){
  const showPrice=can('price_view')&&!isPartner();
  const docs=x.docs.filter(d=>d.kind!=='price'||showPrice);
  return shell(`<div class="crumb"><button onclick="A.go('tenders')">${t('nav_tenders')}</button>${ic('chevron_right','s')}<span class="mono">${esc(x.ref)}</span></div>
- ${ph(esc(tx(x.title)),`<span class="row" style="gap:8px">${stTag(x.status)} ${shipMini(x)} ${priTag(x.priority)} ${s?secTag(s):''} <span class="tag">${ic('person','s')} ${esc(uName(x.ownerId))}</span> ${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</span>`,
+ ${ph(esc(tx(x.title)),`<span class="row" style="gap:8px">${stTag(x.status)} ${shipMini(x)} ${priTag(x.priority)} ${s?secTag(s):''} <span class="tag">${ic((x.coOwners||[]).length?'group':'person','s')} ${esc(uName(x.ownerId))}${(x.coOwners||[]).length?' +'+x.coOwners.length:''}</span> ${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</span>`,
  `<button class="btn" onclick="A.exportTender('${x.id}')">${ic('download')} ${t('xl_export')}</button>${isAdminUser()?`<button class="btn dan" onclick="A.deleteTender('${x.id}')">${ic('delete')} ${t('delete_tender')}</button>`:''}${can('tender_status')?`<button class="btn" onclick="A.statusModal('${x.id}')">${ic('swap_horiz')} ${t('change_status')}</button>`:''}${can('tender_edit')?`<button class="btn pri" onclick="A.editInfo('${x.id}')">${ic('edit')} ${t('edit_info')}</button>`:''}`)}
  ${s&&s.defense?`<div class="note warn" style="margin-bottom:14px">${ic('gavel')}<div>${t('defense_note')}</div></div>`:''}
  <div class="dlay"><div class="col" style="gap:16px">
@@ -1114,7 +1134,7 @@ function vTender(){
   <div class="subh">${ic('info','s')} ${t('g_general')}</div><div class="kv">${kv('institution',x.customerId&&custById(x.customerId)?`<a href="javascript:void 0" onclick="A.customerOpen('${x.customerId}')">${esc(custName(x.customerId))}</a> ${pkTag(custById(x.customerId).kind||'inst')}`:esc(x.institution))}${kv('orig_ref',esc(x.origRef))}${kv('country',esc(x.countryCode?countryName(x.countryCode):x.country))}${kv('city',esc(x.cityId?cityName(x.cityId):x.city))}${kv('src_lang',x.srcLang?t('lang_'+x.srcLang):'')}${kv('source',x.source?t('src_'+x.source):'')}${kv('partners',x.companyIds.map(c=>esc((compById(c)||{}).name||'')).join(', '))}${kv('link',/^https:\/\//.test(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.link.replace(/^https:\/\//,''))}</a>`:esc(x.link))}</div>
   ${tagsBlock(x)}
   <div class="subh">${ic('event','s')} ${t('g_dates')}</div><div class="kv">${kv('req_date',fd(x.reqDate))}${kv('app_deadline',fd(x.appDeadline)+(x.appTime?' · '+esc(x.appTime):''))}${kv('offer_deadline',fd(x.offerDeadline))}${kv('deadline',fd(x.deadline))}${kv('delivery_place',esc(x.place))}</div>
-  <div class="subh">${ic('groups','s')} ${t('g_resp')}</div><div class="kv">${kv('owner',esc(uName(x.ownerId)))}${kv('created_by_lbl',esc(uName(x.createdBy))+(x.createdAt?` <span class="xs mut">· ${fdt(x.createdAt)}</span>`:''))}${kv('owner_dept',esc(tx((deptById(x.deptId)||{}).name)))}${kv('priority',t('p_'+x.priority))}${kv('t_cur',esc(tenderCur(x)))}</div>
+  <div class="subh">${ic('groups','s')} ${t('g_resp')}</div><div class="kv">${kv('owner',ownersHtml(x))}${kv('created_by_lbl',esc(uName(x.createdBy))+(x.createdAt?` <span class="xs mut">· ${fdt(x.createdAt)}</span>`:''))}${kv('owner_dept',esc(tx((deptById(x.deptId)||{}).name)))}${kv('priority',t('p_'+x.priority))}${kv('t_cur',esc(tenderCur(x)))}</div>
   <div class="subh">${ic('notes','s')} ${t('g_desc')}</div><div class="col sm"><div><div class="xs mut">${t('description')}</div>${txm(x.desc)||'—'}</div><div><div class="xs mut">${t('tech_desc')}</div>${txm(x.techNote)||'—'}</div><div><div class="xs mut">${t('notes')}</div>${txm(x.notes)||'—'}</div></div>
  </section>
  <section class="card" id="sec-items"><div class="ch"><h2>${t('items')}</h2>${itemSecSummary(x)}${can('item_add')?`<div class="row" style="gap:6px"><button class="btn sm" onclick="A.impModal('${x.id}')">${ic('upload_file','s')} ${t('imp_btn')}</button><button class="btn sm pri" onclick="A.itemModal('${x.id}')">${ic('add','s')} ${t('add_item')}</button></div>`:''}</div>
@@ -1991,7 +2011,7 @@ const tenderHeaders=()=>[t('xl_ref'),t('title'),t('status'),t('priority'),t('sec
 const tInst=x=>(x.customerId?custName(x.customerId):x.institution)||'';
 const tCountry=x=>(x.countryCode?countryName(x.countryCode):x.country)||'';
 const tCity=x=>(x.cityId?cityName(x.cityId):x.city)||'';
-const tenderSummaryRow=x=>[x.ref,tx(x.title),t('s_'+x.status),t('p_'+x.priority),sectorName(x),tInst(x),tCountry(x),tCity(x),uName(x.ownerId),x.offerDeadline||'',x.deadline||'',tenderTagNames(x),tenderPartnerNames(x),x.reqDate||''].map(v=>v==null?'':v);
+const tenderSummaryRow=x=>[x.ref,tx(x.title),t('s_'+x.status),t('p_'+x.priority),sectorName(x),tInst(x),tCountry(x),tCity(x),ownersTxt(x),x.offerDeadline||'',x.deadline||'',tenderTagNames(x),tenderPartnerNames(x),x.reqDate||''].map(v=>v==null?'':v);
 const TENDER_WIDTHS=[16,40,14,12,22,28,16,16,22,14,14,30,30,14];
 async function exportTenders(){
  const rows=[tenderHeaders(),...filteredTenders().map(tenderSummaryRow)];
@@ -2004,7 +2024,7 @@ async function exportTender(tid){
   [t('xl_ref'),x.ref],[t('title')+' · TR',(x.title||{}).tr||''],[t('title')+' · UK',(x.title||{}).uk||''],
   [t('status'),t('s_'+x.status)],[t('priority'),t('p_'+x.priority)],[t('sector'),sectorName(x)],
   [t('institution'),tInst(x)],[t('country'),tCountry(x)],[t('city'),tCity(x)],[t('place'),x.place||''],
-  [t('owner'),uName(x.ownerId)],[t('req_date'),x.reqDate||''],[t('offer_deadline'),x.offerDeadline||''],[t('deadline'),x.deadline||''],
+  [t('owner'),ownersTxt(x)],[t('req_date'),x.reqDate||''],[t('offer_deadline'),x.offerDeadline||''],[t('deadline'),x.deadline||''],
   [t('tags'),tenderTagNames(x)],[t('xl_partners'),tenderPartnerNames(x)],
   [t('description'),tx(x.desc)],[t('tech_desc'),tx(x.techNote)],[t('notes'),tx(x.notes)],[t('link'),x.link||'']];
  const items=[[t('title'),t('sector'),t('xl_qty'),t('xl_unit'),t('xl_specs')],...(x.items||[]).map(i=>{const c=catById(i.catId);return [tx(i.name),c?tx(c.name):'',i.qty||'',unitLabel(i.unit),specsText(i.specs)]})];
@@ -2544,7 +2564,7 @@ Object.assign(A,{
    if(bad)return toast(t('required_missing'),'bad');['nt_country','nt_city'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('err')})}
   const x=tenderById(tid);const s=sectorById(v('nt_sector'));
   const nv=A.ntReadCommon(x);
-  const lbl={title:'title',desc:'description',techNote:'tech_desc',notes:'notes',sectorId:'sector',priority:'priority',source:'source',srcLang:'src_lang',origRef:'orig_ref',link:'link',companyIds:'partners',customerId:'institution',institution:'institution',countryCode:'country',country:'country',cityId:'city',city:'city',place:'delivery_place',ownerId:'owner',deptId:'owner_dept',offerDeadline:'offer_deadline',deadline:'deadline',reqDate:'req_date',appDeadline:'app_deadline',appTime:'app_time'};
+  const lbl={title:'title',desc:'description',techNote:'tech_desc',notes:'notes',sectorId:'sector',priority:'priority',source:'source',srcLang:'src_lang',origRef:'orig_ref',link:'link',companyIds:'partners',customerId:'institution',institution:'institution',countryCode:'country',country:'country',cityId:'city',city:'city',place:'delivery_place',ownerId:'owner',coOwners:'co_owners',deptId:'owner_dept',offerDeadline:'offer_deadline',deadline:'deadline',reqDate:'req_date',appDeadline:'app_deadline',appTime:'app_time'};
   const norm=z=>JSON.stringify(z==null?'':z);
   const ch=Object.keys(nv).filter(k=>norm(nv[k])!==norm(x[k]));
   const before=x.tagIds||[],after=N.tags||before;const rem=before.filter(i=>!after.includes(i)),add=after.filter(i=>!before.includes(i));const tagChanged=rem.length>0||add.length>0;
@@ -3302,7 +3322,7 @@ function spListHtml(rows){if(!rows.length)return emptyBox('storefront',t((S.supp
 function spPriceHtml(s){const q=_in(UI.sp.pq||'');const L=spLinks(s.id).filter(r=>!q||_in([r.x&&r.x.ref,r.x&&tx(r.x.title),r.nm,r.par&&tx(r.par.name),r.cat&&tx(r.cat.name),r.l.note].join(' ')).includes(q));
  if(!L.length)return`<div class="cp sm mut">${t(spLinks(s.id).length?'cu_empty':'sp_no_prices')}</div>`;
  return`<div class="scroll"><table class="tbl stack"><thead><tr><th>${t('sp_date')}</th><th>${t('ref')}</th><th>${t('isup_item')}</th><th class="r">${t('isup_qty')}</th><th class="r">${t('isup_price')}</th><th class="r">${t('isup_total')}</th><th>${t('sp_note')}</th></tr></thead><tbody>
- ${L.map(r=>`<tr class="${r.x?'click':''}" ${r.x?`onclick="A.open('${r.x.id}')"`:''}><td data-l="${t('sp_date')}" class="sm nw">${fd(r.date)}</td><td data-l="${t('ref')}" class="mono sm nw">${r.x?esc(r.x.ref):'—'}<div class="xs mut" style="font-family:inherit;white-space:normal">${r.x?esc(tx(r.x.title)):''}</div></td><td data-l="${t('isup_item')}">${r.it?'':`<span class="pl-tag">${t('px_tag')}</span>`}<b class="sm">${esc(r.nm||'—')}</b><div class="xs mut">${r.it?(r.cat?esc(tx(r.cat.name)):'')+(r.sec?' · '+esc(tx(r.sec.name)):''):(r.par?esc(t('px_for_x',{n:tx(r.par.name)})):esc(t('px_general')))}</div></td><td data-l="${t('isup_qty')}" class="r nw sm">${shFmt(linkQty(r.l))} ${esc(unitShort(r.unit))}</td><td data-l="${t('isup_price')}" class="r nw">${money(r.l.price,r.l.cur)}</td><td data-l="${t('isup_total')}" class="r nw"><b>${money(linkTotal(r.l),r.l.cur)}</b></td><td data-l="${t('sp_note')}" class="xs mut" style="white-space:pre-wrap">${esc(r.l.note)||''}</td></tr>`).join('')}</tbody></table></div>`}
+ ${L.map(r=>`<tr class="${r.x?'click':''}" ${r.x?`onclick="A.open('${r.x.id}')"`:''}><td data-l="${t('sp_date')}" class="sm nw">${fd(r.date)}</td><td data-l="${t('ref')}" class="mono sm nw">${r.x?esc(r.x.ref):'—'}<div class="xs mut" style="font-family:inherit;white-space:normal">${r.x?esc(tx(r.x.title)):''}</div></td><td data-l="${t('isup_item')}">${r.it?'':`<span class="pl-tag">${t('px_tag')}</span>`}<b class="sm">${esc(r.nm||'—')}</b><div class="xs mut">${r.it?(r.cat?esc(tx(r.cat.name)):'')+(r.sec?' · '+esc(tx(r.sec.name)):''):(r.par?esc(t('px_for_x',{n:tx(r.par.name)})):esc(t('px_general')))}</div></td><td data-l="${t('isup_qty')}" class="r nw sm">${shFmt(linkQty(r.l))} ${esc(unitShort(r.unit))}</td><td data-l="${t('isup_price')}" class="r nw">${money(r.l.price,r.l.cur)}${fxEqOne(r.l.price,r.l.cur,r.x)}</td><td data-l="${t('isup_total')}" class="r nw"><b>${money(linkTotal(r.l),r.l.cur)}</b>${fxEqOne(linkTotal(r.l),r.l.cur,r.x)}</td><td data-l="${t('sp_note')}" class="xs mut" style="white-space:pre-wrap">${esc(r.l.note)||''}</td></tr>`).join('')}</tbody></table></div>`}
 function vSuppliers(){
  if(!spAllowed())return shell(ph(t('nav_suppliers'),'')+emptyBox('lock',t('no_access')));
  UI.sp=UI.sp||{q:'',pq:'',sel:''};const s=UI.sp.sel&&supById(UI.sp.sel);
@@ -3503,7 +3523,7 @@ plLine=function(x,l){const s=supById(l.supplierId)||{name:'?'};const u=esc(unitS
  const who=ex?`<span class="pl-tag">${t('px_tag')}</span><b>${esc(l.name)}</b> <span class="mut">· ${esc(s.name)}</span>`:`<b>${esc(s.name)}</b>${badge}`;
  const many=!ex&&isupOfItem(l.itemId).length>1;const tot=linkTotal(l);const eq=tot!=null&&l.cur!==to?fxConv(tot,l.cur,to):null;
  return`<div class="pl-ln${ex?' ex':''}${l.sel?' sel':''}"><div class="pl-who">${who}${l.note?`<div class="pl-note">${esc(l.note)}</div>`:''}</div>
- <div class="pl-calc">${shFmt(linkQty(l))} ${u} × ${money(l.price,l.cur)}</div><div class="pl-tot">${money(tot,l.cur)}${eq!=null?`<small class="fxeq">≈ ${money(eq,to)}</small>`:''}</div>
+ <div class="pl-calc">${shFmt(linkQty(l))} ${u} × ${money(l.price,l.cur)}${l.price!=null&&l.cur!==to&&fxConv(l.price,l.cur,to)!=null?` <span class="fxeq">(≈ ${money(fxConv(l.price,l.cur,to),to)})</span>`:''}</div><div class="pl-tot">${money(tot,l.cur)}${eq!=null?`<small class="fxeq">≈ ${money(eq,to)}</small>`:''}</div>
  ${spCanEdit()?`<div class="pl-a">${many?`<button class="btn ico ghost${l.sel?' star':''}" title="${t('pf_select')}" aria-label="${t('pf_select')}" aria-pressed="${!!l.sel}" onclick="A.isupSel('${l.id}')">${ic('star',l.sel?'f':'s')}</button>`:''}<button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="${ex?`A.pxModal('${x.id}','${l.id}')`:`A.isupModal('${x.id}','','${l.id}')`}">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('remove')}" aria-label="${t('remove')}" onclick="A.isupDel('${l.id}')">${ic('delete','s')}</button></div>`:''}</div>`};
 const _supSectionFx=supSection;supSection=function(x){const prev=UI.fxTo;UI.fxTo=tenderCur(x);try{let h=_supSectionFx(x);if(h&&areaOk('fx')){const m='<div class="pl-tb">';const i=h.indexOf(m);if(i>=0)h=h.slice(0,i+m.length)+`<span class="tag tsm" title="${t('t_cur')}">${ic('currency_exchange','s')} ${esc(tenderCur(x))}</span>`+h.slice(i+m.length)}return h}finally{UI.fxTo=prev}};
 Object.assign(A,{
@@ -3542,6 +3562,13 @@ function fxBody(inModal){const E=isAdminUser()||areaEdit('fx');const d=UI.fxd||O
 function fxCard(){if(!isAdminUser())return'';return`<div class="card cp" style="margin-top:16px" id="fxCard"><h3 style="margin:0 0 4px">${ic('currency_exchange','s')} ${t('fx_title')}</h3>${fxBody(false)}</div>`}
 const _appIconCardFx=appIconCard;appIconCard=function(){return _appIconCardFx()+fxCard()+(typeof remCard==='function'?remCard():'')};
 const _loadSettingsFx=loadSettings;loadSettings=async function(){await _loadSettingsFx.apply(this,arguments);fxFetch(false).then(ok=>{if(ok&&typeof render==='function'&&typeof me==='function'&&me())render()})};
+
+// tek tutar için talep para birimi karşılığı (orijinalin altında)
+function fxEqOne(v,cur,x){if(v==null||!x)return'';const to=tenderCur(x);if(cur===to)return'';const c=fxConv(v,cur,to);return c==null?'':`<small class="fxeq" style="display:block">≈ ${money(c,to)}</small>`}
+// talep para birimine göre güncel kurlar: "1 USD = 0,9091 EUR"
+function fxStrip(x){const to=tenderCur(x);const r=fxRates();if(!r||!r[to])return'';const f=v=>v.toLocaleString(LOC[lang()],{maximumFractionDigits:v<1?4:4,minimumFractionDigits:2});
+ const parts=FX_CUR.filter(c=>c!==to&&r[c]).map(c=>`<span>1 ${c} = <b>${f(r[c]/r[to])}</b> ${to}</span>`).join('');const src=fxSrcTxt();
+ return`<div class="fxs"><span class="tag acc tsm">${ic('currency_exchange','s')} ${t('t_cur')}: ${esc(to)}</span>${parts}${src?`<span class="xs faint">${esc(src)}</span>`:''}</div>`}
 
 // ================= Belge: teklif / proforma (TR / EN / UK) — kısıtlı alan: doc =================
 Object.assign(T,{
@@ -3718,7 +3745,7 @@ Object.assign(T,{
 // ---- hatırlatmalar ----
 function remCfg(){const r=S.settings.rem||{};return{offer:Array.isArray(r.offer)?r.offer:[7,3,1],app:Array.isArray(r.app)?r.app:[3,1],due:Array.isArray(r.due)?r.due:[7],tasks:r.tasks!==false,email:!!r.email,time:r.time||'08:30'}}
 function remList(u){u=u||me();const c=remCfg();const adm=isAdminUser(u);const R=[];
- const mine=x=>adm||x.ownerId===u.id;
+ const mine=x=>adm||x.ownerId===u.id||(x.coOwners||[]).includes(u.id);
  const push=(x,kind,date,maxD)=>{if(!date)return;const d=daysTo(date);if(d===null)return;if(d<0||d<=maxD)R.push({x,kind,date,d})};
  visTenders().filter(mine).forEach(x=>{
   if(ACTIVE.includes(x.status)){push(x,'offer',x.offerDeadline,Math.max(0,...c.offer));push(x,'app',x.appDeadline,Math.max(0,...c.app))}
@@ -3778,6 +3805,77 @@ Object.assign(A,{
   if(readOnly)return go();A.confirm(t('nf_clear_q'),go)},
  async nfDel(id){const n=S.notifs.find(z=>String(z.id)===String(id));if(!n)return;if(!await saveX(SB.from('notifications').delete().eq('id',n.id)))return;S.notifs=S.notifs.filter(z=>z!==n);render()},
 });
+
+// ================= Talebe birden fazla sorumlu: ana sorumlu (owner_id) + diğer sorumlular (co_owners) =================
+Object.assign(T,{
+ co_owners:['Diğer sorumlular','Other responsible persons','Інші відповідальні'],
+ co_owners_hint:['Talep üzerinde birlikte çalışacak kişiler (ör. Türkiye ve Ukrayna ekipleri). Talebi görür, bildirim alır, hatırlatmalarında çıkar.','People working on this request together (e.g. Türkiye and Ukraine teams). They see the request, get notifications and reminders.','Люди, які разом працюють над запитом. Вони бачать запит, отримують сповіщення й нагадування.'],
+ owner_main:['ana','main','основний'],
+});
+function ownersTxt(x){return[x.ownerId,...(x.coOwners||[])].filter(Boolean).map(uName).join(', ')}
+function ownersHtml(x){const co=(x.coOwners||[]).filter(id=>id!==x.ownerId);if(!co.length)return esc(uName(x.ownerId));
+ return`<span class="own-l"><span class="tag tsm">${ic('star','s')} ${esc(uName(x.ownerId))}</span>${co.map(id=>`<span class="tag tsm">${ic('person','s')} ${esc(uName(id))}</span>`).join('')}</span>`}
+function coOwnersBlock(){const N=UI.nt;const own=(document.getElementById('nt_owner')||{}).value||(N.vals&&N.vals.nt_owner)||'';
+ const list=internalUsers().filter(u=>u.active!==false);const sel=(N.co||[]).filter(id=>id!==own);
+ const names=sel.map(uName).join(', ');
+ return`<details class="f co-d" id="nt_co_box" ${N.coOpen?'open':''} ontoggle="UI.nt&&(UI.nt.coOpen=this.open)"><summary><span>${t('co_owners')}</span> <span class="tag tsm">${sel.length}</span> <span class="sm mut co-names">${esc(names)}</span></summary><div class="co-row">${list.map(u=>`<label class="chk co-chk${u.id===own?' dis':''}"><input type="checkbox" class="nt_co" value="${u.id}" ${sel.includes(u.id)?'checked':''} ${u.id===own?'disabled':''} onchange="A.ntCo()"> ${esc(u.name)}${u.id===own?` <span class="xs faint">(${t('owner_main')})</span>`:''}</label>`).join('')}</div><span class="xs mut">${t('co_owners_hint')}</span></details>`}
+const _ntHtmlCo=A.ntHtml;
+A.ntHtml=function(){const N=UI.nt;if(N&&!Array.isArray(N.co)){const x=N.mode==='edit'?tenderById(N.tid):null;N.co=x?[...(x.coOwners||[])]:[]}
+ let h=_ntHtmlCo.apply(this,arguments);const i=h.indexOf('id="nt_owner"');if(i<0)return h;const j=h.indexOf('</label>',i);if(j<0)return h;
+ return h.slice(0,j+8)+coOwnersBlock()+h.slice(j+8)};
+const _ntReadCo=A.ntReadCommon;
+A.ntReadCommon=function(){const n=_ntReadCo.apply(this,arguments);const own=n.ownerId;n.coOwners=[...new Set((UI.nt&&UI.nt.co)||[])].filter(id=>id&&id!==own).sort();return n};
+const _ntRowCo=A.ntRow;A.ntRow=function(n){const r=_ntRowCo.apply(this,arguments);r.co_owners=n.coOwners||[];return r};
+Object.assign(A,{ntCo(){if(!UI.nt)return;UI.nt.co=[...document.querySelectorAll('.nt_co:checked')].map(e=>e.value);const b=document.getElementById('nt_co_box');if(b){const sm=b.querySelector('summary');if(sm)sm.innerHTML=`<span>${t('co_owners')}</span> <span class="tag tsm">${UI.nt.co.length}</span> <span class="sm mut co-names">${esc(UI.nt.co.map(uName).join(', '))}</span>`}}});
+// ana sorumlu değişince listeyi tazele (ana sorumlu diğerlerinden çıkar)
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='nt_owner'&&UI.nt){const b=document.getElementById('nt_co_box');if(b){UI.nt.co=(UI.nt.co||[]).filter(id=>id!==e.target.value);b.outerHTML=coOwnersBlock()}}});
+
+// ================= Talep sayfası: üstte özet, diğer bölümler açılır/kapanır =================
+Object.assign(T,{
+ ov_title:['Özet','Summary','Підсумок'],ov_items:['Kalemler','Items','Позиції'],ov_sectors:['{n} sektör','{n} sectors','{n} сект.'],
+ ov_buy:['Alım','Purchasing','Закупівля'],ov_assigned:['{a}/{b} kaleme firma atandı','{a}/{b} items have a supplier','{a}/{b} позицій мають постачальника'],
+ ov_margin:['Kâr marjı','Margin','Маржа'],ov_noprice:['Satış fiyatı girilmedi','No sales price','Немає ціни продажу'],
+ ov_ship:['Sevkiyat','Shipping','Відвантаження'],ov_tasks:['Görevler','Tasks','Завдання'],ov_docs:['Belgeler','Documents','Документи'],
+ ov_due:['Teklif son tarihi','Offer deadline','Термін пропозиції'],ov_days:['{n} gün kaldı','{n} days left','залишилось {n} дн.'],ov_past:['{n} gün geçti','{n} days ago','{n} дн. тому'],ov_today:['Bugün','Today','Сьогодні'],
+ ov_owner:['Sorumlular','Responsible','Відповідальні'],ov_inst:['Kurum / müşteri','Customer','Клієнт'],
+ acc_all_open:['Tümünü aç','Expand all','Розгорнути все'],acc_all_close:['Tümünü kapat','Collapse all','Згорнути все'],
+});
+// açık bölümler (cihazda hatırlanır; varsayılan: hepsi kapalı)
+UI.accOpen=(()=>{try{return JSON.parse(localStorage.getItem('acc_open')||'{}')||{}}catch(_){return{}}})();
+function accSave(){try{localStorage.setItem('acc_open',JSON.stringify(UI.accOpen))}catch(_){}}
+function ovwSection(x){const tasks=S.tasks.filter(k=>k.tenderId===x.id&&(!isPartner()||k.assigneeId===UI.uid));const secs=tenderSecIds(x).length;const cur=tenderCur(x);
+ const box=(sec,i,lbl,val,sub,cls='')=>`<button class="ovb ${cls}" onclick="A.accGo('${sec}')"><span class="ovb-i">${ic(i,'s')}</span><span class="ovb-l">${lbl}</span><span class="ovb-v">${val}</span>${sub?`<span class="ovb-s">${sub}</span>`:''}</button>`;
+ const B=[];
+ if(x.offerDeadline){const d=daysTo(x.offerDeadline);B.push(box('sec-info','alarm',t('ov_due'),fd(x.offerDeadline),d===0?t('ov_today'):d>0?t('ov_days',{n:d}):t('ov_past',{n:-d}),ACTIVE.includes(x.status)&&d>=0&&d<=7?'warn':''))}
+ B.push(box('sec-info',(x.coOwners||[]).length?'group':'person',t('ov_owner'),esc(uName(x.ownerId)),(x.coOwners||[]).length?esc(x.coOwners.map(uName).join(', ')):''));
+ const inst=x.customerId?custName(x.customerId):x.institution;if(inst)B.push(box('sec-info','corporate_fare',t('ov_inst'),esc(inst),esc([x.countryCode?countryName(x.countryCode):x.country].filter(Boolean).join(''))));
+ B.push(box('sec-items','inventory_2',t('ov_items'),(x.items||[]).length,secs>1?t('ov_sectors',{n:secs}):''));
+ if(spAllowed()){const its=x.items||[];const a=its.filter(it=>isupOfItem(it.id).length).length;const links=(S.itemSups||[]).filter(l=>l.tenderId===x.id);
+  const sums=curSums(links);let tot=0,okc=Object.keys(sums).length>0;for(const c in sums){const v=fxConv(sums[c],c,cur);if(v==null){okc=false;break}tot+=v}
+  B.push(box('sec-sup','storefront',t('ov_buy'),okc?money(tot,cur):(Object.keys(sums).length?Object.keys(sums).map(c=>money(sums[c],c)).join(' + '):'—'),its.length?t('ov_assigned',{a,b:its.length}):'',a<its.length?'warn':''))}
+ if(areaOk('prf')){const p=profitOf(x);B.push(box('sec-profit','payments',t('ov_margin'),p.hasSale&&p.margin!=null?'%'+p.margin.toFixed(1):'—',p.hasSale?money(p.profit,p.base):t('ov_noprice'),p.hasSale?(p.profit>=0?'ok':'bad'):''))}
+ const sa=shipAgg(x);B.push(box('sec-ship','local_shipping',t('ov_ship'),(x.batches||[]).length||'—',shipSummaryTxt(x),sa.st==='delivered'?'ok':''));
+ B.push(box('sec-check','checklist',t('ov_tasks'),tasks.length?tasks.filter(k=>k.done).length+'/'+tasks.length:'—',''));
+ const showPrice=can('price_view')&&!isPartner();B.push(box('sec-docs','folder',t('ov_docs'),x.docs.filter(d=>d.kind!=='price'||showPrice).length||'—',''));
+ const anyOpen=Object.values(UI.accOpen).some(Boolean);
+ return`<section class="card" id="sec-ovw"><div class="ch"><h2>${ic('dashboard','s')} ${t('ov_title')}</h2><button class="btn sm ghost" onclick="A.accAll(${anyOpen?'false':'true'})">${ic(anyOpen?'unfold_less':'unfold_more','s')} ${t(anyOpen?'acc_all_close':'acc_all_open')}</button></div>${fxStrip(x)}<div class="ovg">${B.join('')}</div></section>`}
+const _vTenderAcc=vTender;
+vTender=function(){let h=_vTenderAcc.apply(this,arguments);const x=tenderById(UI.param);if(!x||!canSeeTender(x))return h;
+ h=h.replace(/<section class="([^"]*)" id="(sec-[\w-]+)"([^>]*)>(\s*)<div class="([^"]*)"/g,(m,cls,id,rest,sp,hcls)=>{if(id==='sec-ovw')return m;const open=!!UI.accOpen[id];
+  return`<section class="${cls} acc${open?'':' shut'}" id="${id}"${rest}>${sp}<div role="button" tabindex="0" aria-expanded="${open}" aria-controls="${id}" class="${hcls} acc-h"`});
+ const D='<div class="dlay"><div class="col" style="gap:16px">';const i=h.indexOf(D);if(i>=0)h=h.slice(0,i+D.length)+ovwSection(x)+h.slice(i+D.length);
+ return h};
+function accSet(id,open){UI.accOpen[id]=open;accSave();const s=document.getElementById(id);if(s&&s.classList.contains('acc')){s.classList.toggle('shut',!open);const hd=s.querySelector(':scope>.acc-h');if(hd)hd.setAttribute('aria-expanded',String(open))}}
+Object.assign(A,{
+ accTog(id){accSet(id,!UI.accOpen[id])},
+ accGo(id){accSet(id,true);const el=document.getElementById(id);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}},
+ accAll(open){document.querySelectorAll('section.acc').forEach(s=>{UI.accOpen[s.id]=open});accSave();render()},
+});
+// başlığa tıklayınca aç/kapat (başlıktaki düğme, bağlantı ve alanlar hariç)
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.acc-h');if(!h)return;if(e.target.closest('button,a,input,select,textarea,label'))return;const s=h.parentElement;if(s&&s.id)A.accTog(s.id)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('acc-h')){e.preventDefault();const s=e.target.parentElement;if(s&&s.id)A.accTog(s.id)}});
+// bildirim / panel bir bölüme kaydırırken kapalıysa önce aç
+const _siv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){if(this.classList&&this.classList.contains('acc')&&this.classList.contains('shut'))accSet(this.id,true);return _siv.apply(this,arguments)};
 
 
 // ---------- açılış ----------
