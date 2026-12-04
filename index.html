@@ -380,15 +380,59 @@ details.cat[open] summary::before{transform:rotate(90deg)}
 .shstat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;text-align:center}
 .shstat span{color:var(--acc)}.shstat b{font-size:20px}.shstat small{font-size:11.5px;color:var(--mut);line-height:1.2}
 .shstat.zero{opacity:.55}
-.shpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
-.shopt{position:relative}
+.shpick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:6px}
+@media(max-width:900px){.shpick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.shopt{position:relative;display:block}
 .shopt input{position:absolute;opacity:0;pointer-events:none}
-.shopt span{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:500;min-height:44px}
-.shopt input:checked+span{border-color:var(--acc);background:var(--acc-soft);color:var(--acc);font-weight:600}
-.shopt input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.shbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line2);border-radius:12px;padding:12px 8px 10px;cursor:pointer;min-height:86px;text-align:center;transition:border-color .15s,background .15s}
+.shbox:hover{border-color:var(--acc)}
+.shico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);color:var(--mut);flex:none}
+.shico .ic{font-size:22px;max-width:none;width:22px;height:22px;overflow:visible}
+.shlbl{font-size:13px;font-weight:550;line-height:1.25;color:var(--ink)}
+.shopt input:checked+.shbox{border-color:var(--acc);background:var(--acc-soft);box-shadow:0 0 0 1px var(--acc) inset}
+.shopt input:checked+.shbox .shico{background:var(--acc);color:var(--acc-ink)}
+.shopt input:checked+.shbox .shlbl{color:var(--acc);font-weight:650}
+.shopt input:focus-visible+.shbox{outline:2px solid var(--acc);outline-offset:2px}
+.shtrk{display:flex;align-items:center;gap:8px;background:var(--bg2);color:var(--ink);cursor:default}
+.shtrk .ic{color:var(--mut)}
+.shdot .ic{max-width:none}
+.sc-acc{--sc:var(--acc);--sc-soft:var(--acc-soft)}.sc-ok{--sc:var(--ok);--sc-soft:var(--ok-soft)}.sc-warn{--sc:var(--warn);--sc-soft:var(--warn-soft)}.sc-bad{--sc:var(--bad);--sc-soft:var(--bad-soft)}.sc-vio{--sc:var(--vio);--sc-soft:var(--vio-soft)}.sc-teal{--sc:var(--teal);--sc-soft:var(--teal-soft)}.sc-pink{--sc:var(--pink);--sc-soft:var(--pink-soft)}.sc-orange{--sc:var(--orange);--sc-soft:var(--orange-soft)}.sc-indigo{--sc:var(--indigo);--sc-soft:var(--indigo-soft)}.sc-lime{--sc:var(--lime);--sc-soft:var(--lime-soft)}.sc-cyan{--sc:var(--cyan);--sc-soft:var(--cyan-soft)}.sc-slate{--sc:var(--slate);--sc-soft:var(--slate-soft)}
+.tbl tr.sc td:first-child{box-shadow:inset 4px 0 0 var(--sc)}
+.tbl tr.sc:hover td{background:var(--sc-soft)}
+.tcard.sc{border-left:5px solid var(--sc)}
+.sic[class*=sc-]{background:var(--sc-soft);color:var(--sc)}
+.card.sctop{border-top:4px solid var(--sc)}
+.schip .sdot{width:9px;height:9px;border-radius:50%;background:var(--sc);display:inline-block;flex:none}
+.chip.schip.on{background:var(--sc);border-color:var(--sc);color:var(--card)}
+.chip.schip.on .sdot{background:var(--card)}
+select.secsel[class*=sc-]{border-left:5px solid var(--sc);background-color:var(--sc-soft)}
+/* kompakt talep formları */
+.cmp{padding:14px 18px}
+.cmp .cmpnote{margin:0 0 2px}
+.cmp .sect{margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.cmp .cmpnote+.sect{border-top:0;padding-top:0;margin-top:8px}
+.cmp .fg{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
+.cmp .fg .s2{grid-column:span 2}.cmp .fg .s3{grid-column:span 3}
+.cmp .fcust{grid-column:span 2}.cmp .fcust.open{grid-column:1/-1}
+.cmp .f{font-size:12.5px;gap:4px}
+.cmp .in,.cmp select.in{min-height:36px;padding:6px 10px;font-size:14px}
+.cmp textarea.in{min-height:64px}
+.cmp .fcust .btn.ico{width:36px;min-height:36px}
+.cmp details.ol summary{margin-top:2px}
+.cmp .fpart{font-size:12.5px;font-weight:550}
+.cmp .fpart .row{gap:6px;margin-top:4px}
+.cmp .pchk{border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 6px;font-size:13px}
+.cmp .pchk:has(input:checked){border-color:var(--acc);background:var(--acc-soft);color:var(--acc)}
+.cmp .pchk input{width:16px;height:16px}
+.cmp .ftags,.cmp .fpart{grid-column:span 2}
+.cmp .tagnew{margin-top:6px;padding:10px}
+.cmp .fdesc{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cmp .fdesc .w{grid-column:auto}
+@media(max-width:860px){.cmp .fg,.cmp .fdesc{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp .fg .s3,.cmp .fcust,.cmp .ftags,.cmp .fpart{grid-column:1/-1}.cmp .fdesc .w{grid-column:1/-1}}
+@media(max-width:600px){.cmp{padding:12px 14px}.cmp .fg{gap:8px 10px}.cmp .fg .s2{grid-column:1/-1}.cmp .fdesc{grid-template-columns:minmax(0,1fr)}.cmp .in,.cmp select.in{font-size:14px;padding:6px 8px}}
 .flash{animation:flash 1.6s ease}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
-@media(max-width:760px){.shsteps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.shsteps li:nth-child(4)::before{display:none}.shstats{grid-template-columns:repeat(4,minmax(0,1fr))}.shpick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.shsteps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.shsteps li:nth-child(4)::before{display:none}.shstats{grid-template-columns:repeat(4,minmax(0,1fr))}.shpick{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.shbox{min-height:78px;padding:10px 4px 8px}.shlbl{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.flash{animation:none}}
 .tagnew{margin-top:10px;padding:12px;border:1px dashed var(--line2);border-radius:12px;background:var(--bg2)}
 /* mobil alt menü */
@@ -701,7 +745,7 @@ async function reload(){
  N.departments=de.data.map(d=>({id:d.id,name:d.name}));
  N.companies=co.data.map(c=>({id:c.id,name:c.name,country:c.country,city:c.city,contact:c.contact,email:c.email,active:c.active,contactUserId:c.contact_user_id||''}));
  N.users=pr.data.map(u=>({id:u.id,name:u.name,email:u.email,roleId:u.role_id,deptId:u.dept_id||'',companyId:u.company_id||'',active:u.active,lang:u.lang,place:''}));
- N.sectors=se.data.map(s=>({id:s.id,icon:s.icon,name:s.name,defense:s.defense,sort:s.sort,cats:ca.data.filter(c=>c.sector_id===s.id).map(c=>({id:c.id,name:c.name,unit:c.unit,fields:c.fields||[],sort:c.sort}))}));
+ N.sectors=se.data.map(s=>({id:s.id,icon:s.icon,color:s.color||'',name:s.name,defense:s.defense,sort:s.sort,cats:ca.data.filter(c=>c.sector_id===s.id).map(c=>({id:c.id,name:c.name,unit:c.unit,fields:c.fields||[],sort:c.sort}))}));
  N.fileMeta={};fi.data.forEach(f=>{N.fileMeta[f.id]={name:f.name,size:f.size,type:f.type,by:f.uploaded_by,at:ts(f.created_at),path:f.path,kind:f.kind,ownerType:f.owner_type,ownerId:f.owner_id,tenderId:f.tender_id}});
  const reads={};mr.data.forEach(r=>{(reads[r.message_id]=reads[r.message_id]||[]).push(r.user_id)});
  N.tenders=te.data.map(x=>({id:x.id,ref:x.ref,title:x.title||{},desc:x.descr||{},sectorId:x.sector_id,companyIds:x.company_ids||[],status:x.status,priority:x.priority,source:x.source,srcLang:x.src_lang,country:x.country,city:x.city,place:x.place,institution:x.institution,countryCode:x.country_code||'',cityId:x.city_id||'',customerId:x.customer_id||'',tagIds:[],origRef:x.orig_ref,link:x.link,reqDate:x.req_date||'',appDeadline:x.app_deadline||'',appTime:x.app_time||'',offerDeadline:x.offer_deadline||'',deadline:x.deadline||'',ownerId:x.owner_id,deptId:x.dept_id||'',techNote:x.tech_note||{},notes:x.notes||{},createdBy:x.created_by,createdAt:ts(x.created_at),
@@ -718,7 +762,7 @@ async function reload(){
  N.customers=(gx[2].data||[]).map(c=>({id:c.id,name:c.name||{},countryCode:c.country_code||'',cityId:c.city_id||''}));
  N.tags=(gx[3].data||[]).map(x=>({id:x.id,name:x.name||{},color:x.color||'acc'}));
  N.compContacts=(gx[5].data||[]).map(r=>({id:r.id,companyId:r.company_id,userId:r.user_id||'',name:r.name||'',email:r.email||'',phone:r.phone||'',title:r.title||'',primary:!!r.is_primary,sort:r.sort||0}));
- const tt=gx[4].data||[],sh=(gx[6]&&gx[6].data)||[];N.tenders.forEach(x=>{x.tagIds=tt.filter(r=>r.tender_id===x.id).map(r=>r.tag_id);x.ship=sh.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,stage:r.stage,eta:r.eta||'',carrier:r.carrier||'',tracking:r.tracking||'',qty:r.qty||'',note:r.note||'',by:r.created_by||'',at:ts(r.created_at)}))});
+ const tt=gx[4].data||[],sh=(gx[6]&&gx[6].data)||[];N.tenders.forEach(x=>{x.tagIds=tt.filter(r=>r.tender_id===x.id).map(r=>r.tag_id);x.ship=sh.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,stage:r.stage,eta:r.eta||'',carrier:r.carrier||'',plate:r.plate||'',tracking:r.tracking||'',qty:r.qty||'',note:r.note||'',by:r.created_by||'',at:ts(r.created_at)}))});
  S=N;
 }
 const ERRK={last_admin:'last_admin',self_role:'self_role',not_allowed:'no_access',user_in_use:'user_in_use',self_deact:'self_deact',partner_needs_company:'partner_needs_company',email_exists:'email_exists',invalid:'pw_short',forbidden:'no_access',nokey:'tr_nokey',limit:'tr_limit',quota:'tr_quota',bad_key:'tr_badkey'};
@@ -852,7 +896,7 @@ function vDash(){
  ${kp(late.length,t('k_late'),'running_with_errors','var(--bad-soft)','var(--bad)',"A.kFilter('late')")}</div>
  ${shipDashCard()}
  <div class="grid g2">
- <section class="card"><div class="ch"><h3>${ic('event','s')} ${t('up_deadlines')}</h3></div>${upcoming.length?upcoming.map(x=>`<div class="li click" onclick="A.open('${x.id}')"><span class="sic" style="width:36px;height:36px">${ic((sectorById(x.sectorId)||{}).icon||'category')}</span><div class="grow"><div class="mono faint">${esc(x.ref)}</div><div style="font-weight:550">${esc(tx(x.title))}</div><div class="row sm" style="margin-top:4px">${stTag(x.status)} ${dueTag(x.offerDeadline)}</div></div></div>`).join(''):emptyBox('event_available',t('none'))}</section>
+ <section class="card"><div class="ch"><h3>${ic('event','s')} ${t('up_deadlines')}</h3></div>${upcoming.length?upcoming.map(x=>`<div class="li click" onclick="A.open('${x.id}')"><span class="sic sc-${secColor(sectorById(x.sectorId))}" style="width:36px;height:36px">${ic((sectorById(x.sectorId)||{}).icon||'category')}</span><div class="grow"><div class="mono faint">${esc(x.ref)}</div><div style="font-weight:550">${esc(tx(x.title))}</div><div class="row sm" style="margin-top:4px">${stTag(x.status)} ${dueTag(x.offerDeadline)}</div></div></div>`).join(''):emptyBox('event_available',t('none'))}</section>
  <section class="card"><div class="ch"><h3>${ic('task_alt','s')} ${t('my_tasks')}</h3><button class="btn sm ghost" onclick="A.kFilter('mine')">${t('all')} ${ic('chevron_right','s')}</button></div>${mine.length?mine.map(k=>taskRow(k,{compact:1})).join(''):emptyBox('done_all',t('none'))}</section>
  ${isPartner()?'':`<section class="card"><div class="ch"><h3>${ic('assignment_ind','s')} ${t('assigned_by_me')}</h3><button class="btn sm ghost" onclick="A.kFilter('assigned')">${t('all')} ${ic('chevron_right','s')}</button></div>${byMe.length?byMe.map(k=>taskRow(k,{compact:1})).join(''):emptyBox('assignment',t('none'))}</section>`}
  <section class="card"><div class="ch"><h3>${ic('history','s')} ${t('recent')}</h3></div>${logs.length?logs.slice(0,8).map(o=>`<div class="li click" onclick="A.open('${o.x.id}')"><span class="av sm2">${esc(initials(uName(o.l.uid)))}</span><div class="grow sm"><div><b>${esc(uName(o.l.uid))}</b> · <span class="mono">${esc(o.x.ref)}</span></div><div class="mut">${esc(logText(o.l))}</div></div><span class="xs faint nw">${fdt(o.l.at)}</span></div>`).join(''):emptyBox('history',t('none'))}</section>
@@ -875,7 +919,7 @@ function vTenders(){
  const presetLbl={active:'k_active',new7:'k_new',due14:'k_due'}[f.preset];
  return shell(ph(t('nav_tenders'),t('tenders_sub'),`<div class="more"><button class="btn" aria-haspopup="true" aria-expanded="${UI.xlMenu?'true':'false'}" onclick="event.stopPropagation();A.xlMenu()">${ic('download')} ${t('xl_export')} ${ic(UI.xlMenu?'expand_less':'expand_more','s')}</button>${UI.xlMenu?`<div class="moremenu" role="menu"><button role="menuitem" onclick="A.xlMenu();A.exportTenders()">${ic('filter_alt','s')}<span><b>${t('xl_filtered')}</b><small>${t('xl_filtered_sub',{n:filteredTenders().length})}</small></span></button><button role="menuitem" onclick="A.xlMenu();A.exportAllTenders()">${ic('table_view','s')}<span><b>${t('xl_all')}</b><small>${t('xl_all_sub',{n:visTenders().length})}</small></span></button></div>`:''}</div>`+(can('tender_create')?`<button class="btn pri" onclick="A.newTender()">${ic('add')} ${t('new_tender')}</button>`:''))+
  `<div class="card"><div class="ch" style="gap:12px">
- ${(()=>{const sel=sectorById(f.sector);return`<div class="secbox${UI.secOpen?' open':''}"><button class="sectog" aria-expanded="${UI.secOpen?'true':'false'}" aria-controls="secchips" onclick="A.secToggle()">${ic('category','s')}<span>${t('nav_sectors')}</span>${sel?`<span class="tag acc tsm">${esc(tx(sel.name))}</span>`:`<span class="sm mut">${t('all_sectors')}</span>`}${ic(UI.secOpen?'expand_less':'expand_more','s')}</button>${sel&&!UI.secOpen?`<button class="btn ico ghost" style="width:32px;min-height:32px" aria-label="${t('remove')}" onclick="A.tSet('sector','')">${ic('close','s')}</button>`:''}</div>${UI.secOpen?`<div class="chips scrollx" id="secchips"><button class="chip ${!f.sector?'on':''}" onclick="A.tSet('sector','')">${t('all_sectors')}</button>${S.sectors.map(s=>`<button class="chip ${f.sector===s.id?'on':''}" onclick="A.tSet('sector','${s.id}')">${ic(s.icon,'s')} ${esc(tx(s.name))}</button>`).join('')}</div>`:''}`})()}
+ ${(()=>{const sel=sectorById(f.sector);return`<div class="secbox${UI.secOpen?' open':''}"><button class="sectog" aria-expanded="${UI.secOpen?'true':'false'}" aria-controls="secchips" onclick="A.secToggle()">${ic('category','s')}<span>${t('nav_sectors')}</span>${sel?secTag(sel,'tsm'):`<span class="sm mut">${t('all_sectors')}</span>`}${ic(UI.secOpen?'expand_less':'expand_more','s')}</button>${sel&&!UI.secOpen?`<button class="btn ico ghost" style="width:32px;min-height:32px" aria-label="${t('remove')}" onclick="A.tSet('sector','')">${ic('close','s')}</button>`:''}</div>${UI.secOpen?`<div class="chips scrollx" id="secchips"><button class="chip ${!f.sector?'on':''}" onclick="A.tSet('sector','')">${t('all_sectors')}</button>${S.sectors.map(s=>`<button class="chip schip sc-${secColor(s)} ${f.sector===s.id?'on':''}" onclick="A.tSet('sector','${s.id}')"><i class="sdot"></i>${ic(s.icon,'s')} ${esc(tx(s.name))}</button>`).join('')}</div>`:''}`})()}
  <div class="row tfbar" style="width:100%">${presetLbl?`<span class="tag acc">${t(presetLbl)} <button class="btn ico ghost" style="width:22px;min-height:22px" onclick="A.tSet('preset','')" aria-label="${t('remove')}">${ic('close','s')}</button></span>`:''}
   <input class="in grow" id="tq" placeholder="${t('search')}" value="${esc(f.q)}" oninput="A.tQ(this.value)">
  ${tagFilterHtml()}
@@ -891,11 +935,12 @@ function tList(){
  const placeOf=x=>esc([x.cityId?cityName(x.cityId):x.city,x.countryCode?countryName(x.countryCode):x.country].filter(Boolean).join(', '));
  const partOf=x=>x.companyIds.map(c=>esc((compById(c)||{}).name||'')).filter(Boolean).join(', ');
  const unr=x=>{const un=unreadCount(x);return un?`<span class="tag bad">${ic('chat','s')} ${un}</span>`:''};
- const meta=x=>{const s=sectorById(x.sectorId);return `${s?`<span>${ic(s.icon,'s')} ${esc(tx(s.name))}</span>`:''}${priTag(x.priority)}`};
+ const meta=x=>{const s=sectorById(x.sectorId);return `${s?secTag(s,'tsm'):''}${priTag(x.priority)}`};
+ const scl=x=>{const s=sectorById(x.sectorId);return s?' sc sc-'+secColor(s):''};
  const table=`<div class="scroll tdesk"><table class="tbl"><thead><tr><th>${t('ref')}</th><th>${t('title')}</th><th>${t('institution')}</th><th>${t('status')}</th><th>${t('offer_deadline')}</th><th class="r">${t('unread')}</th></tr></thead><tbody>
- ${rows.map(x=>{const tg=tagsOf(x),pt=partOf(x);return`<tr class="click" onclick="A.open('${x.id}')"><td class="mono nw sm">${esc(x.ref)}</td><td><div class="ttl">${esc(tx(x.title))}</div><div class="tmeta">${meta(x)}</div>${tg?`<div class="ttags">${tg}</div>`:''}</td><td class="sm"><div>${instOf(x)||'—'}</div>${placeOf(x)?`<div class="xs mut">${placeOf(x)}</div>`:''}${pt?`<div class="xs mut">${ic('handshake','s')} ${pt}</div>`:''}</td><td>${stTag(x.status)}</td><td class="nw">${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</td><td class="r">${unr(x)||'<span class="faint">—</span>'}</td></tr>`}).join('')}
+ ${rows.map(x=>{const tg=tagsOf(x),pt=partOf(x);return`<tr class="click${scl(x)}" onclick="A.open('${x.id}')"><td class="mono nw sm">${esc(x.ref)}</td><td><div class="ttl">${esc(tx(x.title))}</div><div class="tmeta">${meta(x)}</div>${tg?`<div class="ttags">${tg}</div>`:''}</td><td class="sm"><div>${instOf(x)||'—'}</div>${placeOf(x)?`<div class="xs mut">${placeOf(x)}</div>`:''}${pt?`<div class="xs mut">${ic('handshake','s')} ${pt}</div>`:''}</td><td>${stTag(x.status)}</td><td class="nw">${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</td><td class="r">${unr(x)||'<span class="faint">—</span>'}</td></tr>`}).join('')}
  </tbody></table></div>`;
- const cards=`<div class="tcards">${rows.map(x=>{const tg=tagsOf(x),inst=instOf(x),pl=placeOf(x);return`<button class="tcard" onclick="A.open('${x.id}')"><span class="row sb" style="gap:8px"><span class="mono xs mut">${esc(x.ref)}</span>${stTag(x.status)}</span><span class="ttl">${esc(tx(x.title))}</span>${inst||pl?`<span class="sm mut">${ic('apartment','s')} ${[inst,pl].filter(Boolean).join(' · ')}</span>`:''}<span class="tmeta">${meta(x)}</span>${tg?`<span class="ttags">${tg}</span>`:''}<span class="row sb" style="gap:8px">${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}${unr(x)}</span></button>`}).join('')}</div>`;
+ const cards=`<div class="tcards">${rows.map(x=>{const tg=tagsOf(x),inst=instOf(x),pl=placeOf(x);return`<button class="tcard${scl(x)}" onclick="A.open('${x.id}')"><span class="row sb" style="gap:8px"><span class="mono xs mut">${esc(x.ref)}</span>${stTag(x.status)}</span><span class="ttl">${esc(tx(x.title))}</span>${inst||pl?`<span class="sm mut">${ic('apartment','s')} ${[inst,pl].filter(Boolean).join(' · ')}</span>`:''}<span class="tmeta">${meta(x)}</span>${tg?`<span class="ttags">${tg}</span>`:''}<span class="row sb" style="gap:8px">${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}${unr(x)}</span></button>`}).join('')}</div>`;
  return table+cards+`<div class="pager" style="justify-content:space-between"><span>${t('results',{n:a.length})}</span>${pager(a.length,f.page,'A.tPage').replace('<div class="pager">','<div class="row">')}</div>`}
 
 // ---------- talep detayı ----------
@@ -910,11 +955,11 @@ function vTender(){
  const showPrice=can('price_view')&&!isPartner();
  const docs=x.docs.filter(d=>d.kind!=='price'||showPrice);
  return shell(`<div class="crumb"><button onclick="A.go('tenders')">${t('nav_tenders')}</button>${ic('chevron_right','s')}<span class="mono">${esc(x.ref)}</span></div>
- ${ph(esc(tx(x.title)),`<span class="row" style="gap:8px">${stTag(x.status)} ${priTag(x.priority)} ${s?`<span class="tag acc">${ic(s.icon,'s')} ${esc(tx(s.name))}</span>`:''} <span class="tag">${ic('person','s')} ${esc(uName(x.ownerId))}</span> ${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</span>`,
+ ${ph(esc(tx(x.title)),`<span class="row" style="gap:8px">${stTag(x.status)} ${priTag(x.priority)} ${s?secTag(s):''} <span class="tag">${ic('person','s')} ${esc(uName(x.ownerId))}</span> ${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</span>`,
  `<button class="btn" onclick="A.exportTender('${x.id}')">${ic('download')} ${t('xl_export')}</button>${isAdminUser()?`<button class="btn dan" onclick="A.deleteTender('${x.id}')">${ic('delete')} ${t('delete_tender')}</button>`:''}${can('tender_status')?`<button class="btn" onclick="A.statusModal('${x.id}')">${ic('swap_horiz')} ${t('change_status')}</button>`:''}${can('tender_edit')?`<button class="btn pri" onclick="A.editInfo('${x.id}')">${ic('edit')} ${t('edit_info')}</button>`:''}`)}
  ${s&&s.defense?`<div class="note warn" style="margin-bottom:14px">${ic('gavel')}<div>${t('defense_note')}</div></div>`:''}
  <div class="dlay"><div class="col" style="gap:16px">
- <section class="card cp" id="sec-info"><div class="row sb" style="margin-bottom:6px"><h2>${t('info')}</h2></div>
+ <section class="card cp${s?' sctop sc-'+secColor(s):''}" id="sec-info"><div class="row sb" style="margin-bottom:6px"><h2>${t('info')}</h2></div>
   <div class="subh">${ic('info','s')} ${t('g_general')}</div><div class="kv">${kv('institution',esc(x.customerId?custName(x.customerId):x.institution))}${kv('orig_ref',esc(x.origRef))}${kv('country',esc(x.countryCode?countryName(x.countryCode):x.country))}${kv('city',esc(x.cityId?cityName(x.cityId):x.city))}${kv('src_lang',x.srcLang?t('lang_'+x.srcLang):'')}${kv('source',x.source?t('src_'+x.source):'')}${kv('partners',x.companyIds.map(c=>esc((compById(c)||{}).name||'')).join(', '))}${kv('link',/^https:\/\//.test(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.link.replace(/^https:\/\//,''))}</a>`:esc(x.link))}</div>
   ${tagsBlock(x)}
   <div class="subh">${ic('event','s')} ${t('g_dates')}</div><div class="kv">${kv('req_date',fd(x.reqDate))}${kv('app_deadline',fd(x.appDeadline)+(x.appTime?' · '+esc(x.appTime):''))}${kv('offer_deadline',fd(x.offerDeadline))}${kv('deadline',fd(x.deadline))}${kv('delivery_place',esc(x.place))}</div>
@@ -1076,7 +1121,7 @@ function vSectors(){
  `<div class="grid ${inner?'g3':'g2'}" style="margin-bottom:16px">${box(S.sectors.length,t('n_sectors'),'category')}${box(S.sectors.reduce((a,s)=>a+s.cats.length,0),t('n_cats'),'account_tree')}${inner?box(tv.filter(x=>ACTIVE.includes(x.status)).length,t('n_active'),'request_quote'):''}</div>
  <div class="row" style="margin-bottom:14px"><div class="chips">${[['all','all'],['active','f_with_active'],['cat','f_with_cat']].map(([k,l])=>`<button class="chip ${f.f===k?'on':''}" onclick="A.sSet('${k}')">${t(l)}</button>`).join('')}</div><input class="in grow" id="sq" style="max-width:360px" placeholder="${t('search')}" value="${esc(f.q)}" oninput="A.sQ(this.value)"><button class="btn sm" onclick="A.secAll(${ss.every(s=>secIsOpen(s.id))?'false':'true'})">${ic(ss.every(s=>secIsOpen(s.id))?'unfold_less':'unfold_more','s')} ${t(ss.every(s=>secIsOpen(s.id))?'collapse_all':'expand_all')}</button></div>
  <div class="grid g2" id="slist" style="align-items:start">${ss.map(s=>{const op=secIsOpen(s.id);const act=tv.filter(x=>x.sectorId===s.id&&ACTIVE.includes(x.status)),tot=tv.filter(x=>x.sectorId===s.id),prods=pv.filter(p=>p.sectorId===s.id);return`<section class="card seccard${op?' open':''}">
- <div class="ch"><button class="sechead" aria-expanded="${op}" onclick="A.secExp('${s.id}')"><span class="sic">${ic(s.icon)}</span><div><h3>${esc(tx(s.name))}</h3><div class="row xs mut" style="gap:10px;margin-top:3px"><span>${s.cats.length} ${t('n_cats').toLowerCase()}</span>${inner?`<span>${act.length} ${t('n_active').toLowerCase()}</span><span>${tot.length} ${t('n_total').toLowerCase()}</span>`:''}<span>${prods.length} ${t('n_products').toLowerCase()}</span></div></div>${ic(op?'expand_less':'expand_more')}</button>${inner?`<button class="btn sm" onclick="A.tSector('${s.id}')">${t('nav_tenders')} ${ic('chevron_right','s')}</button>`:''}</div>
+ <div class="ch"><button class="sechead" aria-expanded="${op}" onclick="A.secExp('${s.id}')"><span class="sic sc-${secColor(s)}">${ic(s.icon)}</span><div><h3>${esc(tx(s.name))}</h3><div class="row xs mut" style="gap:10px;margin-top:3px"><span>${s.cats.length} ${t('n_cats').toLowerCase()}</span>${inner?`<span>${act.length} ${t('n_active').toLowerCase()}</span><span>${tot.length} ${t('n_total').toLowerCase()}</span>`:''}<span>${prods.length} ${t('n_products').toLowerCase()}</span></div></div>${ic(op?'expand_less':'expand_more')}</button>${inner?`<button class="btn sm" onclick="A.tSector('${s.id}')">${t('nav_tenders')} ${ic('chevron_right','s')}</button>`:''}</div>
  ${op?`${s.defense?`<div class="note warn" style="margin:12px 18px 0">${ic('gavel','s')}<div class="sm">${t('defense_note')}</div></div>`:''}
  ${s.cats.map(c=>`<details class="cat" open><summary><b class="grow">${esc(tx(c.name))}</b><span class="tag">${t('unit')}: ${esc(c.unit)}</span><span class="tag">${t('fields_n',{n:c.fields.length})}</span>${inner?`<span class="tag acc">${t('used_n',{n:used(c.id)})}</span>`:''}</summary><div style="padding:0 18px 12px 44px" class="row xs">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')||`<span class="faint">${t('no_fields')}</span>`}</div></details>`).join('')}
  ${inner&&tot.length?`<div style="border-top:1px solid var(--line);padding:10px 18px"><div class="xs mut" style="margin-bottom:6px">${t('recent_tenders')}</div>${tot.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,3).map(x=>`<div class="row sm" style="padding:4px 0;cursor:pointer" onclick="A.open('${x.id}')"><span class="mono faint">${esc(x.ref)}</span><span class="grow">${esc(tx(x.title))}</span>${stTag(x.status)}</div>`).join('')}</div>`:''}
@@ -1109,7 +1154,7 @@ function admRoles(){return`<div class="row sb" style="margin-bottom:12px"><span 
 function admPartners(){return`<div class="card"><div class="ch"><h3>${t('t_partners')}</h3><button class="btn pri sm" onclick="A.compModal()">${ic('add','s')} ${t('add_partner')}</button></div><div class="scroll"><table class="tbl stack"><thead><tr><th>${t('company')}</th><th>${t('country')}</th><th>${t('contact')}</th><th>${t('status')}</th><th class="r"></th></tr></thead><tbody>${S.companies.map(c=>`<tr style="${c.active?'':'opacity:.55'}"><td><b>${esc(c.name)}</b><div class="xs mut">${esc(c.email)}</div></td><td>${esc(c.country)}${c.city?' · '+esc(c.city):''}</td><td>${compContactsCell(c)}</td><td>${c.active?`<span class="tag ok">${t('active')}</span>`:`<span class="tag">${t('passive')}</span>`}</td><td class="r nw"><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.compModal('${c.id}')">${ic('edit','s')}</button><button class="btn ico ghost" aria-label="${c.active?t('deactivate'):t('activate')}" title="${c.active?t('deactivate'):t('activate')}" onclick="A.compAct('${c.id}')">${ic(c.active?'toggle_on':'toggle_off','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delComp('${c.id}')">${ic('delete','s')}</button></td></tr>`).join('')}</tbody></table></div></div>`}
 function admDepts(){return`<div class="card"><div class="ch"><h3>${t('t_depts')}</h3></div><div class="cp col"><form class="row" onsubmit="event.preventDefault();A.addDept()"><input class="in grow" id="nd_tr" placeholder="${t('in_tr')}" style="max-width:220px"><input class="in grow" id="nd_uk" placeholder="${t('in_uk')}" style="max-width:220px"><button class="btn pri" type="submit">${ic('add','s')} ${t('add_dept')}</button></form>
  ${S.departments.map(d=>{const n=S.users.filter(u=>u.deptId===d.id).length;return`<div class="row sb" style="border-top:1px solid var(--line);padding-top:10px"><div><b>${esc(tx(d.name))}</b> <span class="xs mut">${esc([d.name.tr,d.name.uk].filter(Boolean).join(' / '))}</span></div><div class="row"><span class="tag">${n} ${t('s_users').toLowerCase()}</span><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delDept('${d.id}')">${ic('delete','s')}</button></div></div>`}).join('')}</div></div>`}
-function admSectors(){return`<div class="row sb" style="margin-bottom:12px"><span></span><button class="btn pri sm" onclick="A.sectorModal()">${ic('add','s')} ${t('add_sector')}</button></div><div class="col" style="gap:12px">${S.sectors.map((s,i)=>`<section class="card"><div class="ch"><div class="row"><span class="sic">${ic(s.icon)}</span><div><h3>${esc(tx(s.name))}</h3><div class="xs mut">${esc([s.name.tr,s.name.en,s.name.uk].join(' / '))}</div></div></div><div class="row" style="gap:2px"><button class="btn ico ghost" ${i?'':'disabled'} aria-label="${t('move_up')}" title="${t('move_up')}" onclick="A.moveSector(${i},-1)">${ic('arrow_upward','s')}</button><button class="btn ico ghost" ${i<S.sectors.length-1?'':'disabled'} aria-label="${t('move_down')}" title="${t('move_down')}" onclick="A.moveSector(${i},1)">${ic('arrow_downward','s')}</button><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.sectorModal('${s.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delSector('${s.id}')">${ic('delete','s')}</button></div></div>
+function admSectors(){return`<div class="row sb" style="margin-bottom:12px"><span></span><button class="btn pri sm" onclick="A.sectorModal()">${ic('add','s')} ${t('add_sector')}</button></div><div class="col" style="gap:12px">${S.sectors.map((s,i)=>`<section class="card"><div class="ch"><div class="row"><span class="sic sc-${secColor(s)}">${ic(s.icon)}</span><div><h3>${esc(tx(s.name))}</h3><div class="xs mut">${esc([s.name.tr,s.name.en,s.name.uk].join(' / '))}</div></div></div><div class="row" style="gap:2px"><button class="btn ico ghost" ${i?'':'disabled'} aria-label="${t('move_up')}" title="${t('move_up')}" onclick="A.moveSector(${i},-1)">${ic('arrow_upward','s')}</button><button class="btn ico ghost" ${i<S.sectors.length-1?'':'disabled'} aria-label="${t('move_down')}" title="${t('move_down')}" onclick="A.moveSector(${i},1)">${ic('arrow_downward','s')}</button><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.sectorModal('${s.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delSector('${s.id}')">${ic('delete','s')}</button></div></div>
  <div class="cp col" style="gap:8px">${s.cats.map(c=>`<div class="row sb" style="padding:6px 0;border-bottom:1px dashed var(--line)"><div><b>${esc(tx(c.name))}</b> <span class="xs mut">· ${t('unit')}: ${esc(c.unit)} · ${t('fields_n',{n:c.fields.length})}</span><div class="row xs" style="gap:4px;margin-top:4px">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')}</div></div><div class="row" style="gap:2px"><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.catModal('${s.id}','${c.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delCat('${s.id}','${c.id}')">${ic('delete','s')}</button></div></div>`).join('')||`<div class="xs faint">${t('none')}</div>`}<div><button class="btn sm" onclick="A.catModal('${s.id}')">${ic('add','s')} ${t('add_cat')}</button></div></div></section>`).join('')}</div>`}
 function admDeepl(){const d=S.settings.deepl;return`<div class="card cp col" style="max-width:720px"><div class="note">${ic('lock')}<div class="sm">${t('deepl_server')}</div></div>
  <label class="f">${t('deepl_key')}<input class="in" type="password" id="dk" autocomplete="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx"></label>${d.last4?`<div class="row sm"><span class="tag ok">${ic('check_circle','s')} ${t('deepl_saved_key',{x:esc(d.last4)})} · DeepL API ${d.plan==='pro'?'Pro':'Free'}</span><button class="btn sm" onclick="A.deeplUsage()">${ic('data_usage','s')} ${t('deepl_check')}</button><button class="btn sm dan" onclick="A.deeplRemove()">${t('deepl_remove')}</button></div>`:''}
@@ -1307,21 +1352,21 @@ const A={
   if(parts[0]!=='prod')await act(parts[1],'file_deleted',{x:m.name});delete FILES[fid];if(UI.pv[ctx]===fid)UI.pv[ctx]=null;toast(t('deleted'),'ok');await reload();render()})},
  // yeni talep
  newTender(){if(!can('tender_create'))return;UI.nt={sectorId:'',country:'',city:'',cust:'',cm:null,cf:null,tags:[],items:[{name:'',catId:'',qty:'1',unit:'',specs:{}}]};openModal(A.ntHtml(),'wide')},
- ntHtml(){const ow=internalUsers();const sec=(i,k)=>`<div class="sect" style="margin-top:14px">${ic(i,'s')} ${t(k)}</div>`;
-   return mHead(t('nt_title'))+`<div class="mb"><p class="xs mut" style="margin:0 0 6px">${ic('translate','s')} ${t('auto_tr_note')}</p>
+ ntHtml(){const ow=internalUsers();const sec=(i,k)=>`<div class="sect">${ic(i,'s')} ${t(k)}</div>`;
+   return mHead(t('nt_title'))+`<div class="mb cmp"><p class="xs mut cmpnote">${ic('translate','s')} ${t('auto_tr_note')}</p>
    ${sec('apartment','nt_sec_cust')}<div class="fg">
     ${ntCustBlock()}
     <label class="f"><span class="req">${t('country')}</span><select class="in" id="nt_country" onchange="A.ntCountry(this.value)">${countryOpts(UI.nt.country)}</select></label>
     <label class="f"><span class="req">${t('city')}</span><select class="in" id="nt_city">${cityOpts(UI.nt.country,UI.nt.city)}</select></label>
-    ${placeField('nt',UI.nt.place||'',UI.nt.country)}
-    <label class="f">${t('source')}<select class="in" id="nt_src">${['portal','partner','direct','fair'].map(s=>`<option value="${s}">${t('src_'+s)}</option>`).join('')}</select></label>
+    ${placeField('nt',UI.nt.place||'',UI.nt.country,'s2')}
+    <label class="f s2">${t('source')}<select class="in" id="nt_src">${['portal','partner','direct','fair'].map(s=>`<option value="${s}">${t('src_'+s)}</option>`).join('')}</select></label>
    </div>
    ${sec('request_quote','nt_sec_req')}<div class="fg">
-    <label class="f"><span class="req">${t('sector')}</span><select class="in" id="nt_sector" onchange="A.ntSector(this.value)"><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}">${esc(tx(s.name))}</option>`).join('')}</select></label>
+    <label class="f s2"><span class="req">${t('sector')}</span><select class="in secsel" id="nt_sector" onchange="A.ntSector(this.value)"><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}">${esc(tx(s.name))}</option>`).join('')}</select></label>
     <label class="f">${t('priority')}<select class="in" id="nt_pri">${['h','m','n'].map(p=>`<option value="${p}" ${p==='m'?'selected':''}>${t('p_'+p)}</option>`).join('')}</select></label>
     <label class="f">${t('src_lang')}<select class="in" id="nt_lang">${LANGS.map(l=>`<option value="${l}" ${l===lang()?'selected':''}>${t('lang_'+l)}</option>`).join('')}</select></label>
     ${tin('nt_title',t('title'),null,{req:1,w:1})}${tin('nt_desc',t('description'),null,{area:1})}
-    <div class="f w" style="font-size:13px;font-weight:550">${t('partners')}<div class="row" style="margin-top:6px">${S.companies.filter(c=>c.active).map(c=>`<label class="chk"><input type="checkbox" class="nt_p" value="${c.id}"> ${esc(c.name)}</label>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></div>
+    <div class="f w fpart">${t('partners')}<div class="row">${S.companies.filter(c=>c.active).map(c=>`<label class="chk pchk"><input type="checkbox" class="nt_p" value="${c.id}"> ${esc(c.name)}</label>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></div>
     ${tagPickHtml('nt')}
    </div>
    ${sec('group','nt_sec_owner')}<div class="fg">
@@ -1330,9 +1375,9 @@ const A={
     <label class="f"><span class="req">${t('offer_deadline')}</span><input class="in" type="date" id="nt_offer"></label>
     <label class="f"><span class="req">${t('deadline')}</span><input class="in" type="date" id="nt_dead"></label>
    </div>
-   ${sec('inventory_2','nt_sec_items')}<p class="xs mut" style="margin:-4px 0 10px">${t('nt_items_hint')}</p><div id="ntItems">${ntItems()}</div>
+   ${sec('inventory_2','nt_sec_items')}<p class="xs mut" style="margin:-2px 0 8px">${t('nt_items_hint')}</p><div id="ntItems">${ntItems()}</div>
    <button class="btn sm" style="margin-top:10px" onclick="A.ntAdd()">${ic('add','s')} ${t('add_item')}</button></div>`+mFoot('A.saveTender()',t('new_tender'))},
-  ntSector(id){syncNT();UI.nt.sectorId=id;UI.nt.items.forEach(it=>{if(it.catId&&!(sectorById(id)||{cats:[]}).cats.some(c=>c.id===it.catId)){it.catId='';it.specs={}}});$('#ntItems').innerHTML=ntItems()},
+  ntSector(id){syncNT();UI.nt.sectorId=id;secSelPaint('nt_sector');UI.nt.items.forEach(it=>{if(it.catId&&!(sectorById(id)||{cats:[]}).cats.some(c=>c.id===it.catId)){it.catId='';it.specs={}}});$('#ntItems').innerHTML=ntItems()},
  ntCat(i,cid){syncNT();const it=UI.nt.items[i];it.catId=cid;it.specs={};const c=catById(cid);if(c)it.unit=c.unit;$('#ntItems').innerHTML=ntItems()},
  ntAdd(){syncNT();UI.nt.items.push({name:'',catId:'',qty:'1',unit:'',specs:{}});$('#ntItems').innerHTML=ntItems()},
  ntDel(i){syncNT();UI.nt.items.splice(i,1);$('#ntItems').innerHTML=ntItems()},
@@ -1372,16 +1417,15 @@ const A={
   const L0=lang();await act(tid,'st_changed',{a:'s_'+x.status,b:'s_'+ns},note?{_src:L0,[L0]:note}:{});
   closeModal();toast(t('saved'),'ok');await reload();render()},
  editInfo(tid){const x=tenderById(tid);const ow=internalUsers();UI.ei={tags:[...(x.tagIds||[])]};
-  openModal(mHead(t('edit_info'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${ic('translate','s')} ${t('auto_tr_note')}</p><div class="sect">${ic('info','s')} ${t('g_general')}</div><div class="fg">${tin('ei_title',t('title'),x.title,{req:1,w:1})}
+  openModal(mHead(t('edit_info'))+`<div class="mb cmp"><p class="xs mut cmpnote">${ic('translate','s')} ${t('auto_tr_note')}</p><div class="sect">${ic('info','s')} ${t('g_general')}</div><div class="fg">${tin('ei_title',t('title'),x.title,{req:1,w:1})}
   <label class="f">${t('institution')}<input class="in" id="ei_inst" value="${esc(x.institution)}"></label><label class="f">${t('orig_ref')}<input class="in" id="ei_oref" value="${esc(x.origRef)}"></label>
   <label class="f"><span class="req">${t('country')}</span><input class="in" id="ei_country" value="${esc(x.country)}"></label><label class="f"><span class="req">${t('city')}</span><input class="in" id="ei_city" value="${esc(x.city)}"></label>
   <label class="f">${t('src_lang')}<select class="in" id="ei_lang">${LANGS.map(l=>`<option value="${l}" ${x.srcLang===l?'selected':''}>${t('lang_'+l)}</option>`).join('')}</select></label><label class="f">${t('source')}<select class="in" id="ei_src">${['portal','partner','direct','fair'].map(s=>`<option value="${s}" ${x.source===s?'selected':''}>${t('src_'+s)}</option>`).join('')}</select></label>
-  ${tagPickHtml('ei')}
-  <label class="f w">${t('link')}<input class="in" id="ei_link" placeholder="https://" value="${esc(x.link)}"></label>
-  <div class="f w" style="font-size:13px;font-weight:550">${t('partners')}<div class="row" style="margin-top:6px">${S.companies.filter(c=>c.active||x.companyIds.includes(c.id)).map(c=>`<label class="chk"><input type="checkbox" class="ei_p" value="${c.id}" ${x.companyIds.includes(c.id)?'checked':''}> ${esc(c.name)}</label>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></div></div>
-  <div class="sect">${ic('event','s')} ${t('g_dates')}</div><div class="fg"><label class="f">${t('req_date')}<input class="in" type="date" id="ei_req" value="${esc(x.reqDate)}"></label><label class="f">${t('app_deadline')}<input class="in" type="date" id="ei_app" value="${esc(x.appDeadline)}"></label><label class="f">${t('app_time')}<input class="in" type="time" id="ei_time" value="${esc(x.appTime)}"></label><label class="f"><span class="req">${t('offer_deadline')}</span><input class="in" type="date" id="ei_offer" value="${esc(x.offerDeadline)}"></label><label class="f"><span class="req">${t('deadline')}</span><input class="in" type="date" id="ei_dead" value="${esc(x.deadline)}"></label>${placeField('ei',x.place||'',x.countryCode)}</div>
+  <label class="f s2">${t('link')}<input class="in" id="ei_link" placeholder="https://" value="${esc(x.link)}"></label>
+  <div class="f w fpart">${t('partners')}<div class="row">${S.companies.filter(c=>c.active||x.companyIds.includes(c.id)).map(c=>`<label class="chk pchk"><input type="checkbox" class="ei_p" value="${c.id}" ${x.companyIds.includes(c.id)?'checked':''}> ${esc(c.name)}</label>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></div>${tagPickHtml('ei')}</div>
+  <div class="sect">${ic('event','s')} ${t('g_dates')}</div><div class="fg"><label class="f">${t('req_date')}<input class="in" type="date" id="ei_req" value="${esc(x.reqDate)}"></label><label class="f">${t('app_deadline')}<input class="in" type="date" id="ei_app" value="${esc(x.appDeadline)}"></label><label class="f">${t('app_time')}<input class="in" type="time" id="ei_time" value="${esc(x.appTime)}"></label><label class="f"><span class="req">${t('offer_deadline')}</span><input class="in" type="date" id="ei_offer" value="${esc(x.offerDeadline)}"></label><label class="f"><span class="req">${t('deadline')}</span><input class="in" type="date" id="ei_dead" value="${esc(x.deadline)}"></label>${placeField('ei',x.place||'',x.countryCode,'s3')}</div>
   <div class="sect">${ic('groups','s')} ${t('g_resp')}</div><div class="fg"><label class="f"><span class="req">${t('owner')}</span><select class="in" id="ei_owner">${ow.map(u=>`<option value="${u.id}" ${x.ownerId===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label><label class="f">${t('owner_dept')}<select class="in" id="ei_dept"><option value="">—</option>${S.departments.map(d=>`<option value="${d.id}" ${x.deptId===d.id?'selected':''}>${esc(tx(d.name))}</option>`).join('')}</select></label><label class="f">${t('priority')}<select class="in" id="ei_pri">${['h','m','n'].map(p=>`<option value="${p}" ${x.priority===p?'selected':''}>${t('p_'+p)}</option>`).join('')}</select></label></div>
-  <div class="sect">${ic('notes','s')} ${t('g_desc')}</div><div class="fg">${tin('ei_desc',t('description'),x.desc,{area:1})}${tin('ei_tech',t('tech_desc'),x.techNote,{area:1})}${tin('ei_notes',t('notes'),x.notes,{area:1})}</div></div>`+mFoot(`A.saveInfo('${tid}')`),'wide')},
+  <div class="sect">${ic('notes','s')} ${t('g_desc')}</div><div class="fg fdesc">${tin('ei_desc',t('description'),x.desc,{area:1})}${tin('ei_tech',t('tech_desc'),x.techNote,{area:1})}${tin('ei_notes',t('notes'),x.notes,{area:1})}</div></div>`+mFoot(`A.saveInfo('${tid}')`),'wide')},
  async saveInfo(tid){if(!markReq(['ei_title_main','ei_country','ei_city','ei_offer','ei_dead','ei_owner']))return toast(t('required_missing'),'bad');const x=tenderById(tid);
   const nv={title:tget('ei_title',x.title),desc:tget('ei_desc',x.desc),techNote:tget('ei_tech',x.techNote),notes:tget('ei_notes',x.notes),institution:v('ei_inst'),origRef:v('ei_oref'),country:v('ei_country'),city:v('ei_city'),srcLang:v('ei_lang'),source:v('ei_src'),link:v('ei_link'),companyIds:[...document.querySelectorAll('.ei_p:checked')].map(e=>e.value),reqDate:v('ei_req'),appDeadline:v('ei_app'),appTime:v('ei_time'),offerDeadline:v('ei_offer'),deadline:v('ei_dead'),place:v('ei_place'),ownerId:v('ei_owner'),deptId:v('ei_dept'),priority:v('ei_pri')};
   const lbl={title:'title',desc:'description',institution:'institution',origRef:'orig_ref',country:'country',city:'city',srcLang:'src_lang',source:'source',link:'link',companyIds:'partners',reqDate:'req_date',appDeadline:'app_deadline',appTime:'app_time',offerDeadline:'offer_deadline',deadline:'deadline',place:'delivery_place',ownerId:'owner',deptId:'owner_dept',priority:'priority',techNote:'tech_desc',notes:'notes'};
@@ -1459,9 +1503,9 @@ const A={
  delDept(id){if(S.users.some(u=>u.deptId===id))return toast(t('dept_in_use'),'bad');A.confirm(t('del_confirm'),async()=>{if(await saveX(SB.from('departments').delete().eq('id',id))){await reload();render()}})},
  async moveSector(i,d){const a=S.sectors,j=i+d;if(j<0||j>=a.length)return;await Promise.all([SB.from('sectors').update({sort:j}).eq('id',a[i].id),SB.from('sectors').update({sort:i}).eq('id',a[j].id)]);
   await Promise.all(a.map((s,k)=>k!==i&&k!==j&&s.sort!==k?SB.from('sectors').update({sort:k}).eq('id',s.id):null));await reload();render()},
- sectorModal(id){const s=id?sectorById(id):null;UI.sm={id:id||null,icon:s?s.icon:'bolt'};openModal(mHead(s?t('edit_sector'):t('add_sector'))+`<div class="mb"><div class="fg">${trio('sm_n',['in_tr','in_en','in_uk'],s&&s.name,1)}<label class="chk"><input type="checkbox" id="sm_def" ${s&&s.defense?'checked':''}> ${ic('gavel','s')} ${t('defense_note').split('.')[0]}</label></div><p class="xs faint">${t('other_langs_hint')}</p><div class="sect">${ic('palette','s')} ${t('icon')}</div><div class="icgrid" id="icg">${icGrid()}</div><p class="sm" id="icSel" style="margin:8px 0 0">${icSelTxt()}</p></div>`+mFoot('A.saveSector()'))},
+ sectorModal(id){const s=id?sectorById(id):null;UI.sm={id:id||null,icon:s?s.icon:'bolt'};openModal(mHead(s?t('edit_sector'):t('add_sector'))+`<div class="mb"><div class="fg">${trio('sm_n',['in_tr','in_en','in_uk'],s&&s.name,1)}<label class="chk"><input type="checkbox" id="sm_def" ${s&&s.defense?'checked':''}> ${ic('gavel','s')} ${t('defense_note').split('.')[0]}</label></div><p class="xs faint">${t('other_langs_hint')}</p><div class="sect">${ic('format_color_fill','s')} ${t('sec_color')}</div>${swatchHtml('sm_color',s?secColor(s):TAG_COLORS[(S.sectors.length+1)%TAG_COLORS.length])}<div class="sect">${ic('palette','s')} ${t('icon')}</div><div class="icgrid" id="icg">${icGrid()}</div><p class="sm" id="icSel" style="margin:8px 0 0">${icSelTxt()}</p></div>`+mFoot('A.saveSector()'))},
  pickIcon(n){UI.sm.icon=n;$('#icg').innerHTML=icGrid();$('#icSel').innerHTML=icSelTxt()},
- async saveSector(){if(!markReq(['sm_n_tr']))return toast(t('required_missing'),'bad');const name={_src:'tr',...getTrio('sm_n')};const data={name,icon:UI.sm.icon,defense:$('#sm_def').checked};let id=UI.sm.id;
+ async saveSector(){if(!markReq(['sm_n_tr']))return toast(t('required_missing'),'bad');const name={_src:'tr',...getTrio('sm_n')};const data={name,icon:UI.sm.icon,defense:$('#sm_def').checked,color:v('sm_color')||null};let id=UI.sm.id;
   try{if(id)await q(SB.from('sectors').update(data).eq('id',id));else{const d=await q(SB.from('sectors').insert({...data,sort:S.sectors.length}).select('id').single());id=d.id}}catch(_){return}
   if(needsTr(name))trn('sectors',id);closeModal();toast(t('saved'),'ok');await reload();render()},
  delSector(id){const s=sectorById(id);if(s.cats.length||S.tenders.some(x=>x.sectorId===id)||S.products.some(p=>p.sectorId===id))return toast(t('sector_in_use'),'bad');A.confirm(t('del_confirm'),async()=>{if(await saveX(SB.from('sectors').delete().eq('id',id))){await reload();render()}})},
@@ -1593,6 +1637,11 @@ Object.assign(T,{
  n_ship:['{r} sevkiyat durumu: {s}','{r} shipment status: {s}','{r} статус відвантаження: {s}'],
  notif_gone:['Bu kayıt artık görüntülenemiyor.','This record is no longer available.','Цей запис більше недоступний.'],
  tag_new_btn:['Yeni etiket','New tag','Нова мітка'],
+ sec_color:['Sektör rengi','Sector colour','Колір сектора'],
+ sh_plate:['Araç plakası','Vehicle plate','Номер авто'],
+ sh_plate_ph:['örn. 34 ABC 123','e.g. 34 ABC 123','напр. AA 1234 BB'],
+ sh_trk_auto:['Sistem otomatik verir','Assigned automatically','Призначається автоматично'],
+ sh_trk_new:['Kaydedince oluşur','Created on save','Створюється при збереженні'],
  tag_new_add:['Etiketi ekle','Add tag','Додати мітку'],
  tag_exists:['Bu etiket zaten var; seçildi.','This tag already exists; it was selected.','Така мітка вже є; її вибрано.'],
  theme:['Tema','Theme','Тема'],
@@ -1659,7 +1708,7 @@ function ntCustBlock(){const cs=sortByName(S.customers||[]);const cm=UI.nt.cm;
   `<button type="button" class="btn ico" title="${t('cust_new')}" aria-label="${t('cust_new')}" onclick="A.custPanel('new')">${ic('add','s')}</button>`+
   `<button type="button" class="btn ico" title="${t('cust_edit')}" aria-label="${t('cust_edit')}" ${UI.nt.cust?'':'disabled'} onclick="A.custPanel('edit')">${ic('edit','s')}</button>`+
   `<button type="button" class="btn ico dan" title="${t('del')}" aria-label="${t('del')}" ${UI.nt.cust?'':'disabled'} onclick="A.custDel()">${ic('delete','s')}</button></div>`;
- return `<div class="f w"><span>${t('institution')}</span>${sel}${cm?ntCustPanel(cm):''}</div>`}
+ return `<div class="f w fcust${cm?' open':''}"><span>${t('institution')}</span>${sel}${cm?ntCustPanel(cm):''}</div>`}
 
 function ntCustPanel(mode){const c=mode==='edit'?(S.customers||[]).find(x=>x.id===UI.nt.cust):null;
  const f=UI.nt.cf||{tr:c?(c.name.tr||''):'',uk:c?(c.name.uk||''):'',country:c?c.countryCode:UI.nt.country,city:c?c.cityId:''};
@@ -1753,10 +1802,14 @@ Object.assign(A,{theme(){const next=effTheme()==='dark'?'light':'dark';document.
 
 // ---------- etiketler: renk seçici, talep formu etiket seçici, filtre paneli ----------
 const TAG_COLORS=['acc', 'ok', 'warn', 'bad', 'vio', 'teal', 'pink', 'orange', 'indigo', 'lime', 'cyan', 'slate'];
+const SEC_AUTO=['orange','pink','indigo','slate','cyan','lime','teal','vio','acc','warn','ok','bad'];
+function secColor(s){if(!s)return'slate';if(s.color&&TAG_COLORS.includes(s.color))return s.color;const i=Math.max(0,(S.sectors||[]).findIndex(z=>z.id===s.id));return SEC_AUTO[i%SEC_AUTO.length]}
+function secSelPaint(id){const el=document.getElementById(id);if(!el)return;el.className=el.className.replace(/\s?sc-\S+/g,'');const s=sectorById(el.value);if(s)el.classList.add('sc-'+secColor(s))}
+function secTag(s,cls){return s?`<span class="tag ${secColor(s)} ${cls||''}">${ic(s.icon,'s')} ${esc(tx(s.name))}</span>`:''}
 function swatchHtml(id,sel){const s=sel||'acc';return `<input type="hidden" id="${id}" value="${esc(s)}"><div class="swatches" role="group" aria-label="${t('tag_color')}">${TAG_COLORS.map(c=>`<button type="button" class="sw ${c}" title="${c}" aria-label="${c}" aria-pressed="${s===c}" onclick="A.pickColor('${id}','${c}',this)"></button>`).join('')}</div>`}
 const canTagNew=()=>!isPartner()&&(can('tender_edit')||can('tender_create'));
 function tagPickHtml(scope){if(!(scope==='nt'?canTagNew():canTag()))return'';const sel=(scope==='nt'?UI.nt.tags:UI.ei.tags)||[];const tg=sortByName(S.tags||[]);const mine=tg.filter(g=>sel.includes(g.id)),rest=tg.filter(g=>!sel.includes(g.id));
- return `<div class="f w"><span>${t('tags')}</span><div class="tagpick" id="tp_${scope}">${mine.map(g=>`<span class="tag ${esc(g.color)}">${esc(tx(g.name))} <button type="button" class="btn ico ghost" style="width:20px;min-height:20px;padding:0" aria-label="${t('remove')}" onclick="A.tagPick('${scope}','${g.id}',0)">${ic('close','s')}</button></span>`).join('')}${rest.length?`<select class="in" style="width:auto" aria-label="${t('tag_add')}" onchange="if(this.value)A.tagPick('${scope}',this.value,1)"><option value="">${t('tag_add')}</option>${rest.map(g=>`<option value="${g.id}">${esc(tx(g.name))}</option>`).join('')}</select>`:''}${!tg.length?`<span class="xs faint">${t('none')}</span>`:''}</div>${tagNewHtml(scope)}</div>`}
+ return `<div class="f w ftags"><span>${t('tags')}</span><div class="tagpick" id="tp_${scope}">${mine.map(g=>`<span class="tag ${esc(g.color)}">${esc(tx(g.name))} <button type="button" class="btn ico ghost" style="width:20px;min-height:20px;padding:0" aria-label="${t('remove')}" onclick="A.tagPick('${scope}','${g.id}',0)">${ic('close','s')}</button></span>`).join('')}${rest.length?`<select class="in" style="width:auto" aria-label="${t('tag_add')}" onchange="if(this.value)A.tagPick('${scope}',this.value,1)"><option value="">${t('tag_add')}</option>${rest.map(g=>`<option value="${g.id}">${esc(tx(g.name))}</option>`).join('')}</select>`:''}${!tg.length?`<span class="xs faint">${t('none')}</span>`:''}</div>${tagNewHtml(scope)}</div>`}
 function tagFilterList(){const q=(UI.tf.tagQ||'').trim().toLocaleLowerCase('tr');const sel=UI.tf.tags||[];
  const list=sortByName(S.tags||[]).filter(g=>!q||[g.name.tr,g.name.uk,g.name.en].some(n=>String(n||'').toLocaleLowerCase('tr').includes(q)));
  const cnt=id=>(S.tenders||[]).filter(x=>(x.tagIds||[]).includes(id)).length;
@@ -2058,7 +2111,7 @@ async function exportAllTenders(){
  if(!all.length)return toast(t('none'),'bad');
  const dep=x=>{const d=(S.departments||[]).find(d=>d.id===x.deptId);return d?tx(d.name):''};
  const head=[...tenderHeaders(),t('source'),t('orig_ref'),t('delivery_place'),t('req_date'),t('app_deadline'),t('owner_dept'),t('description'),t('tech_desc'),t('notes'),t('link'),t('xl_items_n'),t('xl_docs_n'),t('sh_title')];
- const rows=all.map(x=>[...tenderSummaryRow(x),x.source?t('src_'+x.source):'',x.origRef||'',x.place||'',x.reqDate||'',[x.appDeadline,x.appTime].filter(Boolean).join(' '),dep(x),tx(x.desc),tx(x.techNote),tx(x.notes),x.link||'',(x.items||[]).length,(x.docs||[]).length,(()=>{const c=(x.ship&&x.ship.length)?x.ship[x.ship.length-1]:null;return c?t('sh_'+c.stage)+(c.eta?' · '+fd(c.eta):''):''})()]);
+ const rows=all.map(x=>[...tenderSummaryRow(x),x.source?t('src_'+x.source):'',x.origRef||'',x.place||'',x.reqDate||'',[x.appDeadline,x.appTime].filter(Boolean).join(' '),dep(x),tx(x.desc),tx(x.techNote),tx(x.notes),x.link||'',(x.items||[]).length,(x.docs||[]).length,(()=>{const c=(x.ship&&x.ship.length)?x.ship[x.ship.length-1]:null;return c?[t('sh_'+c.stage),c.eta?fd(c.eta):'',c.tracking,c.plate].filter(Boolean).join(' · '):''})()]);
  const items=[[t('xl_ref'),t('title'),t('xl_sheet_items'),t('sector'),t('xl_qty'),t('xl_unit'),t('xl_specs')]];
  all.forEach(x=>(x.items||[]).forEach(i=>{const c=catById(i.catId);items.push([x.ref,tx(x.title),tx(i.name),c?tx(c.name):'',i.qty||'',i.unit||'',specsText(i.specs)])}));
  const tasks=[[t('xl_ref'),t('title'),t('xl_sheet_tasks'),t('xl_assignee'),t('xl_assigner'),t('due'),t('xl_done')]];
@@ -2143,12 +2196,12 @@ Object.assign(A,{
 });
 
 // ---------- Teslimat yeri: seçilebilir liste + elle giriş ----------
-function placeField(pre,cur,cc){
+function placeField(pre,cur,cc,cls){
  const cities=cc?sortByName((S.geoCities||[]).filter(c=>c.countryCode===cc)).map(c=>tx(c.name)).filter(Boolean):[];
  const used=[...new Set((S.tenders||[]).map(x=>(x.place||'').trim()).filter(Boolean))].filter(p=>!cities.includes(p)).sort((a,b)=>a.localeCompare(b,'tr'));
  const known=cities.concat(used),other=!!cur&&!known.includes(cur);
  const o=v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`;
- return`<label class="f">${t('delivery_place')}<select class="in" id="${pre}_place_sel" onchange="A.placeSel('${pre}',this.value)"><option value="">${t('delivery_pick')}</option>${cities.length?`<optgroup label="${esc(t('delivery_cities',{c:countryName(cc)}))}">${cities.map(o).join('')}</optgroup>`:''}${used.length?`<optgroup label="${t('delivery_used')}">${used.map(o).join('')}</optgroup>`:''}<option value="__other" ${other?'selected':''}>${t('delivery_other')}</option></select><input class="in" id="${pre}_place" value="${esc(cur)}" placeholder="${t('delivery_other_ph')}" style="margin-top:6px;${other?'':'display:none'}"></label>`}
+ return`<label class="f ${cls||''}">${t('delivery_place')}<select class="in" id="${pre}_place_sel" onchange="A.placeSel('${pre}',this.value)"><option value="">${t('delivery_pick')}</option>${cities.length?`<optgroup label="${esc(t('delivery_cities',{c:countryName(cc)}))}">${cities.map(o).join('')}</optgroup>`:''}${used.length?`<optgroup label="${t('delivery_used')}">${used.map(o).join('')}</optgroup>`:''}<option value="__other" ${other?'selected':''}>${t('delivery_other')}</option></select><input class="in" id="${pre}_place" value="${esc(cur)}" placeholder="${t('delivery_other_ph')}" style="margin-top:6px;${other?'':'display:none'}"></label>`}
 Object.assign(A,{placeSel(pre,v){const i=document.getElementById(pre+'_place');if(!i)return;if(v==='__other'){i.style.display='';i.value='';i.focus()}else{i.style.display='none';i.value=v}}});
 
 // ---------- Sevkiyat takibi ----------
@@ -2161,12 +2214,12 @@ function shipSection(x){
  const cur=shipCur(x);if(x.status!=='won'&&!cur)return'';
  const ci=cur?SH_STAGES.indexOf(cur.stage):-1;
  const steps=`<ol class="shsteps">${SH_STAGES.map((s,i)=>`<li class="${i<ci?'done':i===ci?'on':''}"><span class="shdot">${ic(i<ci?'check':SH_ICONS[s],'s')}</span><span class="shl">${t('sh_'+s)}</span></li>`).join('')}</ol>`;
- const kv=cur?[[t('sh_eta'),cur.eta?fd(cur.eta):''],[t('sh_carrier'),cur.carrier],[t('sh_tracking'),cur.tracking],[t('sh_qty'),cur.qty],[t('sh_last'),fdt(cur.at)+' · '+uName(cur.by)]].filter(r=>r[1]):[];
+ const kv=cur?[[t('sh_eta'),cur.eta?fd(cur.eta):''],[t('sh_tracking'),cur.tracking],[t('sh_carrier'),cur.carrier],[t('sh_plate'),cur.plate],[t('sh_qty'),cur.qty],[t('sh_last'),fdt(cur.at)+' · '+uName(cur.by)]].filter(r=>r[1]):[];
  const hist=(x.ship||[]).slice().reverse();
  return`<section class="card" id="sec-ship"><div class="ch"><h2>${ic('local_shipping','s')} ${t('sh_title')}</h2>${canShip()?`<button class="btn sm pri" onclick="A.shipModal('${x.id}')">${ic(cur?'update':'play_arrow','s')} ${t(cur?'sh_update':'sh_start')}</button>`:''}</div>
  <div class="cp col" style="gap:14px">${steps}
  ${cur?`<div class="row" style="gap:10px;flex-wrap:wrap">${shipTag(cur.stage)}${cur.note?`<span class="sm">${esc(cur.note)}</span>`:''}</div>${kv.length?`<div class="kv">${kv.map(r=>`<div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div>`:''}`:`<div class="sm mut">${t('sh_none')}</div>`}
- ${hist.length?`<details class="shhist"><summary>${t('sh_history')} (${hist.length})</summary>${hist.map((h,i)=>`<div class="li" style="gap:10px;padding:10px 0">${shipTag(h.stage)}<div class="grow"><div class="sm">${esc([h.eta?t('sh_eta')+': '+fd(h.eta):'',h.carrier,h.tracking,h.qty].filter(Boolean).join(' · '))}</div>${h.note?`<div class="sm">${esc(h.note)}</div>`:''}<div class="xs faint">${fdt(h.at)} · ${esc(uName(h.by))}</div></div>${i===0&&canShip()&&(h.by===UI.uid||isAdminUser())?`<button class="btn sm ghost dan" onclick="A.shipUndo('${x.id}','${h.id}')">${ic('undo','s')} ${t('sh_undo')}</button>`:''}</div>`).join('')}</details>`:''}
+ ${hist.length?`<details class="shhist"><summary>${t('sh_history')} (${hist.length})</summary>${hist.map((h,i)=>`<div class="li" style="gap:10px;padding:10px 0">${shipTag(h.stage)}<div class="grow"><div class="sm">${esc([h.eta?t('sh_eta')+': '+fd(h.eta):'',h.carrier,h.plate,h.tracking,h.qty].filter(Boolean).join(' · '))}</div>${h.note?`<div class="sm">${esc(h.note)}</div>`:''}<div class="xs faint">${fdt(h.at)} · ${esc(uName(h.by))}</div></div>${i===0&&canShip()&&(h.by===UI.uid||isAdminUser())?`<button class="btn sm ghost dan" onclick="A.shipUndo('${x.id}','${h.id}')">${ic('undo','s')} ${t('sh_undo')}</button>`:''}</div>`).join('')}</details>`:''}
  </div></section>`}
 function shipDashCard(){
  const won=visTenders().filter(x=>x.status==='won'||shipCur(x));
@@ -2181,12 +2234,13 @@ function shipDashCard(){
 Object.assign(A,{
  openShip(tid){A.open(tid);setTimeout(()=>{const el=document.getElementById('sec-ship');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},80)},
  shipModal(tid){const x=tenderById(tid);if(!x||!canShip())return;const cur=shipCur(x);const next=cur?SH_STAGES[Math.min(SH_STAGES.indexOf(cur.stage)+1,SH_STAGES.length-1)]:'prep';
-  openModal(mHead(t(cur?'sh_update':'sh_start'))+`<div class="mb"><div class="f">${t('sh_stage')}<div class="shpick" role="radiogroup">${SH_STAGES.map(s=>`<label class="shopt"><input type="radio" name="sh_st" value="${s}" ${s===next?'checked':''}><span>${ic(SH_ICONS[s],'s')} ${t('sh_'+s)}</span></label>`).join('')}</div></div>
-  <div class="fg" style="margin-top:12px"><label class="f">${t('sh_eta')}<input class="in" type="date" id="sh_eta" value="${esc(cur?cur.eta:'')}"></label><label class="f">${t('sh_carrier')}<input class="in" id="sh_car" value="${esc(cur?cur.carrier:'')}"></label>
-  <label class="f">${t('sh_tracking')}<input class="in" id="sh_trk" value="${esc(cur?cur.tracking:'')}"></label><label class="f">${t('sh_qty')}<input class="in" id="sh_qty" value="${esc(cur?cur.qty:'')}" placeholder="${t('sh_qty_ph')}"></label>
+  const trk=(x.ship||[]).map(h=>h.tracking).filter(z=>/^SV-/.test(z||'')).pop()||'';
+  openModal(mHead(t(cur?'sh_update':'sh_start'))+`<div class="mb"><div class="f">${t('sh_stage')}<div class="shpick" role="radiogroup" aria-label="${t('sh_stage')}">${SH_STAGES.map(s=>`<label class="shopt"><input type="radio" name="sh_st" value="${s}" ${s===next?'checked':''}><span class="shbox"><span class="shico">${ic(SH_ICONS[s])}</span><span class="shlbl">${t('sh_'+s)}</span></span></label>`).join('')}</div></div>
+  <div class="fg" style="margin-top:12px"><label class="f">${t('sh_eta')}<input class="in" type="date" id="sh_eta" value="${esc(cur?cur.eta:'')}"></label><label class="f">${t('sh_tracking')}<span class="in shtrk" id="sh_trk" aria-live="polite">${ic('tag','s')}${trk?`<b class="mono">${esc(trk)}</b>`:`<span class="mut">${t('sh_trk_new')}</span>`}</span><small class="xs faint">${t('sh_trk_auto')}</small></label>
+  <label class="f">${t('sh_carrier')}<input class="in" id="sh_car" value="${esc(cur?cur.carrier:'')}"></label><label class="f">${t('sh_plate')}<input class="in mono" id="sh_plate" maxlength="20" value="${esc(cur?cur.plate||'':'')}" placeholder="${t('sh_plate_ph')}" oninput="this.value=this.value.toLocaleUpperCase('tr')"></label><label class="f">${t('sh_qty')}<input class="in" id="sh_qty" value="${esc(cur?cur.qty:'')}" placeholder="${t('sh_qty_ph')}"></label>
   <label class="f w">${t('sh_note')}<textarea class="in" id="sh_note" rows="2"></textarea></label></div></div>`+mFoot(`A.shipSave('${tid}')`))},
  async shipSave(tid){const st=(document.querySelector('input[name=sh_st]:checked')||{}).value;if(!st)return toast(t('required_missing'),'bad');
-  const row={tender_id:tid,stage:st,eta:v('sh_eta')||null,carrier:v('sh_car').trim(),tracking:v('sh_trk').trim(),qty:v('sh_qty').trim(),note:v('sh_note').trim()};
+  const row={tender_id:tid,stage:st,eta:v('sh_eta')||null,carrier:v('sh_car').trim(),plate:v('sh_plate').trim().toLocaleUpperCase('tr'),qty:v('sh_qty').trim(),note:v('sh_note').trim()};
   if(!await saveX(SB.from('tender_shipments').insert(row)))return;
   try{await act(tid,'sh_log',{s:'sh_'+st})}catch(_){}
   closeModal();toast(t('saved'),'ok');await reload();render()},
