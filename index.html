@@ -366,6 +366,30 @@ details.cat[open] summary::before{transform:rotate(90deg)}
 .bgimg.on .bgtile{outline:3px solid var(--acc);outline-offset:2px}
 .bgdel{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer}
 .bgdel:hover{background:var(--bad)}
+.shsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.shsteps li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative;font-size:12.5px;color:var(--mut)}
+.shsteps li::before{content:"";position:absolute;top:17px;left:-50%;right:50%;height:3px;background:var(--line);z-index:0}
+.shsteps li:first-child::before{display:none}
+.shsteps li.done::before,.shsteps li.on::before{background:var(--acc)}
+.shdot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);border:2px solid var(--line);position:relative;z-index:1;color:var(--mut)}
+.shsteps li.done .shdot{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.shsteps li.on .shdot{background:var(--acc-soft);border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 4px var(--acc-soft)}
+.shsteps li.on{color:var(--ink);font-weight:600}
+.shhist summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:6px 0}
+.shstats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:4px 18px 14px}
+.shstat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;text-align:center}
+.shstat span{color:var(--acc)}.shstat b{font-size:20px}.shstat small{font-size:11.5px;color:var(--mut);line-height:1.2}
+.shstat.zero{opacity:.55}
+.shpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.shopt{position:relative}
+.shopt input{position:absolute;opacity:0;pointer-events:none}
+.shopt span{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:500;min-height:44px}
+.shopt input:checked+span{border-color:var(--acc);background:var(--acc-soft);color:var(--acc);font-weight:600}
+.shopt input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+@media(max-width:760px){.shsteps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.shsteps li:nth-child(4)::before{display:none}.shstats{grid-template-columns:repeat(4,minmax(0,1fr))}.shpick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}}
 /* mobil alt menü */
 .bnav{display:none}
 @media(max-width:760px){
@@ -687,13 +711,13 @@ async function reload(){
  N.tasks=ta.data.map(k=>({id:k.id,tenderId:k.tender_id||'',title:k.title||{},desc:k.descr||{},assigneeId:k.assignee_id,assignerId:k.assigner_id,due:k.due||'',priority:k.priority,done:k.done,doneAt:ts(k.done_at),createdAt:ts(k.created_at)}));
  N.notifs=no.data.map(n=>({id:n.id,to:n.to_user,at:ts(n.created_at),k:n.k,p:n.p,link:n.link,read:n.read}));
  N.products=pd.data.map(p=>({id:p.id,name:p.name||{},sectorId:p.sector_id,catId:p.cat_id,desc:p.descr||{},specs:p.specs||{},partnerVisible:p.partner_visible,docs:fi.data.filter(f=>f.owner_type==='product'&&f.owner_id===p.id).map(f=>({fileId:f.id,kind:f.kind}))}));
- const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort')]);
+ const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at')]);
  N.geoCountries=(gx[0].data||[]).map(c=>({code:c.code,name:c.name||{},sort:c.sort??1000}));
  N.geoCities=(gx[1].data||[]).map(c=>({id:c.id,countryCode:c.country_code,name:c.name||{}}));
  N.customers=(gx[2].data||[]).map(c=>({id:c.id,name:c.name||{},countryCode:c.country_code||'',cityId:c.city_id||''}));
  N.tags=(gx[3].data||[]).map(x=>({id:x.id,name:x.name||{},color:x.color||'acc'}));
  N.compContacts=(gx[5].data||[]).map(r=>({id:r.id,companyId:r.company_id,userId:r.user_id||'',name:r.name||'',email:r.email||'',phone:r.phone||'',title:r.title||'',primary:!!r.is_primary,sort:r.sort||0}));
- const tt=gx[4].data||[];N.tenders.forEach(x=>{x.tagIds=tt.filter(r=>r.tender_id===x.id).map(r=>r.tag_id)});
+ const tt=gx[4].data||[],sh=(gx[6]&&gx[6].data)||[];N.tenders.forEach(x=>{x.tagIds=tt.filter(r=>r.tender_id===x.id).map(r=>r.tag_id);x.ship=sh.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,stage:r.stage,eta:r.eta||'',carrier:r.carrier||'',tracking:r.tracking||'',qty:r.qty||'',note:r.note||'',by:r.created_by||'',at:ts(r.created_at)}))});
  S=N;
 }
 const ERRK={last_admin:'last_admin',self_role:'self_role',not_allowed:'no_access',user_in_use:'user_in_use',self_deact:'self_deact',partner_needs_company:'partner_needs_company',email_exists:'email_exists',invalid:'pw_short',forbidden:'no_access',nokey:'tr_nokey',limit:'tr_limit',quota:'tr_quota',bad_key:'tr_badkey'};
@@ -825,6 +849,7 @@ function vDash(){
  ${kp(new7.length,t('k_new'),'fiber_new','var(--vio-soft)','var(--vio)',"A.tPreset('new7')")}
  ${kp(due14.length,t('k_due'),'event','var(--warn-soft)','var(--warn)',"A.tPreset('due14')")}
  ${kp(late.length,t('k_late'),'running_with_errors','var(--bad-soft)','var(--bad)',"A.kFilter('late')")}</div>
+ ${shipDashCard()}
  <div class="grid g2">
  <section class="card"><div class="ch"><h3>${ic('event','s')} ${t('up_deadlines')}</h3></div>${upcoming.length?upcoming.map(x=>`<div class="li click" onclick="A.open('${x.id}')"><span class="sic" style="width:36px;height:36px">${ic((sectorById(x.sectorId)||{}).icon||'category')}</span><div class="grow"><div class="mono faint">${esc(x.ref)}</div><div style="font-weight:550">${esc(tx(x.title))}</div><div class="row sm" style="margin-top:4px">${stTag(x.status)} ${dueTag(x.offerDeadline)}</div></div></div>`).join(''):emptyBox('event_available',t('none'))}</section>
  <section class="card"><div class="ch"><h3>${ic('task_alt','s')} ${t('my_tasks')}</h3><button class="btn sm ghost" onclick="A.kFilter('mine')">${t('all')} ${ic('chevron_right','s')}</button></div>${mine.length?mine.map(k=>taskRow(k,{compact:1})).join(''):emptyBox('done_all',t('none'))}</section>
@@ -898,6 +923,7 @@ function vTender(){
  <section class="card" id="sec-items"><div class="ch"><h2>${t('items')}</h2>${can('item_add')?`<button class="btn sm pri" onclick="A.itemModal('${x.id}')">${ic('add','s')} ${t('add_item')}</button>`:''}</div>
   ${x.items.length?x.items.map(it=>{const c=catById(it.catId);const open=UI.openItem===it.id;return`<div class="li" style="flex-direction:column;gap:8px"><div class="row sb" style="width:100%"><div><b>${esc(tx(it.name))}</b> <span class="mut sm">· ${esc(c?tx(c.name):'—')} · ${esc(it.qty)} ${esc(it.unit)}</span></div><div class="row" style="gap:4px"><button class="btn sm ${open?'pri':''}" onclick="A.toggleItem('${it.id}')">${ic('attach_file','s')} ${t('item_files')} (${it.files.length})</button>${can('item_add')?`<button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.itemModal('${x.id}','${it.id}')">${ic('edit','s')}</button>`:''}${can('item_delete')?`<button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delItem('${x.id}','${it.id}')">${ic('delete','s')}</button>`:''}</div></div><div class="row" style="gap:6px">${specTags(it.catId,it.specs)||`<span class="xs faint">${t('no_fields')}</span>`}</div>${open?`<div style="width:100%">${filePanel('item:'+x.id+':'+it.id,it.files.map(id=>({fileId:id})),{up:can('file_upload'),del:can('file_delete')})}</div>`:''}</div>`}).join(''):emptyBox('inventory_2',t('none'))}
  </section>
+ ${shipSection(x)}
  <section class="card" id="sec-docs"><div class="ch"><h2>${t('docs')}</h2></div><div class="cp">${filePanel('doc:'+x.id,docs,{up:can('file_upload'),del:can('file_delete'),kinds:true,price:showPrice})}</div></section>
  <section class="card" id="sec-check"><div class="ch"><h2>${t('checklist')}</h2>${can('task_manage')&&!isPartner()?`<button class="btn sm pri" onclick="A.taskModal(null,'${x.id}')">${ic('add','s')} ${t('add_check')}</button>`:''}</div><div class="cp">
   <div class="row sb sm" style="margin-bottom:6px"><span id="clp">${t('cl_progress',{a:doneN,b:tasks.length})}</span><b id="clpct">%${pct}</b></div><div class="prog"><i id="clbar" style="width:${pct}%"></i></div>
@@ -1243,8 +1269,12 @@ const A={
  cfOk(){const f=UI.cb;closeModal();if(f)f()},
  // bildirim
  async readAll(){await saveX(SB.from('notifications').update({read:true}).eq('to_user',UI.uid).eq('read',false));await reload();render()},
- async openNotif(id){const n=S.notifs.find(n=>n.id===id);if(!n)return;n.read=true;SB.from('notifications').update({read:true}).eq('id',id).then(()=>{});
-  const l=n.link||{};if(l.t==='tender'&&tenderById(l.id))return A.open(l.id);if(l.t==='task'){if(l.tender&&tenderById(l.tender))return A.open(l.tender);return A.kFilter('mine')}render()},
+ async openNotif(id){const n=S.notifs.find(n=>String(n.id)===String(id));if(!n)return;if(!n.read){n.read=true;SB.from('notifications').update({read:true}).eq('id',n.id).then(()=>{})}
+  const l=n.link||{};const sec=l.sec||({n_msg:'chat',n_doc:'sec-docs',n_task:'sec-check',n_ship:'sec-ship'})[n.k]||'';
+  const go=tid=>{A.open(tid);if(sec)setTimeout(()=>{const el=document.getElementById(sec);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}},80)};
+  if(l.t==='tender'){if(tenderById(l.id))return go(l.id);return toast(t('notif_gone'),'bad')}
+  if(l.t==='task'){if(l.tender&&tenderById(l.tender))return go(l.tender);return A.kFilter('mine')}
+  render()},
  // sohbet
  chatView(m){UI.chatView=m;render()},
  chatAttach(tid,files){const f=files&&files[0];if(!f)return;if(!checkFile(f))return;UI.chatFile={tid,file:f,name:f.name};render()},
@@ -1545,6 +1575,22 @@ Object.assign(T,{
  lt_address:['Adres','Address','Адреса'],lt_phone:['Telefon','Phone','Телефон'],lt_web:['Web sitesi','Website','Вебсайт'],
  lt_empty_note:['Adres, telefon, e-posta ve web sitesi giriş ekranının en altında görünür.','Address, phone, email and website appear at the bottom of the login screen.','Адреса, телефон, email і сайт показуються внизу екрана входу.'],
  lt_save:['Yazıları kaydet','Save texts','Зберегти тексти'],
+ sh_title:['Sevkiyat takibi','Shipment tracking','Відстеження відвантаження'],
+ sh_prep:['Hazırlanıyor','Preparing','Підготовка'],sh_prod:['Üretimde','In production','У виробництві'],sh_ready:['Sevkiyata hazır','Ready to ship','Готово до відвантаження'],
+ sh_partial:['Kısmi teslimat','Partial delivery','Часткова доставка'],sh_transit:['Yolda','In transit','В дорозі'],sh_delivered:['Teslim edildi','Delivered','Доставлено'],
+ sh_none:['Sevkiyat henüz başlatılmadı.','Shipment not started yet.','Відвантаження ще не розпочато.'],
+ sh_start:['Sevkiyatı başlat','Start shipment','Розпочати відвантаження'],sh_update:['Durumu güncelle','Update status','Оновити статус'],
+ sh_stage:['Aşama','Stage','Етап'],sh_eta:['Tahmini teslim','Estimated delivery','Очікувана доставка'],sh_carrier:['Taşıyıcı / nakliye','Carrier','Перевізник'],
+ sh_tracking:['Takip no','Tracking no','Номер відстеження'],sh_qty:['Miktar','Quantity','Кількість'],sh_qty_ph:['ör. 3 / 10 adet','e.g. 3 / 10 pcs','напр. 3 / 10 шт'],
+ sh_note:['Not','Note','Примітка'],sh_history:['Sevkiyat geçmişi','Shipment history','Історія відвантаження'],
+ sh_undo:['Bu kaydı geri al','Undo this entry','Скасувати запис'],sh_undo_q:['Bu sevkiyat kaydı silinecek. Bir önceki durum güncel olur.','This shipment entry will be deleted. The previous status becomes current.','Запис буде видалено. Попередній статус стане поточним.'],
+ sh_dash_sub:['Kazanılan taleplerin sevkiyat durumu','Shipment status of won requests','Статус відвантаження виграних запитів'],
+ sh_waiting:['Başlamadı','Not started','Не розпочато'],sh_active_list:['Devam eden sevkiyatlar','Shipments in progress','Відвантаження в процесі'],
+ sh_all_done:['Devam eden sevkiyat yok.','No shipments in progress.','Немає відвантажень у процесі.'],
+ sh_last:['Son güncelleme','Last update','Останнє оновлення'],
+ sh_log:['Sevkiyat durumu: {s}','Shipment status: {s}','Статус відвантаження: {s}'],
+ n_ship:['{r} sevkiyat durumu: {s}','{r} shipment status: {s}','{r} статус відвантаження: {s}'],
+ notif_gone:['Bu kayıt artık görüntülenemiyor.','This record is no longer available.','Цей запис більше недоступний.'],
  theme:['Tema','Theme','Тема'],
  tag_mode:['Etiket eşleşmesi','Tag match','Збіг міток'],
  tag_any:['Herhangi biri','Any','Будь-який'],
@@ -2006,14 +2052,14 @@ async function exportAllTenders(){
  const all=visTenders().slice().sort((a,b)=>(a.ref||'').localeCompare(b.ref||''));
  if(!all.length)return toast(t('none'),'bad');
  const dep=x=>{const d=(S.departments||[]).find(d=>d.id===x.deptId);return d?tx(d.name):''};
- const head=[...tenderHeaders(),t('source'),t('orig_ref'),t('delivery_place'),t('req_date'),t('app_deadline'),t('owner_dept'),t('description'),t('tech_desc'),t('notes'),t('link'),t('xl_items_n'),t('xl_docs_n')];
- const rows=all.map(x=>[...tenderSummaryRow(x),x.source?t('src_'+x.source):'',x.origRef||'',x.place||'',x.reqDate||'',[x.appDeadline,x.appTime].filter(Boolean).join(' '),dep(x),tx(x.desc),tx(x.techNote),tx(x.notes),x.link||'',(x.items||[]).length,(x.docs||[]).length]);
+ const head=[...tenderHeaders(),t('source'),t('orig_ref'),t('delivery_place'),t('req_date'),t('app_deadline'),t('owner_dept'),t('description'),t('tech_desc'),t('notes'),t('link'),t('xl_items_n'),t('xl_docs_n'),t('sh_title')];
+ const rows=all.map(x=>[...tenderSummaryRow(x),x.source?t('src_'+x.source):'',x.origRef||'',x.place||'',x.reqDate||'',[x.appDeadline,x.appTime].filter(Boolean).join(' '),dep(x),tx(x.desc),tx(x.techNote),tx(x.notes),x.link||'',(x.items||[]).length,(x.docs||[]).length,(()=>{const c=(x.ship&&x.ship.length)?x.ship[x.ship.length-1]:null;return c?t('sh_'+c.stage)+(c.eta?' · '+fd(c.eta):''):''})()]);
  const items=[[t('xl_ref'),t('title'),t('xl_sheet_items'),t('sector'),t('xl_qty'),t('xl_unit'),t('xl_specs')]];
  all.forEach(x=>(x.items||[]).forEach(i=>{const c=catById(i.catId);items.push([x.ref,tx(x.title),tx(i.name),c?tx(c.name):'',i.qty||'',i.unit||'',specsText(i.specs)])}));
  const tasks=[[t('xl_ref'),t('title'),t('xl_sheet_tasks'),t('xl_assignee'),t('xl_assigner'),t('due'),t('xl_done')]];
  all.forEach(x=>S.tasks.filter(k=>k.tenderId===x.id).forEach(k=>tasks.push([x.ref,tx(x.title),tx(k.title),uName(k.assigneeId),uName(k.assignerId),k.due||'',k.done?t('yes'):t('no')])));
  try{await xlsxDownload(t('xl_sheet_all').replace(/\s+/g,'_'),[
-  {name:t('xl_sheet_all'),rows:[head,...rows],widths:[...TENDER_WIDTHS,18,18,22,12,18,20,50,40,40,30,10,10]},
+  {name:t('xl_sheet_all'),rows:[head,...rows],widths:[...TENDER_WIDTHS,18,18,22,12,18,20,50,40,40,30,10,10,24]},
   {name:t('xl_sheet_items'),rows:items,widths:[16,36,36,22,10,10,50]},
   {name:t('xl_sheet_tasks'),rows:tasks,widths:[16,36,36,22,22,12,12]}])}catch(_){toast(t('err_generic'),'bad')}
 }
@@ -2099,6 +2145,48 @@ function placeField(pre,cur,cc){
  const o=v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`;
  return`<label class="f">${t('delivery_place')}<select class="in" id="${pre}_place_sel" onchange="A.placeSel('${pre}',this.value)"><option value="">${t('delivery_pick')}</option>${cities.length?`<optgroup label="${esc(t('delivery_cities',{c:countryName(cc)}))}">${cities.map(o).join('')}</optgroup>`:''}${used.length?`<optgroup label="${t('delivery_used')}">${used.map(o).join('')}</optgroup>`:''}<option value="__other" ${other?'selected':''}>${t('delivery_other')}</option></select><input class="in" id="${pre}_place" value="${esc(cur)}" placeholder="${t('delivery_other_ph')}" style="margin-top:6px;${other?'':'display:none'}"></label>`}
 Object.assign(A,{placeSel(pre,v){const i=document.getElementById(pre+'_place');if(!i)return;if(v==='__other'){i.style.display='';i.value='';i.focus()}else{i.style.display='none';i.value=v}}});
+
+// ---------- Sevkiyat takibi ----------
+const SH_STAGES=['prep','prod','ready','partial','transit','delivered'];
+const SH_ICONS={prep:'inventory',prod:'precision_manufacturing',ready:'package_2',partial:'move_up',transit:'local_shipping',delivered:'where_to_vote'};
+const shipCur=x=>(x.ship&&x.ship.length)?x.ship[x.ship.length-1]:null;
+const canShip=()=>can('tender_status')&&!isPartner();
+function shipTag(st){const c=st==='delivered'?'ok':st==='transit'||st==='partial'?'acc':st==='ready'?'vio':'warn';return`<span class="tag ${c}">${ic(SH_ICONS[st],'s')} ${t('sh_'+st)}</span>`}
+function shipSection(x){
+ const cur=shipCur(x);if(x.status!=='won'&&!cur)return'';
+ const ci=cur?SH_STAGES.indexOf(cur.stage):-1;
+ const steps=`<ol class="shsteps">${SH_STAGES.map((s,i)=>`<li class="${i<ci?'done':i===ci?'on':''}"><span class="shdot">${ic(i<ci?'check':SH_ICONS[s],'s')}</span><span class="shl">${t('sh_'+s)}</span></li>`).join('')}</ol>`;
+ const kv=cur?[[t('sh_eta'),cur.eta?fd(cur.eta):''],[t('sh_carrier'),cur.carrier],[t('sh_tracking'),cur.tracking],[t('sh_qty'),cur.qty],[t('sh_last'),fdt(cur.at)+' · '+uName(cur.by)]].filter(r=>r[1]):[];
+ const hist=(x.ship||[]).slice().reverse();
+ return`<section class="card" id="sec-ship"><div class="ch"><h2>${ic('local_shipping','s')} ${t('sh_title')}</h2>${canShip()?`<button class="btn sm pri" onclick="A.shipModal('${x.id}')">${ic(cur?'update':'play_arrow','s')} ${t(cur?'sh_update':'sh_start')}</button>`:''}</div>
+ <div class="cp col" style="gap:14px">${steps}
+ ${cur?`<div class="row" style="gap:10px;flex-wrap:wrap">${shipTag(cur.stage)}${cur.note?`<span class="sm">${esc(cur.note)}</span>`:''}</div>${kv.length?`<div class="kv">${kv.map(r=>`<div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div>`:''}`:`<div class="sm mut">${t('sh_none')}</div>`}
+ ${hist.length?`<details class="shhist"><summary>${t('sh_history')} (${hist.length})</summary>${hist.map((h,i)=>`<div class="li" style="gap:10px;padding:10px 0">${shipTag(h.stage)}<div class="grow"><div class="sm">${esc([h.eta?t('sh_eta')+': '+fd(h.eta):'',h.carrier,h.tracking,h.qty].filter(Boolean).join(' · '))}</div>${h.note?`<div class="sm">${esc(h.note)}</div>`:''}<div class="xs faint">${fdt(h.at)} · ${esc(uName(h.by))}</div></div>${i===0&&canShip()&&(h.by===UI.uid||isAdminUser())?`<button class="btn sm ghost dan" onclick="A.shipUndo('${x.id}','${h.id}')">${ic('undo','s')} ${t('sh_undo')}</button>`:''}</div>`).join('')}</details>`:''}
+ </div></section>`}
+function shipDashCard(){
+ const won=visTenders().filter(x=>x.status==='won'||shipCur(x));
+ if(!won.length)return'';
+ const cnt=k=>won.filter(x=>{const c=shipCur(x);return k==='none'?!c:c&&c.stage===k}).length;
+ const act=won.filter(x=>{const c=shipCur(x);return !c||c.stage!=='delivered'}).sort((a,b)=>((shipCur(a)||{}).eta||'9').localeCompare((shipCur(b)||{}).eta||'9'));
+ return`<section class="card" style="margin-bottom:16px"><div class="ch"><div><h3 style="margin:0">${ic('local_shipping','s')} ${t('sh_title')}</h3><div class="xs mut">${t('sh_dash_sub')}</div></div></div>
+ <div class="shstats">${[['none',t('sh_waiting'),'hourglass_empty']].concat(SH_STAGES.map(s=>[s,t('sh_'+s),SH_ICONS[s]])).map(r=>`<div class="shstat${cnt(r[0])?'':' zero'}"><span>${ic(r[2],'s')}</span><b>${cnt(r[0])}</b><small>${esc(r[1])}</small></div>`).join('')}</div>
+ <div class="subh" style="padding:4px 18px 0">${t('sh_active_list')}</div>
+ ${act.length?act.slice(0,8).map(x=>{const c=shipCur(x);return`<div class="li click" onclick="A.openShip('${x.id}')"><div class="grow"><div class="row" style="gap:8px"><span class="mono xs mut">${esc(x.ref)}</span><b>${esc(tx(x.title))}</b></div><div class="xs mut">${esc([(x.customerId?custName(x.customerId):x.institution)||'',c&&c.eta?t('sh_eta')+': '+fd(c.eta):''].filter(Boolean).join(' · '))}</div></div>${c?shipTag(c.stage):`<span class="tag">${ic('hourglass_empty','s')} ${t('sh_waiting')}</span>`}</div>`}).join(''):emptyBox('check_circle',t('sh_all_done'))}
+ </section>`}
+Object.assign(A,{
+ openShip(tid){A.open(tid);setTimeout(()=>{const el=document.getElementById('sec-ship');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},80)},
+ shipModal(tid){const x=tenderById(tid);if(!x||!canShip())return;const cur=shipCur(x);const next=cur?SH_STAGES[Math.min(SH_STAGES.indexOf(cur.stage)+1,SH_STAGES.length-1)]:'prep';
+  openModal(mHead(t(cur?'sh_update':'sh_start'))+`<div class="mb"><div class="f">${t('sh_stage')}<div class="shpick" role="radiogroup">${SH_STAGES.map(s=>`<label class="shopt"><input type="radio" name="sh_st" value="${s}" ${s===next?'checked':''}><span>${ic(SH_ICONS[s],'s')} ${t('sh_'+s)}</span></label>`).join('')}</div></div>
+  <div class="fg" style="margin-top:12px"><label class="f">${t('sh_eta')}<input class="in" type="date" id="sh_eta" value="${esc(cur?cur.eta:'')}"></label><label class="f">${t('sh_carrier')}<input class="in" id="sh_car" value="${esc(cur?cur.carrier:'')}"></label>
+  <label class="f">${t('sh_tracking')}<input class="in" id="sh_trk" value="${esc(cur?cur.tracking:'')}"></label><label class="f">${t('sh_qty')}<input class="in" id="sh_qty" value="${esc(cur?cur.qty:'')}" placeholder="${t('sh_qty_ph')}"></label>
+  <label class="f w">${t('sh_note')}<textarea class="in" id="sh_note" rows="2"></textarea></label></div></div>`+mFoot(`A.shipSave('${tid}')`))},
+ async shipSave(tid){const st=(document.querySelector('input[name=sh_st]:checked')||{}).value;if(!st)return toast(t('required_missing'),'bad');
+  const row={tender_id:tid,stage:st,eta:v('sh_eta')||null,carrier:v('sh_car').trim(),tracking:v('sh_trk').trim(),qty:v('sh_qty').trim(),note:v('sh_note').trim()};
+  if(!await saveX(SB.from('tender_shipments').insert(row)))return;
+  try{await act(tid,'sh_log',{s:'sh_'+st})}catch(_){}
+  closeModal();toast(t('saved'),'ok');await reload();render()},
+ shipUndo(tid,id){A.confirm(t('sh_undo_q'),async()=>{if(await saveX(SB.from('tender_shipments').delete().eq('id',id))){closeModal();await reload();render()}})},
+});
 
 // ---------- yönetici ekranları: etiketler, ülkeler ve şehirler ----------
 function admTags(){
