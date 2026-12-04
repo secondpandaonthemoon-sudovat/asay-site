@@ -2330,7 +2330,7 @@ Object.assign(A,{
   const sectorLocked=ed&&x.items.some(it=>it.catId);
   return mHead(t(ed?'edit_info':'nt_title'))+`<div class="mb cmp"><p class="xs mut cmpnote">${ic('translate','s')} ${t('auto_tr_note')}</p>
   ${sec('apartment','nt_sec_cust')}<div class="fg">
-   ${ntCustBlock()}${ed?legacy(x.institution,N.cust).replace('<small','<small style="grid-column:1/-1;margin-top:-4px"'):''}
+   ${(()=>{const b=ntCustBlock(),h=ed?legacy(x.institution,N.cust):'';return h?b.replace(/<\/div>$/,h+'</div>'):b})()}
    <label class="f"><span class="req">${t('country')}</span><select class="in" id="nt_country" onchange="A.ntCountry(this.value)">${countryOpts(N.country)}</select>${ed?legacy(x.country,N.country):''}</label>
    <label class="f"><span class="req">${t('city')}</span><select class="in" id="nt_city">${cityOpts(N.country,N.city)}</select>${ed?legacy(x.city,N.city):''}</label>
    ${placeField('nt',N.place,N.country,'s2')}
