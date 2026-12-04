@@ -407,6 +407,7 @@ details.cat[open] summary::before{transform:rotate(90deg)}
 .chip.schip.on .sdot{background:var(--card)}
 select.secsel[class*=sc-]{border-left:5px solid var(--sc);background-color:var(--sc-soft)}
 /* kompakt talep formları */
+.warnx{color:var(--warn);display:flex;gap:4px;align-items:flex-start;font-weight:500;line-height:1.3}
 .cmp{padding:14px 18px}
 .cmp .cmpnote{margin:0 0 2px}
 .cmp .sect{margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
@@ -2281,6 +2282,135 @@ function admGeo(){
  return `<div class="row sb" style="margin-bottom:12px"><span class="mut sm">${t('geo_hint')}</span><div class="row" style="gap:6px"><button class="btn sm" onclick="A.countryModal()">${ic('add','s')} ${t('add_country')}</button><button class="btn pri sm" onclick="A.cityModal()">${ic('add','s')} ${t('add_city')}</button></div></div>`+
  `<div class="col" style="gap:12px">${cs.map((c,ci)=>{const pin=c.sort<1000,pins=cs.filter(x=>x.sort<1000),pi=pins.indexOf(c);const head=ci===0&&pin?`<div class="subh">${ic('push_pin','s')} ${t('geo_pinned')}</div>`:(!pin&&(ci===0||cs[ci-1].sort<1000))?`<div class="subh">${ic('sort_by_alpha','s')} ${t('geo_others')}</div>`:'';const cities=sortByName((S.geoCities||[]).filter(x=>x.countryCode===c.code));return head+`<section class="card cp"><div class="row sb"><div><b>${esc(tx(c.name))}</b> <span class="xs mut">${esc(c.code)} · ${esc([c.name.tr,c.name.uk].filter(Boolean).join(' / '))}</span></div><div class="row" style="gap:2px">${pin?`<span class="tag acc tsm">${pi+1}</span><button class="btn ico ghost" title="${t('move_up')}" aria-label="${t('move_up')}" ${pi===0?'disabled':''} onclick="A.countryMove('${c.code}',-1)">${ic('arrow_upward','s')}</button><button class="btn ico ghost" title="${t('move_down')}" aria-label="${t('move_down')}" ${pi===pins.length-1?'disabled':''} onclick="A.countryMove('${c.code}',1)">${ic('arrow_downward','s')}</button>`:''}<button class="btn sm ${pin?'ghost':''}" onclick="A.countryPin('${c.code}',${pin?'false':'true'})">${ic(pin?'keep_off':'keep','s')} ${t(pin?'geo_unpin':'geo_pin')}</button><button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delCountry('${c.code}')">${ic('delete','s')}</button></div></div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${cities.map(x=>`<span class="tag">${esc(tx(x.name))} <button class="btn ico ghost" style="height:20px;width:20px;padding:0" title="${t('del')}" aria-label="${t('del')}" onclick="A.delCity('${x.id}')">${ic('close','s')}</button></span>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></section>`}).join('')}</div>`;
 }
+
+// ---------- Ortak talep formu (Yeni talep + Bilgileri düzenle) ----------
+// İki form aynı alanları, aynı sırayı ve aynı kurum/ülke/şehir seçimlerini kullanır.
+// Form yeniden çizildiğinde (kurum, ülke, panel) girilen tüm değerler korunur.
+Object.assign(T,{
+ ei_items_note:['Ürün kalemleri talep sayfasındaki "Ürün kalemleri" bölümünden düzenlenir.','Items are edited in the "Items" section of the request page.','Позиції редагуються в розділі «Позиції» на сторінці запиту.'],
+ legacy_val:['Kayıtlı değer: {x} — listeden seçerseniz güncellenir.','Saved value: {x} — pick from the list to update.','Збережене значення: {x} — оберіть зі списку, щоб оновити.'],
+ sector_items_conflict:['Bu talepte seçilen sektöre ait olmayan ürün kalemleri var. Önce kalemlerin kategorisini değiştirin.','This request has items outside the selected sector. Change their categories first.','У запиті є позиції поза обраним сектором. Спершу змініть їх категорії.'],
+ nt_sec_more:['Açıklamalar','Descriptions','Описи'],
+});
+
+const NT_KEEP_SKIP=new Set(['nt_country','nt_city','nt_cust','nc_tr','nc_uk','nc_country','nc_city']);
+function ntSnap(){const m=document.querySelector('.modal');if(!m||!UI.nt)return;const vals={};
+ m.querySelectorAll('input[id^=nt_],select[id^=nt_],textarea[id^=nt_]').forEach(e=>{if(e.type==='checkbox'||NT_KEEP_SKIP.has(e.id))return;vals[e.id]=e.value});
+ UI.nt.vals=vals;UI.nt.parts=[...m.querySelectorAll('.nt_p')].filter(e=>e.checked).map(e=>e.value);
+ UI.nt.openOl=[...m.querySelectorAll('details.ol')].map(d=>d.open)}
+function ntRestore(){const m=document.querySelector('.modal');if(!m||!UI.nt||!UI.nt.vals)return;
+ Object.entries(UI.nt.vals).forEach(([id,val])=>{const e=document.getElementById(id);if(e&&e.type!=='checkbox')e.value=val});
+ const ps=document.getElementById('nt_place_sel'),pi=document.getElementById('nt_place');
+ if(ps&&pi){const known=[...ps.options].some(o=>o.value===pi.value&&o.value!=='__other');if(pi.value&&!known){ps.value='__other';pi.style.display=''}else if(pi.value){ps.value=pi.value;pi.style.display='none'}}
+ if(UI.nt.parts)m.querySelectorAll('.nt_p').forEach(e=>e.checked=UI.nt.parts.includes(e.value));
+ if(UI.nt.openOl)m.querySelectorAll('details.ol').forEach((d,i)=>{if(UI.nt.openOl[i])d.open=true});
+ secSelPaint('nt_sector')}
+// eski ad: ntRefresh — artık değerleri koruyarak yeniden çizer
+function ntRefresh(){ntSnap();const sc=(document.querySelector('.modal .mb')||{}).scrollTop||0;openModal(A.ntHtml(),'wide');ntRestore();const mb=document.querySelector('.modal .mb');if(mb)mb.scrollTop=sc}
+
+const _lc=s=>String(s||'').trim().toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+function matchCountry(txt){const q=_lc(txt);if(!q)return'';const c=(S.geoCountries||[]).find(c=>[c.code,...Object.values(c.name||{})].some(n=>_lc(n)===q));return c?c.code:''}
+function matchCity(cc,txt){const q=_lc(txt);if(!q||!cc)return'';const c=(S.geoCities||[]).find(c=>c.countryCode===cc&&Object.values(c.name||{}).some(n=>_lc(n)===q));return c?c.id:''}
+function matchCust(txt){const q=_lc(txt);if(!q)return'';const c=(S.customers||[]).find(c=>Object.values(c.name||{}).some(n=>_lc(n)===q));return c?c.id:''}
+
+function ntState(x){
+ if(!x)return{mode:'new',tid:null,sectorId:'',country:'',city:'',cust:'',place:'',cm:null,cf:null,tags:[],items:[{name:'',catId:'',qty:'1',unit:'',specs:{}}]};
+ const country=x.countryCode||matchCountry(x.country);
+ return{mode:'edit',tid:x.id,sectorId:x.sectorId||'',country,city:x.cityId||matchCity(country,x.city),cust:x.customerId||matchCust(x.institution),place:x.place||'',cm:null,cf:null,tags:[...(x.tagIds||[])],items:[]}}
+
+Object.assign(A,{
+ newTender(){if(!can('tender_create'))return;UI.nt=ntState(null);UI.ei=null;openModal(A.ntHtml(),'wide')},
+ editInfo(tid){const x=tenderById(tid);if(!x||!can('tender_edit'))return;UI.nt=ntState(x);UI.ei=UI.nt;openModal(A.ntHtml(),'wide');secSelPaint('nt_sector')},
+ ntHtml(){const N=UI.nt,ed=N.mode==='edit',x=ed?tenderById(N.tid):null;const ow=internalUsers();
+  const sec=(i,k)=>`<div class="sect">${ic(i,'s')} ${t(k)}</div>`;
+  const val=(k,d)=>x?(x[k]||''):(d||'');
+  const sel=(a,b)=>a===b?'selected':'';
+  const legacy=(txt,has)=>!has&&txt?`<small class="xs warnx">${ic('info','s')} ${esc(t('legacy_val',{x:txt}))}</small>`:'';
+  const parts=S.companies.filter(c=>c.active||(x&&x.companyIds.includes(c.id)));
+  const sectorLocked=ed&&x.items.some(it=>it.catId);
+  return mHead(t(ed?'edit_info':'nt_title'))+`<div class="mb cmp"><p class="xs mut cmpnote">${ic('translate','s')} ${t('auto_tr_note')}</p>
+  ${sec('apartment','nt_sec_cust')}<div class="fg">
+   ${ntCustBlock()}${ed?legacy(x.institution,N.cust).replace('<small','<small style="grid-column:1/-1;margin-top:-4px"'):''}
+   <label class="f"><span class="req">${t('country')}</span><select class="in" id="nt_country" onchange="A.ntCountry(this.value)">${countryOpts(N.country)}</select>${ed?legacy(x.country,N.country):''}</label>
+   <label class="f"><span class="req">${t('city')}</span><select class="in" id="nt_city">${cityOpts(N.country,N.city)}</select>${ed?legacy(x.city,N.city):''}</label>
+   ${placeField('nt',N.place,N.country,'s2')}
+   <label class="f">${t('source')}<select class="in" id="nt_src">${['portal','partner','direct','fair'].map(s=>`<option value="${s}" ${sel(val('source','portal'),s)}>${t('src_'+s)}</option>`).join('')}</select></label>
+   <label class="f">${t('orig_ref')}<input class="in" id="nt_oref" value="${esc(val('origRef'))}"></label>
+   <label class="f w">${t('link')}<input class="in" id="nt_link" placeholder="https://" value="${esc(val('link'))}"></label>
+  </div>
+  ${sec('request_quote','nt_sec_req')}<div class="fg">
+   <label class="f s2"><span class="req">${t('sector')}</span><select class="in secsel" id="nt_sector" onchange="A.ntSector(this.value)" ${sectorLocked?`title="${esc(t('sector_items_conflict'))}"`:''}><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}" ${sel(N.sectorId,s.id)}>${esc(tx(s.name))}</option>`).join('')}</select></label>
+   <label class="f">${t('priority')}<select class="in" id="nt_pri">${['h','m','n'].map(p=>`<option value="${p}" ${sel(val('priority','m'),p)}>${t('p_'+p)}</option>`).join('')}</select></label>
+   <label class="f">${t('src_lang')}<select class="in" id="nt_lang">${LANGS.map(l=>`<option value="${l}" ${sel(val('srcLang',lang()),l)}>${t('lang_'+l)}</option>`).join('')}</select></label>
+   ${tin('nt_title',t('title'),x&&x.title,{req:1,w:1})}
+   <div class="f w fpart">${t('partners')}<div class="row">${parts.map(c=>`<label class="chk pchk"><input type="checkbox" class="nt_p" value="${c.id}" ${x&&x.companyIds.includes(c.id)?'checked':''}> ${esc(c.name)}</label>`).join('')||`<span class="xs faint">${t('none')}</span>`}</div></div>
+   ${tagPickHtml(ed?'ei':'nt')}
+  </div>
+  ${sec('group','nt_sec_owner')}<div class="fg">
+   <label class="f"><span class="req">${t('owner')}</span><select class="in" id="nt_owner"><option value="">${t('select')}</option>${ow.map(u=>`<option value="${u.id}" ${sel(x?x.ownerId:UI.uid,u.id)}>${esc(u.name)}</option>`).join('')}</select></label>
+   <label class="f">${t('owner_dept')}<select class="in" id="nt_dept"><option value="">—</option>${S.departments.map(d=>`<option value="${d.id}" ${sel(x?x.deptId:me().deptId,d.id)}>${esc(tx(d.name))}</option>`).join('')}</select></label>
+   <label class="f"><span class="req">${t('offer_deadline')}</span><input class="in" type="date" id="nt_offer" value="${esc(val('offerDeadline'))}"></label>
+   <label class="f"><span class="req">${t('deadline')}</span><input class="in" type="date" id="nt_dead" value="${esc(val('deadline'))}"></label>
+   <label class="f">${t('req_date')}<input class="in" type="date" id="nt_req" value="${esc(x?x.reqDate:iso(Date.now()))}"></label>
+   <label class="f">${t('app_deadline')}<input class="in" type="date" id="nt_app" value="${esc(val('appDeadline'))}"></label>
+   <label class="f">${t('app_time')}<input class="in" type="time" id="nt_time" value="${esc(val('appTime'))}"></label>
+  </div>
+  ${sec('notes','nt_sec_more')}<div class="fg fdesc">${tin('nt_desc',t('description'),x&&x.desc,{area:1})}${tin('nt_tech',t('tech_desc'),x&&x.techNote,{area:1})}${tin('nt_notes',t('notes'),x&&x.notes,{area:1})}</div>
+  ${sec('inventory_2','nt_sec_items')}${ed?`<p class="note" style="margin:0">${ic('info','s')}<span>${t('ei_items_note')} (${x.items.length})</span></p>`:`<p class="xs mut" style="margin:-2px 0 8px">${t('nt_items_hint')}</p><div id="ntItems">${ntItems()}</div>
+  <button class="btn sm" style="margin-top:10px" onclick="A.ntAdd()">${ic('add','s')} ${t('add_item')}</button>`}</div>`+mFoot(ed?`A.saveInfo('${N.tid}')`:'A.saveTender()',ed?undefined:t('new_tender'))},
+ ntSector(id){syncNT();const N=UI.nt;
+  if(N.mode==='edit'){const x=tenderById(N.tid);const s=sectorById(id);
+   if(id&&x.items.some(it=>it.catId&&!(s?s.cats:[]).some(c=>c.id===it.catId))){toast(t('sector_items_conflict'),'bad');const el=document.getElementById('nt_sector');el.value=N.sectorId=x.sectorId;secSelPaint('nt_sector');return}
+   N.sectorId=id;secSelPaint('nt_sector');return}
+  N.sectorId=id;secSelPaint('nt_sector');N.items.forEach(it=>{if(it.catId&&!(sectorById(id)||{cats:[]}).cats.some(c=>c.id===it.catId)){it.catId='';it.specs={}}});const el=$('#ntItems');if(el)el.innerHTML=ntItems()},
+ ntReadCommon(old){const N=UI.nt;old=old||{};
+  return{title:tget('nt_title',old.title),desc:tget('nt_desc',old.desc),techNote:tget('nt_tech',old.techNote),notes:tget('nt_notes',old.notes),
+   sectorId:v('nt_sector'),priority:v('nt_pri'),source:v('nt_src'),srcLang:v('nt_lang'),origRef:v('nt_oref'),link:v('nt_link'),
+   companyIds:[...document.querySelectorAll('.nt_p:checked')].map(e=>e.value),
+   customerId:N.cust||'',countryCode:N.country||'',cityId:N.city||'',
+   institution:N.cust?custName(N.cust):(old.institution||''),country:N.country?countryName(N.country):(old.country||''),city:N.city?cityName(N.city):(old.city||''),
+   place:v('nt_place'),ownerId:v('nt_owner'),deptId:v('nt_dept'),offerDeadline:v('nt_offer'),deadline:v('nt_dead'),reqDate:v('nt_req'),appDeadline:v('nt_app'),appTime:v('nt_time')}},
+ ntRow(n){return{title:n.title,descr:n.desc,tech_note:n.techNote,notes:n.notes,sector_id:n.sectorId,priority:n.priority,source:n.source,src_lang:n.srcLang,orig_ref:n.origRef,link:n.link,company_ids:n.companyIds,
+   customer_id:n.customerId||null,country_code:n.countryCode||null,city_id:n.cityId||null,institution:n.institution,country:n.country,city:n.city,place:n.place,
+   owner_id:n.ownerId,dept_id:n.deptId||null,offer_deadline:n.offerDeadline,deadline:n.deadline,req_date:n.reqDate||null,app_deadline:n.appDeadline||null,app_time:n.appTime}},
+ async saveTender(){syncNT();const N=UI.nt;const ok=markReq(['nt_sector','nt_title_main','nt_country','nt_city','nt_owner','nt_offer','nt_dead']);let miss=[];
+  N.items.forEach((it,i)=>{if(!markReq([`nti_name_${i}`,`nti_cat_${i}`,`nti_qty_${i}`]))miss.push(i+1);const r=readSpecs(it.catId,`nts_${i}_`);if(r.miss.length)miss.push(...r.miss)});
+  if(!ok||miss.length)return toast(t('required_missing')+(miss.length?': '+miss.filter(m=>typeof m==='string').join(', '):''),'bad');
+  const L0=lang(),n=A.ntReadCommon(null);
+  const row={...A.ntRow(n),status:'new',created_by:UI.uid};if(!row.req_date)row.req_date=iso(Date.now());
+  let x;try{x=await q(SB.from('tenders').insert(row).select('id,ref').single())}catch(_){return}
+  const items=N.items.map(it=>({tender_id:x.id,name:{_src:L0,[L0]:it.name},cat_id:it.catId,qty:it.qty,unit:it.unit||(catById(it.catId)||{}).unit||'',specs:it.specs}));
+  let ins=[];try{ins=await q(SB.from('items').insert(items).select('id'))}catch(_){}
+  await act(x.id,'created_log');
+  if(N.tags&&N.tags.length){try{await q(SB.from('tender_tags').insert(N.tags.map(g=>({tender_id:x.id,tag_id:g}))))}catch(_){}}
+  closeModal();toast(t('created',{x:x.ref}),'ok');
+  trn('tenders',x.id);(ins||[]).forEach(i=>trn('items',i.id));
+  await reload();A.open(x.id)},
+ async saveInfo(tid){syncNT();const N=UI.nt;if(!N||N.tid!==tid)return;
+  if(!markReq(['nt_sector','nt_title_main','nt_country','nt_city','nt_owner','nt_offer','nt_dead'])){
+   // eski kayıtlarda ülke/şehir listeden seçilmemiş olabilir: metin varsa engel olma
+   const x0=tenderById(tid);const bad=['nt_sector','nt_title_main','nt_owner','nt_offer','nt_dead'].some(id=>!v(id))||(!N.country&&!x0.country)||(!N.city&&!x0.city);
+   if(bad)return toast(t('required_missing'),'bad');['nt_country','nt_city'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('err')})}
+  const x=tenderById(tid);const s=sectorById(v('nt_sector'));
+  if(x.items.some(it=>it.catId&&!(s?s.cats:[]).some(c=>c.id===it.catId)))return toast(t('sector_items_conflict'),'bad');
+  const nv=A.ntReadCommon(x);
+  const lbl={title:'title',desc:'description',techNote:'tech_desc',notes:'notes',sectorId:'sector',priority:'priority',source:'source',srcLang:'src_lang',origRef:'orig_ref',link:'link',companyIds:'partners',customerId:'institution',institution:'institution',countryCode:'country',country:'country',cityId:'city',city:'city',place:'delivery_place',ownerId:'owner',deptId:'owner_dept',offerDeadline:'offer_deadline',deadline:'deadline',reqDate:'req_date',appDeadline:'app_deadline',appTime:'app_time'};
+  const norm=z=>JSON.stringify(z==null?'':z);
+  const ch=Object.keys(nv).filter(k=>norm(nv[k])!==norm(x[k]));
+  const before=x.tagIds||[],after=N.tags||before;const rem=before.filter(i=>!after.includes(i)),add=after.filter(i=>!before.includes(i));const tagChanged=rem.length>0||add.length>0;
+  if(!ch.length&&!tagChanged){closeModal();return}
+  if(ch.length){
+   if(!await saveX(SB.from('tenders').update(A.ntRow(nv)).eq('id',tid)))return;
+   await act(tid,'info_changed',{x:[...new Set(ch.map(k=>lbl[k]))]});
+   if([nv.title,nv.desc,nv.techNote,nv.notes].some(needsTr))trn('tenders',tid);
+  }
+  if(tagChanged){try{if(rem.length)await q(SB.from('tender_tags').delete().eq('tender_id',tid).in('tag_id',rem));if(add.length)await q(SB.from('tender_tags').insert(add.map(g=>({tender_id:tid,tag_id:g}))))}catch(_){return}}
+  closeModal();toast(t('saved'),'ok');await reload();render()},
+});
+// Düzenlemede kurum listede yoksa "+" ile açılan yeni kurum paneli kayıtlı adla dolu gelir
+Object.assign(A,{custPanel(mode){syncNT();const N=UI.nt;N.cm=mode;N.cf=null;
+ if(mode==='new'&&N.mode==='edit'&&!N.cust){const x=tenderById(N.tid);if(x&&x.institution)N.cf={tr:x.institution,uk:'',country:N.country,city:N.city}}
+ ntRefresh()}});
 
 
 // ---------- açılış ----------
