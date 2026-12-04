@@ -3753,6 +3753,32 @@ Object.assign(A,{
 ['salePrice','isupSel','fxSave','remSave'].forEach(k=>{const f=A[k];if(typeof f!=='function')return;
  A[k]=async function(...a){const key=k+':'+a.join(',');if(_busy[key])return;_busy[key]=true;try{return await f.apply(this,a)}finally{_busy[key]=false}}});
 
+// ================= Bildirimler: temizle, tek tek sil, silinmiş talep/görev bildirimlerini gizle =================
+Object.assign(T,{
+ nf_clear:['Bildirimleri temizle','Clear notifications','Очистити сповіщення'],
+ nf_clear_q:['Tüm bildirimleriniz silinecek. Bu işlem geri alınamaz.','All your notifications will be deleted. This cannot be undone.','Усі ваші сповіщення буде видалено. Дію не можна скасувати.'],
+ nf_clear_read:['Okunanları sil','Delete read','Видалити прочитані'],
+ nf_del:['Bildirimi sil','Delete notification','Видалити сповіщення'],
+ nf_cleared:['Bildirimler temizlendi','Notifications cleared','Сповіщення очищено'],
+});
+// bağlı talep/görev artık yoksa (silinmiş ya da görülemiyor) bildirimi gösterme
+function notifAlive(n){const l=n.link||{};if(l.t==='tender')return!!tenderById(l.id);if(l.t==='task')return(S.tasks||[]).some(k=>k.id===l.id);return true}
+const _reloadNf=reload;reload=async function(){const r=await _reloadNf.apply(this,arguments);if(S&&Array.isArray(S.notifs))S.notifs=S.notifs.filter(notifAlive);return r};
+vNotifs=function(){
+ const a=S.notifs.filter(n=>n.to===UI.uid).sort((x,y)=>y.at-x.at),f=UI.nf;
+ const pages=Math.max(1,Math.ceil(a.length/10));if(f.page>pages)f.page=pages;
+ const icn={n_msg:'chat',n_status:'swap_horiz',n_task:'assignment_ind',n_doc:'upload_file',n_new:'fiber_new',n_ship:'local_shipping'};
+ const acts=(a.some(n=>!n.read)?`<button class="btn" onclick="A.readAll()">${ic('done_all')} ${t('mark_all')}</button>`:'')
+  +(a.some(n=>n.read)&&a.some(n=>!n.read)?`<button class="btn" onclick="A.nfClear(true)">${ic('playlist_remove')} ${t('nf_clear_read')}</button>`:'')
+  +(a.length?`<button class="btn dan" onclick="A.nfClear(false)">${ic('delete_sweep')} ${t('nf_clear')}</button>`:'');
+ return shell(ph(t('nav_notif'),t('notif_sub'),acts)+
+ `<div class="card">${a.length?a.slice((f.page-1)*10,f.page*10).map(n=>`<div class="li click nf-li" onclick="A.openNotif('${n.id}')" style="${n.read?'':'background:var(--acc-soft)'}"><span class="ki sic" style="width:36px;height:36px">${ic(icn[n.k]||'notifications')}</span><div class="grow"><div style="font-weight:${n.read?400:600}">${esc(t(n.k,fmtP(n.p)))}</div><div class="xs faint">${fdt(n.at)}</div></div>${n.read?'':`<span class="tag acc">${ic('circle','s f')}</span>`}<button class="btn ico ghost" title="${t('nf_del')}" aria-label="${t('nf_del')}" onclick="event.stopPropagation();A.nfDel('${n.id}')">${ic('close','s')}</button></div>`).join(''):emptyBox('notifications_off',t('none'))}${pager(a.length,f.page,'A.nPage')}</div>`)};
+Object.assign(A,{
+ nfClear(readOnly){const go=async()=>{let q=SB.from('notifications').delete().eq('to_user',UI.uid);if(readOnly)q=q.eq('read',true);if(!await saveX(q))return;UI.nf.page=1;await reload();toast(t('nf_cleared'),'ok');render()};
+  if(readOnly)return go();A.confirm(t('nf_clear_q'),go)},
+ async nfDel(id){const n=S.notifs.find(z=>String(z.id)===String(id));if(!n)return;if(!await saveX(SB.from('notifications').delete().eq('id',n.id)))return;S.notifs=S.notifs.filter(z=>z!==n);render()},
+});
+
 
 // ---------- açılış ----------
 (async function boot(){
