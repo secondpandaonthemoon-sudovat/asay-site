@@ -452,6 +452,13 @@ select.secsel[class*=sc-]{border-left:5px solid var(--sc);background-color:var(-
 .warnbox{border-color:var(--warn);background:var(--warn-soft)}
 .implist{margin:6px 0 0;padding-left:18px}
 .tplsel{min-height:32px;padding:4px 8px;font-size:13px;width:auto;max-width:260px}
+.seg label{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;color:var(--mut);min-height:32px}
+.seg label input{position:absolute;opacity:0;pointer-events:none}
+.seg label.on{background:var(--card);color:var(--ink);box-shadow:var(--sh1)}
+.seg label:focus-within{outline:2px solid var(--acc);outline-offset:1px}
+.seg .cnt{font-size:11px;background:var(--line);border-radius:999px;padding:1px 7px;margin-left:4px;color:var(--ink)}
+.pkgrid{grid-template-columns:minmax(280px,380px) minmax(0,1fr);align-items:start}
+@media(max-width:900px){.pkgrid{grid-template-columns:minmax(0,1fr)}}
 .flash{animation:flash 1.6s ease}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
 @media(max-width:760px){.shsteps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.shsteps li:nth-child(4)::before{display:none}.shstats{grid-template-columns:repeat(4,minmax(0,1fr))}.shpick{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.shbox{min-height:78px;padding:10px 4px 8px}.shlbl{font-size:12px}}
@@ -781,7 +788,7 @@ async function reload(){
  const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at')]);
  N.geoCountries=(gx[0].data||[]).map(c=>({code:c.code,name:c.name||{},sort:c.sort??1000}));
  N.geoCities=(gx[1].data||[]).map(c=>({id:c.id,countryCode:c.country_code,name:c.name||{}}));
- N.customers=(gx[2].data||[]).map(c=>({id:c.id,name:c.name||{},countryCode:c.country_code||'',cityId:c.city_id||''}));
+ N.customers=(gx[2].data||[]).map(c=>({id:c.id,name:c.name||{},countryCode:c.country_code||'',cityId:c.city_id||'',kind:c.kind||'inst',contact:c.contact||'',phone:c.phone||'',email:c.email||'',address:c.address||'',taxNo:c.tax_no||'',website:c.website||'',note:c.note||''}));
  N.tags=(gx[3].data||[]).map(x=>({id:x.id,name:x.name||{},color:x.color||'acc'}));
  N.compContacts=(gx[5].data||[]).map(r=>({id:r.id,companyId:r.company_id,userId:r.user_id||'',name:r.name||'',email:r.email||'',phone:r.phone||'',title:r.title||'',primary:!!r.is_primary,sort:r.sort||0}));
  const tt=gx[4].data||[],sh=(gx[6]&&gx[6].data)||[];N.tenders.forEach(x=>{x.tagIds=tt.filter(r=>r.tender_id===x.id).map(r=>r.tag_id);x.ship=sh.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,stage:r.stage,eta:r.eta||'',carrier:r.carrier||'',plate:r.plate||'',tracking:r.tracking||'',qty:r.qty||'',note:r.note||'',by:r.created_by||'',at:ts(r.created_at),sid:r.shipment_id||''}))});
@@ -946,7 +953,7 @@ function vTenders(){
  <div class="row tfbar" style="width:100%">${presetLbl?`<span class="tag acc">${t(presetLbl)} <button class="btn ico ghost" style="width:22px;min-height:22px" onclick="A.tSet('preset','')" aria-label="${t('remove')}">${ic('close','s')}</button></span>`:''}
   <input class="in grow" id="tq" placeholder="${t('search')}" value="${esc(f.q)}" oninput="A.tQ(this.value)">
  ${tagFilterHtml()}
- ${isPartner()?'':`<select class="in" style="width:auto;max-width:240px" aria-label="${t('institution')}" onchange="A.tSet('customer',this.value)"><option value="">${t('all_customers')}</option>${sortByName(S.customers||[]).map(c=>`<option value="${c.id}" ${f.customer===c.id?'selected':''}>${esc(tx(c.name))}</option>`).join('')}</select>`}
+ ${isPartner()?'':`<select class="in" style="width:auto;max-width:240px" aria-label="${t('institution')}" onchange="A.tSet('customer',this.value)"><option value="">${t('all_customers')}</option>${custOptsGrouped(f.customer)}</select>`}
  <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${['new','rev','off','won','won_ship','won_dlv','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${s.startsWith('won_')?'— '+t('sf_'+s):t('s_'+s)}</option>`).join('')}</select></div></div>
  <div id="tlist">${tList()}</div></div>`)}
 function tList(){
@@ -984,7 +991,7 @@ function vTender(){
  ${s&&s.defense?`<div class="note warn" style="margin-bottom:14px">${ic('gavel')}<div>${t('defense_note')}</div></div>`:''}
  <div class="dlay"><div class="col" style="gap:16px">
  <section class="card cp${s?' sctop sc-'+secColor(s):''}" id="sec-info"><div class="row sb" style="margin-bottom:6px"><h2>${t('info')}</h2></div>
-  <div class="subh">${ic('info','s')} ${t('g_general')}</div><div class="kv">${kv('institution',esc(x.customerId?custName(x.customerId):x.institution))}${kv('orig_ref',esc(x.origRef))}${kv('country',esc(x.countryCode?countryName(x.countryCode):x.country))}${kv('city',esc(x.cityId?cityName(x.cityId):x.city))}${kv('src_lang',x.srcLang?t('lang_'+x.srcLang):'')}${kv('source',x.source?t('src_'+x.source):'')}${kv('partners',x.companyIds.map(c=>esc((compById(c)||{}).name||'')).join(', '))}${kv('link',/^https:\/\//.test(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.link.replace(/^https:\/\//,''))}</a>`:esc(x.link))}</div>
+  <div class="subh">${ic('info','s')} ${t('g_general')}</div><div class="kv">${kv('institution',x.customerId&&custById(x.customerId)?`<a href="javascript:void 0" onclick="A.customerOpen('${x.customerId}')">${esc(custName(x.customerId))}</a> ${pkTag(custById(x.customerId).kind||'inst')}`:esc(x.institution))}${kv('orig_ref',esc(x.origRef))}${kv('country',esc(x.countryCode?countryName(x.countryCode):x.country))}${kv('city',esc(x.cityId?cityName(x.cityId):x.city))}${kv('src_lang',x.srcLang?t('lang_'+x.srcLang):'')}${kv('source',x.source?t('src_'+x.source):'')}${kv('partners',x.companyIds.map(c=>esc((compById(c)||{}).name||'')).join(', '))}${kv('link',/^https:\/\//.test(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.link.replace(/^https:\/\//,''))}</a>`:esc(x.link))}</div>
   ${tagsBlock(x)}
   <div class="subh">${ic('event','s')} ${t('g_dates')}</div><div class="kv">${kv('req_date',fd(x.reqDate))}${kv('app_deadline',fd(x.appDeadline)+(x.appTime?' · '+esc(x.appTime):''))}${kv('offer_deadline',fd(x.offerDeadline))}${kv('deadline',fd(x.deadline))}${kv('delivery_place',esc(x.place))}</div>
   <div class="subh">${ic('groups','s')} ${t('g_resp')}</div><div class="kv">${kv('owner',esc(uName(x.ownerId)))}${kv('owner_dept',esc(tx((deptById(x.deptId)||{}).name)))}${kv('priority',t('p_'+x.priority))}</div>
@@ -2789,6 +2796,130 @@ async function tplDownload(sectorId,catId){if(!sectorById(sectorId))return toast
 function tplPickHtml(sid,small){const s=sectorById(sid);
  return`<select class="in ${small?'tplsel':''}" aria-label="${t('tpl_pick')}" onchange="if(this.value){A.impTemplate(${sid?`'${sid}'`:`v('nt_sector')`},this.value==='__all'?'':this.value)};this.value=''"><option value="">${t('tpl_pick')}</option>${s?`<option value="__all">${t('tpl_all')}</option>${s.cats.map(c=>`<option value="${c.id}">${esc(tx(c.name))}</option>`).join('')}`:`<option value="__all">${t('tpl_all')}</option>`}</select>`}
 Object.assign(A,{impTemplate(sid,catId){if(!sectorById(sid))return toast(t('imp_need_sector'),'bad');tplDownload(sid,catId||'')}});
+
+// ---------- Talep sahipleri: Kurumlar ve Müşteriler (ayrı sekmeler, iletişim bilgileri, kayıt sayfasında talepleri) ----------
+Object.assign(T,{
+ nav_customers:['Kurum ve müşteriler','Institutions & customers','Установи та клієнти'],
+ customers_sub:['Talep sahibi kurumlar ve müşteriler; birine tıklayınca bilgileri ve talepleri açılır','Requesting institutions and customers; click one to see its details and requests','Установи та клієнти-замовники; натисніть, щоб побачити дані й запити'],
+ all_customers:['Tüm kurum ve müşteriler','All institutions & customers','Усі установи та клієнти'],
+ institution:['Talep sahibi (kurum / müşteri)','Requester (institution / customer)','Замовник (установа / клієнт)'],
+ pk_inst:['Kurum','Institution','Установа'],pk_cust:['Müşteri','Customer','Клієнт'],pk_insts:['Kurumlar','Institutions','Установи'],pk_custs:['Müşteriler','Customers','Клієнти'],pk_all:['Tümü','All','Усі'],
+ pk_kind:['Tür','Type','Тип'],
+ cu_search:['Ad, ülke, şehir, yetkili ara','Search name, country, city, contact','Пошук за назвою, країною, містом, контактом'],
+ cu_name:['Ad','Name','Назва'],cu_empty:['Kayıt bulunamadı','No records found','Записів не знайдено'],
+ cu_new:['Yeni kurum / müşteri','New institution / customer','Нова установа / клієнт'],cu_edit:['Bilgileri düzenle','Edit details','Редагувати дані'],
+ cust_new:['Yeni kurum / müşteri ekle','Add institution / customer','Додати установу / клієнта'],cust_edit:['Kurum / müşteriyi düzenle','Edit institution / customer','Редагувати установу / клієнта'],
+ pk_contact:['Yetkili kişi','Contact person','Контактна особа'],pk_phone:['Telefon','Phone','Телефон'],pk_email:['E-posta','E-mail','Ел. пошта'],pk_address:['Adres','Address','Адреса'],
+ pk_tax:['Vergi no / VKN','Tax ID','Податковий номер'],pk_web:['Web sitesi','Website','Вебсайт'],pk_note:['Not','Note','Примітка'],
+ pk_info:['Bilgiler','Details','Дані'],pk_requests:['Talepleri','Requests','Запити'],pk_back:['Listeye dön','Back to list','Назад до списку'],
+ pk_new_req:['Bu kayıt için yeni talep','New request for this record','Новий запит для цього запису'],pk_open_list:['Talepler sayfasında aç','Open in Requests','Відкрити в запитах'],
+ pk_no_req:['Bu kayda bağlı talep yok.','No requests linked yet.','Немає пов’язаних запитів.'],
+ pk_legacy:['{n} talepte listede kayıtlı olmayan talep sahibi adı var','{n} requests have a requester name that is not in the list','{n} запитів мають назву замовника, якої немає у списку'],
+ pk_legacy_btn:['Listeye ekle ve bağla','Add to list and link','Додати й пов’язати'],
+ pk_legacy_done:['{n} kayıt eklendi, {m} talep bağlandı','{n} records added, {m} requests linked','Додано {n} записів, пов’язано {m} запитів'],
+ pk_open_n:['{n} açık','{n} open','{n} відкритих'],pk_won_n:['{n} kazanıldı','{n} won','{n} виграно'],
+ pk_kind_req:['Türü seçin','Select a type','Оберіть тип'],
+});
+const PK_KINDS=['inst','cust'];
+const pkTag=k=>`<span class="tag tsm ${k==='cust'?'teal':'indigo'}">${ic(k==='cust'?'person':'account_balance','s')} ${t(k==='cust'?'pk_cust':'pk_inst')}</span>`;
+const custById=id=>(S.customers||[]).find(c=>c.id===id);
+function customerRows(){const vis=visTenders();
+ return sortByName(S.customers||[]).map(c=>{const ts=vis.filter(x=>x.customerId===c.id);const last=ts.reduce((m,x)=>Math.max(m,x.createdAt||0),0);
+  return{c,kind:c.kind||'inst',name:custName(c.id),country:c.countryCode?countryName(c.countryCode):'',city:c.cityId?cityName(c.cityId):'',contact:c.contact||'',phone:c.phone||'',email:c.email||'',
+   total:ts.length,active:ts.filter(x=>ACTIVE.includes(x.status)).length,won:ts.filter(x=>x.status==='won').length,last,refs:ts.map(x=>x.ref)}})}
+function filteredCustomers(){const C=UI.cu||{};const q=_lc(C.q||'');
+ return customerRows().filter(r=>(!C.kind||r.kind===C.kind)&&(!q||_lc([r.name,r.country,r.city,r.contact,r.phone,r.email].join(' ')).includes(q)))}
+// talepte serbest metin olarak duran, listede olmayan talep sahipleri
+function legacyRequesters(){const vis=visTenders().filter(x=>!x.customerId&&String(x.institution||'').trim());const m=new Map();
+ vis.forEach(x=>{const k=_lc(x.institution);if(!m.has(k))m.set(k,{name:x.institution.trim(),ids:[],cc:x.countryCode||matchCountry(x.country)||'',city:''});m.get(k).ids.push(x.id)});return[...m.values()]}
+function vCustomers(){
+ if(isPartner())return shell(ph(t('nav_customers'),'')+emptyBox('lock',t('none')));
+ UI.cu=UI.cu||{q:'',kind:'',sel:''};
+ if(UI.cu.sel&&custById(UI.cu.sel))return vCustomerDetail(custById(UI.cu.sel));
+ const all=customerRows(),rows=filteredCustomers();const cnt=k=>all.filter(r=>!k||r.kind===k).length;const lg=legacyRequesters();
+ return shell(ph(t('nav_customers'),t('customers_sub'),`<button class="btn" onclick="A.customersExport()">${ic('download')} ${t('xl_export')}</button>`+(can('tender_create')?`<button class="btn pri" onclick="A.custModal('')">${ic('add')} ${t('cu_new')}</button>`:''))+
+ (lg.length&&can('tender_create')&&can('tender_edit')?`<div class="note warnbox" style="margin-bottom:12px">${ic('info','s')}<div class="grow sm">${t('pk_legacy',{n:lg.reduce((a,l)=>a+l.ids.length,0)})}: <b>${lg.map(l=>esc(l.name)).join(', ')}</b></div><button class="btn sm" onclick="A.pkLegacy()">${ic('playlist_add','s')} ${t('pk_legacy_btn')}</button></div>`:'')+
+ `<div class="card"><div class="ch" style="gap:12px;flex-wrap:wrap"><div class="seg" role="tablist">${[['',t('pk_all')],['inst',t('pk_insts')],['cust',t('pk_custs')]].map(([k,l])=>`<button role="tab" aria-selected="${(UI.cu.kind||'')===k}" class="${(UI.cu.kind||'')===k?'on':''}" onclick="A.cuKind('${k}')">${l} <span class="cnt">${cnt(k)}</span></button>`).join('')}</div>
+ <input class="in grow" style="max-width:420px" placeholder="${t('cu_search')}" value="${esc(UI.cu.q)}" oninput="A.cuQ(this.value)"></div>
+ <div id="culist">${customerListHtml(rows)}</div></div>`)}
+function customerListHtml(rows){
+ if(!rows.length)return emptyBox('search_off',t('cu_empty'));
+ return`<div class="scroll"><table class="tbl stack"><thead><tr><th>${t('cu_name')}</th><th>${t('pk_kind')}</th><th>${t('country')} / ${t('city')}</th><th>${t('pk_contact')}</th><th class="r">${t('cu_total')}</th><th class="r">${t('cu_active')}</th><th>${t('cu_last')}</th><th></th></tr></thead><tbody>
+ ${rows.map(r=>`<tr class="click" onclick="A.customerOpen('${r.c.id}')"><td data-l="${t('cu_name')}" style="font-weight:550">${esc(r.name)}</td><td data-l="${t('pk_kind')}">${pkTag(r.kind)}</td><td data-l="${t('country')}" class="sm">${esc([r.country,r.city].filter(Boolean).join(' · '))||'—'}</td><td data-l="${t('pk_contact')}" class="sm">${esc(r.contact)||'—'}${r.phone?`<div class="xs mut">${esc(r.phone)}</div>`:''}</td><td data-l="${t('cu_total')}" class="r">${r.total}</td><td data-l="${t('cu_active')}" class="r">${r.active||'<span class="faint">—</span>'}</td><td data-l="${t('cu_last')}" class="sm">${r.last?fdt(r.last):'—'}</td><td class="nw" onclick="event.stopPropagation()">${can('tender_edit')?`<button class="btn ico ghost" title="${t('cu_edit')}" aria-label="${t('cu_edit')}" onclick="A.custModal('${r.c.id}')">${ic('edit','s')}</button>`:''}${can('tender_edit')&&!r.total?`<button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.custModalDelete('${r.c.id}')">${ic('delete','s')}</button>`:''}</td></tr>`).join('')}
+ </tbody></table></div>`}
+function vCustomerDetail(c){const vis=visTenders().filter(x=>x.customerId===c.id).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ const kv=(k,v)=>v?`<div><span class="k">${t(k)}</span><span class="v">${v}</span></div>`:'';
+ const web=c.website?(/^https?:\/\//i.test(c.website)?c.website:'https://'+c.website):'';
+ const info=`<div class="kv">${kv('pk_kind',pkTag(c.kind||'inst'))}${kv('country',esc([c.countryCode?countryName(c.countryCode):'',c.cityId?cityName(c.cityId):''].filter(Boolean).join(' · ')))}${kv('pk_contact',esc(c.contact))}${kv('pk_phone',c.phone?`<a href="tel:${esc(c.phone.replace(/[^0-9+]/g,''))}">${esc(c.phone)}</a>`:'')}${kv('pk_email',c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:'')}${kv('pk_web',web?`<a href="${esc(web)}" target="_blank" rel="noopener">${esc(c.website)}</a>`:'')}${kv('pk_tax',esc(c.taxNo))}${kv('pk_address',esc(c.address))}</div>${c.note?`<div class="sm" style="margin-top:10px;white-space:pre-wrap">${esc(c.note)}</div>`:''}`;
+ const open=vis.filter(x=>ACTIVE.includes(x.status)).length,won=vis.filter(x=>x.status==='won').length;
+ const list=vis.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>${t('ref')}</th><th>${t('title')}</th><th>${t('status')}</th><th>${t('offer_deadline')}</th></tr></thead><tbody>${vis.map(x=>{const s=sectorById(x.sectorId);return`<tr class="click${s?' sc sc-'+secColor(s):''}${rowState(x)}" onclick="A.open('${x.id}')"><td class="mono nw sm" data-l="${t('ref')}">${esc(x.ref)}</td><td data-l="${t('title')}"><div class="ttl">${esc(tx(x.title))}</div><div class="tmeta">${s?secTag(s,'tsm'):''}${priTag(x.priority)}</div></td><td data-l="${t('status')}"><div class="col" style="gap:4px;align-items:flex-start">${stTag(x.status)}${shipMini(x)}</div></td><td data-l="${t('offer_deadline')}">${x.offerDeadline?fd(x.offerDeadline):'—'}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="cp sm mut">${t('pk_no_req')}</div>`;
+ return shell(`<div class="crumb"><button class="btn sm ghost" onclick="A.cuBack()">${ic('arrow_back','s')} ${t('pk_back')}</button></div>`+
+  ph(esc(tx(c.name)),`<span class="row" style="gap:8px">${pkTag(c.kind||'inst')}<span class="sm mut">${t('cu_total')}: ${vis.length} · ${t('pk_open_n',{n:open})} · ${t('pk_won_n',{n:won})}</span></span>`,
+   (can('tender_edit')?`<button class="btn" onclick="A.custModal('${c.id}')">${ic('edit')} ${t('cu_edit')}</button>`:'')+(can('tender_create')?`<button class="btn pri" onclick="A.pkNewReq('${c.id}')">${ic('add')} ${t('pk_new_req')}</button>`:''))+
+  `<div class="grid pkgrid"><section class="card"><div class="ch"><h2>${ic('badge','s')} ${t('pk_info')}</h2></div><div class="cp">${info}</div></section>
+  <section class="card"><div class="ch"><h2>${ic('request_quote','s')} ${t('pk_requests')} (${vis.length})</h2>${vis.length?`<button class="btn sm ghost" onclick="A.pkOpenList('${c.id}')">${ic('open_in_new','s')} ${t('pk_open_list')}</button>`:''}</div>${list}</section></div>`)}
+function customersExcel(){
+ const rows=[[t('cu_name'),t('pk_kind'),t('country'),t('city'),t('pk_contact'),t('pk_phone'),t('pk_email'),t('pk_address'),t('pk_tax'),t('pk_web'),t('cu_total'),t('cu_active'),t('cu_last'),t('cu_refs')],
+  ...filteredCustomers().map(r=>[r.name,t(r.kind==='cust'?'pk_cust':'pk_inst'),r.country,r.city,r.contact,r.phone,r.email,r.c.address||'',r.c.taxNo||'',r.c.website||'',r.total,r.active,r.last?fdt(r.last):'',r.refs.join(', ')])];
+ if(rows.length===1)return toast(t('none'),'bad');
+ return xlsxDownload(t('nav_customers').replace(/\s+/g,'_'),[{name:t('nav_customers').slice(0,31),rows,widths:[32,12,16,16,22,18,26,30,16,24,10,10,18,50]}]).catch(()=>toast(t('err_generic'),'bad'))}
+// talep formundaki kurum/müşteri seçimi: gruplu
+function custOptsGrouped(sel){const cs=sortByName(S.customers||[]);const g=k=>cs.filter(c=>(c.kind||'inst')===k);
+ return PK_KINDS.map(k=>g(k).length?`<optgroup label="${esc(t(k==='cust'?'pk_custs':'pk_insts'))}">${g(k).map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(tx(c.name))}</option>`).join('')}</optgroup>`:'').join('')}
+function ntCustBlock(){const cm=UI.nt.cm;
+ const sel=`<div class="row" style="gap:6px;align-items:center"><select class="in grow" id="nt_cust" onchange="A.ntCust(this.value)"><option value="">${t('select')}</option>${custOptsGrouped(UI.nt.cust)}</select>`+
+  `<button type="button" class="btn ico" title="${t('cust_new')}" aria-label="${t('cust_new')}" onclick="A.custPanel('new')">${ic('add','s')}</button>`+
+  `<button type="button" class="btn ico" title="${t('cust_edit')}" aria-label="${t('cust_edit')}" ${UI.nt.cust?'':'disabled'} onclick="A.custPanel('edit')">${ic('edit','s')}</button>`+
+  `<button type="button" class="btn ico dan" title="${t('del')}" aria-label="${t('del')}" ${UI.nt.cust?'':'disabled'} onclick="A.custDel()">${ic('delete','s')}</button></div>`;
+ return`<div class="f w fcust${cm?' open':''}"><span>${t('institution')}</span>${sel}${cm?ntCustPanel(cm):''}</div>`}
+function ntCustPanel(mode){const c=mode==='edit'?custById(UI.nt.cust):null;
+ const f=UI.nt.cf||{tr:c?(c.name.tr||''):'',uk:c?(c.name.uk||''):'',country:c?c.countryCode:UI.nt.country,city:c?c.cityId:'',kind:c?(c.kind||'inst'):'inst',contact:c?c.contact:'',phone:c?c.phone:'',email:c?c.email:''};
+ return`<div class="card cp" style="margin-top:8px;width:100%"><div class="fg">
+  <div class="f w">${t('pk_kind')}<div class="seg" role="radiogroup">${PK_KINDS.map(k=>`<label class="${(f.kind||'inst')===k?'on':''}"><input type="radio" name="nc_kind" value="${k}" ${(f.kind||'inst')===k?'checked':''} onchange="this.closest('.seg').querySelectorAll('label').forEach(l=>l.classList.toggle('on',l.contains(this)))"> ${t(k==='cust'?'pk_cust':'pk_inst')}</label>`).join('')}</div></div>
+  <label class="f"><span class="req">${t('cust_name')} · TR</span><input class="in" id="nc_tr" value="${esc(f.tr)}"></label><label class="f"><span class="req">${t('cust_name')} · UK</span><input class="in" id="nc_uk" value="${esc(f.uk)}"></label>
+  <label class="f">${t('country')}<select class="in" id="nc_country" onchange="A.custCountry(this.value)">${countryOpts(f.country)}</select></label><label class="f">${t('city')}<select class="in" id="nc_city">${cityOpts(f.country,f.city)}</select></label>
+  <label class="f">${t('pk_contact')}<input class="in" id="nc_contact" value="${esc(f.contact||'')}"></label><label class="f">${t('pk_phone')}<input class="in" type="tel" id="nc_phone" value="${esc(f.phone||'')}"></label><label class="f">${t('pk_email')}<input class="in" type="email" id="nc_email" value="${esc(f.email||'')}"></label></div>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" class="btn" onclick="A.custCancel()">${t('cancel')}</button><button type="button" class="btn pri" onclick="A.custSave('${mode}')">${ic('check','s')} ${t('save')}</button></div></div>`}
+function syncNTX(){if(!UI.nt)return;const g=id=>document.getElementById(id);
+ if(g('nt_country'))UI.nt.country=g('nt_country').value;if(g('nt_city'))UI.nt.city=g('nt_city').value;if(g('nt_cust'))UI.nt.cust=g('nt_cust').value;if(g('nt_place'))UI.nt.place=g('nt_place').value;
+ if(g('nc_country')){const k=document.querySelector('input[name=nc_kind]:checked');UI.nt.cf={tr:g('nc_tr').value.trim(),uk:g('nc_uk').value.trim(),country:g('nc_country').value,city:g('nc_city').value,kind:k?k.value:'inst',contact:(g('nc_contact')||{}).value||'',phone:(g('nc_phone')||{}).value||'',email:(g('nc_email')||{}).value||''}}}
+Object.assign(A,{
+ cuKind(k){UI.cu=UI.cu||{q:''};UI.cu.kind=k;render()},
+ cuQ(q){UI.cu=UI.cu||{q:''};UI.cu.q=q;const el=document.getElementById('culist');if(el)el.innerHTML=customerListHtml(filteredCustomers())},
+ cuBack(){UI.cu=UI.cu||{q:''};UI.cu.sel='';render();window.scrollTo(0,0)},
+ customerOpen(id){UI.cu=UI.cu||{q:''};UI.cu.sel=id;if(UI.route!=='customers')A.go('customers');else{render();window.scrollTo(0,0)}},
+ pkOpenList(id){UI.tf={sector:'',status:'',q:'',page:1,preset:'',customer:id};A.go('tenders')},
+ pkNewReq(id){A.newTender();const c=custById(id);if(!c||!UI.nt)return;UI.nt.cust=id;if(c.countryCode)UI.nt.country=c.countryCode;UI.nt.city=c.cityId||'';ntRefresh()},
+ custModal(id){if(!can('tender_create')&&!id)return;const c=id?custById(id):null;const cc=c?c.countryCode:'';const k=c?(c.kind||'inst'):(UI.cu&&UI.cu.kind)||'inst';
+  openModal(mHead(c?t('cu_edit'):t('cu_new'))+`<div class="mb cmp"><p class="xs mut cmpnote">${ic('translate','s')} ${t('auto_tr_note')}</p><div class="fg">
+   <div class="f w">${t('pk_kind')}<div class="seg" role="radiogroup">${PK_KINDS.map(x=>`<label class="${k===x?'on':''}"><input type="radio" name="cu_kind" value="${x}" ${k===x?'checked':''} onchange="this.closest('.seg').querySelectorAll('label').forEach(l=>l.classList.toggle('on',l.contains(this)))"> ${ic(x==='cust'?'person':'account_balance','s')} ${t(x==='cust'?'pk_cust':'pk_inst')}</label>`).join('')}</div></div>
+   ${trio('cu_n',['in_tr','in_en','in_uk'],c&&c.name,1)}
+   <label class="f"><span class="req">${t('country')}</span><select class="in" id="cu_country" onchange="document.getElementById('cu_city').innerHTML=A.custCityOpts(this.value)">${custFormCountryOpts(cc)}</select></label>
+   <label class="f">${t('city')}<select class="in" id="cu_city">${custFormCityOpts(cc,c&&c.cityId)}</select></label>
+   <label class="f">${t('pk_contact')}<input class="in" id="cu_contact" value="${esc(c?c.contact:'')}"></label>
+   <label class="f">${t('pk_phone')}<input class="in" type="tel" id="cu_phone" value="${esc(c?c.phone:'')}"></label>
+   <label class="f">${t('pk_email')}<input class="in" type="email" id="cu_email" value="${esc(c?c.email:'')}"></label>
+   <label class="f">${t('pk_web')}<input class="in" id="cu_web" placeholder="https://" value="${esc(c?c.website:'')}"></label>
+   <label class="f">${t('pk_tax')}<input class="in" id="cu_tax" value="${esc(c?c.taxNo:'')}"></label>
+   <label class="f s2">${t('pk_address')}<input class="in" id="cu_addr" value="${esc(c?c.address:'')}"></label>
+   <label class="f w">${t('pk_note')}<textarea class="in" id="cu_note" rows="2">${esc(c?c.note:'')}</textarea></label>
+  </div></div>`+mFoot(`A.custModalSave('${id||''}')`),'wide')},
+ async custModalSave(id){const name=getTrio('cu_n');const tr=(name.tr||'').trim(),uk=(name.uk||'').trim();if(!tr&&!uk)return toast(t('cust_need_name'),'bad');
+  const kind=(document.querySelector('input[name=cu_kind]:checked')||{}).value||'inst';
+  const row={kind,name:{tr,uk,_src:tr?'tr':'uk'},country_code:v('cu_country')||null,city_id:v('cu_city')||null,contact:v('cu_contact').trim(),phone:v('cu_phone').trim(),email:v('cu_email').trim(),website:v('cu_web').trim(),tax_no:v('cu_tax').trim(),address:v('cu_addr').trim(),note:v('cu_note').trim()};
+  let nid=id;try{if(id)await q(SB.from('customers').update(row).eq('id',id));else{const d=await q(SB.from('customers').insert({...row,created_by:UI.uid}).select('id').single());nid=d.id}}catch(_){return toast(t('err_generic'),'bad')}
+  if(nid&&(!tr||!uk))trn('customers',nid);closeModal();toast(t('saved'),'ok');await reload();render()},
+ async custSave(mode){syncNTX();const f=UI.nt.cf||{};const tr=(f.tr||'').trim(),uk=(f.uk||'').trim();if(!tr&&!uk)return toast(t('cust_need_name'),'bad');
+  const row={name:{tr,uk,_src:(lang()==='uk'&&uk)||!tr?'uk':'tr'},country_code:f.country||null,city_id:f.city||null,kind:f.kind||'inst',contact:(f.contact||'').trim(),phone:(f.phone||'').trim(),email:(f.email||'').trim()};
+  let id=UI.nt.cust;try{if(mode==='new'){const d=await q(SB.from('customers').insert({...row,created_by:UI.uid}).select('id').single());id=d.id}else await q(SB.from('customers').update(row).eq('id',id))}catch(_){return}
+  trn('customers',id);UI.nt.cust=id;UI.nt.cm=null;UI.nt.cf=null;UI.nt.country=f.country||'';UI.nt.city=f.city||'';await reload();ntRefresh()},
+ // eski serbest metin talep sahiplerini listeye ekle ve talepleri bağla (yalnızca kullanıcı tıklarsa)
+ pkLegacy(){const lg=legacyRequesters();if(!lg.length)return;A.confirm(t('pk_legacy',{n:lg.reduce((a,l)=>a+l.ids.length,0)})+': '+lg.map(l=>l.name).join(', ')+' → '+t('pk_legacy_btn')+'?',async()=>{
+  let n=0,m=0;for(const l of lg){let id=matchCust(l.name);
+   if(!id){try{const d=await q(SB.from('customers').insert({kind:'inst',name:{tr:l.name,uk:'',_src:'tr'},country_code:l.cc||null,created_by:UI.uid}).select('id').single());id=d.id;n++;trn('customers',id)}catch(_){continue}}
+   const r=await SB.from('tenders').update({customer_id:id}).in('id',l.ids);if(!r.error)m+=l.ids.length}
+  closeModal();toast(t('pk_legacy_done',{n,m}),'ok');await reload();render()})},
+});
 
 
 // ---------- açılış ----------
