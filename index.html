@@ -1040,7 +1040,7 @@ function vTender(){
   <div class="subh">${ic('info','s')} ${t('g_general')}</div><div class="kv">${kv('institution',x.customerId&&custById(x.customerId)?`<a href="javascript:void 0" onclick="A.customerOpen('${x.customerId}')">${esc(custName(x.customerId))}</a> ${pkTag(custById(x.customerId).kind||'inst')}`:esc(x.institution))}${kv('orig_ref',esc(x.origRef))}${kv('country',esc(x.countryCode?countryName(x.countryCode):x.country))}${kv('city',esc(x.cityId?cityName(x.cityId):x.city))}${kv('src_lang',x.srcLang?t('lang_'+x.srcLang):'')}${kv('source',x.source?t('src_'+x.source):'')}${kv('partners',x.companyIds.map(c=>esc((compById(c)||{}).name||'')).join(', '))}${kv('link',/^https:\/\//.test(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.link.replace(/^https:\/\//,''))}</a>`:esc(x.link))}</div>
   ${tagsBlock(x)}
   <div class="subh">${ic('event','s')} ${t('g_dates')}</div><div class="kv">${kv('req_date',fd(x.reqDate))}${kv('app_deadline',fd(x.appDeadline)+(x.appTime?' · '+esc(x.appTime):''))}${kv('offer_deadline',fd(x.offerDeadline))}${kv('deadline',fd(x.deadline))}${kv('delivery_place',esc(x.place))}</div>
-  <div class="subh">${ic('groups','s')} ${t('g_resp')}</div><div class="kv">${kv('owner',esc(uName(x.ownerId)))}${kv('owner_dept',esc(tx((deptById(x.deptId)||{}).name)))}${kv('priority',t('p_'+x.priority))}</div>
+  <div class="subh">${ic('groups','s')} ${t('g_resp')}</div><div class="kv">${kv('owner',esc(uName(x.ownerId)))}${kv('created_by_lbl',esc(uName(x.createdBy))+(x.createdAt?` <span class="xs mut">· ${fdt(x.createdAt)}</span>`:''))}${kv('owner_dept',esc(tx((deptById(x.deptId)||{}).name)))}${kv('priority',t('p_'+x.priority))}</div>
   <div class="subh">${ic('notes','s')} ${t('g_desc')}</div><div class="col sm"><div><div class="xs mut">${t('description')}</div>${txm(x.desc)||'—'}</div><div><div class="xs mut">${t('tech_desc')}</div>${txm(x.techNote)||'—'}</div><div><div class="xs mut">${t('notes')}</div>${txm(x.notes)||'—'}</div></div>
  </section>
  <section class="card" id="sec-items"><div class="ch"><h2>${t('items')}</h2>${itemSecSummary(x)}${can('item_add')?`<div class="row" style="gap:6px"><button class="btn sm" onclick="A.impModal('${x.id}')">${ic('upload_file','s')} ${t('imp_btn')}</button><button class="btn sm pri" onclick="A.itemModal('${x.id}')">${ic('add','s')} ${t('add_item')}</button></div>`:''}</div>
@@ -3313,6 +3313,17 @@ Object.assign(A,{
 });
 // Rol ve yetkiler sekmesinin başına (yalnız admin)
 const _admRolesBase=admRoles;admRoles=function(){return areaCard()+_admRolesBase()};
+
+// ---------- çift kayıt koruması ----------
+// "Kaydet"e hızlıca iki kez dokunulunca (özellikle telefonda) aynı kayıt iki kez oluşuyordu (ör. IH-2026-004 / 005).
+// Bir kaydetme sürerken aynı işlem tekrar başlatılamaz; pencerenin kaydet düğmesi kilitlenir ve "Kaydediliyor…" gösterilir.
+Object.assign(T,{created_by_lbl:['Oluşturan','Created by','Створив(ла)'],saving:['Kaydediliyor…','Saving…','Збереження…']});
+const SAVE_GUARD=['saveTender','saveInfo','saveItem','saveTask','saveUser','saveRole','saveSector','saveCat','saveProd','saveComp','saveCompMulti','saveTag','saveStatus','saveCountry','saveCity',
+ 'custModalSave','custSave','impSave','isupSave','pxSave','spSave','supSave','shipSave','shipUpdSave','tagNewSave','tplSave','secSave','saveSettings','loginTextSave','saveMyPw'];
+const _busy={};
+function guardBtns(on){document.querySelectorAll('#modal .mf .btn.pri').forEach(b=>{if(on){if(!b.dataset.lbl)b.dataset.lbl=b.innerHTML;b.disabled=true;b.setAttribute('aria-busy','true');b.innerHTML=`${ic('progress_activity','s')} ${t('saving')}`}else{b.disabled=false;b.removeAttribute('aria-busy');if(b.dataset.lbl){b.innerHTML=b.dataset.lbl;delete b.dataset.lbl}}})}
+SAVE_GUARD.forEach(k=>{const f=A[k];if(typeof f!=='function')return;
+ A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;guardBtns(true);try{return await f.apply(this,a)}finally{_busy[k]=false;guardBtns(false)}}});
 
 
 // ---------- açılış ----------
