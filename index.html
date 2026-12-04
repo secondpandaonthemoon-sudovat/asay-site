@@ -451,6 +451,7 @@ select.secsel[class*=sc-]{border-left:5px solid var(--sc);background-color:var(-
 .supc a{color:inherit}
 .warnbox{border-color:var(--warn);background:var(--warn-soft)}
 .implist{margin:6px 0 0;padding-left:18px}
+.tplsel{min-height:32px;padding:4px 8px;font-size:13px;width:auto;max-width:260px}
 .flash{animation:flash 1.6s ease}
 @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
 @media(max-width:760px){.shsteps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}.shsteps li:nth-child(4)::before{display:none}.shstats{grid-template-columns:repeat(4,minmax(0,1fr))}.shpick{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.shbox{min-height:78px;padding:10px 4px 8px}.shlbl{font-size:12px}}
@@ -1146,7 +1147,7 @@ function vSectors(){
  <div class="grid g2" id="slist" style="align-items:start">${ss.map(s=>{const op=secIsOpen(s.id);const act=tv.filter(x=>x.sectorId===s.id&&ACTIVE.includes(x.status)),tot=tv.filter(x=>x.sectorId===s.id),prods=pv.filter(p=>p.sectorId===s.id);return`<section class="card seccard${op?' open':''}">
  <div class="ch"><button class="sechead" aria-expanded="${op}" onclick="A.secExp('${s.id}')"><span class="sic sc-${secColor(s)}">${ic(s.icon)}</span><div><h3>${esc(tx(s.name))}</h3><div class="row xs mut" style="gap:10px;margin-top:3px"><span>${s.cats.length} ${t('n_cats').toLowerCase()}</span>${inner?`<span>${act.length} ${t('n_active').toLowerCase()}</span><span>${tot.length} ${t('n_total').toLowerCase()}</span>`:''}<span>${prods.length} ${t('n_products').toLowerCase()}</span></div></div>${ic(op?'expand_less':'expand_more')}</button>${inner?`<button class="btn sm" onclick="A.tSector('${s.id}')">${t('nav_tenders')} ${ic('chevron_right','s')}</button>`:''}</div>
  ${op?`${s.defense?`<div class="note warn" style="margin:12px 18px 0">${ic('gavel','s')}<div class="sm">${t('defense_note')}</div></div>`:''}
- ${s.cats.map(c=>`<details class="cat" open><summary><b class="grow">${esc(tx(c.name))}</b><span class="tag">${t('unit')}: ${esc(unitLabel(c.unit))}</span><span class="tag">${t('fields_n',{n:c.fields.length})}</span>${inner?`<span class="tag acc">${t('used_n',{n:used(c.id)})}</span>`:''}</summary><div style="padding:0 18px 12px 44px" class="row xs">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')||`<span class="faint">${t('no_fields')}</span>`}</div></details>`).join('')}
+ ${s.cats.map(c=>`<details class="cat" open><summary><b class="grow">${esc(tx(c.name))}</b><span class="tag">${t('unit')}: ${esc(unitLabel(c.unit))}</span><span class="tag">${t('fields_n',{n:c.fields.length})}</span><button class="btn sm ghost" title="${t('tpl_pick')}" onclick="event.preventDefault();event.stopPropagation();A.impTemplate('${s.id}','${c.id}')">${ic('download','s')} Excel</button>${inner?`<span class="tag acc">${t('used_n',{n:used(c.id)})}</span>`:''}</summary><div style="padding:0 18px 12px 44px" class="row xs">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')||`<span class="faint">${t('no_fields')}</span>`}</div></details>`).join('')}
  ${inner&&tot.length?`<div style="border-top:1px solid var(--line);padding:10px 18px"><div class="xs mut" style="margin-bottom:6px">${t('recent_tenders')}</div>${tot.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,3).map(x=>`<div class="row sm" style="padding:4px 0;cursor:pointer" onclick="A.open('${x.id}')"><span class="mono faint">${esc(x.ref)}</span><span class="grow">${esc(tx(x.title))}</span>${stTag(x.status)}</div>`).join('')}</div>`:''}
  ${prods.length?`<div style="border-top:1px solid var(--line);padding:10px 18px"><div class="xs mut" style="margin-bottom:6px">${t('nav_catalog')}</div><div class="chips">${prods.map(p=>`<button class="chip" onclick="A.go('catalog');A.cSel('${p.id}')">${ic('description','s')} ${esc(tx(p.name))}</button>`).join('')}</div></div>`:''}`:''}
  </section>`}).join('')||`<div class="card">${emptyBox('search_off',t('none'))}</div>`}</div>`)}
@@ -2380,12 +2381,12 @@ Object.assign(A,{
   </div>
   ${sec('notes','nt_sec_more')}<div class="fg fdesc">${tin('nt_desc',t('description'),x&&x.desc,{area:1})}${tin('nt_tech',t('tech_desc'),x&&x.techNote,{area:1})}${tin('nt_notes',t('notes'),x&&x.notes,{area:1})}</div>
   ${sec('inventory_2','nt_sec_items')}${ed?`<p class="note" style="margin:0">${ic('info','s')}<span>${t('ei_items_note')} (${x.items.length})</span></p>`:`<p class="xs mut" style="margin:-2px 0 8px">${t('nt_items_hint')}</p><div id="ntImpMsg">${impMsgHtml()}</div><div id="ntItems">${ntItems()}</div>
-  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" onclick="A.ntAdd()">${ic('add','s')} ${t('add_item')}</button><label class="btn sm">${ic('upload_file','s')} ${t('imp_btn')}<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="A.ntImport(this)"></label><button class="btn sm ghost" onclick="A.impTemplate(v('nt_sector'))">${ic('download','s')} ${t('imp_tpl')}</button></div>`}</div>`+mFoot(ed?`A.saveInfo('${N.tid}')`:'A.saveTender()',ed?undefined:t('new_tender'))},
+  <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" onclick="A.ntAdd()">${ic('add','s')} ${t('add_item')}</button><label class="btn sm">${ic('upload_file','s')} ${t('imp_btn')}<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="A.ntImport(this)"></label><span id="ntTpl">${tplPickHtml(N.sectorId,1)}</span></div>`}</div>`+mFoot(ed?`A.saveInfo('${N.tid}')`:'A.saveTender()',ed?undefined:t('new_tender'))},
  ntSector(id){syncNT();const N=UI.nt;
   if(N.mode==='edit'){const x=tenderById(N.tid);const s=sectorById(id);
    if(id&&x.items.some(it=>it.catId&&!(s?s.cats:[]).some(c=>c.id===it.catId))){toast(t('sector_items_conflict'),'bad');const el=document.getElementById('nt_sector');el.value=N.sectorId=x.sectorId;secSelPaint('nt_sector');return}
    N.sectorId=id;secSelPaint('nt_sector');return}
-  N.sectorId=id;secSelPaint('nt_sector');N.items.forEach(it=>{if(it.catId&&!(sectorById(id)||{cats:[]}).cats.some(c=>c.id===it.catId)){it.catId='';it.specs={}}});const el=$('#ntItems');if(el)el.innerHTML=ntItems()},
+  N.sectorId=id;secSelPaint('nt_sector');{const tp=document.getElementById('ntTpl');if(tp)tp.innerHTML=tplPickHtml(id,1)}N.items.forEach(it=>{if(it.catId&&!(sectorById(id)||{cats:[]}).cats.some(c=>c.id===it.catId)){it.catId='';it.specs={}}});const el=$('#ntItems');if(el)el.innerHTML=ntItems()},
  ntReadCommon(old){const N=UI.nt;old=old||{};
   return{title:tget('nt_title',old.title),desc:tget('nt_desc',old.desc),techNote:tget('nt_tech',old.techNote),notes:tget('nt_notes',old.notes),
    sectorId:v('nt_sector'),priority:v('nt_pri'),source:v('nt_src'),srcLang:v('nt_lang'),origRef:v('nt_oref'),link:v('nt_link'),
@@ -2645,26 +2646,31 @@ function impVal(f,raw){const v=String(raw==null?'':raw).trim();if(v==='')return{
  if(f.type==='number'){const n=shNum(v);return n==null?{e:t('imp_e_opt',{f:tx(f.label),x:v})}:{v:String(n)}}
  return{v}}
 async function impParse(file,sectorId){const s=sectorById(sectorId);if(!s)return{rows:[],noHead:false};
- await loadLib(XLSX_URL);const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];
- const grid=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
- let hi=-1;for(let i=0;i<Math.min(grid.length,10);i++){if(grid[i].some(c=>IMP_COLS.name.includes(_in(c)))){hi=i;break}}
- if(hi<0)return{rows:[],noHead:true};
- const H=grid[hi].map(_in);const col=k=>H.findIndex(h=>IMP_COLS[k].includes(h));const ci={name:col('name'),cat:col('cat'),qty:col('qty'),unit:col('unit')};
- const rows=[];
- for(let r=hi+1;r<grid.length;r++){const g=grid[r];if(!g||g.every(c=>String(c).trim()===''))continue;
-  const get=i=>i<0?'':String(g[i]==null?'':g[i]).trim();const name=get(ci.name);
-  if(_in(name)===_in(t('imp_example'))||/^(örnek kalem|example item|приклад)/i.test(name))continue;
-  const err=[],miss=[];if(!name)err.push(t('imp_e_name'));
-  const ct=get(ci.cat);let cat=ct?impMatchCat(s,ct):(s.cats.length===1?s.cats[0]:null);if(!cat)err.push(ct?t('imp_e_cat',{x:ct}):t('imp_e_cat0'));
-  const qn=shNum(get(ci.qty));if(qn==null||qn<=0)err.push(t('imp_e_qty'));
-  const specs={};if(cat)cat.fields.forEach(f=>{const idx=H.findIndex(h=>trioNames(f.label).some(n=>_in(n)===h));const res=impVal(f,idx<0?'':g[idx]);if(res.e)err.push(res.e);else if(res.v!=='')specs[f.id]=res.v;else if(f.req)miss.push(tx(f.label))});
-  rows.push({row:r+1,name,catId:cat?cat.id:'',qty:qn==null?'':String(qn),unit:unitCode(get(ci.unit))||(cat?cat.unit:''),specs,err,miss})}
- return{rows,noHead:false}}
+ await loadLib(XLSX_URL);const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+ const grid=n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''});
+ // şablondaki gizli _meta sayfası: sayfa adı -> kategori
+ const meta={};if(wb.SheetNames.includes('_meta'))grid('_meta').slice(1).forEach(r=>{if(r[0]&&r[1])meta[String(r[0])]=String(r[1])});
+ const rows=[];let anyHead=false;
+ for(const sn of wb.SheetNames){if(sn==='_meta'||sn==='Listeler')continue;const G=grid(sn);
+  let hi=-1;for(let i=0;i<Math.min(G.length,10);i++){if(G[i].some(c=>IMP_COLS.name.includes(_in(c)))){hi=i;break}}
+  if(hi<0)continue;anyHead=true;
+  const H=G[hi].map(_in);const col=k=>H.findIndex(h=>IMP_COLS[k].includes(h));const ci={name:col('name'),cat:col('cat'),qty:col('qty'),unit:col('unit')};
+  // sayfanın sabit kategorisi: _meta, yoksa kategori sütunu yoksa sayfa adı
+  let sheetCat=null;if(meta[sn])sheetCat=s.cats.find(c=>c.id===meta[sn])||null;if(!sheetCat&&ci.cat<0)sheetCat=impMatchCat(s,sn)||(s.cats.length===1?s.cats[0]:null);
+  for(let r=hi+1;r<G.length;r++){const g=G[r];if(!g||g.every(c=>String(c).trim()===''))continue;
+   const get=i=>i<0?'':String(g[i]==null?'':g[i]).trim();const name=get(ci.name);
+   if(_in(name)===_in(t('imp_example'))||/^(örnek kalem|example item|приклад)/i.test(name))continue;
+   const err=[],miss=[];if(!name)err.push(t('imp_e_name'));
+   const ct=get(ci.cat);let cat=ct?impMatchCat(s,ct):(sheetCat||(s.cats.length===1?s.cats[0]:null));if(!cat)err.push(ct?t('imp_e_cat',{x:ct}):t('imp_e_cat0'));
+   const qn=shNum(get(ci.qty));if(qn==null||qn<=0)err.push(t('imp_e_qty'));
+   const specs={};if(cat)cat.fields.forEach(f=>{const idx=H.findIndex(h=>trioNames(f.label).some(n=>_in(n)===h));const res=impVal(f,idx<0?'':g[idx]);if(res.e)err.push(res.e);else if(res.v!=='')specs[f.id]=res.v;else if(f.req)miss.push(tx(f.label))});
+   rows.push({row:r+1,sheet:sn,name,catId:cat?cat.id:'',qty:qn==null?'':String(qn),unit:unitCode(get(ci.unit))||(cat?cat.unit:''),specs,err,miss})}}
+ return{rows,noHead:!anyHead}}
 function impMsgHtml(){const m=UI.nt&&UI.nt.impMsg;if(!m)return'';return`<div class="note ${m.bad?'warnbox':''}" style="margin:0 0 10px">${ic(m.bad?'warning':'check_circle','s')}<div class="sm">${esc(m.txt)}${m.list&&m.list.length?`<ul class="implist">${m.list.slice(0,12).map(l=>`<li>${esc(l)}</li>`).join('')}${m.list.length>12?`<li>…</li>`:''}</ul>`:''}</div></div>`}
-function impPreviewHtml(res){const ok=res.rows.filter(r=>!r.err.length&&!r.miss.length),bad=res.rows.filter(r=>r.err.length||r.miss.length);
+function impPreviewHtml(res){const multi=new Set(res.rows.map(r=>r.sheet)).size>1;const ok=res.rows.filter(r=>!r.err.length&&!r.miss.length),bad=res.rows.filter(r=>r.err.length||r.miss.length);
  if(res.noHead||!res.rows.length)return`<div class="note warnbox">${ic('warning','s')}<div class="sm">${t('imp_no_rows')}</div></div>`;
  return`<div class="row" style="gap:8px;margin:10px 0"><span class="tag ok">${ic('check','s')} ${t('imp_ok_n',{n:ok.length})}</span>${bad.length?`<span class="tag bad">${ic('error','s')} ${t('imp_err_n',{n:bad.length})}</span>`:''}</div>
- <div class="scroll" style="max-height:340px"><table class="tbl shtbl"><thead><tr><th>${t('imp_row')}</th><th>${t('item_name')}</th><th>${t('category')}</th><th class="r">${t('qty')}</th><th>${t('imp_status')}</th></tr></thead><tbody>${res.rows.map(r=>{const c=catById(r.catId);const e=[...r.err,...r.miss.map(m=>t('imp_e_req',{x:m}))];return`<tr><td class="mono xs">${r.row}</td><td>${esc(r.name)}</td><td>${esc(c?tx(c.name):'—')}</td><td class="r nw">${esc(r.qty)} ${esc(unitShort(r.unit))}</td><td>${e.length?`<span class="xs" style="color:var(--bad)">${esc(e.join(' · '))}</span>`:`<span class="tag ok tsm">${ic('check','s')}</span>`}</td></tr>`}).join('')}</tbody></table></div>`}
+ <div class="scroll" style="max-height:340px"><table class="tbl shtbl"><thead><tr><th>${t('imp_row')}</th><th>${t('item_name')}</th><th>${t('category')}</th><th class="r">${t('qty')}</th><th>${t('imp_status')}</th></tr></thead><tbody>${res.rows.map(r=>{const c=catById(r.catId);const e=[...r.err,...r.miss.map(m=>t('imp_e_req',{x:m}))];return`<tr><td class="mono xs">${multi?esc(r.sheet)+' · ':''}${r.row}</td><td>${esc(r.name)}</td><td>${esc(c?tx(c.name):'—')}</td><td class="r nw">${esc(r.qty)} ${esc(unitShort(r.unit))}</td><td>${e.length?`<span class="xs" style="color:var(--bad)">${esc(e.join(' · '))}</span>`:`<span class="tag ok tsm">${ic('check','s')}</span>`}</td></tr>`}).join('')}</tbody></table></div>`}
 
 function supById(id){return(S.suppliers||[]).find(s=>s.id===id)}
 function supSection(x){if(!isAdminUser()||isPartner())return'';const L=x.sups||[];
@@ -2675,18 +2681,17 @@ function supSection(x){if(!isAdminUser()||isPartner())return'';const L=x.sups||[
   <div class="row" style="gap:4px;align-self:flex-start"><button class="btn ico ghost" title="${t('sup_edit')}" aria-label="${t('sup_edit')}" onclick="A.supModal('${x.id}','${l.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('sup_remove')}" aria-label="${t('sup_remove')}" onclick="A.supRemove('${x.id}','${l.id}')">${ic('link_off','s')}</button></div></div>`}).join(''):`<div class="sm mut">${t('sup_none')}</div>`}</div></section>`}
 
 Object.assign(A,{
- impTemplate(sid){if(!sectorById(sid))return toast(t('imp_need_sector'),'bad');impTemplateDownload(sid)},
  async ntImport(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;syncNT();const N=UI.nt;const sid=v('nt_sector')||N.sectorId;if(!sectorById(sid))return toast(t('imp_need_sector'),'bad');
   N.sectorId=sid;let res;try{res=await impParse(f,sid)}catch(e){return toast(t('imp_no_rows'),'bad')}
   if(res.noHead||!res.rows.length){N.impMsg={bad:true,txt:t('imp_no_rows')};$('#ntImpMsg').innerHTML=impMsgHtml();return}
   const good=res.rows.filter(r=>!r.err.length),bad=res.rows.filter(r=>r.err.length);
   if(N.items.length===1&&!N.items[0].name&&!N.items[0].catId)N.items=[];
   good.forEach(r=>N.items.push({name:r.name,catId:r.catId,qty:r.qty,unit:r.unit,specs:r.specs}));if(!N.items.length)N.items.push({name:'',catId:'',qty:'1',unit:'',specs:{}});
-  N.impMsg={bad:bad.length>0||good.some(r=>r.miss.length),txt:t('imp_form_note',{n:good.length})+(bad.length?' '+t('imp_err_n',{n:bad.length})+':':''),list:bad.map(r=>t('imp_row')+' '+r.row+': '+r.err.join(' · '))};
+  N.impMsg={bad:bad.length>0||good.some(r=>r.miss.length),txt:t('imp_form_note',{n:good.length})+(bad.length?' '+t('imp_err_n',{n:bad.length})+':':''),list:bad.map(r=>(new Set(res.rows.map(z=>z.sheet)).size>1?r.sheet+' · ':'')+t('imp_row')+' '+r.row+': '+r.err.join(' · '))};
   $('#ntItems').innerHTML=ntItems();$('#ntImpMsg').innerHTML=impMsgHtml();toast(t('imp_ok_n',{n:good.length}),good.length?'ok':'bad')},
  impModal(tid){const x=tenderById(tid);if(!x||!can('item_add'))return;UI.imp={tid,res:null};
   openModal(mHead(t('imp_title'))+`<div class="mb"><p class="sm mut" style="margin-top:0">${t('imp_help')}</p>
-  <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="f grow">${t('imp_file')}<input class="in" type="file" id="imp_f" accept=".xlsx,.xls,.csv" onchange="A.impPick(this)"></label><button class="btn" onclick="A.impTemplate('${x.sectorId}')">${ic('download','s')} ${t('imp_tpl')}</button></div>
+  <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="f grow">${t('imp_file')}<input class="in" type="file" id="imp_f" accept=".xlsx,.xls,.csv" onchange="A.impPick(this)"></label><label class="f" style="flex:0 0 260px">${t('imp_tpl')}${tplPickHtml(x.sectorId)}</label></div>
   <div id="impPrev"></div></div>`+`<div class="mf"><button class="btn ghost" onclick="A.close()">${t('cancel')}</button><button class="btn pri" id="imp_go" disabled onclick="A.impSave()">${ic('upload','s')} ${t('imp_add_n',{n:0})}</button></div>`,'wide')},
  async impPick(inp){const f=inp.files&&inp.files[0];if(!f||!UI.imp)return;const x=tenderById(UI.imp.tid);let res;try{res=await impParse(f,x.sectorId)}catch(e){res={rows:[],noHead:true}}
   UI.imp.res=res;$('#impPrev').innerHTML=impPreviewHtml(res);const n=res.rows.filter(r=>!r.err.length&&!r.miss.length).length;const b=$('#imp_go');b.disabled=!n;b.innerHTML=ic('upload','s')+' '+t('imp_add_n',{n})},
@@ -2718,6 +2723,71 @@ Object.assign(A,{
   closeModal();toast(t('saved'),'ok');await reload();render()},
  supRemove(tid,lid){if(!isAdminUser())return;A.confirm(t('sup_remove_q'),async()=>{if(!await saveX(SB.from('tender_suppliers').delete().eq('id',lid)))return;closeModal();toast(t('deleted'),'ok');await reload();render()})},
 });
+
+// ---------- Kategoriye göre hazır Excel şablonu (ExcelJS: açılır listeler, zorunlu alanlar, açıklamalar) ----------
+// Her kategori ayrı sayfa; sütunlar o kategorinin teknik özellikleri. Gizli "_meta" sayfası sayfa→kategori eşleşmesini tutar.
+Object.assign(T,{
+ tpl_pick:['Excel şablonu indir…','Download Excel template…','Завантажити шаблон Excel…'],
+ tpl_all:['Tüm kategoriler (her biri ayrı sayfa)','All categories (one sheet each)','Усі категорії (кожна окремий аркуш)'],
+ tpl_info:['Bilgi','Info','Інфо'],
+ tpl_i1:['Her ürün kategorisi ayrı bir sayfadadır. Doğru sayfaya, her satıra bir kalem yazın.','Each product category is a separate sheet. Write one item per row on the right sheet.','Кожна категорія — окремий аркуш. Пишіть по одній позиції в рядок.'],
+ tpl_i2:['* işaretli sütunlar zorunludur. Açılır listeli hücrelerde listeden seçin.','Columns marked * are required. Pick from the dropdown where offered.','Стовпці з * обов’язкові. Обирайте зі списку, де він є.'],
+ tpl_i3:['Gri örnek satırı silebilir ya da üzerine yazabilirsiniz; yüklemede yok sayılır.','You can delete or overwrite the grey example row; it is ignored on import.','Сірий приклад можна видалити; під час імпорту його пропускають.'],
+ tpl_i4:['Doldurduktan sonra talepte "Excel\'den yükle" ile dosyayı seçin.','When done, use "Import from Excel" on the request.','Потім оберіть файл через «Імпорт з Excel» у запиті.'],
+ tpl_sector:['Sektör','Sector','Сектор'],tpl_date:['Oluşturma','Created','Створено'],tpl_cats:['Kategoriler','Categories','Категорії'],
+ tpl_type_text:['Metin','Text','Текст'],tpl_type_number:['Sayı','Number','Число'],tpl_type_select:['Listeden seçin','Pick from list','Оберіть зі списку'],tpl_type_bool:['Evet / Hayır','Yes / No','Так / Ні'],
+ tpl_req:['Zorunlu','Required','Обов’язково'],tpl_err:['Listeden bir değer seçin.','Pick a value from the list.','Оберіть значення зі списку.'],tpl_err_num:['Sayı girin.','Enter a number.','Введіть число.'],
+});
+const EXCELJS_URL='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+const TPL_ROWS=300;
+const xlCol=n=>{let s='';while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
+const xlSheetName=(n,used)=>{let b=String(n||'Kategori').replace(/[\\\/\?\*\[\]:]/g,' ').replace(/\s+/g,' ').trim().slice(0,28)||'Kategori';let x=b,i=2;while(used.has(x.toLowerCase()))x=(b.slice(0,26)+' '+i++);used.add(x.toLowerCase());return x};
+async function tplBuildXJ(sectorId,catId){await loadLib(EXCELJS_URL);if(typeof ExcelJS==='undefined')throw new Error('nolib');
+ const s=sectorById(sectorId);const cats=catId?s.cats.filter(c=>c.id===catId):s.cats;
+ const wb=new ExcelJS.Workbook();wb.creator='Trade Bridge';wb.created=new Date();
+ const blue='FF0F6CBD',head='FFE8F1FB',grey='FF8A8886';
+ // Bilgi sayfası
+ const info=wb.addWorksheet(t('tpl_info'));info.columns=[{width:22},{width:90}];
+ info.addRow([t('tpl_sector'),tx(s.name)]);info.addRow([t('tpl_cats'),cats.map(c=>tx(c.name)).join(', ')]);info.addRow([t('tpl_date'),fd(Date.now())]);info.addRow([]);
+ ['tpl_i1','tpl_i2','tpl_i3','tpl_i4'].forEach((k,i)=>info.addRow([String(i+1),t(k)]));
+ info.getColumn(1).font={bold:true};info.getRow(1).font={bold:true,size:13,color:{argb:blue}};
+ // listeler (gizli) ve meta (gizli)
+ const lists=wb.addWorksheet('Listeler',{state:'veryHidden'});let lc=0;
+ const addList=vals=>{lc++;vals.forEach((v,i)=>{lists.getCell(i+1,lc).value=v});const L=xlCol(lc);return`Listeler!$${L}$1:$${L}$${Math.max(1,vals.length)}`};
+ const unitVals=[];UNIT_GROUPS.forEach(g=>g[1].forEach(u=>unitVals.push(unitLabel(u[0]))));const unitRef=addList(unitVals);
+ const meta=wb.addWorksheet('_meta',{state:'veryHidden'});meta.addRow(['sheet','cat_id','sector_id']);
+ const used=new Set([t('tpl_info').toLowerCase(),'listeler','_meta']);
+ cats.forEach(c=>{const nm=xlSheetName(tx(c.name),used);meta.addRow([nm,c.id,s.id]);
+  const ws=wb.addWorksheet(nm,{views:[{state:'frozen',ySplit:1}]});
+  const cols=[{h:t('item_name')+' *',w:34,k:'name'},{h:t('qty')+' *',w:11,k:'qty'},{h:t('unit'),w:16,k:'unit'},...c.fields.map(f=>({h:tx(f.label)+(f.req?' *':''),w:Math.min(40,Math.max(16,tx(f.label).length+6)),k:'f',f}))];
+  ws.columns=cols.map(x=>({header:x.h,width:x.w}));
+  const hr=ws.getRow(1);hr.height=30;
+  cols.forEach((x,i)=>{const cell=hr.getCell(i+1);cell.font={bold:true,color:{argb:x.h.endsWith('*')?'FFB10E1C':'FF242424'}};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:head}};cell.alignment={vertical:'middle',wrapText:true};cell.border={bottom:{style:'medium',color:{argb:blue}}};
+   if(x.f){const f=x.f;const typ=t('tpl_type_'+(['number','select','bool'].includes(f.type)?f.type:'text'));const opts=f.type==='select'?(f.options||[]).map(o=>tx(o)).join(', '):'';cell.note={texts:[{text:typ+(f.req?' · '+t('tpl_req'):'')+(opts?'\n'+opts:'')}]}}});
+  const R=`2:${TPL_ROWS+1}`,rng=col=>`${xlCol(col)}2:${xlCol(col)}${TPL_ROWS+1}`;
+  ws.dataValidations.add(rng(2),{type:'decimal',operator:'greaterThan',formulae:[0],allowBlank:true,showErrorMessage:true,errorStyle:'stop',error:t('tpl_err_num')});
+  ws.dataValidations.add(rng(3),{type:'list',allowBlank:true,formulae:[unitRef],showErrorMessage:true,errorStyle:'warning',error:t('tpl_err')});
+  cols.forEach((x,i)=>{if(!x.f)return;const f=x.f,col=i+1;
+   if(f.type==='select'&&(f.options||[]).length)ws.dataValidations.add(rng(col),{type:'list',allowBlank:true,formulae:[addList(f.options.map(o=>tx(o)))],showErrorMessage:true,errorStyle:'stop',error:t('tpl_err')});
+   else if(f.type==='bool')ws.dataValidations.add(rng(col),{type:'list',allowBlank:true,formulae:[`"${t('yes')},${t('no')}"`],showErrorMessage:true,errorStyle:'stop',error:t('tpl_err')});
+   else if(f.type==='number')ws.dataValidations.add(rng(col),{type:'decimal',operator:'between',formulae:[-1e12,1e12],allowBlank:true,showErrorMessage:true,errorStyle:'stop',error:t('tpl_err_num')})});
+  const ex=ws.getRow(2);ex.values=[t('imp_example'),1,unitLabel(c.unit),...c.fields.map(f=>f.type==='select'&&(f.options||[])[0]?tx(f.options[0]):f.type==='bool'?t('yes'):f.type==='number'?1:'')];ex.font={italic:true,color:{argb:grey}};
+  ws.autoFilter={from:'A1',to:`${xlCol(cols.length)}1`};
+ });
+ return{buf:await wb.xlsx.writeBuffer(),name:'kalem_sablonu_'+(catId&&cats[0]?tx(cats[0].name):tx(s.name))}}
+function tplSave(buf,name){const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=String(name).replace(/[\\\/:*?"<>|]+/g,' ').trim()+'_'+ymd()+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+// yedek: ExcelJS yüklenemezse SheetJS ile sade şablon (açılır liste olmadan)
+async function tplBuildBasic(sectorId,catId){const s=sectorById(sectorId);const cats=catId?s.cats.filter(c=>c.id===catId):s.cats;const used=new Set([t('tpl_info').toLowerCase(),'_meta']);
+ const sheets=[{name:t('tpl_info'),rows:[[t('tpl_sector'),tx(s.name)],[t('tpl_cats'),cats.map(c=>tx(c.name)).join(', ')],[],...['tpl_i1','tpl_i2','tpl_i3','tpl_i4'].map((k,i)=>[String(i+1),t(k)])],widths:[22,90]}];const meta=[['sheet','cat_id','sector_id']];
+ cats.forEach(c=>{const nm=xlSheetName(tx(c.name),used);meta.push([nm,c.id,s.id]);const fh=c.fields.map(f=>tx(f.label)+(f.req?' *':''));
+  sheets.push({name:nm,rows:[[t('item_name')+' *',t('qty')+' *',t('unit'),...fh],[t('imp_example'),1,unitLabel(c.unit),...c.fields.map(f=>f.type==='select'&&(f.options||[])[0]?tx(f.options[0]):f.type==='bool'?t('yes'):'')]],widths:[34,11,16,...fh.map(h=>Math.max(16,h.length+4))]})});
+ sheets.push({name:'_meta',rows:meta,widths:[30,30,20]});
+ await xlsxDownload('kalem_sablonu_'+(catId&&cats[0]?tx(cats[0].name):tx(s.name)),sheets)}
+async function tplDownload(sectorId,catId){if(!sectorById(sectorId))return toast(t('imp_need_sector'),'bad');
+ try{const r=await tplBuildXJ(sectorId,catId);tplSave(r.buf,r.name)}catch(e){await tplBuildBasic(sectorId,catId)}}
+function tplPickHtml(sid,small){const s=sectorById(sid);
+ return`<select class="in ${small?'tplsel':''}" aria-label="${t('tpl_pick')}" onchange="if(this.value){A.impTemplate(${sid?`'${sid}'`:`v('nt_sector')`},this.value==='__all'?'':this.value)};this.value=''"><option value="">${t('tpl_pick')}</option>${s?`<option value="__all">${t('tpl_all')}</option>${s.cats.map(c=>`<option value="${c.id}">${esc(tx(c.name))}</option>`).join('')}`:`<option value="__all">${t('tpl_all')}</option>`}</select>`}
+Object.assign(A,{impTemplate(sid,catId){if(!sectorById(sid))return toast(t('imp_need_sector'),'bad');tplDownload(sid,catId||'')}});
 
 
 // ---------- açılış ----------
