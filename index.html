@@ -653,6 +653,27 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .px-r.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--bg2))}
 .px-xl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:12px 0 8px}.px-xl .xs{flex:1;min-width:160px}
 .pl-spec{font-size:12.5px;color:var(--mut);background:var(--bg2);border-radius:6px;padding:1px 6px}
+/* hatırlatmalar v2 */
+.rm-cnts{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.rm-cnt{font-size:12px;border-radius:999px;padding:3px 10px;background:var(--bg2);color:var(--mut)}.rm-cnt b{color:var(--ink);margin-inline-start:2px}
+.rm-cnt.late{background:var(--bad-soft);color:var(--bad)}.rm-cnt.late b{color:var(--bad)}.rm-cnt.soon{background:var(--warn-soft);color:var(--warn)}.rm-cnt.soon b{color:var(--warn)}
+.rm-gs{display:flex;flex-direction:column;gap:10px;padding:0 12px 14px}
+.rm-g{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.rm-gh{display:flex;gap:10px;align-items:flex-start;padding:10px 12px 8px;cursor:pointer;position:relative}.rm-gh:hover{background:var(--bg2)}
+.rm-gbar{flex:none;width:4px;align-self:stretch;border-radius:4px;background:var(--line)}
+.rm-g.late .rm-gbar{background:var(--bad)}.rm-g.soon .rm-gbar{background:var(--warn)}.rm-g.week .rm-gbar{background:var(--acc)}
+.rm-gt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px}.rm-ref{font-size:12px;color:var(--mut)}
+.rm-gn{display:block;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
+.rm-gw{flex:none;font-size:12px;font-weight:700;white-space:nowrap;color:var(--mut)}.rm-g.late .rm-gw{color:var(--bad)}.rm-g.soon .rm-gw{color:var(--warn)}
+.rm-mss{display:flex;flex-direction:column;gap:2px;padding:0 10px 10px 26px}
+.rm-ms{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:8px;align-items:center;width:100%;text-align:start;border:0;background:none;padding:6px 8px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
+.rm-ms:hover{background:var(--bg2)}.rm-msi{color:var(--mut);display:grid;place-items:center}
+.rm-msl{overflow-wrap:anywhere}.rm-msd{color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}.rm-msw{font-size:12px;font-weight:600;white-space:nowrap;border-radius:999px;padding:1px 8px;background:var(--bg2);color:var(--mut)}
+.rm-ms.ctx{opacity:.7}.rm-ms.ctx .rm-msw{background:none}
+.rm-ms.hit.late .rm-msw{background:var(--bad-soft);color:var(--bad)}.rm-ms.hit.late .rm-msi{color:var(--bad)}
+.rm-ms.hit.soon .rm-msw{background:var(--warn-soft);color:var(--warn)}.rm-ms.hit.soon .rm-msi{color:var(--warn)}
+.rm-ms.hit.week .rm-msw{background:var(--acc-soft);color:var(--acc)}
+@media(max-width:560px){.rm-gs{padding:0 8px 12px}.rm-mss{padding:0 6px 8px 14px}.rm-ms{grid-template-columns:22px minmax(0,1fr) auto;row-gap:0}.rm-msd{grid-column:2;grid-row:2;font-size:12px}.rm-msw{grid-column:3;grid-row:1/3;align-self:center}}
 </style>
 </head>
 <body>
@@ -4062,6 +4083,51 @@ Object.assign(A,{
   const sums=curSums(L);rows.push([]);Object.keys(sums).forEach(c=>rows.push(['','','','','','','','',c,r2(sums[c]),r2(fxConv(sums[c],c,to)),'','']));
   try{await xlsxDownload((x.ref+'_alim').replace(/[^\p{L}\p{N}_-]+/gu,'_'),[{name:t('sup_title').slice(0,31),rows,widths:[14,24,30,28,24,10,10,12,8,14,16,12,30]}])}catch(_){toast(t('err_generic'),'bad')}},
 });
+
+// ================= Hatırlatmalar v2: talebe göre gruplu, ayrıntılı =================
+Object.assign(T,{
+ rm_g_late:['Geciken','Overdue','Прострочено'],rm_g_soon:['Bugün / yarın','Today / tomorrow','Сьогодні / завтра'],rm_g_week:['7 gün içinde','Within 7 days','Протягом 7 днів'],rm_g_later:['Daha sonra','Later','Пізніше'],
+ rm_n_req:['{n} talep','{n} requests','{n} запитів'],rm_more:['Tümünü göster ({n})','Show all ({n})','Показати все ({n})'],rm_less:['Daha az göster','Show less','Згорнути'],
+ rm_open:['Talebi aç','Open request','Відкрити запит'],rm_next:['Sıradaki','Next','Наступне'],rm_other_tasks:['Talebe bağlı olmayan görevler','Tasks without a request','Завдання без запиту'],
+ rm_done_on:['{d} tarihinde','on {d}','{d}'],rm_owner:['Sorumlu','Responsible','Відповідальний'],rm_ago:['{n} gün geçti','{n} days overdue','прострочено {n} дн.'],
+});
+function remBucket(d){return d<0?'late':d<=1?'soon':d<=7?'week':'later'}
+function remWhen2(d){return d<0?t('rm_ago',{n:-d}):d===0?t('rm_today'):t('rm_in',{n:d})}
+// talebin bütün kilometre taşları (hatırlatma doğuranlar işaretli)
+function remMilestones(x,hit){const M=[];const add=(kind,date,icon,sec)=>{if(!date)return;const d=daysTo(date);if(d===null)return;M.push({kind,date,d,icon,sec,hit:hit.has(kind)})};
+ if(ACTIVE.includes(x.status)){add('app',x.appDeadline,'how_to_reg','sec-info');add('offer',x.offerDeadline,'request_quote','sec-info')}
+ if(x.status==='won'||hit.has('due'))add('due',x.deadline,'local_shipping','sec-ship');
+ return M.filter(m=>m.hit||m.d>=0).sort((a,b)=>a.d-b.d)}
+function remGroups(){const R=remList();const G=new Map();const loose=[];
+ R.forEach(r=>{if(r.kind==='task'){const x=r.k.tenderId?tenderById(r.k.tenderId):null;if(!x){loose.push(r);return}const g=G.get(x.id)||{x,kinds:new Set(),tasks:[],d:1e9};g.tasks.push(r);g.d=Math.min(g.d,r.d);G.set(x.id,g);return}
+  const g=G.get(r.x.id)||{x:r.x,kinds:new Set(),tasks:[],d:1e9};g.kinds.add(r.kind);g.d=Math.min(g.d,r.d);G.set(r.x.id,g)});
+ const groups=[...G.values()].sort((a,b)=>a.d-b.d);return{R,groups,loose}}
+function remChip(m){const b=remBucket(m.d);const lbl={offer:'rm_offer',app:'rm_app',due:'rm_due'}[m.kind];
+ return`<button class="rm-ms ${m.hit?'hit '+b:'ctx'}" onclick="event.stopPropagation();A.remGo('${m.x}','${m.sec}')"><span class="rm-msi">${ic(m.icon,'s')}</span><span class="rm-msl">${t(lbl)}</span><span class="rm-msd">${fd(m.date)}</span><span class="rm-msw">${remWhen2(m.d)}</span></button>`}
+function remTaskRow(r){const b=remBucket(r.d);const as=r.k.assigneeId?uName(r.k.assigneeId):'';
+ return`<button class="rm-ms hit ${b}" onclick="event.stopPropagation();${r.k.tenderId?`A.remGo('${r.k.tenderId}','sec-check')`:`A.kFilter('mine')`}"><span class="rm-msi">${ic('task_alt','s')}</span><span class="rm-msl">${esc(tx(r.k.title))}${as?` <span class="faint">· ${esc(as)}</span>`:''}</span><span class="rm-msd">${fd(r.k.due)}</span><span class="rm-msw">${remWhen2(r.d)}</span></button>`}
+function remGroupHtml(g){const x=g.x;const b=remBucket(g.d);const M=remMilestones(x,g.kinds).map(m=>({...m,x:x.id}));
+ const own=[x.ownerId,...(x.coOwners||[])].filter(Boolean).map(uName).join(', ');
+ return`<div class="rm-g ${b}"><div class="rm-gh" role="button" tabindex="0" onclick="A.open('${x.id}')" onkeydown="if(event.key==='Enter')A.open('${x.id}')">
+  <span class="rm-gbar"></span><div class="grow" style="min-width:0"><div class="rm-gt"><span class="mono rm-ref">${esc(x.ref)}</span>${stTag(x.status)}</div><b class="rm-gn">${esc(tx(x.title))}</b>
+  <div class="xs mut">${esc([x.customerId?custName(x.customerId):x.institution,own?t('rm_owner')+': '+own:''].filter(Boolean).join(' · '))}</div></div>
+  <span class="rm-gw">${remWhen2(g.d)}</span></div>
+  <div class="rm-mss">${M.map(remChip).join('')}${g.tasks.map(remTaskRow).join('')}</div></div>`}
+remPanel=function(){const{R,groups,loose}=remGroups();const cnt={late:0,soon:0,week:0,later:0};R.forEach(r=>cnt[remBucket(r.d)]++);
+ const all=UI.rmAll;const shown=all?groups:groups.slice(0,5);
+ const chips=['late','soon','week','later'].filter(k=>cnt[k]).map(k=>`<span class="rm-cnt ${k}">${t('rm_g_'+k)} <b>${cnt[k]}</b></span>`).join('');
+ return`<section class="card rm-card" style="margin-bottom:16px"><div class="ch"><h3>${ic('notifications_active','s')} ${t('rm_title')}${groups.length?` <span class="xs mut" style="font-weight:500">· ${t('rm_n_req',{n:groups.length})}</span>`:''}</h3><button class="btn sm ghost" onclick="A.remMail()">${ic('mail','s')}<span class="hm"> ${t('rm_mail')}</span></button></div>
+ ${R.length?`${chips?`<div class="rm-cnts">${chips}</div>`:''}<div class="rm-gs">${shown.map(remGroupHtml).join('')}
+  ${loose.length?`<div class="rm-g ${remBucket(Math.min(...loose.map(r=>r.d)))}"><div class="rm-gh"><span class="rm-gbar"></span><div class="grow"><b class="rm-gn">${t('rm_other_tasks')}</b></div></div><div class="rm-mss">${loose.map(remTaskRow).join('')}</div></div>`:''}</div>
+  ${groups.length>5?`<div style="padding:0 16px 14px"><button class="btn sm ghost" onclick="UI.rmAll=!UI.rmAll;render()">${ic(all?'expand_less':'expand_more','s')} ${all?t('rm_less'):t('rm_more',{n:groups.length})}</button></div>`:''}`
+ :`<div class="cp" style="padding-top:0">${emptyBox('notifications_off',t('rm_none'))}</div>`}</section>`};
+Object.assign(A,{remGo(tid,sec){A.open(tid);setTimeout(()=>{if(typeof A.accGo==='function')A.accGo(sec);else{const el=document.getElementById(sec);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}},90)}});
+// e-posta önizlemesi de talebe göre gruplu
+remMailHtml=function(){const u=me();const{groups,loose}=remGroups();const d=new Date().toLocaleDateString(LOC[lang()],{day:'numeric',month:'long',year:'numeric'});
+ const lbl=k=>t({offer:'rm_offer',app:'rm_app',due:'rm_due'}[k]);
+ const body=groups.map(g=>{const M=remMilestones(g.x,g.kinds);return`<tr><td colspan="3" style="padding-top:10px"><b>${esc(g.x.ref)}</b> ${esc(tx(g.x.title))}</td></tr>${M.map(m=>`<tr><td>${lbl(m.kind)}</td><td>${fd(m.date)}</td><td>${remWhen2(m.d)}</td></tr>`).join('')}${g.tasks.map(r=>`<tr><td>${t('rm_task')}</td><td>${esc(tx(r.k.title))}</td><td>${remWhen2(r.d)}</td></tr>`).join('')}`}).join('')+loose.map(r=>`<tr><td>${t('rm_task')}</td><td>${esc(tx(r.k.title))}</td><td>${remWhen2(r.d)}</td></tr>`).join('');
+ return`<div class="mail"><div class="mail-h"><div><small>${esc(S.settings.company||'')}</small><b>${esc(t('rm_mail_subj',{d}))}</b></div><span class="xs mut">→ ${esc(u.email||'')}</span></div>
+ <p>${esc(t('rm_mail_hi',{n:u.name.split(' ')[0]}))}</p>${body?`<table>${body}</table>`:`<p class="mut">${t('rm_none')}</p>`}<p class="xs mut">${esc(location.origin)}</p></div>`};
 
 
 // ---------- açılış ----------
