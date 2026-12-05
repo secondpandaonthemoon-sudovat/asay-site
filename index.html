@@ -642,6 +642,13 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .ovm-r.ok .ovm-v{color:var(--ok)}.ovm-r.bad .ovm-v{color:var(--bad)}
 @media(max-width:560px){.ovm{margin:0 12px 12px}.ovm-h{display:none}.ovm-r{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding:8px 10px}
  .ovm-l{grid-column:1/-1}.ovm-v{display:flex;justify-content:space-between;gap:6px;text-align:end}.ovm-v::before{content:attr(data-c);color:var(--mut);font-size:12px;font-weight:500}}
+.ovm-r.tot{background:var(--bg2)}.ovm-r.tot .ovm-l,.ovm-r.tot .ovm-v{font-weight:700;color:var(--ink)}
+.fr{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-top:12px;background:var(--bg2)}
+.fr-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.fr-h b{flex:1;min-width:150px;display:flex;align-items:center;gap:6px}
+.fr-ln{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.fr-a{text-align:end;white-space:nowrap}.fr-a small{display:block}
+.fr-tot{display:flex;justify-content:flex-end;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line);font-size:14px}.fr-tot span:first-child{color:var(--mut)}
+@media(max-width:560px){.fr-ln{grid-template-columns:minmax(0,1fr) auto}.fr-ln .pl-a{grid-column:1/-1;justify-content:flex-end;display:flex}}
 </style>
 </head>
 <body>
@@ -929,14 +936,14 @@ async function reload(){
  N.tasks=ta.data.map(k=>({id:k.id,tenderId:k.tender_id||'',title:k.title||{},desc:k.descr||{},assigneeId:k.assignee_id,assignerId:k.assigner_id,due:k.due||'',priority:k.priority,done:k.done,doneAt:ts(k.done_at),createdAt:ts(k.created_at)}));
  N.notifs=no.data.map(n=>({id:n.id,to:n.to_user,at:ts(n.created_at),k:n.k,p:n.p,link:n.link,read:n.read}));
  N.products=pd.data.map(p=>({id:p.id,name:p.name||{},sectorId:p.sector_id,catId:p.cat_id,desc:p.descr||{},specs:p.specs||{},partnerVisible:p.partner_visible,docs:fi.data.filter(f=>f.owner_type==='product'&&f.owner_id===p.id).map(f=>({fileId:f.id,kind:f.kind}))}));
- const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at'),g('user_perms').order('created_at'),g('item_sales')]);
+ const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at'),g('user_perms').order('created_at'),g('item_sales'),g('tender_freight').order('created_at')]);
  N.geoCountries=(gx[0].data||[]).map(c=>({code:c.code,name:c.name||{},sort:c.sort??1000}));
  N.geoCities=(gx[1].data||[]).map(c=>({id:c.id,countryCode:c.country_code,name:c.name||{}}));
  N.customers=(gx[2].data||[]).map(c=>({id:c.id,name:c.name||{},countryCode:c.country_code||'',cityId:c.city_id||'',kind:c.kind||'inst',contact:c.contact||'',phone:c.phone||'',email:c.email||'',address:c.address||'',taxNo:c.tax_no||'',website:c.website||'',note:c.note||''}));
  N.tags=(gx[3].data||[]).map(x=>({id:x.id,name:x.name||{},color:x.color||'acc'}));
  N.compContacts=(gx[5].data||[]).map(r=>({id:r.id,companyId:r.company_id,userId:r.user_id||'',name:r.name||'',email:r.email||'',phone:r.phone||'',title:r.title||'',primary:!!r.is_primary,sort:r.sort||0}));
  const tt=gx[4].data||[],sh=(gx[6]&&gx[6].data)||[];N.tenders.forEach(x=>{x.tagIds=tt.filter(r=>r.tender_id===x.id).map(r=>r.tag_id);x.ship=sh.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,stage:r.stage,eta:r.eta||'',carrier:r.carrier||'',plate:r.plate||'',tracking:r.tracking||'',qty:r.qty||'',note:r.note||'',by:r.created_by||'',at:ts(r.created_at),sid:r.shipment_id||''}))});
- N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||''}));const tsup=(gx[10]&&gx[10].data)||[];N.itemSales={};(((gx[13]&&gx[13].data)||[])).forEach(r=>{N.itemSales[r.item_id]={price:r.price==null?null:Number(r.price),cur:r.currency||'USD',by:r.updated_by,at:r.updated_at}});N.userPerms=((gx[12]&&gx[12].data)||[]).map(r=>({userId:r.user_id,perm:r.perm,at:ts(r.created_at)}));const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,sel:!!r.selected,incl:!!r.included,at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
+ N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||''}));const tsup=(gx[10]&&gx[10].data)||[];N.freight=((gx[14]&&gx[14].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,shipId:r.shipment_id||'',kind:r.kind||'freight',carrier:r.carrier||'',amount:r.amount==null?null:Number(r.amount),cur:r.currency||'USD',note:r.note||'',by:r.created_by,at:ts(r.created_at)}));N.itemSales={};(((gx[13]&&gx[13].data)||[])).forEach(r=>{N.itemSales[r.item_id]={price:r.price==null?null:Number(r.price),cur:r.currency||'USD',by:r.updated_by,at:r.updated_at}});N.userPerms=((gx[12]&&gx[12].data)||[]).map(r=>({userId:r.user_id,perm:r.perm,at:ts(r.created_at)}));const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,sel:!!r.selected,incl:!!r.included,at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
  const bt=(gx[7]&&gx[7].data)||[],bi=(gx[8]&&gx[8].data)||[];N.tenders.forEach(x=>{x.batches=bt.filter(b=>b.tender_id===x.id).map(b=>({id:b.id,no:b.no,tracking:b.tracking||'',stage:b.stage,eta:b.eta||'',carrier:b.carrier||'',plate:b.plate||'',note:b.note||'',by:b.created_by||'',at:ts(b.created_at),up:ts(b.updated_at),items:bi.filter(r=>r.shipment_id===b.id).map(r=>({itemId:r.item_id,qty:Number(r.qty)})),docs:fi.data.filter(f=>f.owner_type==='ship'&&f.owner_id===b.id).map(f=>({fileId:f.id,kind:f.kind})),events:x.ship.filter(e=>e.sid===b.id)}))});
  S=N;
 }
@@ -3367,6 +3374,9 @@ const ADMIN_AREAS=[
  {key:'srch',icon:'search',view:'srch_view',edit:'srch_edit',
   name:['Genel arama','Global search','Глобальний пошук'],
   desc:['Üst çubuktaki arama kutusu ("/" tuşu): talep, kalem, kurum, tedarikçi ve katalogda birlikte arama.','Top bar search ("/" key) across requests, items, customers, suppliers and catalog.','Пошук у верхній панелі ("/").']},
+ {key:'frt',icon:'local_shipping',view:'frt_view',edit:'frt_edit',
+  name:['Nakliye / navlun maliyeti','Freight / transport cost','Вартість перевезення'],
+  desc:['Sevkiyat bölümündeki navlun, nakliye, gümrük ve sigorta tutarları; talep maliyet toplamına eklenir. Görür: tutarları görür; Düzenler: ekler / değiştirir.','Freight, transport, customs and insurance amounts in the shipping section; added to the request cost total.','Фрахт, доставка, мито та страхування; додаються до собівартості.']},
  {key:'fx',icon:'currency_exchange',view:'fx_view',edit:'fx_edit',
   name:['Döviz kuru ayarı','Exchange rate settings','Налаштування курсів'],
   desc:['TCMB kurları (alış / satış), ana para birimi ve elle kur girişi. Görür: kurları görür; Düzenler: ayarı değiştirir.','TCMB rates (buying / selling), base currency and manual rates.','Курси НБТ, базова валюта та ручні курси.']},
@@ -3892,11 +3902,13 @@ const _siv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=fun
 // Alım / satış / kâr tutarları: TL, USD, EUR, UAH ayrı ayrı (talep para birimi vurgulu)
 Object.assign(T,{ov_amounts:['Tutarlar (4 para birimi)','Amounts (4 currencies)','Суми (4 валюти)'],ov_sale:['Satış','Sales','Продаж'],ov_profit:['Kâr','Profit','Прибуток'],ov_nofx:['Kur yok','No rate','Немає курсу']});
 const OV_CUR=[['TRY','₺'],['USD','$'],['EUR','€'],['UAH','₴']];
-function ovMoneyTbl(x){const base=tenderCur(x);const rows=[];
+function ovMoneyTbl(x){const base=tenderCur(x);const rows=[];let ovBuy=0;
  const toAll=v=>OV_CUR.map(([c])=>v==null?null:fxConv(v,base,c));
  if(spAllowed()){const links=(S.itemSups||[]).filter(l=>l.tenderId===x.id);const sums=curSums(links);let tot=0,ok=true;
   for(const c in sums){const v=fxConv(sums[c],c,base);if(v==null){ok=false;break}tot+=v}
-  if(Object.keys(sums).length)rows.push(['ov_buy',ok?toAll(tot):null,'']);}
+  if(Object.keys(sums).length)rows.push(['ov_buy',ok?toAll(tot):null,'']);ovBuy=Object.keys(sums).length?(ok?tot:null):0;}
+ let ovFr=0;if(areaOk('frt')&&frOf(x).length){ovFr=frTotal(x,base);rows.push(['ov_freight',ovFr==null?null:toAll(ovFr),''])}
+ if(spAllowed()&&areaOk('frt')&&rows.length>=2){rows.push(['ov_cost',ovBuy==null||ovFr==null?null:toAll((ovBuy||0)+(ovFr||0)),'tot'])}
  if(areaOk('prf')){const p=profitOf(x);if(p.hasSale&&!p.noRate){rows.push(['ov_sale',toAll(p.sale),'']);rows.push(['ov_profit',toAll(p.profit),p.profit>=0?'ok':'bad'])}}
  if(!rows.length)return'';
  const cell=(v,c)=>v==null?`<span class="faint">${t('ov_nofx')}</span>`:Number(v).toLocaleString(LOC[lang()],{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -3918,6 +3930,77 @@ function ovMoneyTbl(x){const base=tenderCur(x);const rows=[];
  window.addEventListener('orientationchange',()=>setTimeout(()=>{sync();fixNav()},300));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{sync();fixNav()},100)});
 })();
+// ================= Uygulamaya dönünce verileri tazele =================
+// Telefon uyku/arka plandayken canlı bağlantı kopabiliyor; silinen talepler vb. ekranda kalmasın diye
+// sayfa yeniden görünür olduğunda (ve görünürken 2 dakikada bir) veriler yeniden yüklenir.
+UI.lastLoad=Date.now();
+const _reloadFresh=reload;reload=async function(){const r=await _reloadFresh.apply(this,arguments);UI.lastLoad=Date.now();return r};
+async function freshen(minAge){try{if(typeof me!=='function'||!me()||document.hidden)return;if(Date.now()-(UI.lastLoad||0)<minAge)return;
+ const busy=()=>{const m=document.getElementById('modal');return(m&&m.innerHTML.trim())||document.body.classList.contains('kb')};
+ await reload();if(!busy())render();
+ try{if(CH&&CH.state&&CH.state!=='joined'&&CH.state!=='joining'){unsubscribe();subscribe()}}catch(_){}}catch(_){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)freshen(5e3)});
+window.addEventListener('focus',()=>freshen(5e3));
+window.addEventListener('online',()=>freshen(0));
+window.addEventListener('pageshow',e=>{if(e.persisted)freshen(0)});
+setInterval(()=>freshen(115e3),12e4);
+
+// ================= Nakliye / navlun maliyeti — kısıtlı alan: frt =================
+Object.assign(T,{
+ fr_title:['Nakliye / navlun maliyeti','Freight / transport cost','Вартість перевезення'],
+ fr_add:['Maliyet ekle','Add cost','Додати витрату'],fr_edit:['Maliyeti düzenle','Edit cost','Редагувати витрату'],
+ fr_kind:['Tür','Type','Тип'],fr_k_freight:['Navlun','Freight','Фрахт'],fr_k_inland:['Yurt içi nakliye','Inland transport','Внутрішнє перевезення'],fr_k_customs:['Gümrük / müşavirlik','Customs / brokerage','Митниця / брокер'],fr_k_insurance:['Sigorta','Insurance','Страхування'],fr_k_other:['Diğer','Other','Інше'],
+ fr_carrier:['Firma / taşıyıcı','Company / carrier','Перевізник'],fr_amount:['Tutar','Amount','Сума'],fr_batch:['Parti','Batch','Партія'],fr_general:['Genel (tüm talep)','General (whole request)','Загальне (весь запит)'],
+ fr_none:['Henüz nakliye maliyeti girilmedi.','No transport cost yet.','Витрат на перевезення ще немає.'],
+ fr_total:['Nakliye toplamı','Transport total','Разом перевезення'],fr_del_q:['Bu maliyet kaydı silinsin mi?','Delete this cost entry?','Видалити цей запис?'],
+ fr_need:['Tutar girin','Enter an amount','Введіть суму'],ov_freight:['Nakliye','Transport','Перевезення'],ov_cost:['Toplam maliyet','Total cost','Собівартість'],
+});
+const FR_KINDS=['freight','inland','customs','insurance','other'];
+function frOf(x){return(S.freight||[]).filter(f=>f.tenderId===x.id)}
+// talebin para biriminde nakliye toplamı (kur yoksa null)
+function frTotal(x,to){to=to||tenderCur(x);let s=0;for(const f of frOf(x)){if(f.amount==null)continue;const v=fxConv(f.amount,f.cur,to);if(v==null)return null;s+=v}return s}
+function frBlock(x){if(!areaOk('frt'))return'';const L=frOf(x);const E=areaEdit('frt');const to=tenderCur(x);const bs=(x.batches||[]);
+ const bn=id=>{const b=bs.find(z=>z.id===id);return b?t('sb_batch',{n:b.no}):t('fr_general')};
+ const sums={};L.forEach(f=>{if(f.amount!=null)sums[f.cur]=(sums[f.cur]||0)+f.amount});
+ const rows=L.map(f=>`<div class="fr-ln"><div class="fr-w"><b>${t('fr_k_'+f.kind)}</b>${f.carrier?` <span class="mut">· ${esc(f.carrier)}</span>`:''}<div class="xs mut">${esc(bn(f.shipId))}${f.note?' · '+esc(f.note):''}</div></div>
+  <div class="fr-a"><b>${money(f.amount,f.cur)}</b>${fxEqOne(f.amount,f.cur,x)}</div>
+  ${E?`<div class="pl-a"><button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.frModal('${x.id}','${f.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('remove')}" aria-label="${t('remove')}" onclick="A.frDel('${f.id}')">${ic('delete','s')}</button></div>`:''}</div>`).join('');
+ const tot=frTotal(x,to);
+ return`<div class="fr" id="frBlock"><div class="fr-h"><b>${ic('payments','s')} ${t('fr_title')}</b>${lockTag()}${E?`<button class="btn sm" onclick="A.frModal('${x.id}','')">${ic('add','s')} ${t('fr_add')}</button>`:''}</div>
+ ${L.length?rows+`<div class="fr-tot"><span>${t('fr_total')}</span><b>${Object.keys(sums).length?Object.keys(sums).map(c=>money(sums[c],c)).join(' + '):'—'}</b>${tot!=null&&(Object.keys(sums).length>1||!sums[to])&&Object.keys(sums).length?`<span class="fxeq">≈ ${money(tot,to)}</span>`:''}</div>`:`<div class="sm mut" style="padding:4px 0 2px">${t('fr_none')}</div>`}</div>`}
+const _shipSectionFr=shipSection;
+shipSection=function(x){let h=_shipSectionFr(x);if(!areaOk('frt'))return h;const b=frBlock(x);
+ if(!h)return`<section class="card" id="sec-ship"><div class="ch"><h2>${ic('local_shipping','s')} ${t('sh_title')}</h2></div><div class="cp">${b}</div></section>`;
+ const i=h.lastIndexOf('</section>');return i<0?h+b:h.slice(0,i)+`<div class="cp" style="padding-top:0">${b}</div>`+h.slice(i)};
+// kârlılık maliyetine nakliye eklenir
+const _profitOfFr=profitOf;
+profitOf=function(x){const p=_profitOfFr(x);const fr=frTotal(x,p.base);if(fr==null){if(frOf(x).length)p.noRate=true;return p}
+ if(fr){p.freight=fr;p.cost+=fr;p.profit=p.sale-p.cost;p.margin=p.sale?p.profit/p.sale*100:null}return p};
+Object.assign(A,{
+ frModal(tid,fid){if(!areaEdit('frt'))return;const x=tenderById(tid);if(!x)return;const f=fid?(S.freight||[]).find(z=>z.id===fid):null;const bs=x.batches||[];
+  const cur=f?f.cur:tenderCur(x);const dec=v=>v==null?'':esc(String(v).replace('.',','));
+  UI.fr={tid,fid:f?f.id:''};
+  openModal(mHead(f?t('fr_edit'):t('fr_add'))+`<div class="mb"><p class="xs mut" style="margin-top:0">${ic('lock','s')} ${t('sup_admin_only')}</p><div class="fg">
+  <label class="f">${t('fr_kind')}<select class="in" id="fr_kind">${FR_KINDS.map(k=>`<option value="${k}" ${f&&f.kind===k?'selected':''}>${t('fr_k_'+k)}</option>`).join('')}</select></label>
+  <label class="f">${t('fr_carrier')}<input class="in" id="fr_carrier" value="${esc(f?f.carrier:'')}"></label>
+  <label class="f"><span class="req">${t('fr_amount')}</span><input class="in" id="fr_amount" type="text" inputmode="decimal" placeholder="0,00" value="${f?dec(f.amount):''}"></label>
+  <label class="f">${t('set_cur')}<select class="in" id="fr_cur">${FX_CUR.map(c=>`<option ${c===cur?'selected':''}>${c}</option>`).join('')}</select></label>
+  ${bs.length?`<label class="f">${t('fr_batch')}<select class="in" id="fr_ship"><option value="">${t('fr_general')}</option>${bs.map(b=>`<option value="${b.id}" ${f&&f.shipId===b.id?'selected':''}>${t('sb_batch',{n:b.no})}${b.tracking?' · '+esc(b.tracking):''}</option>`).join('')}</select></label>`:''}
+  <label class="f w">${t('isup_note')}<textarea class="in" id="fr_note" rows="2">${esc(f?f.note:'')}</textarea></label></div></div>`+mFoot('A.frSave()'));
+  setTimeout(()=>{const e=document.getElementById('fr_amount');if(e)e.focus()},50)},
+ async frSave(){const F=UI.fr;if(!F||!areaEdit('frt'))return;const e=document.getElementById('fr_amount');const n=decNum(e?e.value:'');
+  if(n==null||n<0){if(e)e.classList.add('bad');return toast(t('fr_need'),'bad')}
+  const rec={kind:v('fr_kind'),carrier:v('fr_carrier').trim(),amount:n,currency:v('fr_cur'),shipment_id:(document.getElementById('fr_ship')||{}).value||null,note:v('fr_note').trim(),updated_at:new Date().toISOString()};
+  const ok=F.fid?await saveX(SB.from('tender_freight').update(rec).eq('id',F.fid)):await saveX(SB.from('tender_freight').insert({...rec,tender_id:F.tid}));
+  if(!ok)return;UI.fr=null;closeModal();await reload();render()},
+ frDel(fid){if(!areaEdit('frt'))return;A.confirm(t('fr_del_q'),async()=>{if(!await saveX(SB.from('tender_freight').delete().eq('id',fid)))return;await reload();render()})},
+});
+['frSave'].forEach(k=>{const f=A[k];A[k]=async function(...a){const key=k;if(_busy[key])return;_busy[key]=true;try{return await f.apply(this,a)}finally{_busy[key]=false}}});
+// kârlılık bölümünde nakliye satırı
+const _profitSectionFr=profitSection;
+profitSection=function(x){let h=_profitSectionFr(x);if(!h)return h;const p=profitOf(x);if(!p.freight)return h;
+ const row=`<div class="pf-it"><div class="pf-h"><b>${ic('local_shipping','s')} ${t('ov_freight')}</b></div><div class="pf-g"><div class="pf-c"></div><div class="pf-c"><span class="pf-l">${t('pf_cost')}</span><b>${money(p.freight,p.base)}</b></div><div class="pf-c"></div></div></div>`;
+ const m='<p class="xs faint" style="margin:0;padding:10px 16px 14px">';const i=h.lastIndexOf(m);if(i<0)return h;const j=h.lastIndexOf('</div>',i);return h.slice(0,j)+row+h.slice(j)};
 
 
 // ---------- açılış ----------
