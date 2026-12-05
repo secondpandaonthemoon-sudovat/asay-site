@@ -488,9 +488,10 @@ select.secsel[class*=sc-]{border-left:5px solid var(--sc);background-color:var(-
 @container (max-width:720px){.area-g{grid-template-columns:minmax(0,1fr)}}
 @container (max-width:460px){.area{padding:12px}.area-r{flex-wrap:wrap}.area-seg{width:100%;display:flex}.area-seg button{flex:1}.area-add{grid-template-columns:minmax(0,1fr) auto}.area-add select:first-child{grid-column:1/-1}}
 .px-rows{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.px-r{display:grid;grid-template-columns:minmax(0,1fr) 96px 130px 120px auto 34px;gap:8px;align-items:end;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2)}
+.px-r{display:grid;grid-template-columns:minmax(70px,.8fr) minmax(100px,1.1fr) minmax(90px,1fr) 96px auto 34px;gap:8px;align-items:end;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2)}
 .px-r .f{margin:0}.px-x{margin-bottom:2px}
-@media(max-width:640px){.px-r{grid-template-columns:repeat(3,minmax(0,1fr)) 34px}.px-n{grid-column:1/4}.px-x{grid-column:4;grid-row:1}.px-i{grid-column:1/-1}}
+@media(min-width:641px){.px-n{grid-column:1/4}.px-s{grid-column:4/6}.px-x{grid-column:6;grid-row:1}}
+@media(max-width:640px){.px-r{grid-template-columns:repeat(3,minmax(0,1fr)) 34px}.px-n{grid-column:1/4}.px-x{grid-column:4;grid-row:1}.px-s{grid-column:1/-1}.px-c{grid-column:1/2}.px-i{grid-column:2/-1}}
 .px-i{white-space:nowrap;padding-bottom:9px;font-size:13.5px}.px-p .in:disabled{opacity:.6}
 .warnbox{border-color:var(--warn);background:var(--warn-soft)}
 .implist{margin:6px 0 0;padding-left:18px}
@@ -649,6 +650,9 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .fr-a{text-align:end;white-space:nowrap}.fr-a small{display:block}
 .fr-tot{display:flex;justify-content:flex-end;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line);font-size:14px}.fr-tot span:first-child{color:var(--mut)}
 @media(max-width:560px){.fr-ln{grid-template-columns:minmax(0,1fr) auto}.fr-ln .pl-a{grid-column:1/-1;justify-content:flex-end;display:flex}}
+.px-r.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--bg2))}
+.px-xl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:12px 0 8px}.px-xl .xs{flex:1;min-width:160px}
+.pl-spec{font-size:12.5px;color:var(--mut);background:var(--bg2);border-radius:6px;padding:1px 6px}
 </style>
 </head>
 <body>
@@ -943,7 +947,7 @@ async function reload(){
  N.tags=(gx[3].data||[]).map(x=>({id:x.id,name:x.name||{},color:x.color||'acc'}));
  N.compContacts=(gx[5].data||[]).map(r=>({id:r.id,companyId:r.company_id,userId:r.user_id||'',name:r.name||'',email:r.email||'',phone:r.phone||'',title:r.title||'',primary:!!r.is_primary,sort:r.sort||0}));
  const tt=gx[4].data||[],sh=(gx[6]&&gx[6].data)||[];N.tenders.forEach(x=>{x.tagIds=tt.filter(r=>r.tender_id===x.id).map(r=>r.tag_id);x.ship=sh.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,stage:r.stage,eta:r.eta||'',carrier:r.carrier||'',plate:r.plate||'',tracking:r.tracking||'',qty:r.qty||'',note:r.note||'',by:r.created_by||'',at:ts(r.created_at),sid:r.shipment_id||''}))});
- N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||''}));const tsup=(gx[10]&&gx[10].data)||[];N.freight=((gx[14]&&gx[14].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,shipId:r.shipment_id||'',kind:r.kind||'freight',carrier:r.carrier||'',amount:r.amount==null?null:Number(r.amount),cur:r.currency||'USD',note:r.note||'',by:r.created_by,at:ts(r.created_at)}));N.itemSales={};(((gx[13]&&gx[13].data)||[])).forEach(r=>{N.itemSales[r.item_id]={price:r.price==null?null:Number(r.price),cur:r.currency||'USD',by:r.updated_by,at:r.updated_at}});N.userPerms=((gx[12]&&gx[12].data)||[]).map(r=>({userId:r.user_id,perm:r.perm,at:ts(r.created_at)}));const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,sel:!!r.selected,incl:!!r.included,at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
+ N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||''}));const tsup=(gx[10]&&gx[10].data)||[];N.freight=((gx[14]&&gx[14].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,shipId:r.shipment_id||'',kind:r.kind||'freight',carrier:r.carrier||'',amount:r.amount==null?null:Number(r.amount),cur:r.currency||'USD',note:r.note||'',by:r.created_by,at:ts(r.created_at)}));N.itemSales={};(((gx[13]&&gx[13].data)||[])).forEach(r=>{N.itemSales[r.item_id]={price:r.price==null?null:Number(r.price),cur:r.currency||'USD',by:r.updated_by,at:r.updated_at}});N.userPerms=((gx[12]&&gx[12].data)||[]).map(r=>({userId:r.user_id,perm:r.perm,at:ts(r.created_at)}));const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,sel:!!r.selected,incl:!!r.included,spec:r.spec||'',at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
  const bt=(gx[7]&&gx[7].data)||[],bi=(gx[8]&&gx[8].data)||[];N.tenders.forEach(x=>{x.batches=bt.filter(b=>b.tender_id===x.id).map(b=>({id:b.id,no:b.no,tracking:b.tracking||'',stage:b.stage,eta:b.eta||'',carrier:b.carrier||'',plate:b.plate||'',note:b.note||'',by:b.created_by||'',at:ts(b.created_at),up:ts(b.updated_at),items:bi.filter(r=>r.shipment_id===b.id).map(r=>({itemId:r.item_id,qty:Number(r.qty)})),docs:fi.data.filter(f=>f.owner_type==='ship'&&f.owner_id===b.id).map(f=>({fileId:f.id,kind:f.kind})),events:x.ship.filter(e=>e.sid===b.id)}))});
  S=N;
 }
@@ -3246,38 +3250,43 @@ function supSection(x){if(!spAllowed())return'';const E=spCanEdit();
  const tot=curSums(links);
  const sum=Object.keys(bySup).length?`<div class="pl-sum"><div class="pl-sumh">${t('isup_by_sup')}</div>${Object.entries(bySup).map(([sid,L])=>{const s=supById(sid)||{name:'?'};return`<div class="pl-sr"><button class="lnk" onclick="A.spOpen('${sid}')">${esc(s.name)}</button><span class="xs mut">${t('isup_n_items',{n:L.length})}</span><b>${curSumTxt(curSums(L))}</b>${E?`<button class="btn ico ghost" title="${t('px_add')}" aria-label="${t('px_add')} · ${esc(s.name)}" onclick="A.pxModal('${x.id}','','','${sid}')">${ic('add','s')}</button>`:'<span></span>'}</div>`}).join('')}<div class="pl-grand"><span>${t('isup_total')}</span><b>${curSumTxt(tot)}</b></div></div>`:'';
  return`<section class="card supsec" id="sec-sup"><div class="ch pl-top"><h2>${ic('storefront','s')} ${t('sup_title')}</h2>
- <div class="pl-tb"><span class="tag tsm" title="${t('sup_admin_only')}">${ic('lock','s')}<span class="hm">${t('sup_admin_only')}</span></span>${E&&items.length?`<label class="pl-all" title="${t('isup_sel_all')}"><input type="checkbox" aria-label="${t('isup_sel_all')}" ${allOn?'checked':''} onchange="A.iselAll('${x.id}',this.checked)"><span class="hm">${t('isup_sel_all')}</span></label>`:''}${E&&selIds.length?`<button class="btn sm pri" onclick="A.isupModal('${x.id}','${selIds.join(',')}')">${ic('playlist_add','s')} ${t('isup_assign_sel')} (${selIds.length})</button>`:''}${E?`<button class="btn sm" onclick="A.pxModal('${x.id}','','')">${ic('add','s')} ${t('px_add')}</button>`:`<span class="tag tsm">${ic('visibility','s')} ${t('area_view')}</span>`}<button class="btn ico ghost" title="${t('nav_suppliers')}" aria-label="${t('nav_suppliers')}" onclick="A.go('suppliers')">${ic('open_in_new','s')}</button></div></div>
+ <div class="pl-tb"><span class="tag tsm" title="${t('sup_admin_only')}">${ic('lock','s')}<span class="hm">${t('sup_admin_only')}</span></span>${E&&items.length?`<label class="pl-all" title="${t('isup_sel_all')}"><input type="checkbox" aria-label="${t('isup_sel_all')}" ${allOn?'checked':''} onchange="A.iselAll('${x.id}',this.checked)"><span class="hm">${t('isup_sel_all')}</span></label>`:''}${E&&selIds.length?`<button class="btn sm pri" onclick="A.isupModal('${x.id}','${selIds.join(',')}')">${ic('playlist_add','s')} ${t('isup_assign_sel')} (${selIds.length})</button>`:''}${links.length?`<button class="btn sm ghost" title="${t('px_xl_export')}" onclick="A.pxExport('${x.id}')">${ic('download','s')}<span class="hm">${t('px_xl_export')}</span></button>`:''}${E?`<button class="btn sm" onclick="A.pxModal('${x.id}','','')">${ic('add','s')} ${t('px_add')}</button>`:`<span class="tag tsm">${ic('visibility','s')} ${t('area_view')}</span>`}<button class="btn ico ghost" title="${t('nav_suppliers')}" aria-label="${t('nav_suppliers')}" onclick="A.go('suppliers')">${ic('open_in_new','s')}</button></div></div>
  <div class="pl-stat"><span>${t('isup_n_items',{n:items.length})}</span>${extras.length?`<span>${t('px_n',{n:extras.length})}</span>`:''}${unassigned&&items.length?`<span class="pl-warn">${ic('info','s')} ${t('isup_unassigned',{n:unassigned})}</span>`:''}${Object.keys(tot).length?`<span class="pl-statt">${t('isup_total')}: <b>${curSumTxt(tot)}</b></span>`:''}</div>
  <div class="pl">${blocks}${looseBlk}</div>${sum}</section>`}
 
 // ek ürün penceresi: firma seç, birden fazla ürün/parça + fiyat gir
-function pxRowHtml(r,i,one){return`<div class="px-r"><label class="f px-n"><span class="${i?'':'req'}">${t('px_name')}</span><input class="in" id="px_n_${i}" value="${esc(r.name||'')}" placeholder="${esc(t('px_ph'))}"></label>
- <label class="f px-q">${t('qty')}<input class="in" id="px_q_${i}" type="text" inputmode="decimal" value="${r.qty==null?'':esc(typeof r.qty==='number'?String(r.qty).replace('.',','):r.qty)}"></label>
+function pxRowHtml(r,i,one){const dec=v=>v==null||v===''?'':esc(typeof v==='number'?String(v).replace('.',','):v);const cur=ISUP_CUR.includes(r.cur)?r.cur:pxDefCur();
+ return`<div class="px-r"><label class="f px-n"><span class="${i?'':'req'}">${t('px_name')}</span><input class="in" id="px_n_${i}" value="${esc(r.name||'')}" placeholder="${esc(t('px_ph'))}"></label>
+ <label class="f px-s">${t('px_spec')}<input class="in" id="px_s_${i}" value="${esc(r.spec||'')}" placeholder="${esc(t('px_spec_ph'))}"></label>
+ <label class="f px-q">${t('qty')}<input class="in" id="px_q_${i}" type="text" inputmode="decimal" value="${dec(r.qty)}"></label>
  <label class="f px-u">${t('unit')}<select class="in" id="px_u_${i}">${unitOptsHtml(r.unit)}</select></label>
- <label class="f px-p">${t('isup_price')}<input class="in" id="px_p_${i}" type="text" inputmode="decimal" placeholder="${r.incl?'—':'0,00'}" ${r.incl?'disabled':''} value="${r.incl||r.price==null?'':esc(typeof r.price==='number'?String(r.price).replace('.',','):r.price)}"></label>
+ <label class="f px-p">${t('isup_price')}<input class="in" id="px_p_${i}" type="text" inputmode="decimal" placeholder="${r.incl?'—':'0,00'}" ${r.incl?'disabled':''} value="${r.incl?'':dec(r.price)}"></label>
+ <label class="f px-c">${t('set_cur')}<select class="in" id="px_c_${i}">${ISUP_CUR.map(c=>`<option ${c===cur?'selected':''}>${c}</option>`).join('')}</select></label>
  <label class="chk px-i" title="${esc(t('px_incl_hint'))}"><input type="checkbox" id="px_i_${i}" ${r.incl?'checked':''} onchange="A.pxIncl(${i},this.checked)"> ${t('px_incl')}</label>
  ${one?'':`<button class="btn ico ghost dan px-x" title="${t('remove')}" aria-label="${t('remove')}" onclick="A.pxRow(-1,${i})">${ic('close','s')}</button>`}</div>`}
-function pxReadRows(){const P=UI.px;if(!P)return[];return P.rows.map((r,i)=>{const g=k=>{const e=document.getElementById(`px_${k}_${i}`);return e?e.value:''};const ie=document.getElementById(`px_i_${i}`);return{name:g('n').trim(),qty:g('q'),unit:g('u')||'adet',price:g('p'),incl:!!(ie&&ie.checked)}})}
+function pxDefCur(){const x=UI.px&&tenderById(UI.px.tid);return x&&typeof tenderCur==='function'?tenderCur(x):(ISUP_CUR.includes(S.settings.currency)?S.settings.currency:'USD')}
+function pxReadRows(){const P=UI.px;if(!P)return[];return P.rows.map((r,i)=>{const g=k=>{const e=document.getElementById(`px_${k}_${i}`);return e?e.value:''};const ie=document.getElementById(`px_i_${i}`);return{name:g('n').trim(),spec:g('s').trim(),qty:g('q'),unit:g('u')||'adet',price:g('p'),cur:g('c')||pxDefCur(),incl:!!(ie&&ie.checked)}})}
 function pxPaint(){const el=document.getElementById('pxRows');if(!el)return;const P=UI.px;el.innerHTML=P.rows.map((r,i)=>pxRowHtml(r,i,P.lid||P.rows.length===1)).join('')}
 Object.assign(T,{px_incl:['Fiyata dahil','Included in price','Включено в ціну'],px_incl_hint:['Ana ürünün fiyatına dahil; ayrı fiyat girilmez, toplama eklenmez.','Included in the main product price; no separate price, not added to totals.','Входить у ціну основного товару; окрема ціна не вводиться.']});
 Object.assign(A,{
  pxModal(tid,lid,parentId,supId){if(!spCanEdit())return;const x=tenderById(tid);if(!x)return;const l=lid?(S.itemSups||[]).find(z=>z.id===lid):null;
-  const sups=S.suppliers||[];const curSup=l?l.supplierId:(supId||'');const cur=l?l.cur:(ISUP_CUR.includes(S.settings.currency)?S.settings.currency:'USD');
+  const sups=S.suppliers||[];const curSup=l?l.supplierId:(supId||'');
   const par=l?(l.parentId||''):(parentId||'');
-  UI.px={tid,lid:l?l.id:'',rows:l?[{name:l.name,qty:l.qty,unit:l.unit,price:l.price,incl:!!l.incl}]:[{name:'',qty:1,unit:'adet',price:null}]};
+  UI.px={tid,lid:l?l.id:'',rows:l?[{name:l.name,spec:l.spec||'',qty:l.qty,unit:l.unit,price:l.price,cur:l.cur,incl:!!l.incl}]:[{name:'',spec:'',qty:1,unit:'adet',price:null,cur:''}]};
   const supSel=sups.length?`<label class="f">${t('sup_pick')}<select class="in" id="sp_pick" onchange="document.getElementById('spNew').style.display=this.value==='__new'?'':'none'">${sups.map(z=>`<option value="${z.id}" ${z.id===curSup?'selected':''}>${esc(z.name)}${z.country?' · '+esc(z.country):''}</option>`).join('')}<option value="__new">${t('sup_new')}</option></select></label>`:'';
   openModal(mHead(l?t('isup_edit'):t('px_title'))+`<div class="mb"><p class="xs mut" style="margin-top:0">${ic('lock','s')} ${t('sup_admin_only')} · ${t('px_hint')}</p>
   <div class="fg">${supSel}<label class="f">${t('px_for')}<select class="in" id="px_par"><option value="">${t('px_general')}</option>${(x.items||[]).map(it=>`<option value="${it.id}" ${it.id===par?'selected':''}>${esc(tx(it.name))}</option>`).join('')}</select></label></div>
   <div id="spNew" style="${sups.length?'display:none;':''}margin-top:10px">${spFields({})}</div>
+  ${l?'':`<div class="px-xl"><span class="xs mut">${ic('table_view','s')} ${t('px_xl_hint')}</span><label class="btn sm">${ic('upload_file','s')} ${t('px_xl_load')}<input type="file" id="px_file" accept=".xlsx,.xls,.csv" hidden onchange="A.pxImport(this)"></label><button class="btn sm ghost" onclick="A.pxTemplate()">${ic('download','s')} ${t('px_xl_tpl')}</button></div>`}
   <div class="px-rows" id="pxRows"></div>${l?'':`<button class="btn sm ghost" style="margin-top:6px" onclick="A.pxRow(1)">${ic('add','s')} ${t('px_row_add')}</button>`}
-  <div class="fg" style="margin-top:12px"><label class="f">${t('set_cur')}<select class="in" id="px_cur">${ISUP_CUR.map(c=>`<option ${c===cur?'selected':''}>${c}</option>`).join('')}</select></label><label class="f w">${t('isup_note')}<textarea class="in" id="px_note" rows="2">${esc(l?l.note:'')}</textarea></label></div></div>`+mFoot('A.pxSave()'),'wide');
+  <div class="fg" style="margin-top:12px"><label class="f w">${t('isup_note')}<textarea class="in" id="px_note" rows="2">${esc(l?l.note:'')}</textarea></label></div></div>`+mFoot('A.pxSave()'),'wide');
   pxPaint();setTimeout(()=>{const e=document.getElementById('px_n_0');if(e&&!l)e.focus()},50)},
  pxIncl(i,on){const e=document.getElementById('px_p_'+i);if(!e)return;e.disabled=on;if(on){e.value='';e.placeholder='—';e.classList.remove('bad')}else e.placeholder='0,00'},
- pxRow(d,i){const P=UI.px;if(!P)return;P.rows=pxReadRows();if(d>0)P.rows.push({name:'',qty:1,unit:P.rows.length?P.rows[P.rows.length-1].unit:'adet',price:null,incl:false});else if(P.rows.length>1)P.rows.splice(i,1);pxPaint();if(d>0){const e=document.getElementById('px_n_'+(P.rows.length-1));if(e)e.focus()}},
+ pxRow(d,i){const P=UI.px;if(!P)return;P.rows=pxReadRows();if(d>0)P.rows.push({name:'',qty:1,unit:P.rows.length?P.rows[P.rows.length-1].unit:'adet',price:null,cur:P.rows.length?P.rows[P.rows.length-1].cur:'',spec:'',incl:false});else if(P.rows.length>1)P.rows.splice(i,1);pxPaint();if(d>0){const e=document.getElementById('px_n_'+(P.rows.length-1));if(e)e.focus()}},
  async pxSave(){const P=UI.px;if(!P||!spCanEdit())return;const rows=pxReadRows().filter(r=>r.name);
   if(!rows.length){const e=document.getElementById('px_n_0');if(e)e.classList.add('bad');return toast(t('px_need_row'),'bad')}
-  const sid=await spEnsure();if(!sid)return;const base={supplier_id:sid,parent_item_id:v('px_par')||null,currency:v('px_cur'),note:v('px_note')};
-  const rec=r=>({...base,name:r.name,unit:r.unit,qty:r.qty===''?null:decNum(r.qty),unit_price:r.incl||r.price===''?null:decNum(r.price),included:!!r.incl});
+  const sid=await spEnsure();if(!sid)return;const base={supplier_id:sid,parent_item_id:v('px_par')||null,note:v('px_note')};
+  const rec=r=>({...base,name:r.name,spec:r.spec||'',currency:r.cur||pxDefCur(),unit:r.unit,qty:r.qty===''?null:decNum(r.qty),unit_price:r.incl||r.price===''?null:decNum(r.price),included:!!r.incl});
   if(P.lid){if(!await saveX(SB.from('item_suppliers').update(rec(rows[0])).eq('id',P.lid)))return}
   else if(!await saveX(SB.from('item_suppliers').insert(rows.map(r=>({...rec(r),tender_id:P.tid,item_id:null})))))return;
   closeModal();toast(t('saved'),'ok');await reload();render()},
@@ -3542,7 +3551,7 @@ function profitSection(x){if(!areaOk('prf'))return'';const p=profitOf(x);const E
 // ---- alım listesi: karşılaştırma (en ucuz + ★ seçilen) ve talep para birimi karşılığı ----
 plLine=function(x,l){const s=supById(l.supplierId)||{name:'?'};const u=esc(unitShort(linkUnit(l)));const ex=!l.itemId;const to=tenderCur(x);
  let badge='';if(!ex){const o=itemOf(l.itemId);const ch=o?cheapestId(o.it,to):null;if(l.sel)badge+=`<span class="pl-tag sel">★ ${t('pf_selected')}</span>`;if(ch===l.id)badge+=`<span class="pl-tag ok">${t('pf_cheapest')}</span>`}
- const who=ex?`<span class="pl-tag">${t('px_tag')}</span><b>${esc(l.name)}</b> <span class="mut">· ${esc(s.name)}</span>`:`<b>${esc(s.name)}</b>${badge}`;
+ const who=ex?`<span class="pl-tag">${t('px_tag')}</span><b>${esc(l.name)}</b>${l.spec?` <span class="pl-spec">${esc(l.spec)}</span>`:''} <span class="mut">· ${esc(s.name)}</span>`:`<b>${esc(s.name)}</b>${badge}`;
  const many=!ex&&isupOfItem(l.itemId).length>1;const tot=linkTotal(l);const eq=tot!=null&&l.cur!==to?fxConv(tot,l.cur,to):null;
  return`<div class="pl-ln${ex?' ex':''}${l.sel?' sel':''}"><div class="pl-who">${who}${l.note?`<div class="pl-note">${esc(l.note)}</div>`:''}</div>
  <div class="pl-calc">${shFmt(linkQty(l))} ${u}${l.incl?'':` × ${money(l.price,l.cur)}`}${l.price!=null&&l.cur!==to&&fxConv(l.price,l.cur,to)!=null?` <span class="fxeq">(≈ ${money(fxConv(l.price,l.cur,to),to)})</span>`:''}</div><div class="pl-tot">${l.incl?`<span class="pl-tag ok">${t('px_incl')}</span>`:money(tot,l.cur)}${eq!=null?`<small class="fxeq">≈ ${money(eq,to)}</small>`:''}</div>
@@ -4001,6 +4010,58 @@ const _profitSectionFr=profitSection;
 profitSection=function(x){let h=_profitSectionFr(x);if(!h)return h;const p=profitOf(x);if(!p.freight)return h;
  const row=`<div class="pf-it"><div class="pf-h"><b>${ic('local_shipping','s')} ${t('ov_freight')}</b></div><div class="pf-g"><div class="pf-c"></div><div class="pf-c"><span class="pf-l">${t('pf_cost')}</span><b>${money(p.freight,p.base)}</b></div><div class="pf-c"></div></div></div>`;
  const m='<p class="xs faint" style="margin:0;padding:10px 16px 14px">';const i=h.lastIndexOf(m);if(i<0)return h;const j=h.lastIndexOf('</div>',i);return h.slice(0,j)+row+h.slice(j)};
+
+// ================= Alım listesi: ek ürünler Excel'den yükleme, şablon, Excel'e aktarma =================
+Object.assign(T,{
+ px_spec:['Ürün özelliği','Specification','Характеристики'],px_spec_ph:['ör. 2 kW, DN50, paslanmaz','e.g. 2 kW, DN50, stainless','напр. 2 кВт, DN50'],
+ px_xl_hint:['Çok satır için Excel kullanabilirsiniz.','Use Excel for many rows.','Для багатьох рядків використайте Excel.'],
+ px_xl_load:['Excel\'den yükle','Load from Excel','Завантажити з Excel'],px_xl_tpl:['Şablon indir','Download template','Шаблон'],
+ px_xl_export:['Excel indir','Download Excel','Завантажити Excel'],
+ px_xl_none:['Dosyada ürün satırı bulunamadı. Başlık satırında "Ürün adı" sütunu olmalı.','No product rows found. The header must have a "Product name" column.','Рядків не знайдено. Потрібна колонка «Назва».'],
+ px_xl_done:['{n} satır yüklendi — kontrol edip Kaydet\'e basın.','{n} rows loaded — check and press Save.','Завантажено {n} рядків — перевірте та збережіть.'],
+ px_xl_bad:['{n} satırda sorun var (kırmızı): {e}','{n} rows have issues (red): {e}','{n} рядків з помилками: {e}'],
+ px_kind:['Tür','Type','Тип'],px_k_item:['Talep kalemi','Request item','Позиція запиту'],px_k_extra:['Ek ürün','Extra product','Дод. товар'],
+ px_yes:['Evet','Yes','Так'],px_rel:['İlgili kalem','Related item','Пов\'язана позиція'],px_eq:['{c} karşılığı','in {c}','у {c}'],
+});
+const PX_COLS={name:['urun adi','urun','ad','adi','name','product','product name','item','назва','найменування','товар'],spec:['ozellik','urun ozelligi','ozellikler','aciklama','spec','specification','description','характеристики','опис'],
+ qty:['miktar','adet sayisi','qty','quantity','кількість'],unit:['birim','unit','одиниця','од'],price:['birim fiyat','fiyat','price','unit price','ціна','ціна за од'],
+ cur:['para birimi','doviz','currency','валюта'],incl:['fiyata dahil','dahil','included','включено']};
+[['name','px_name'],['spec','px_spec'],['qty','qty'],['unit','unit'],['price','isup_price'],['cur','set_cur'],['incl','px_incl']].forEach(([k,key])=>(T[key]||[]).forEach(n=>{const z=_in(n);if(z&&!PX_COLS[k].includes(z))PX_COLS[k].push(z)}));
+const PX_CUR_ALIAS={tl:'TRY',try:'TRY','₺':'TRY',ytl:'TRY',usd:'USD','$':'USD',dolar:'USD',dollar:'USD',eur:'EUR','€':'EUR',euro:'EUR',avro:'EUR',uah:'UAH','₴':'UAH',grivna:'UAH',grivni:'UAH',hryvnia:'UAH','грн':'UAH'};
+function pxCurOf(v){const z=_in(v).replace(/\s+/g,'');if(!z)return'';if(ISUP_CUR.includes(z.toUpperCase()))return z.toUpperCase();return PX_CUR_ALIAS[z]||PX_CUR_ALIAS[String(v).trim()]||null}
+async function pxParse(file){await loadLib(XLSX_URL);const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const out=[],errs=[];
+ for(const sn of wb.SheetNames){const G=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''});
+  let hi=-1;for(let i=0;i<Math.min(G.length,10);i++){if(G[i].some(c=>PX_COLS.name.includes(_in(c)))){hi=i;break}}if(hi<0)continue;
+  const H=G[hi].map(_in);const ci={};Object.keys(PX_COLS).forEach(k=>ci[k]=H.findIndex(h=>PX_COLS[k].includes(h)));
+  for(let r=hi+1;r<G.length;r++){const g=G[r];if(!g||g.every(c=>String(c).trim()===''))continue;const c=k=>ci[k]<0?'':String(g[ci[k]]==null?'':g[ci[k]]).trim();
+   const name=c('name');if(!name)continue;const e=[];
+   const incl=['evet','yes','x','1','true','dahil','так','да'].includes(_in(c('incl')));
+   const qRaw=c('qty');const q=qRaw===''?1:decNum(qRaw);if(qRaw!==''&&q==null)e.push(t('qty'));
+   const pRaw=incl?'':c('price');const p=pRaw===''?null:decNum(pRaw);if(pRaw!==''&&(p==null||p<0))e.push(t('isup_price'));
+   const cRaw=c('cur');const cur=cRaw?pxCurOf(cRaw):'';if(cRaw&&!cur)e.push(t('set_cur')+': '+cRaw);
+   const uRaw=c('unit');const unit=uRaw?(unitCode(uRaw)||uRaw):'adet';
+   out.push({name,spec:c('spec'),qty:q==null?qRaw:q,unit,price:p==null?(pRaw||null):p,cur:cur||'',incl,bad:e.length?e.join(', '):''});if(e.length)errs.push(`${r+1}. ${name}: ${e.join(', ')}`)}}
+ return{rows:out,errs}}
+const _pxRowHtmlX=pxRowHtml;pxRowHtml=function(r,i,one){const h=_pxRowHtmlX(r,i,one);return r.bad?h.replace('<div class="px-r">',`<div class="px-r bad" title="${esc(r.bad)}">`):h};
+Object.assign(A,{
+ async pxImport(inp){const f=inp&&inp.files&&inp.files[0];if(!f||!UI.px)return;inp.value='';let res;
+  try{res=await pxParse(f)}catch(e){return toast(t('err_generic'),'bad')}
+  if(!res.rows.length)return toast(t('px_xl_none'),'bad');
+  const keep=pxReadRows().filter(r=>r.name);UI.px.rows=[...keep,...res.rows];pxPaint();
+  toast(res.errs.length?t('px_xl_bad',{n:res.errs.length,e:res.errs.slice(0,3).join(' · ')}):t('px_xl_done',{n:res.rows.length}),res.errs.length?'bad':'ok')},
+ async pxTemplate(){const head=[t('px_name'),t('px_spec'),t('qty'),t('unit'),t('isup_price'),t('set_cur'),t('px_incl')];
+  const ex=[[tx({tr:'Brülör',en:'Burner',uk:'Пальник'}),'2 kW, doğalgaz',2,unitShort('adet'),'1.250,50','EUR',''],[tx({tr:'Kontrol panosu',en:'Control panel',uk:'Панель керування'}),'IP65',4,unitShort('adet'),'','',t('yes')||'Evet'],[tx({tr:'Montaj cıvatası',en:'Mounting bolt',uk:'Болт'}),'M12x60',500,unitShort('adet'),'0,40','TRY','']];
+  const notes=[[t('set_cur'),'TRY (TL) · USD · EUR · UAH'],[t('px_incl'),'Evet / Yes / Так'],[t('unit'),'adet, kg, m, m², m³, lt, koli, palet, ton …']];
+  try{await xlsxDownload('ek_urun_sablonu',[{name:t('px_extras').slice(0,31),rows:[head,...ex],widths:[30,30,10,10,14,10,12]},{name:'Notlar',rows:notes,widths:[18,50]}])}catch(_){toast(t('err_generic'),'bad')}},
+ async pxExport(tid){if(!spAllowed())return;const x=tenderById(tid);if(!x)return;const to=tenderCur(x);
+  const L=(S.itemSups||[]).filter(l=>l.tenderId===tid);const r2=v=>v==null?'':Math.round(v*100)/100;
+  const head=[t('px_kind'),t('px_rel'),t('px_name'),t('px_spec'),t('sup_title'),t('qty'),t('unit'),t('isup_price'),t('set_cur'),t('isup_total'),t('px_eq',{c:to}),t('px_incl'),t('isup_note')];
+  const row=l=>{const o=l.itemId?itemOf(l.itemId):null;const par=l.parentId?itemOf(l.parentId):null;const s=supById(l.supplierId);const tot=linkTotal(l);
+   return[l.itemId?t('px_k_item'):t('px_k_extra'),l.itemId?'':(par?tx(par.it.name):t('px_general')),l.itemId?(o?tx(o.it.name):''):l.name,l.spec||'',s?s.name:'',linkQty(l),unitShort(linkUnit(l)),l.incl?'':r2(l.price),l.cur,l.incl?'':r2(tot),l.incl||tot==null?'':r2(fxConv(tot,l.cur,to)),l.incl?t('px_yes'):'',l.note||'']};
+  const rows=[head,...L.filter(l=>l.itemId).map(row),...L.filter(l=>!l.itemId).map(row)];
+  const sums=curSums(L);rows.push([]);Object.keys(sums).forEach(c=>rows.push(['','','','','','','','',c,r2(sums[c]),r2(fxConv(sums[c],c,to)),'','']));
+  try{await xlsxDownload((x.ref+'_alim').replace(/[^\p{L}\p{N}_-]+/gu,'_'),[{name:t('sup_title').slice(0,31),rows,widths:[14,24,30,28,24,10,10,12,8,14,16,12,30]}])}catch(_){toast(t('err_generic'),'bad')}},
+});
 
 
 // ---------- açılış ----------
