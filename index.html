@@ -633,6 +633,7 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .co-row{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0}.co-chk{font-size:13.5px}.co-chk.dis{opacity:.6}
 .fxs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:10px 16px 12px;font-size:13px;color:var(--mut)}.fxs b{color:var(--ink)}
 @media(max-width:560px){.fxs{padding:8px 12px 10px;gap:4px 10px;font-size:12.5px}}
+@media(max-width:900px){body.kb .bnav{display:none!important}.bnav{transform:translateZ(0);-webkit-transform:translateZ(0)}}
 </style>
 </head>
 <body>
@@ -3876,6 +3877,22 @@ document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('acc-h')){e.preventDefault();const s=e.target.parentElement;if(s&&s.id)A.accTog(s.id)}});
 // bildirim / panel bir bölüme kaydırırken kapalıysa önce aç
 const _siv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){if(this.classList&&this.classList.contains('acc')&&this.classList.contains('shut'))accSet(this.id,true);return _siv.apply(this,arguments)};
+
+// ================= Mobil alt menü sabitleme (iOS klavye sonrası kayma düzeltmesi) =================
+// iOS (özellikle ana ekrandan açılan uygulama) klavye açılıp kapanınca position:fixed alt menüyü
+// klavye yüksekliği kadar yukarıda bırakabiliyor. Klavye açıkken menüyü gizle, kapanınca konumu yenile.
+(function(){
+ const isText=el=>!!el&&(el.tagName==='TEXTAREA'||el.isContentEditable||(el.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|reset|file|range|color|image|hidden)$/i.test(el.type||'')));
+ const vv=window.visualViewport;
+ function kbOpen(){if(vv&&vv.height<window.innerHeight*0.8)return true;return isText(document.activeElement)&&matchMedia('(pointer:coarse)').matches}
+ function fixNav(){const n=document.querySelector('.bnav');if(!n)return;n.style.transform='translateZ(0)';void n.offsetHeight;requestAnimationFrame(()=>{n.style.transform=''})}
+ function sync(){const open=kbOpen();const was=document.body.classList.contains('kb');document.body.classList.toggle('kb',open);if(was&&!open){window.scrollTo(window.scrollX,window.scrollY);fixNav()}}
+ document.addEventListener('focusin',e=>{if(isText(e.target))sync()});
+ document.addEventListener('focusout',()=>setTimeout(sync,60));
+ if(vv){vv.addEventListener('resize',sync);vv.addEventListener('scroll',()=>{if(!document.body.classList.contains('kb')&&Math.abs(vv.offsetTop)<1)return;sync()})}
+ window.addEventListener('orientationchange',()=>setTimeout(()=>{sync();fixNav()},300));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{sync();fixNav()},100)});
+})();
 
 
 // ---------- açılış ----------
