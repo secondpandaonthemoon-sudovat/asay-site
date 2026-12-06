@@ -953,6 +953,58 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .fin{margin-bottom:16px}.fin-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:0 16px 16px}
 .fin-c{display:flex;flex-direction:column;gap:2px;text-align:start;border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:10px 14px;font:inherit;color:var(--ink);cursor:pointer}
 .fin-c small{font-size:12px;color:var(--mut)}.fin-c b{font-size:18px;font-variant-numeric:tabular-nums}.fin-c.net{cursor:default;background:var(--acc-soft);border-color:transparent}
+.lg-kf{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px 0}
+.lg-kf .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.lg-kf .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+/* ===== P4 · arayüz toparlama (mevcut görünüm, tek düzen) ===== */
+/* sayfa başlığı */
+.ph{margin-bottom:20px;align-items:flex-end}
+.ph p{font-size:14px;color:var(--mut);max-width:78ch}
+/* kart başlıkları: aynı yükseklik, aynı başlık boyu, aynı düğme boyu */
+.ch{min-height:56px;padding:10px 18px}
+.ch h2,.ch h3{font-size:16px;font-weight:650;letter-spacing:-.005em;margin:0;display:flex;align-items:center;gap:8px}
+.ch .btn{min-height:32px;padding:5px 12px;font-size:13px}
+.ch .btn.ico{min-width:32px;padding:0}
+.ch .tag,.ch .tsm{font-size:12px}
+.card>.cp{padding:16px 18px}
+/* sayılar ve tutarlar kırılmasın */
+.ovm td,.ovm th{white-space:nowrap}
+.ovm td:first-child,.ovm th:first-child{white-space:nowrap;min-width:9.5em}
+.py-st b,.lg-pt b,.cs-k b,.fin-c b,.pv-tot,.money{white-space:nowrap}
+.py-st{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+/* ödeme satırı: tarih · tutar · işlem; yöntem/açıklama altta */
+.py-ln{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"d a x" "m m m";row-gap:2px;column-gap:10px}
+.py-ln .py-d{grid-area:d;white-space:nowrap;color:var(--mut)}
+.py-ln .py-a{grid-area:a;justify-self:end;text-align:end}
+.py-ln .py-m{grid-area:m;font-size:12px;color:var(--mut)}
+.py-ln .pl-a{grid-area:x}
+@media(max-width:560px){.py-ln{grid-template-columns:auto minmax(0,1fr) auto}}
+/* alım kartı başlığı: düğmeler tek tip */
+.pv-h{gap:8px 10px}
+.pv-act{gap:6px;flex-wrap:wrap}
+.pv-act .btn{min-height:30px;padding:4px 10px;font-size:13px;border:1px solid var(--line);background:var(--card)}
+/* talep sayfası: içerik geniş, sohbet dar ve sabit */
+@media(min-width:1101px){.dlay{grid-template-columns:minmax(0,1fr) clamp(300px,28vw,380px)}}
+/* tablolar */
+.tbl th{font-size:12px;font-weight:600;color:var(--mut);text-transform:none;letter-spacing:0}
+.tbl td{vertical-align:top}
+/* cari ekstresi daha sade: talep ve belge no açıklama altında */
+.lg-tbl .dsc{min-width:180px}
+.lg-sub{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:2px;font-size:12px;color:var(--mut)}
+/* menü */
+.snav .nb{font-size:14px}
+/* telefon */
+@media(max-width:600px){
+ .ph{margin-bottom:14px}.ph h1{font-size:24px}
+ .ph p{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .g4:has(>.kpi){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+ .kpi{padding:12px 14px;gap:4px}.kpi .n{font-size:26px}.kpi .ki{width:28px;height:28px;border-radius:8px}
+ .ch{min-height:48px;padding:10px 14px}.card>.cp{padding:14px}
+ .tfbar>select{flex:1 1 100%;min-width:0;width:100%}.tfbar>.in{flex:1 1 100%}
+ .lg-kpi,.cs-kpi{gap:8px}
+}
+@media(min-width:601px){.ovm-r{grid-template-columns:minmax(9.5em,1.1fr) repeat(4,minmax(0,1fr))}.ovm-l{white-space:nowrap}.ovm-v{white-space:nowrap;overflow-wrap:normal}}
+@media(max-width:600px){.tfbar>select{flex:1 1 100%!important;width:100%!important;max-width:none!important}.kpi .ki{display:none}}
 </style>
 </head>
 <body>
@@ -1247,7 +1299,7 @@ async function reload(){
  N.tags=(gx[3].data||[]).map(x=>({id:x.id,name:x.name||{},color:x.color||'acc'}));
  N.compContacts=(gx[5].data||[]).map(r=>({id:r.id,companyId:r.company_id,userId:r.user_id||'',name:r.name||'',email:r.email||'',phone:r.phone||'',title:r.title||'',primary:!!r.is_primary,sort:r.sort||0}));
  const tt=gx[4].data||[],sh=(gx[6]&&gx[6].data)||[];N.tenders.forEach(x=>{x.tagIds=tt.filter(r=>r.tender_id===x.id).map(r=>r.tag_id);x.ship=sh.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,stage:r.stage,eta:r.eta||'',carrier:r.carrier||'',plate:r.plate||'',tracking:r.tracking||'',qty:r.qty||'',note:r.note||'',by:r.created_by||'',at:ts(r.created_at),sid:r.shipment_id||''}))});
- N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||''}));const tsup=(gx[10]&&gx[10].data)||[];N.freight=((gx[14]&&gx[14].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,shipId:r.shipment_id||'',kind:r.kind||'freight',carrier:r.carrier||'',amount:r.amount==null?null:Number(r.amount),cur:r.currency||'USD',note:r.note||'',by:r.created_by,at:ts(r.created_at)}));N.payments=((gx[15]&&gx[15].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,dir:r.direction,supId:r.supplier_id||'',amount:Number(r.amount),cur:r.currency||'USD',on:r.paid_on,method:r.method||'transfer',note:r.note||'',by:r.created_by,accId:r.account_id||'',accAmt:r.account_amount==null?null:Number(r.account_amount)}));N.ledger=((gx[16]&&gx[16].data)||[]).map(r=>({id:r.id,pt:r.party_type,pid:r.party_id,tenderId:r.tender_id||'',dir:r.dir,kind:r.kind||'',amount:Number(r.amount),cur:r.currency||'USD',on:r.on_date,docNo:r.doc_no||'',note:r.note||'',accId:r.account_id||'',accAmt:r.account_amount==null?null:Number(r.account_amount)}));N.cashAcc=((gx[19]&&gx[19].data)||[]).map(r=>({id:r.id,name:r.name||'',kind:r.kind||'bank',cur:r.currency||'TRY',bank:r.bank||'',iban:r.iban||'',open:Number(r.opening||0),openOn:r.opening_on||'',active:r.active!==false,note:r.note||''}));N.cashMoves=((gx[20]&&gx[20].data)||[]).map(r=>({id:r.id,accId:r.account_id,dir:r.dir,amount:Number(r.amount),on:r.on_date,kind:r.kind||'other',note:r.note||'',tenderId:r.tender_id||''}));N.cashTr=((gx[21]&&gx[21].data)||[]).map(r=>({id:r.id,from:r.from_account,to:r.to_account,amtFrom:Number(r.amount_from),amtTo:Number(r.amount_to),on:r.on_date,note:r.note||''}));N.quotes=((gx[17]&&gx[17].data)||[]);N.docDrafts=((gx[18]&&gx[18].data)||[]);N.itemSales={};(((gx[13]&&gx[13].data)||[])).forEach(r=>{N.itemSales[r.item_id]={price:r.price==null?null:Number(r.price),cur:r.currency||'USD',by:r.updated_by,at:r.updated_at}});N.userPerms=((gx[12]&&gx[12].data)||[]).map(r=>({userId:r.user_id,perm:r.perm,at:ts(r.created_at)}));const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,sel:!!r.selected,incl:!!r.included,spec:r.spec||'',at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
+ N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||'',kind:r.kind||'sup'}));const tsup=(gx[10]&&gx[10].data)||[];N.freight=((gx[14]&&gx[14].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,shipId:r.shipment_id||'',kind:r.kind||'freight',carrier:r.carrier||'',supId:r.supplier_id||'',amount:r.amount==null?null:Number(r.amount),cur:r.currency||'USD',note:r.note||'',by:r.created_by,at:ts(r.created_at)}));N.payments=((gx[15]&&gx[15].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,dir:r.direction,supId:r.supplier_id||'',amount:Number(r.amount),cur:r.currency||'USD',on:r.paid_on,method:r.method||'transfer',note:r.note||'',by:r.created_by,accId:r.account_id||'',accAmt:r.account_amount==null?null:Number(r.account_amount)}));N.ledger=((gx[16]&&gx[16].data)||[]).map(r=>({id:r.id,pt:r.party_type,pid:r.party_id,tenderId:r.tender_id||'',dir:r.dir,kind:r.kind||'',amount:Number(r.amount),cur:r.currency||'USD',on:r.on_date,docNo:r.doc_no||'',note:r.note||'',accId:r.account_id||'',accAmt:r.account_amount==null?null:Number(r.account_amount)}));N.cashAcc=((gx[19]&&gx[19].data)||[]).map(r=>({id:r.id,name:r.name||'',kind:r.kind||'bank',cur:r.currency||'TRY',bank:r.bank||'',iban:r.iban||'',open:Number(r.opening||0),openOn:r.opening_on||'',active:r.active!==false,note:r.note||''}));N.cashMoves=((gx[20]&&gx[20].data)||[]).map(r=>({id:r.id,accId:r.account_id,dir:r.dir,amount:Number(r.amount),on:r.on_date,kind:r.kind||'other',note:r.note||'',tenderId:r.tender_id||''}));N.cashTr=((gx[21]&&gx[21].data)||[]).map(r=>({id:r.id,from:r.from_account,to:r.to_account,amtFrom:Number(r.amount_from),amtTo:Number(r.amount_to),on:r.on_date,note:r.note||''}));N.quotes=((gx[17]&&gx[17].data)||[]);N.docDrafts=((gx[18]&&gx[18].data)||[]);N.itemSales={};(((gx[13]&&gx[13].data)||[])).forEach(r=>{N.itemSales[r.item_id]={price:r.price==null?null:Number(r.price),cur:r.currency||'USD',by:r.updated_by,at:r.updated_at}});N.userPerms=((gx[12]&&gx[12].data)||[]).map(r=>({userId:r.user_id,perm:r.perm,at:ts(r.created_at)}));const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,sel:!!r.selected,incl:!!r.included,spec:r.spec||'',at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
  const bt=(gx[7]&&gx[7].data)||[],bi=(gx[8]&&gx[8].data)||[];N.tenders.forEach(x=>{x.batches=bt.filter(b=>b.tender_id===x.id).map(b=>({id:b.id,no:b.no,tracking:b.tracking||'',stage:b.stage,eta:b.eta||'',carrier:b.carrier||'',plate:b.plate||'',note:b.note||'',detail:b.detail||{},by:b.created_by||'',at:ts(b.created_at),up:ts(b.updated_at),items:bi.filter(r=>r.shipment_id===b.id).map(r=>({itemId:r.item_id,qty:Number(r.qty)})),docs:fi.data.filter(f=>f.owner_type==='ship'&&f.owner_id===b.id).map(f=>({fileId:f.id,kind:f.kind})),events:x.ship.filter(e=>e.sid===b.id)}))});
  S=N;
 }
@@ -4627,6 +4679,8 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
+ ['local_shipping','YENİ · Nakliyeci = firma','Talep › Sevkiyat › Nakliye / navlun maliyeti: "Nakliye firması" seçilir ya da "+ Yeni nakliye firması ekle". Talep kazanılınca navlun bu firmanın carisine borç yazılır, ödemesi talepten yapılır. Firmalara tür verildi: Tedarikçi · Nakliye / lojistik · Hizmet; Cari\'de türe göre süzülür.','ledger'],
+ ['auto_awesome','YENİ · Arayüz toparlandı','Kart başlıkları ve düğmeler tek boyda; tutarlar satır kırmadan; talep sayfasında içerik daha geniş, sohbet dar; ödeme satırları ve cari ekstresi sadeleşti; telefonda panel kartları ikili, filtreler alt alta.','dash'],
  ['savings','YENİ · Banka ve kasa','Banka hesapları ve kasalar (her biri kendi para biriminde), açılış bakiyesi, para giriş/çıkışı (masraf, vergi, maaş…), hesaplar arası virman (farklı para biriminde kur otomatik). Talepteki ödeme/tahsilatlarda ve carideki ödemelerde "Banka / kasa hesabı" seçilir, bakiye kendiliğinden işlenir. Excel.','cash'],
  ['account_balance','YENİ · Tedarikçiler artık Cari hesaplar içinde','Ayrı Tedarikçiler sayfası kaldırıldı. Cari hesaplar › Tedarikçiler: firma ekle/düzenle, Ekstre · Fiyat geçmişi · Firma bilgileri sekmeleri. Borç yalnız "Kazanıldı" taleplerden ve ★ seçilen (yoksa en ucuz) firmaya yazılır. Talep seçerek girilen ödeme talebin Ödemeler bölümüne de işlenir.','ledger'],
  ['contacts','Müşteri cari','Cari hesaplar › Müşteriler: kazanılan taleplerin satışları ve tahsilatlar; elle fatura/tahsilat; kurum kartından "Cari hesabı" ile geçiş.','ledger'],
@@ -5253,7 +5307,7 @@ function lgInfoHtml(pt,id){const kv=(k,v)=>v?`<div><span class="k">${t(k)}</span
  <div style="margin-top:12px"><button class="btn sm" onclick="UI.cu=UI.cu||{q:'',kind:'',sel:''};UI.cu.sel='${id}';A.go('customers')">${ic('corporate_fare','s')} ${t('lg_cust_card')}</button></div>`}
 vLedger=function(){const tabs=lgTabs();if(!tabs.length)return shell(`<div class="card">${emptyBox('lock',t('no_access'))}</div>`);const L=UI.lg;if(!tabs.includes(L.tab)){L.tab=tabs[0];L.sel=null}
  const pt=L.tab,to=lgCur(),acc=lgCanAcc(),E=areaEdit('acc');
- let P=lgParties(pt).map(p=>{const En=acc?lgEntries(pt,p.id):[];const b=lgBal(En);return{...p,E:En,b,tot:acc?lgConv(b,to):null,last:En.length?En[En.length-1].on:''}});
+ let P=lgParties(pt).filter(p=>pt!=='sup'||!UI.lg.k||p.kind===UI.lg.k).map(p=>{const En=acc?lgEntries(pt,p.id):[];const b=lgBal(En);return{...p,E:En,b,tot:acc?lgConv(b,to):null,last:En.length?En[En.length-1].on:''}});
  const allP=P;if(L.open&&acc)P=P.filter(p=>Object.keys(p.b).length);
  if(L.q){const q=_in(L.q);P=P.filter(p=>_in(p.name+' '+p.sub).includes(q))}
  P.sort((a,b)=>Math.abs(b.tot||0)-Math.abs(a.tot||0)||a.name.localeCompare(b.name,'tr'));
@@ -5271,13 +5325,13 @@ vLedger=function(){const tabs=lgTabs();if(!tabs.length)return shell(`<div class=
  if(sel){const dts=[...(acc?['state']:[]),...(pt==='sup'&&spAllowed()?['prices']:[]),'info'];const dt=dts.includes(L.dt)?L.dt:dts[0];let body='';
   if(dt==='state'){let run=0;const rows=sel.E.map(e=>{const v=fxConv(e.amount,e.cur,to);if(v!=null)run+=e.dir==='debit'?v:-v;const x=e.tid?tenderById(e.tid):null;const a=e.acc?csAcc(e.acc):null;
     const act=e.pay?(areaEdit('pay')?`<button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.payModal('${e.tid}','${pt==='sup'?'out':'in'}','${e.pay}')">${ic('edit','s')}</button>`:''):(!e.auto&&E?`<button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.lgModal('${e.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('remove')}" aria-label="${t('remove')}" onclick="A.lgDel('${e.id}')">${ic('delete','s')}</button>`:'');
-    return`<tr><td class="nw">${e.on?fd(e.on):'—'}</td><td class="dsc">${esc(e.desc)}${e.auto&&!e.pay?` <span class="tag tsm">${t('lg_auto')}</span>`:''}${a?`<div class="xs mut">${ic(csIc(a),'s')} ${esc(a.name)}</div>`:''}</td><td>${x?`<button class="lnk nw" onclick="A.open('${x.id}')">${esc(x.ref)}</button>`:`<span class="faint nw">${t('lg_no_req')}</span>`}</td><td>${esc(e.docNo||'')}</td>
+    return`<tr><td class="nw">${e.on?fd(e.on):'—'}</td><td class="dsc">${esc(x?e.desc.replace(' · '+x.ref,''):e.desc)}<div class="lg-sub">${e.auto&&!e.pay?`<span class="tag tsm">${t('lg_auto')}</span>`:''}${x?`<button class="lnk nw" onclick="A.open('${x.id}')">${esc(x.ref)}</button>`:`<span class="faint nw">${t('lg_no_req')}</span>`}${e.docNo?`<span>${t('lg_docno')}: ${esc(e.docNo)}</span>`:''}${a?`<span>${ic(csIc(a),'s')} ${esc(a.name)}</span>`:''}</div></td>
     <td class="r nw">${e.dir==='debit'?money(e.amount,e.cur):''}</td><td class="r nw">${e.dir==='credit'?money(e.amount,e.cur):''}</td><td class="r nw"><b>${v==null?'—':money(run,to)}</b></td><td class="r nw">${act}</td></tr>`}).join('');
    const deb={},cre={};sel.E.forEach(e=>{const o=e.dir==='debit'?deb:cre;o[e.cur]=(o[e.cur]||0)+e.amount});const tt=o=>lgConv(o,to);
    const m4=ovmHtml([['lg_debit',tt(deb)==null?null:OV_CUR.map(([c])=>fxConv(tt(deb),to,c)),''],['lg_credit',tt(cre)==null?null:OV_CUR.map(([c])=>fxConv(tt(cre),to,c)),''],['lg_bal',sel.tot==null?null:OV_CUR.map(([c])=>fxConv(sel.tot,to,c)),'tot']],to);
    body=`${m4}<div class="cp" style="padding-top:0"><div class="subh">${t('lg_by_cur')}</div><div class="lg-curs">${Object.keys(sel.b).length?Object.keys(sel.b).map(c=>`<span class="lg-cb"><small>${c}</small><b>${money(sel.b[c],c)}</b></span>`).join(''):`<span class="mut sm">${t('lg_closed')}</span>`}</div>
     <div class="subh" style="margin-top:14px">${t('lg_stmt')} <span class="xs mut">· ${t('lg_in_cur',{c:to})}</span></div>
-    ${sel.E.length?`<div class="scroll"><table class="tbl lg-tbl"><thead><tr><th>${t('lg_date')}</th><th>${t('lg_desc')}</th><th>${t('lg_req')}</th><th>${t('lg_docno')}</th><th class="r">${t('lg_debit')}</th><th class="r">${t('lg_credit')}</th><th class="r">${t('lg_run')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="sm mut">${t('lg_none')}</p>`}
+    ${sel.E.length?`<div class="scroll"><table class="tbl lg-tbl"><thead><tr><th>${t('lg_date')}</th><th>${t('lg_desc')}</th><th class="r">${t('lg_debit')}</th><th class="r">${t('lg_credit')}</th><th class="r">${t('lg_run')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="sm mut">${t('lg_none')}</p>`}
     <p class="xs faint" style="margin:10px 0 0">${ic('info','s')} ${t('lg_won_hint')}</p></div>`}
   else if(dt==='prices'){UI.sp=UI.sp||{q:'',pq:'',sel:''};const n=(S.itemSups||[]).filter(l=>l.supplierId===sel.id).length;
    body=`<div class="cp"><div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px"><input class="in" style="max-width:280px" placeholder="${t('sp_price_q')}" value="${esc(UI.sp.pq||'')}" oninput="A.spPQ(this.value)"><span class="xs mut">${n} ${t('sp_items').toLocaleLowerCase('tr')}</span></div><div id="spprices">${spPriceHtml(supById(sel.id))}</div></div>`}
@@ -5385,17 +5439,17 @@ function vCash(){if(!areaOk('cash'))return shell(`<div class="card">${emptyBox('
  const reqCell=m=>{const x=m.tid?tenderById(m.tid):null;return x?`<button class="lnk nw" onclick="A.open('${x.id}')">${esc(x.ref)}</button>`:''};
  let det;
  if(sel){let run=sel.open||0;const L=M.filter(m=>m.acc===sel.id);
-  const rows=(sel.open?`<tr class="cs-open"><td class="nw">${sel.openOn?fd(sel.openOn):'—'}</td><td>${t('cs_open')}</td><td></td><td class="r nw">${sel.open>0?money(sel.open,sel.cur):''}</td><td class="r nw">${sel.open<0?money(-sel.open,sel.cur):''}</td><td class="r nw"><b>${money(run,sel.cur)}</b></td><td></td></tr>`:'')+
-   L.map(m=>{run+=m.dir==='in'?m.amount:-m.amount;return`<tr><td class="nw">${m.on?fd(m.on):'—'}</td><td class="dsc">${esc(m.desc)} ${srcTag(m)}${m.ocur&&m.ocur!==sel.cur?`<div class="xs mut">${money(m.orig,m.ocur)}</div>`:''}</td><td>${reqCell(m)}</td><td class="r nw">${m.dir==='in'?money(m.amount,sel.cur):''}</td><td class="r nw">${m.dir==='out'?money(m.amount,sel.cur):''}</td><td class="r nw"><b class="${run<-0.005?'neg':''}">${money(run,sel.cur)}</b></td><td class="r nw">${rowAct(m)}</td></tr>`}).join('');
+  const rows=(sel.open?`<tr class="cs-open"><td class="nw">${sel.openOn?fd(sel.openOn):'—'}</td><td>${t('cs_open')}</td><td class="r nw">${sel.open>0?money(sel.open,sel.cur):''}</td><td class="r nw">${sel.open<0?money(-sel.open,sel.cur):''}</td><td class="r nw"><b>${money(run,sel.cur)}</b></td><td></td></tr>`:'')+
+   L.map(m=>{run+=m.dir==='in'?m.amount:-m.amount;return`<tr><td class="nw">${m.on?fd(m.on):'—'}</td><td class="dsc">${esc(m.desc)} ${srcTag(m)}<div class="lg-sub">${reqCell(m)}${m.ocur&&m.ocur!==sel.cur?`<span>${money(m.orig,m.ocur)}</span>`:''}</div></td><td class="r nw">${m.dir==='in'?money(m.amount,sel.cur):''}</td><td class="r nw">${m.dir==='out'?money(m.amount,sel.cur):''}</td><td class="r nw"><b class="${run<-0.005?'neg':''}">${money(run,sel.cur)}</b></td><td class="r nw">${rowAct(m)}</td></tr>`}).join('');
   const inS=L.filter(m=>m.dir==='in').reduce((s,m)=>s+m.amount,0),outS=L.filter(m=>m.dir==='out').reduce((s,m)=>s+m.amount,0);
   det=`<section class="card lg-det"><div class="ch" style="flex-wrap:wrap;gap:8px"><div style="min-width:0"><button class="btn sm ghost lg-back" onclick="UI.cs.sel=null;render()">${ic('arrow_back','s')} ${t('cs_back')}</button><h2 style="margin:2px 0 0">${ic(csIc(sel),'s')} ${esc(sel.name)}</h2><div class="xs mut">${esc([t(sel.kind==='cash'?'cs_cash':'cs_bank'),sel.cur,sel.bank,sel.iban].filter(Boolean).join(' · '))}</div></div>
    <div class="row" style="gap:6px;flex-wrap:wrap">${E?`<button class="btn sm" onclick="A.csMvModal('','${sel.id}','in')">${ic('south_west','s')} ${t('cs_in')}</button><button class="btn sm" onclick="A.csMvModal('','${sel.id}','out')">${ic('north_east','s')} ${t('cs_out')}</button><button class="btn sm pri" onclick="A.csTrModal('','${sel.id}')" ${accs.length<2?'disabled':''}>${ic('swap_horiz','s')} ${t('cs_tr')}</button><button class="btn sm ghost" onclick="A.csAccModal('${sel.id}')">${ic('edit','s')} ${t('edit')}</button>`:''}<button class="btn sm ghost" onclick="A.csXl('${sel.id}')">${ic('download','s')} ${t('cs_xl')}</button></div></div>
    <div class="cp"><div class="cs-sum"><span><small>${t('cs_bal')}</small><b class="${bal[sel.id]<-0.005?'neg':''}">${money(bal[sel.id],sel.cur)}</b>${sel.cur!==to&&conv(bal[sel.id],sel.cur)!=null?`<span class="xs mut">≈ ${money(conv(bal[sel.id],sel.cur),to)}</span>`:''}</span><span><small>${t('cs_inflow')}</small><b class="pos">${money(inS,sel.cur)}</b></span><span><small>${t('cs_outflow')}</small><b>${money(outS,sel.cur)}</b></span></div>
    <div class="subh" style="margin-top:14px">${t('cs_stmt')}</div>
-   ${rows?`<div class="scroll"><table class="tbl lg-tbl"><thead><tr><th>${t('lg_date')}</th><th>${t('lg_desc')}</th><th>${t('lg_req')}</th><th class="r">${t('cs_inflow')}</th><th class="r">${t('cs_outflow')}</th><th class="r">${t('cs_bal')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="sm mut">${t('cs_none')}</p>`}</div></section>`}
+   ${rows?`<div class="scroll"><table class="tbl lg-tbl"><thead><tr><th>${t('lg_date')}</th><th>${t('lg_desc')}</th><th class="r">${t('cs_inflow')}</th><th class="r">${t('cs_outflow')}</th><th class="r">${t('cs_bal')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="sm mut">${t('cs_none')}</p>`}</div></section>`}
  else{const R=M.slice().reverse().slice(0,40);
   det=`<section class="card lg-det"><div class="ch"><h2>${ic('receipt_long','s')} ${t('cs_recent')}</h2><button class="btn sm ghost" onclick="A.csXl('')">${ic('download','s')} ${t('cs_xl')}</button></div><div class="cp">
-   ${R.length?`<div class="scroll"><table class="tbl lg-tbl"><thead><tr><th>${t('lg_date')}</th><th>${t('cs_acc_col')}</th><th>${t('lg_desc')}</th><th>${t('lg_req')}</th><th class="r">${t('cs_inflow')}</th><th class="r">${t('cs_outflow')}</th><th></th></tr></thead><tbody>${R.map(m=>{const a=csAcc(m.acc);return`<tr><td class="nw">${m.on?fd(m.on):'—'}</td><td class="nw"><button class="lnk" onclick="UI.cs.sel='${m.acc}';render()">${esc(a?a.name:'?')}</button></td><td class="dsc">${esc(m.desc)} ${srcTag(m)}</td><td>${reqCell(m)}</td><td class="r nw">${m.dir==='in'&&a?money(m.amount,a.cur):''}</td><td class="r nw">${m.dir==='out'&&a?money(m.amount,a.cur):''}</td><td class="r nw">${rowAct(m)}</td></tr>`}).join('')}</tbody></table></div>`:`<p class="sm mut">${t('cs_none')}</p>`}
+   ${R.length?`<div class="scroll"><table class="tbl lg-tbl"><thead><tr><th>${t('lg_date')}</th><th>${t('cs_acc_col')}</th><th>${t('lg_desc')}</th><th class="r">${t('cs_inflow')}</th><th class="r">${t('cs_outflow')}</th><th></th></tr></thead><tbody>${R.map(m=>{const a=csAcc(m.acc);return`<tr><td class="nw">${m.on?fd(m.on):'—'}</td><td class="nw"><button class="lnk" onclick="UI.cs.sel='${m.acc}';render()">${esc(a?a.name:'?')}</button></td><td class="dsc">${esc(m.desc)} ${srcTag(m)}<div class="lg-sub">${reqCell(m)}</div></td><td class="r nw">${m.dir==='in'&&a?money(m.amount,a.cur):''}</td><td class="r nw">${m.dir==='out'&&a?money(m.amount,a.cur):''}</td><td class="r nw">${rowAct(m)}</td></tr>`}).join('')}</tbody></table></div>`:`<p class="sm mut">${t('cs_none')}</p>`}
    <p class="xs faint" style="margin:10px 0 0">${ic('info','s')} ${t('cs_pick')}</p></div></section>`}
  return shell(ph(t('nav_cash'),t('cs_sub'),acts)+kpi+`<div class="lg-lay ${sel?'has-sel':''}"><div class="lg-left">${list}</div><div class="lg-right">${det}</div></div>`)}
 // ödeme / cari formlarına eklenen "banka / kasa hesabı" alanı
@@ -5510,6 +5564,59 @@ const _vDashFin=vDash;vDash=function(){const h=_vDashFin.apply(this,arguments);c
 // talepteki ödeme satırında hangi banka/kasa hesabından yapıldığı
 const _payRowCs=payRow;payRow=function(x,p){let h=_payRowCs.apply(this,arguments);const a=p.accId&&typeof csAcc==='function'?csAcc(p.accId):null;if(!a||!areaOk('cash'))return h;
  const tag=` <span class="tag tsm" title="${esc(t('cs_acc'))}">${ic(csIc(a),'s')} ${esc(a.name)}</span>`;const k='<span class="py-a">';const i=h.indexOf(k);return i<0?h:h.slice(0,i).replace(/<\/span>$/,tag+'</span>')+h.slice(i)};
+
+// ================= P4 · Nakliyeci = firma: navlun borcu nakliyecinin carisine; firma türü =================
+Object.assign(T,{
+ sp_kind:['Firma türü','Company type','Тип компанії'],sp_k_sup:['Tedarikçi','Supplier','Постачальник'],sp_k_carrier:['Nakliye / lojistik','Carrier / logistics','Перевізник / логістика'],sp_k_service:['Hizmet','Service','Послуги'],
+ sp_k_all:['Tümü','All','Усі'],fr_sup:['Nakliye firması','Carrier company','Перевізник'],fr_sup_none:['— Firma seçilmedi —','— No company —','— Без компанії —'],
+ fr_sup_new:['+ Yeni nakliye firması ekle','+ Add new carrier','+ Додати перевізника'],fr_sup_newn:['Yeni firmanın adı','New company name','Назва нової компанії'],
+ fr_carriers:['Nakliye firmaları','Carriers','Перевізники'],fr_others:['Diğer firmalar','Other companies','Інші компанії'],
+ fr_cari_hint:['Firma seçilirse navlun, talep "Kazanıldı" olduğunda bu firmanın carisine borç yazılır; ödemesi talebin Ödemeler bölümünden yapılır.','If a company is chosen, the freight is posted to its account once the request is won.','Якщо обрано компанію, фрахт записується на її рахунок.'],
+ fr_need_name:['Yeni firmanın adını yazın.','Enter the new company name.','Введіть назву компанії.'],
+ lg_auto_fr:['Navlun / nakliye · {r}','Freight · {r}','Фрахт · {r}'],
+});
+// talepten doğan borca navlun satırları da eklenir (firma seçilmiş olanlar)
+const _tsdFr=tenderSupDebt;tenderSupDebt=function(x){const out=_tsdFr(x);(S.freight||[]).filter(f=>f.tenderId===x.id&&f.supId&&f.amount!=null).forEach(f=>{out[f.supId]=out[f.supId]||{};out[f.supId][f.cur]=(out[f.supId][f.cur]||0)+f.amount});return out};
+// carideki otomatik alım satırını mal ve navlun olarak ayır
+const _lgEntFr=lgEntries;lgEntries=function(pt,pid){const E=_lgEntFr(pt,pid);if(pt!=='sup')return E;const R=[];
+ E.forEach(e=>{if(!(e.auto&&!e.pay&&e.dir==='debit'&&e.tid)){R.push(e);return}const x=tenderById(e.tid);const fr={};(S.freight||[]).filter(f=>f.tenderId===e.tid&&f.supId===pid&&f.amount!=null&&f.cur===e.cur).forEach(f=>{fr[f.cur]=(fr[f.cur]||0)+f.amount});
+  const fv=fr[e.cur]||0;if(!fv){R.push(e);return}const goods=e.amount-fv;if(goods>0.0001)R.push({...e,amount:goods});R.push({...e,amount:fv,desc:t('lg_auto_fr',{r:x?x.ref:''})})});return R};
+function spKindTag(s){return s&&s.kind&&s.kind!=='sup'?`<span class="tag tsm sp-kt">${t('sp_k_'+s.kind)}</span>`:''}
+// firma formuna "firma türü"
+const _spModalFr=A.spModal;A.spModal=function(id){_spModalFr.apply(this,arguments);const s=id?supById(id):null;const n=document.getElementById('sp_name');const lab=n&&n.closest('label');if(!lab)return;
+ const k=s?s.kind||'sup':(UI.spKindNew||'sup');lab.insertAdjacentHTML('afterend',`<label class="f">${t('sp_kind')}<select class="in" id="sp_kind">${['sup','carrier','service'].map(z=>`<option value="${z}" ${z===k?'selected':''}>${t('sp_k_'+z)}</option>`).join('')}</select></label>`)};
+const _spSaveFr=A.spSave;A.spSave=async function(){const id=UI.spm&&UI.spm.id;const nm=((document.getElementById('sp_name')||{}).value||'').trim();const k=(document.getElementById('sp_kind')||{}).value||'sup';
+ await _spSaveFr.apply(this,arguments);if(document.getElementById('sp_name'))return;// kaydedilmedi (form açık)
+ const s=id?supById(id):(S.suppliers||[]).find(z=>_in(z.name)===_in(nm));if(s&&(s.kind||'sup')!==k){await saveX(SB.from('suppliers').update({kind:k}).eq('id',s.id));await reload();render()}};
+// navlun formunda nakliye firması seçimi
+const _frModalFr=A.frModal;A.frModal=function(tid,fid){_frModalFr.apply(this,arguments);const f=fid?(S.freight||[]).find(z=>z.id===fid):null;const inp=document.getElementById('fr_carrier');const lab=inp&&inp.closest('label');if(!lab)return;
+ const L=(S.suppliers||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,'tr'));const car=L.filter(s=>s.kind==='carrier'),oth=L.filter(s=>s.kind!=='carrier');
+ const opt=s=>`<option value="${s.id}" ${f&&f.supId===s.id?'selected':''}>${esc(s.name)}</option>`;
+ lab.insertAdjacentHTML('beforebegin',`<label class="f">${t('fr_sup')}<select class="in" id="fr_sup" onchange="frSupSync()"><option value="">${t('fr_sup_none')}</option>${car.length?`<optgroup label="${esc(t('fr_carriers'))}">${car.map(opt).join('')}</optgroup>`:''}${oth.length?`<optgroup label="${esc(t('fr_others'))}">${oth.map(opt).join('')}</optgroup>`:''}<option value="__new">${t('fr_sup_new')}</option></select></label>`);
+ lab.insertAdjacentHTML('afterend',`<p class="xs mut w" style="margin:0">${ic('info','s')} ${t('fr_cari_hint')}</p>`);
+ if(f&&f.supId&&!supById(f.supId))document.getElementById('fr_sup').value='';frSupSync()};
+function frSupSync(){const s=document.getElementById('fr_sup'),inp=document.getElementById('fr_carrier');if(!s||!inp)return;const lab=inp.closest('label');const v=s.value;
+ const tx0=lab.firstChild;if(tx0&&tx0.nodeType===3)tx0.textContent=v==='__new'?t('fr_sup_newn'):t('fr_carrier');
+ lab.hidden=!!v&&v!=='__new';if(v&&v!=='__new'){const sp=supById(v);if(sp)inp.value=sp.name}else if(v==='__new'){inp.value='';inp.focus()}}
+A.frSave=async function(){const F=UI.fr;if(!F||!areaEdit('frt'))return;const e=document.getElementById('fr_amount');const n=decNum(e?e.value:'');
+ if(n==null||n<0){if(e)e.classList.add('bad');return toast(t('fr_need'),'bad')}
+ let sid=(document.getElementById('fr_sup')||{}).value||'';let carrier=v('fr_carrier').trim();
+ if(sid==='__new'){if(!carrier){document.getElementById('fr_carrier').classList.add('bad');return toast(t('fr_need_name'),'bad')}
+  const ex=(S.suppliers||[]).find(z=>_in(z.name)===_in(carrier));if(ex)sid=ex.id;else{const r=await SB.from('suppliers').insert({name:carrier,kind:'carrier'}).select('id').single();if(r.error)return toast(errText(r.error),'bad');sid=r.data.id}}
+ if(sid){const sp=supById(sid);if(sp)carrier=sp.name}
+ const rec={kind:v('fr_kind'),carrier,supplier_id:sid||null,amount:n,currency:v('fr_cur'),shipment_id:(document.getElementById('fr_ship')||{}).value||null,note:v('fr_note').trim(),updated_at:new Date().toISOString()};
+ const ok=F.fid?await saveX(SB.from('tender_freight').update(rec).eq('id',F.fid)):await saveX(SB.from('tender_freight').insert({...rec,tender_id:F.tid}));
+ if(!ok)return;UI.fr=null;closeModal();await reload();render()};
+['frSave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy['p4'+k])return;_busy['p4'+k]=true;try{return await f.apply(this,a)}finally{_busy['p4'+k]=false}}});
+// navlun satırında firma adı carisine bağlantı
+const _frRowHtml=typeof frBlock==='function'?frBlock:null;
+if(_frRowHtml)frBlock=function(x){let h=_frRowHtml.apply(this,arguments);(S.freight||[]).filter(f=>f.tenderId===x.id&&f.supId&&f.carrier).forEach(f=>{const k=`<span class="mut">· ${esc(f.carrier)}</span>`;const i=h.indexOf(k);if(i>=0)h=h.slice(0,i)+`<span class="mut">· <button class="lnk" onclick="A.spOpen('${f.supId}')">${esc(f.carrier)}</button></span>`+h.slice(i+k.length)});return h};
+// cari listesinde firma türü süzgeci ve etiketi
+UI.lg.k=UI.lg.k||'';
+const _lgPartiesFr=lgParties;lgParties=function(pt){const P=_lgPartiesFr(pt);if(pt!=='sup')return P;return P.map(p=>{const s=supById(p.id);return{...p,kind:s?s.kind||'sup':'sup',sub:[s&&s.kind&&s.kind!=='sup'?t('sp_k_'+s.kind):'',p.sub].filter(Boolean).join(' · ')}})};
+const _vLedgerFr=vLedger;vLedger=function(){let h=_vLedgerFr.apply(this,arguments);if(UI.lg.tab!=='sup')return h;
+ const chips=`<div class="lg-kf" role="group" aria-label="${esc(t('sp_kind'))}">${['','sup','carrier','service'].map(k=>`<button class="chip ${UI.lg.k===k?'on':''}" aria-pressed="${UI.lg.k===k}" onclick="UI.lg.k='${k}';UI.lg.sel=null;render()">${t(k?'sp_k_'+k:'sp_k_all')}</button>`).join('')}</div>`;
+ const m='<div class="lg-lh">';const i=h.indexOf(m);return i<0?h:h.slice(0,i)+chips+h.slice(i)};
 
 
 // ---------- açılış ----------
