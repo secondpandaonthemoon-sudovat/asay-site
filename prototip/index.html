@@ -1068,6 +1068,10 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .tf-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tf-a .btn{min-height:30px}.tf-d{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.tf-docs{display:flex;flex-direction:column;gap:4px}.tf-i{grid-template-columns:minmax(0,1fr) auto}
 .pu-card{margin-bottom:14px}.pu-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pu-i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--bg2);color:var(--mut)}.pu-i.on{background:var(--acc-soft);color:var(--acc)}
 @media(max-width:640px){.tf-h{flex-direction:column}.tf-m{text-align:start}.tf-f{flex-direction:column}}
+.xd{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}.xd-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.xd-h .btn{min-height:28px;padding:3px 10px;font-size:12px}
+.xd-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 32px;gap:6px;margin-bottom:6px}
+.fcard.is-x{border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.tf-manual{margin-top:10px}
 </style>
 </head>
 <body>
@@ -2982,12 +2986,12 @@ Object.assign(A,{
    customer_id:n.customerId||null,country_code:n.countryCode||null,city_id:n.cityId||null,institution:n.institution,country:n.country,city:n.city,place:n.place,
    owner_id:n.ownerId,dept_id:n.deptId||null,offer_deadline:n.offerDeadline,deadline:n.deadline,req_date:n.reqDate||null,app_deadline:n.appDeadline||null,app_time:n.appTime}},
  async saveTender(){syncNT();const N=UI.nt;const ok=markReq(['nt_sector','nt_title_main','nt_country','nt_city','nt_owner','nt_offer','nt_dead']);let miss=[];
-  N.items.forEach((it,i)=>{if(!markReq([`nti_name_${i}`,`nti_cat_${i}`,`nti_qty_${i}`]))miss.push(i+1);const r=readSpecs(it.catId,`nts_${i}_`);if(r.miss.length)miss.push(...r.miss)});
+  N.items.forEach((it,i)=>{if(!markReq(it.extra?[`nti_name_${i}`,`nti_qty_${i}`]:[`nti_name_${i}`,`nti_cat_${i}`,`nti_qty_${i}`]))miss.push(i+1);if(!it.extra){const r=readSpecs(it.catId,`nts_${i}_`);if(r.miss.length)miss.push(...r.miss)}});
   if(!ok||miss.length)return toast(t('required_missing')+(miss.length?': '+miss.filter(m=>typeof m==='string').join(', '):''),'bad');
   const L0=lang(),n=A.ntReadCommon(null);
   const row={...A.ntRow(n),status:'new',created_by:UI.uid};if(!row.req_date)row.req_date=iso(Date.now());
   let x;try{x=await q(SB.from('tenders').insert(row).select('id,ref').single())}catch(_){return}
-  const items=N.items.map(it=>({tender_id:x.id,name:{_src:L0,[L0]:it.name},cat_id:it.catId,qty:it.qty,unit:it.unit||(catById(it.catId)||{}).unit||'',specs:it.specs}));
+  const items=N.items.map(it=>{const xs=(it.xs||[]).filter(r=>r&&r[0]);const sp={...(it.extra?{}:it.specs||{})};if(xs.length)sp._x=xs;return{tender_id:x.id,name:{_src:L0,[L0]:it.name},cat_id:it.extra?null:(it.catId||null),qty:it.qty,unit:it.unit||(catById(it.catId)||{}).unit||'',specs:sp}});
   let ins=[];try{ins=await q(SB.from('items').insert(items).select('id'))}catch(_){}
   await act(x.id,'created_log');
   if(N.tags&&N.tags.length){try{await q(SB.from('tender_tags').insert(N.tags.map(g=>({tender_id:x.id,tag_id:g}))))}catch(_){}}
@@ -4743,6 +4747,7 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
+ ['add_box','YENİ · Ekstra ürün ve ürün detayları','Yeni talep › Kalemler: "Ekstra ürün ekle" ile kategori dışı ürün eklenir; her kaleme "Detay ekle" ile serbest özellik (Marka, Güç, Hacim…) yazılır. Katalogdaki ekstra ürünler kendi detaylarıyla gelir. Detaylar talep sayfasında etiket olarak görünür.','tenders'],
  ['travel_explore','YENİ · İhale bul (Prozorro + EKAP)','Sol menü › İhale bul: Prozorro (Ukrayna) ve EKAP (Türkiye) ihalelerinde kelimeyle arayın, ayrıntı ve belgelere bakın, "Talep olarak ekle" ile başlık, son tarih, bağlantı, ihale no ve kalemler yeni talep formuna dolsun. Aramaları kaydedebilirsiniz.','tfind'],
  ['mail','YENİ · Belgeyi e-postayla gönder','Belge oluştur › "E-posta ile gönder": alıcı, konu, mesaj; belge PDF olarak eklenir. E-posta servisi bağlanana kadar "PDF indir" ve "E-posta uygulamasında aç" çalışır.','tenders'],
  ['notifications_active','YENİ · Telefona anlık bildirim','Bildirimler sayfası › "Bu cihazda aç". Onay bekleyen ödeme (adminlere) ve size atanan görev için bildirim gelir. iPhone\'da önce Ana Ekrana Ekle. Sunucu anahtarı admin tarafından bir kez tanımlanır.','notifs'],
@@ -6132,6 +6137,7 @@ Object.assign(T,{
  ml_sending:['Gönderiliyor…','Sending…','Надсилання…'],ml_sent:['E-posta gönderildi.','E-mail sent.','Лист надіслано.'],ml_nocfg:['E-posta servisi henüz bağlı değil. PDF\'i indirip e-posta uygulamanızda gönderebilirsiniz; servis bağlanınca bu düğme doğrudan gönderir.','The e-mail service is not connected yet. Download the PDF and send it from your mail app.','Поштовий сервіс ще не підключено.'],
  ml_pdf:['PDF indir','Download PDF','Завантажити PDF'],ml_mailto:['E-posta uygulamasında aç','Open in mail app','Відкрити в пошті'],ml_bad:['Geçerli bir alıcı adresi girin.','Enter a valid recipient address.','Введіть коректну адресу.'],ml_fail:['Gönderilemedi: {e}','Could not send: {e}','Не надіслано: {e}'],
  ml_body:['Merhaba,\n\nEkte {d} belgesini bilginize sunarız.\n\nSaygılarımızla,\n{u}','Hello,\n\nPlease find attached {d}.\n\nKind regards,\n{u}','Добрий день!\n\nНадсилаємо у вкладенні {d}.\n\nЗ повагою,\n{u}'],
+ tf_ek_block:['EKAP şu an sunucumuzdan gelen aramalara izin vermiyor (yoğunluk/erişim kısıtı). İhaleyi EKAP\'ta bulup bilgilerini aşağıya yazarak talep olarak ekleyebilirsiniz.','EKAP is currently refusing requests from our server. Find the tender on EKAP and enter its details below.','EKAP зараз блокує запити з сервера.'],tf_ek_open:['EKAP\'ta ara','Search on EKAP','Шукати на EKAP'],tf_ikn:['İKN','Tender no. (İKN)','№ (İKN)'],tf_mt:['İhale adı','Tender name','Назва'],tf_ma:['İdare','Contracting authority','Замовник'],tf_md:['İhale tarihi','Tender date','Дата'],tf_ml:['Bağlantı','Link','Посилання'],
  pu_title:['Anlık bildirim (bu cihaz)','Push notifications (this device)','Push-сповіщення (цей пристрій)'],pu_on:['Bu cihazda aç','Turn on for this device','Увімкнути'],pu_off:['Kapat','Turn off','Вимкнути'],pu_test:['Test bildirimi gönder','Send test notification','Тестове сповіщення'],
  pu_is_on:['Bu cihazda açık','On for this device','Увімкнено'],pu_is_off:['Bu cihazda kapalı','Off for this device','Вимкнено'],pu_denied:['Tarayıcı bildirim iznini engelledi; tarayıcı ayarlarından izin verin.','Notifications are blocked in the browser settings.','Сповіщення заблоковано в браузері.'],
  pu_nosupport:['Bu tarayıcı anlık bildirimi desteklemiyor. iPhone\'da önce Paylaş › Ana Ekrana Ekle ile uygulamayı ekleyin, oradan açın.','This browser does not support push. On iPhone, add the app to the Home Screen first.','Браузер не підтримує push.'],
@@ -6167,13 +6173,17 @@ function vTFind(){if(!can('tender_create')&&!can('tender_view_all'))return shell
  <form class="tf-f" onsubmit="event.preventDefault();A.tfSearch()"><input class="in" id="tfq" value="${esc(F.q)}" placeholder="${esc(t('tf_q'))}" aria-label="${esc(t('tf_q'))}"><button class="btn pri" ${F.busy?'disabled':''}>${ic('search','s')} ${F.busy?'…':t('tf_go')}</button></form>
  <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">${F.src==='prozorro'?`<label class="chk xs"><input type="checkbox" ${F.open?'checked':''} onchange="UI.tfd.open=this.checked"> ${t('tf_open_only')}</label>`:''}${F.q?`<button class="lnk xs" onclick="A.tfSave()">${ic('bookmark_add','s')} ${t('tf_save')}</button>`:''}</div>
  ${sv.length?`<div class="tf-sv"><span class="xs mut">${t('tf_saved')}:</span>${sv.map((s,i)=>`<span class="chip-x"><button class="chip" onclick="UI.tfd.q=${esc(JSON.stringify(s.q))};A.tfSearch()">${esc(s.q)}${s.nNew?` <b class="tf-new">${t('tf_new',{n:s.nNew})}</b>`:''}</button><button class="chip-del" aria-label="${t('remove')}" onclick="A.tfUnsave(${i})">×</button></span>`).join('')}</div>`:''}
- ${F.err?`<div class="note warn" style="margin-top:10px">${ic('warning')}<div>${esc(F.err)}</div></div>`:''}</div></div>
+ ${F.err?`<div class="note warn" style="margin-top:10px">${ic('warning')}<div>${F.src==='ekap'&&/ekap HTTP (429|403|5)/.test(F.err)?t('tf_ek_block'):esc(F.err)}</div></div>`:''}
+ ${F.src==='ekap'?`<details class="tf-manual" ${F.err?'open':''}><summary class="sm">${ic('edit_note','s')} ${t('tf_ikn')} · ${t('tf_add')}</summary><div class="fg" style="margin-top:8px"><label class="f">${t('tf_ikn')}<input class="in mono" id="tfm_ikn" placeholder="2026/123456"></label><label class="f w">${t('tf_mt')}<input class="in" id="tfm_t"></label><label class="f">${t('tf_ma')}<input class="in" id="tfm_a"></label><label class="f">${t('tf_md')}<input class="in" type="date" id="tfm_d"></label><label class="f w">${t('tf_ml')}<input class="in" id="tfm_l" placeholder="https://ekapv2.kik.gov.tr/..."></label></div>
+ <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn sm ghost" href="https://ekapv2.kik.gov.tr/ekap/search" target="_blank" rel="noopener">${ic('open_in_new','s')} ${t('tf_ek_open')}</a>${can('tender_create')?`<button class="btn sm pri" onclick="A.tfManual()">${ic('add','s')} ${t('tf_add')}</button>`:''}</div></details>`:''}</div></div>
  ${R?`<div class="tf-list">${R.scanned?`<p class="xs mut" style="margin:0 0 8px">${t('tf_hint_pz',{n:R.scanned})}</p>`:''}${list}${F.src==='prozorro'&&R.scanned?`<div style="text-align:center;margin-top:10px"><button class="btn" onclick="A.tfMore()" ${F.busy?'disabled':''}>${t('tf_more')}</button></div>`:''}${F.src==='ekap'&&R.total>R.items.length?`<div style="text-align:center;margin-top:10px"><button class="btn" onclick="A.tfMore()" ${F.busy?'disabled':''}>${t('tf_more')} (${R.items.length}/${R.total})</button></div>`:''}</div>`:''}`)}
 Object.assign(A,{
  async tfSearch(more){const F=UI.tfd;const e=document.getElementById('tfq');if(e)F.q=e.value.trim();if(F.busy)return;F.busy=true;F.err='';if(!more){F.pages=8;F.res=null;F.det={}}render();
   const p=F.src==='prozorro'?`/api/tenders?src=prozorro&q=${encodeURIComponent(F.q)}&status=${F.open?'active.tendering':''}&pages=${F.pages}`:`/api/tenders?src=ekap&q=${encodeURIComponent(F.q)}&skip=0&take=${more&&F.res?F.res.items.length+20:20}`;
   try{const j=await api(p);if(!j.ok)F.err=j.code==='auth'?t('tf_auth'):t('tf_err',{e:j.err||j.code||j.status});else{F.res=j;const L=tfSaved();const s=L.find(z=>z.src===F.src&&z.q===F.q);if(s){const seen=new Set(s.seen||[]);s.nNew=0;s.seen=[...new Set([...(s.seen||[]),...j.items.map(i=>i.id)])].slice(-500);tfSavedSet(L)}}}
   catch(err){F.err=t('tf_err',{e:String(err.message||err)})}F.busy=false;render()},
+ tfManual(){const g=i=>(document.getElementById(i)||{}).value||'';const tt=g('tfm_t').trim();if(!tt){const e=document.getElementById('tfm_t');if(e)e.classList.add('bad');return toast(t('required_missing'),'bad')}
+  const r={id:'m'+Date.now(),src:'ekap',ref:g('tfm_ikn').trim(),title:tt,authority:g('tfm_a').trim(),deadline:g('tfm_d'),url:g('tfm_l').trim()||'https://ekapv2.kik.gov.tr/ekap/search',items:[]};UI.tfd.res=UI.tfd.res||{items:[]};UI.tfd.res.items.unshift(r);UI.tfd.det[r.id]=r;A.tfImport(r.id)},
  tfMore(){const F=UI.tfd;if(F.src==='prozorro')F.pages=Math.min(15,F.pages+7);A.tfSearch(true)},
  tfSave(){const F=UI.tfd;if(!F.q)return;const L=tfSaved();if(!L.some(s=>s.src===F.src&&s.q===F.q))L.push({src:F.src,q:F.q,seen:F.res?F.res.items.map(i=>i.id):[]});tfSavedSet(L);toast(t('saved'),'ok');render()},
  tfUnsave(i){const L=tfSaved().filter(s=>s.src===UI.tfd.src);const all=tfSaved();const rm=L[i];tfSavedSet(all.filter(s=>s!==rm&&!(s.src===rm.src&&s.q===rm.q)));render()},
@@ -6251,6 +6261,41 @@ const _vNotifsPu=typeof vNotifs==='function'?vNotifs:null;if(_vNotifsPu)vNotifs=
 const _paySavePu=A.paySave;A.paySave=async function(){const tid=UI.pay&&UI.pay.tid;const before=new Set((S.payments||[]).map(p=>p.id));await _paySavePu.apply(this,arguments);
  const nw=(S.payments||[]).filter(p=>!before.has(p.id)&&p.apr==='pending');if(nw.length){const adm=(S.users||[]).filter(u=>isAdminUser(u)).map(u=>u.id);const x=tenderById(tid);pushNotify(adm,{title:t('apr_list'),body:`${x?x.ref+' · ':''}${money(nw[0].amount,nw[0].cur)} · ${uName(UI.uid)}`,url:'/prototip/#cash',tag:'apr'})}};
 const _taskSavePu=A.saveTask;if(_taskSavePu)A.saveTask=async function(){const before=new Set((S.tasks||[]).map(k=>k.id));await _taskSavePu.apply(this,arguments);(S.tasks||[]).filter(k=>!before.has(k.id)&&k.assigneeId&&k.assigneeId!==UI.uid).forEach(k=>{const x=tenderById(k.tenderId);pushNotify([k.assigneeId],{title:t('nav_tasks'),body:(x?x.ref+' · ':'')+(typeof k.title==='object'?tx(k.title):(k.title||'')),url:'/prototip/#tasks',tag:'task'})})};
+
+// ================= P6 · Talep oluştururken ekstra ürün (kategorisiz) ve serbest ürün detayları =================
+Object.assign(T,{
+ it_extra:['Ekstra ürün (kategori dışı)','Extra product (no category)','Додатковий товар'],it_extra_tag:['Ekstra ürün','Extra product','Додатковий'],it_cat_mode:['Kategoriden seç','Pick a category','Обрати категорію'],
+ it_xd:['Ek ürün detayları','Extra details','Додаткові характеристики'],it_xd_add:['Detay ekle','Add detail','Додати'],it_xd_k:['Özellik (ör. Güç)','Property (e.g. Power)','Властивість'],it_xd_v:['Değer (ör. 5 MW)','Value (e.g. 5 MW)','Значення'],
+ it_add_extra:['Ekstra ürün ekle','Add extra product','Додати товар'],it_from_cat:['Katalogdan detaylarıyla eklendi','Added from catalog with details','Додано з каталогу'],
+});
+const XD_SUGGEST=['Marka','Model','Güç','Kapasite','Basınç','Sıcaklık','Malzeme','Ölçü','Gerilim','Menşei','Garanti','Standart'];
+// kayıtta: specs._x = [[özellik, değer], ...]
+function specTagsX(specs){const L=specs&&Array.isArray(specs._x)?specs._x.filter(r=>r&&r[0]):[];return L.map(([k,v])=>`<span class="tag">${esc(k)}: <b>${esc(v||'')}</b></span>`).join('')}
+const _specTagsX=specTags;specTags=function(catId,specs){return(_specTagsX(catId,specs)||'')+specTagsX(specs)};
+function xdRows(it,i){const L=it.xs||[];return`<div class="xd"><div class="xd-h"><span class="sm">${ic('playlist_add','s')} ${t('it_xd')}</span><button type="button" class="btn sm ghost" onclick="A.xdAdd(${i})">${ic('add','s')} ${t('it_xd_add')}</button></div>
+ ${L.map((r,j)=>`<div class="xd-r"><input class="in" id="ntx_${i}_k_${j}" value="${esc(r[0]||'')}" placeholder="${esc(t('it_xd_k'))}" list="xdSug" aria-label="${esc(t('it_xd_k'))}"><input class="in" id="ntx_${i}_v_${j}" value="${esc(r[1]||'')}" placeholder="${esc(t('it_xd_v'))}" aria-label="${esc(t('it_xd_v'))}"><button type="button" class="btn ico ghost dan" aria-label="${t('remove')}" onclick="A.xdDel(${i},${j})">${ic('close','s')}</button></div>`).join('')}</div>`}
+ntItems=function(){const sid=UI.nt.sectorId;return`<datalist id="xdSug">${XD_SUGGEST.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`+UI.nt.items.map((it,i)=>`<div class="fcard ${it.extra?'is-x':''}" style="margin-bottom:10px"><div class="row sb" style="gap:8px;flex-wrap:wrap"><b class="sm">#${i+1}${it.extra?` <span class="tag tsm acc">${t('it_extra_tag')}</span>`:''}</b>
+ <span class="row" style="gap:6px"><button type="button" class="btn sm ghost" onclick="A.itX(${i})">${ic(it.extra?'category':'add_box','s')} ${it.extra?t('it_cat_mode'):t('it_extra')}</button>${UI.nt.items.length>1?`<button class="btn sm ghost dan" onclick="A.ntDel(${i})">${ic('delete','s')} ${t('remove')}</button>`:''}</span></div>
+ <div class="fg"><label class="f"><span class="req">${t('item_name')}</span><input class="in" id="nti_name_${i}" value="${esc(it.name)}"></label>
+ ${it.extra?`<input type="hidden" id="nti_cat_${i}" value="">`:`<label class="f"><span class="req">${t('category')}</span><select class="in" id="nti_cat_${i}" onchange="A.ntCat(${i},this.value)">${itemCatOpts(sid,it.catId)}</select></label>`}
+ <label class="f"><span class="req">${t('qty')}</span><input class="in" type="number" min="0" step="any" id="nti_qty_${i}" value="${esc(it.qty)}"></label>${unitField('nti_unit_'+i,it.unit)}</div>
+ ${!it.extra&&it.catId?`<div class="sect" style="margin-top:4px">${ic('tune','s')} ${t('tech_fields')}</div>`:''}${!it.extra&&sid?fieldsBlock(it.catId,it.specs,`nts_${i}_`):''}${xdRows(it,i)}</div>`).join('')};
+const _syncNTX=syncNT;syncNT=function(){_syncNTX.apply(this,arguments);if(!UI.nt)return;UI.nt.items.forEach((it,i)=>{const L=[];let j=0;while(document.getElementById(`ntx_${i}_k_${j}`)){L.push([document.getElementById(`ntx_${i}_k_${j}`).value.trim(),document.getElementById(`ntx_${i}_v_${j}`).value.trim()]);j++}
+ if(document.getElementById(`nti_name_${i}`))it.xs=L;if(it.extra){it.catId=''}})};
+function itPaint(){const e=document.getElementById('ntItems');if(e)e.innerHTML=ntItems()}
+Object.assign(A,{
+ itX(i){syncNT();const it=UI.nt.items[i];it.extra=!it.extra;if(it.extra){it.catId='';it.specs={};if(!(it.xs||[]).length)it.xs=[['','']]}itPaint()},
+ xdAdd(i){syncNT();const it=UI.nt.items[i];(it.xs=it.xs||[]).push(['','']);itPaint();setTimeout(()=>{const e=document.getElementById(`ntx_${i}_k_${it.xs.length-1}`);if(e)e.focus()},30)},
+ xdDel(i,j){syncNT();UI.nt.items[i].xs.splice(j,1);itPaint()},
+ ntAddExtra(){syncNT();UI.nt.items.push({name:'',catId:'',qty:'1',unit:'adet',specs:{},extra:true,xs:[['','']]});itPaint()},
+});
+// sihirbaz: katalogdan seçilen ekstra ürün kendi detaylarıyla gelir; "Ekstra ürün ekle" düğmesi
+const _wzCatAddX=A.wzCatAdd;A.wzCatAdd=function(key){const before=UI.nt?UI.nt.items.length:0;_wzCatAddX.apply(this,arguments);const N=UI.nt;if(!N)return;
+ const it=N.items[N.items.length-1];if(!it||N.items.length===before&&!it.name)return;const p=(typeof ctAll==='function'?ctAll():[]).find(z=>z.key===key||z.id===key);
+ if(p){const xs=[];if(p.xspecs&&!Array.isArray(p.xspecs))Object.entries(p.xspecs).forEach(([k,v])=>{if(k&&v!=null&&v!=='')xs.push([k,String(v)])});if(Array.isArray(p.xspecs))p.xspecs.forEach(r=>{if(r&&r.k)xs.push([r.k,r.v||''])});
+  if(!it.catId&&!p.catId){it.extra=true;it.catId=''}if(xs.length)it.xs=xs}itPaint()};
+const _ntHtmlX=A.ntHtml;A.ntHtml=function(){let h=_ntHtmlX.apply(this,arguments);const k=`onclick="A.ntAdd()">`;const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</button>',i)+9;
+ return h.slice(0,j)+` <button class="btn sm ghost" style="margin-top:10px" onclick="A.ntAddExtra()">${ic('add_box','s')} ${t('it_add_extra')}</button>`+h.slice(j)};
 
 
 // ---------- açılış ----------
