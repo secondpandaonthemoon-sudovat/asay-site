@@ -18,7 +18,7 @@
 // Kaydet / sil / düzenle işlemlerinin TAMAMI bu yerel kopyaya gider; canlı siteye hiçbir şey yazılmaz.
 (function(){
 const REAL=window.supabase;if(!REAL||!REAL.createClient)return;
-const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers'];
+const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','bonds','purchase_orders','fin_log'];
 const ANON=['settings','geo_countries','geo_cities'];
 const KEY=u=>'proto_db_v2_'+u;
 let DB={},UID=null,real=null,READY=Promise.resolve();
@@ -27,7 +27,7 @@ const now=()=>new Date().toISOString();
 const uuid=()=>(crypto&&crypto.randomUUID)?crypto.randomUUID():'p'+Date.now().toString(36)+Math.random().toString(36).slice(2);
 const nextNum=(t,c)=>DB[t].reduce((m,r)=>Math.max(m,Number(r[c])||0),0)+1;
 function nextRef(){const y=new Date().getFullYear();const n=DB.tenders.reduce((m,r)=>{const k=String(r.ref||'').match(/(\d+)$/);return Math.max(m,k?+k[1]:0)},0)+1;return 'IH-'+y+'-'+String(n).padStart(3,'0')}
-const defaults={cash_accounts:()=>({id:uuid(),kind:'bank',currency:'TRY',opening:0,active:true,bank:'',iban:'',note:'',created_at:now()}),cash_moves:()=>({id:uuid(),kind:'other',note:'',tender_id:null,created_at:now()}),cash_transfers:()=>({id:uuid(),note:'',created_at:now()}),item_sales:()=>({updated_at:now(),updated_by:UID||null}),tender_freight:()=>({id:uuid(),kind:'freight',carrier:'',note:'',shipment_id:null,created_by:UID||null,created_at:now(),updated_at:now()}),tender_payments:()=>({id:uuid(),method:'transfer',note:'',supplier_id:null,paid_on:now().slice(0,10),created_by:UID||null,created_at:now()}),ledger_entries:()=>({id:uuid(),tender_id:null,doc_no:'',note:'',created_by:UID||null,created_at:now()}),supplier_quotes:()=>({id:uuid(),created_at:now(),updated_at:now()}),doc_drafts:()=>({id:uuid(),created_by:UID||null,created_at:now(),updated_at:now()}),suppliers:()=>({id:uuid(),contact:'',phone:'',email:'',country:'',note:'',created_at:now()}),tender_suppliers:()=>({id:uuid(),note:'',created_at:now()}),user_perms:()=>({created_at:now()}),item_suppliers:()=>({id:uuid(),note:'',currency:'USD',qty:null,unit_price:null,name:'',unit:'',parent_item_id:null,item_id:null,created_at:now(),updated_at:now()}),shipments:()=>({id:uuid(),created_at:now(),updated_at:now(),created_by:UID||null,carrier:'',plate:'',note:'',eta:null,tracking:'',no:0}),shipment_items:()=>({}),tender_shipments:()=>({id:uuid(),created_at:now(),created_by:UID||null,carrier:'',plate:'',tracking:'',qty:'',note:'',eta:null}),company_contacts:()=>({id:uuid(),created_at:now(),phone:'',title:'',sort:0,is_primary:false}),customers:()=>({id:uuid(),created_at:now()}),tags:()=>({id:uuid(),color:"acc"}),tenders:()=>({id:uuid(),ref:nextRef(),created_at:now(),descr:{},tech_note:{},notes:{},company_ids:[],app_time:'',orig_ref:'',link:'',institution:'',place:''}),items:()=>({id:uuid(),created_at:now(),specs:{}}),tasks:()=>({id:uuid(),created_at:now(),done:false,descr:{}}),messages:()=>({id:uuid(),created_at:now()}),files:()=>({id:uuid(),created_at:now()}),activity:()=>({id:nextNum('activity','id'),at:now()}),products:()=>({id:uuid(),created_at:now()}),companies:()=>({id:uuid(),active:true,created_at:now()}),departments:()=>({id:uuid()}),roles:()=>({id:uuid()}),sectors:()=>({id:uuid()}),categories:()=>({id:uuid()}),profiles:()=>({active:true,created_at:now()}),notifications:()=>({id:nextNum('notifications','id'),created_at:now(),read:false})};
+const defaults={invoices:()=>({id:uuid(),note:'',created_at:now()}),pay_plans:()=>({id:uuid(),note:'',seq:0,created_at:now()}),bonds:()=>({id:uuid(),status:'active',kind:'bid',note:'',created_at:now()}),purchase_orders:()=>({id:uuid(),status:'draft',lines:[],note:'',created_at:now()}),fin_log:()=>({id:uuid(),created_at:now()}),cash_accounts:()=>({id:uuid(),kind:'bank',currency:'TRY',opening:0,active:true,bank:'',iban:'',note:'',created_at:now()}),cash_moves:()=>({id:uuid(),kind:'other',note:'',tender_id:null,created_at:now()}),cash_transfers:()=>({id:uuid(),note:'',created_at:now()}),item_sales:()=>({updated_at:now(),updated_by:UID||null}),tender_freight:()=>({id:uuid(),kind:'freight',carrier:'',note:'',shipment_id:null,created_by:UID||null,created_at:now(),updated_at:now()}),tender_payments:()=>({id:uuid(),method:'transfer',note:'',supplier_id:null,paid_on:now().slice(0,10),created_by:UID||null,created_at:now()}),ledger_entries:()=>({id:uuid(),tender_id:null,doc_no:'',note:'',created_by:UID||null,created_at:now()}),supplier_quotes:()=>({id:uuid(),created_at:now(),updated_at:now()}),doc_drafts:()=>({id:uuid(),created_by:UID||null,created_at:now(),updated_at:now()}),suppliers:()=>({id:uuid(),contact:'',phone:'',email:'',country:'',note:'',created_at:now()}),tender_suppliers:()=>({id:uuid(),note:'',created_at:now()}),user_perms:()=>({created_at:now()}),item_suppliers:()=>({id:uuid(),note:'',currency:'USD',qty:null,unit_price:null,name:'',unit:'',parent_item_id:null,item_id:null,created_at:now(),updated_at:now()}),shipments:()=>({id:uuid(),created_at:now(),updated_at:now(),created_by:UID||null,carrier:'',plate:'',note:'',eta:null,tracking:'',no:0}),shipment_items:()=>({}),tender_shipments:()=>({id:uuid(),created_at:now(),created_by:UID||null,carrier:'',plate:'',tracking:'',qty:'',note:'',eta:null}),company_contacts:()=>({id:uuid(),created_at:now(),phone:'',title:'',sort:0,is_primary:false}),customers:()=>({id:uuid(),created_at:now()}),tags:()=>({id:uuid(),color:"acc"}),tenders:()=>({id:uuid(),ref:nextRef(),created_at:now(),descr:{},tech_note:{},notes:{},company_ids:[],app_time:'',orig_ref:'',link:'',institution:'',place:''}),items:()=>({id:uuid(),created_at:now(),specs:{}}),tasks:()=>({id:uuid(),created_at:now(),done:false,descr:{}}),messages:()=>({id:uuid(),created_at:now()}),files:()=>({id:uuid(),created_at:now()}),activity:()=>({id:nextNum('activity','id'),at:now()}),products:()=>({id:uuid(),created_at:now()}),companies:()=>({id:uuid(),active:true,created_at:now()}),departments:()=>({id:uuid()}),roles:()=>({id:uuid()}),sectors:()=>({id:uuid()}),categories:()=>({id:uuid()}),profiles:()=>({active:true,created_at:now()}),notifications:()=>({id:nextNum('notifications','id'),created_at:now(),read:false})};
 function B(table){this.t=table;this.f=[];this.op='select';this.ord=null;this.lim=null;this.one=0;this.ret=false}
 B.prototype={select(){if(this.op!=='select')this.ret=true;return this},eq(c,v){this.f.push(r=>r[c]===v);return this},in(c,vs){this.f.push(r=>vs.includes(r[c]));return this},or(){return this},order(c,o){this.ord=[c,!(o&&o.ascending===false)];return this},limit(n){this.lim=n;return this},maybeSingle(){this.one=1;return this},single(){this.one=2;return this},
 insert(rows){this.op='insert';this.rows=Array.isArray(rows)?rows:[rows];return this},update(p){this.op='update';this.patch=p;return this},delete(){this.op='delete';return this},upsert(rows){this.op='upsert';this.rows=Array.isArray(rows)?rows:[rows];return this},
@@ -1005,6 +1005,39 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 }
 @media(min-width:601px){.ovm-r{grid-template-columns:minmax(9.5em,1.1fr) repeat(4,minmax(0,1fr))}.ovm-l{white-space:nowrap}.ovm-v{white-space:nowrap;overflow-wrap:normal}}
 @media(max-width:600px){.tfbar>select{flex:1 1 100%!important;width:100%!important;max-width:none!important}.kpi .ki{display:none}}
+/* P5 finans */
+.fxl{display:flex;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;background:var(--bg2)}.fxl.on{border-style:solid;border-color:var(--acc-soft);background:var(--acc-soft)}.fxl-i{display:grid;place-items:center;color:var(--mut)}.fxl.on .fxl-i{color:var(--acc)}
+.pf-x .pf-h b{font-weight:600;color:var(--mut)}.pf-plan{background:var(--bg2)}
+.py-sub{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.py-subh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;margin-bottom:4px}.py-subh .btn{min-height:28px;padding:3px 10px;font-size:12px}
+.due-ls{display:flex;flex-direction:column;gap:2px}.due-r{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px solid var(--line)}.due-r:last-child{border-bottom:0}.due-r .grow{min-width:0}
+.due-ch{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg2);color:var(--mut);white-space:nowrap}
+.due-ch.paid{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}.due-ch.late,.due-ch.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.due-ch.soon{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.apr{margin:0 16px 12px;border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line));border-radius:10px;padding:8px 12px;background:color-mix(in srgb,var(--warn) 6%,var(--card))}.apr .btn{min-height:28px;padding:3px 10px;font-size:12px}
+.apr-cfg{margin:-4px 0 12px}
+.pl-row{display:grid;grid-template-columns:150px 90px minmax(0,1fr) minmax(0,1.3fr) 32px;gap:6px;margin-bottom:6px;align-items:center}.pl-pc{display:flex;align-items:center;gap:4px}.pl-pc .in{min-width:0}
+.warn-t{color:var(--warn)}
+.bd-ls{display:flex;flex-direction:column}.bd-r{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.bd-r:last-child{border-bottom:0}.bd-all{margin-bottom:14px}
+.po-s{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.po-c{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;background:var(--card);font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+.po-q{width:90px;text-align:end}
+.fl-r{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.fl-r:last-child{border-bottom:0}.fl-op{color:var(--mut);padding-top:2px}.fl-r.del .fl-op{color:var(--bad)}.fl-r.ins .fl-op{color:var(--ok)}
+.fl-ds{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}.fl-d{font-size:12px;color:var(--mut)}.fl-d b{color:var(--ink);font-weight:600}
+.rp-fin>.card{margin-top:16px}.cf-t td,.ag-t td{font-variant-numeric:tabular-nums}.ag-sum td{border-top:2px solid var(--line)}
+.fin-c.warn{border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
+.note.ok{background:color-mix(in srgb,var(--ok) 10%,transparent)}
+@media(max-width:600px){.pl-row{grid-template-columns:1fr 80px;}.pl-row .in[id^=pl_note]{grid-column:1/-1}.pl-row .in[id^=pl_amt]{grid-column:1}}
+.pf-xs{border-top:1px solid var(--line);padding:6px 16px}.pf-xr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;font-size:13px;color:var(--mut);border-bottom:1px dashed var(--line)}.pf-xr:last-child{border-bottom:0}.pf-xr b{white-space:nowrap;color:var(--ink)}.pf-xr.pf-plan{color:var(--ink)}
+.due-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px}.due-r.inv-r{grid-template-columns:minmax(0,1fr) auto auto}
+.due-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inv-r .grow{display:flex;flex-direction:column;min-width:0}.inv-m{overflow-wrap:anywhere}
+.apr .due-r,.cs-apr .due-r{grid-template-columns:auto minmax(0,1fr) auto auto auto}
+@media(max-width:1500px){.dlay .py-cols{grid-template-columns:minmax(0,1fr)}}
+.py-gh{flex-wrap:wrap;row-gap:4px}
+/* talep sayfası bölüm geçiş çubuğu */
+.tjump{position:sticky;top:64px;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:-4px 0 12px;background:var(--bg);scrollbar-width:none}.tjump::-webkit-scrollbar{display:none}
+.tjump button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.tjump button:hover{border-color:var(--acc);color:var(--acc)}
+@media(max-width:900px){.tjump{top:56px}}
+.tjump button{max-width:220px;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -1284,7 +1317,7 @@ async function reload(){
  N.sectors=se.data.map(s=>({id:s.id,icon:s.icon,color:s.color||'',name:s.name,defense:s.defense,sort:s.sort,cats:ca.data.filter(c=>c.sector_id===s.id).map(c=>({id:c.id,name:c.name,unit:c.unit,fields:c.fields||[],sort:c.sort}))}));
  N.fileMeta={};fi.data.forEach(f=>{N.fileMeta[f.id]={name:f.name,size:f.size,type:f.type,by:f.uploaded_by,at:ts(f.created_at),path:f.path,kind:f.kind,ownerType:f.owner_type,ownerId:f.owner_id,tenderId:f.tender_id}});
  const reads={};mr.data.forEach(r=>{(reads[r.message_id]=reads[r.message_id]||[]).push(r.user_id)});
- N.tenders=te.data.map(x=>({id:x.id,ref:x.ref,title:x.title||{},desc:x.descr||{},sectorId:x.sector_id,companyIds:x.company_ids||[],status:x.status,priority:x.priority,source:x.source,srcLang:x.src_lang,country:x.country,city:x.city,place:x.place,institution:x.institution,countryCode:x.country_code||'',cityId:x.city_id||'',customerId:x.customer_id||'',tagIds:[],origRef:x.orig_ref,link:x.link,reqDate:x.req_date||'',appDeadline:x.app_deadline||'',appTime:x.app_time||'',offerDeadline:x.offer_deadline||'',currency:x.currency||'',deadline:x.deadline||'',ownerId:x.owner_id,coOwners:(x.co_owners||[]).slice().sort(),deptId:x.dept_id||'',techNote:x.tech_note||{},notes:x.notes||{},createdBy:x.created_by,createdAt:ts(x.created_at),
+ N.tenders=te.data.map(x=>({id:x.id,ref:x.ref,title:x.title||{},desc:x.descr||{},sectorId:x.sector_id,companyIds:x.company_ids||[],status:x.status,fxLock:x.fx_lock||null,priority:x.priority,source:x.source,srcLang:x.src_lang,country:x.country,city:x.city,place:x.place,institution:x.institution,countryCode:x.country_code||'',cityId:x.city_id||'',customerId:x.customer_id||'',tagIds:[],origRef:x.orig_ref,link:x.link,reqDate:x.req_date||'',appDeadline:x.app_deadline||'',appTime:x.app_time||'',offerDeadline:x.offer_deadline||'',currency:x.currency||'',deadline:x.deadline||'',ownerId:x.owner_id,coOwners:(x.co_owners||[]).slice().sort(),deptId:x.dept_id||'',techNote:x.tech_note||{},notes:x.notes||{},createdBy:x.created_by,createdAt:ts(x.created_at),
   items:it.data.filter(i=>i.tender_id===x.id).map(i=>({id:i.id,name:i.name||{},catId:i.cat_id,qty:i.qty,unit:i.unit,specs:i.specs||{},files:fi.data.filter(f=>f.owner_type==='item'&&f.owner_id===i.id).map(f=>f.id)})),
   docs:fi.data.filter(f=>f.owner_type==='tender'&&f.owner_id===x.id).map(f=>({fileId:f.id,kind:f.kind})),
   log:ac.data.filter(a=>a.tender_id===x.id).map(a=>({id:a.id,at:ts(a.at),uid:a.user_id,k:a.k,p:a.p,note:a.note||{}})),
@@ -1292,14 +1325,14 @@ async function reload(){
  N.tasks=ta.data.map(k=>({id:k.id,tenderId:k.tender_id||'',title:k.title||{},desc:k.descr||{},assigneeId:k.assignee_id,assignerId:k.assigner_id,due:k.due||'',priority:k.priority,done:k.done,doneAt:ts(k.done_at),createdAt:ts(k.created_at)}));
  N.notifs=no.data.map(n=>({id:n.id,to:n.to_user,at:ts(n.created_at),k:n.k,p:n.p,link:n.link,read:n.read}));
  N.products=pd.data.map(p=>({id:p.id,name:p.name||{},sectorId:p.sector_id,catId:p.cat_id,desc:p.descr||{},specs:p.specs||{},partnerVisible:p.partner_visible,image:p.image||'',extra:!!p.extra,xspecs:Array.isArray(p.extra_specs)?p.extra_specs:[],docs:fi.data.filter(f=>f.owner_type==='product'&&f.owner_id===p.id).map(f=>({fileId:f.id,kind:f.kind}))}));
- const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at'),g('user_perms').order('created_at'),g('item_sales'),g('tender_freight').order('created_at'),g('tender_payments').order('paid_on'),g('ledger_entries'),g('supplier_quotes'),g('doc_drafts'),g('cash_accounts'),g('cash_moves'),g('cash_transfers')]);
+ const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at'),g('user_perms').order('created_at'),g('item_sales'),g('tender_freight').order('created_at'),g('tender_payments').order('paid_on'),g('ledger_entries'),g('supplier_quotes'),g('doc_drafts'),g('cash_accounts'),g('cash_moves'),g('cash_transfers'),g('invoices'),g('pay_plans'),g('bonds'),g('purchase_orders'),g('fin_log')]);
  N.geoCountries=(gx[0].data||[]).map(c=>({code:c.code,name:c.name||{},sort:c.sort??1000}));
  N.geoCities=(gx[1].data||[]).map(c=>({id:c.id,countryCode:c.country_code,name:c.name||{}}));
  N.customers=(gx[2].data||[]).map(c=>({id:c.id,name:c.name||{},countryCode:c.country_code||'',cityId:c.city_id||'',kind:c.kind||'inst',contact:c.contact||'',phone:c.phone||'',email:c.email||'',address:c.address||'',taxNo:c.tax_no||'',website:c.website||'',note:c.note||''}));
  N.tags=(gx[3].data||[]).map(x=>({id:x.id,name:x.name||{},color:x.color||'acc'}));
  N.compContacts=(gx[5].data||[]).map(r=>({id:r.id,companyId:r.company_id,userId:r.user_id||'',name:r.name||'',email:r.email||'',phone:r.phone||'',title:r.title||'',primary:!!r.is_primary,sort:r.sort||0}));
  const tt=gx[4].data||[],sh=(gx[6]&&gx[6].data)||[];N.tenders.forEach(x=>{x.tagIds=tt.filter(r=>r.tender_id===x.id).map(r=>r.tag_id);x.ship=sh.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,stage:r.stage,eta:r.eta||'',carrier:r.carrier||'',plate:r.plate||'',tracking:r.tracking||'',qty:r.qty||'',note:r.note||'',by:r.created_by||'',at:ts(r.created_at),sid:r.shipment_id||''}))});
- N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||'',kind:r.kind||'sup'}));const tsup=(gx[10]&&gx[10].data)||[];N.freight=((gx[14]&&gx[14].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,shipId:r.shipment_id||'',kind:r.kind||'freight',carrier:r.carrier||'',supId:r.supplier_id||'',amount:r.amount==null?null:Number(r.amount),cur:r.currency||'USD',note:r.note||'',by:r.created_by,at:ts(r.created_at)}));N.payments=((gx[15]&&gx[15].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,dir:r.direction,supId:r.supplier_id||'',amount:Number(r.amount),cur:r.currency||'USD',on:r.paid_on,method:r.method||'transfer',note:r.note||'',by:r.created_by,accId:r.account_id||'',accAmt:r.account_amount==null?null:Number(r.account_amount)}));N.ledger=((gx[16]&&gx[16].data)||[]).map(r=>({id:r.id,pt:r.party_type,pid:r.party_id,tenderId:r.tender_id||'',dir:r.dir,kind:r.kind||'',amount:Number(r.amount),cur:r.currency||'USD',on:r.on_date,docNo:r.doc_no||'',note:r.note||'',accId:r.account_id||'',accAmt:r.account_amount==null?null:Number(r.account_amount)}));N.cashAcc=((gx[19]&&gx[19].data)||[]).map(r=>({id:r.id,name:r.name||'',kind:r.kind||'bank',cur:r.currency||'TRY',bank:r.bank||'',iban:r.iban||'',open:Number(r.opening||0),openOn:r.opening_on||'',active:r.active!==false,note:r.note||''}));N.cashMoves=((gx[20]&&gx[20].data)||[]).map(r=>({id:r.id,accId:r.account_id,dir:r.dir,amount:Number(r.amount),on:r.on_date,kind:r.kind||'other',note:r.note||'',tenderId:r.tender_id||''}));N.cashTr=((gx[21]&&gx[21].data)||[]).map(r=>({id:r.id,from:r.from_account,to:r.to_account,amtFrom:Number(r.amount_from),amtTo:Number(r.amount_to),on:r.on_date,note:r.note||''}));N.quotes=((gx[17]&&gx[17].data)||[]);N.docDrafts=((gx[18]&&gx[18].data)||[]);N.itemSales={};(((gx[13]&&gx[13].data)||[])).forEach(r=>{N.itemSales[r.item_id]={price:r.price==null?null:Number(r.price),cur:r.currency||'USD',by:r.updated_by,at:r.updated_at}});N.userPerms=((gx[12]&&gx[12].data)||[]).map(r=>({userId:r.user_id,perm:r.perm,at:ts(r.created_at)}));const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,sel:!!r.selected,incl:!!r.included,spec:r.spec||'',at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
+ N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||'',kind:r.kind||'sup'}));const tsup=(gx[10]&&gx[10].data)||[];N.freight=((gx[14]&&gx[14].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,shipId:r.shipment_id||'',kind:r.kind||'freight',carrier:r.carrier||'',supId:r.supplier_id||'',amount:r.amount==null?null:Number(r.amount),cur:r.currency||'USD',note:r.note||'',by:r.created_by,at:ts(r.created_at)}));N.payments=((gx[15]&&gx[15].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,dir:r.direction,supId:r.supplier_id||'',amount:Number(r.amount),cur:r.currency||'USD',on:r.paid_on,method:r.method||'transfer',note:r.note||'',by:r.created_by,accId:r.account_id||'',accAmt:r.account_amount==null?null:Number(r.account_amount),fxR:r.fx_rates||null,apr:r.approval||'ok',aprBy:r.approved_by||''}));N.ledger=((gx[16]&&gx[16].data)||[]).map(r=>({id:r.id,pt:r.party_type,pid:r.party_id,tenderId:r.tender_id||'',dir:r.dir,kind:r.kind||'',amount:Number(r.amount),cur:r.currency||'USD',on:r.on_date,docNo:r.doc_no||'',note:r.note||'',accId:r.account_id||'',accAmt:r.account_amount==null?null:Number(r.account_amount),apr:r.approval||'ok',aprBy:r.approved_by||'',by:r.created_by||''}));N.cashAcc=((gx[19]&&gx[19].data)||[]).map(r=>({id:r.id,name:r.name||'',kind:r.kind||'bank',cur:r.currency||'TRY',bank:r.bank||'',iban:r.iban||'',open:Number(r.opening||0),openOn:r.opening_on||'',active:r.active!==false,note:r.note||''}));N.cashMoves=((gx[20]&&gx[20].data)||[]).map(r=>({id:r.id,accId:r.account_id,dir:r.dir,amount:Number(r.amount),on:r.on_date,kind:r.kind||'other',note:r.note||'',tenderId:r.tender_id||''}));N.cashTr=((gx[21]&&gx[21].data)||[]).map(r=>({id:r.id,from:r.from_account,to:r.to_account,amtFrom:Number(r.amount_from),amtTo:Number(r.amount_to),on:r.on_date,note:r.note||''}));N.invoices=((gx[22]&&gx[22].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id||'',pt:r.party_type,pid:r.party_id,no:r.no||'',on:r.inv_date||'',due:r.due_on||'',amount:Number(r.amount),cur:r.currency||'EUR',shipId:r.shipment_id||'',fileName:r.file_name||'',fileData:r.file_data||'',note:r.note||''}));N.plans=((gx[23]&&gx[23].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,pt:r.party_type,pid:r.party_id,due:r.due_on||'',amount:Number(r.amount),cur:r.currency||'EUR',pct:r.pct==null?null:Number(r.pct),note:r.note||'',seq:r.seq||0}));N.bonds=((gx[24]&&gx[24].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,kind:r.kind||'bid',amount:Number(r.amount),cur:r.currency||'EUR',bank:r.bank||'',no:r.no||'',issued:r.issued_on||'',expires:r.expires_on||'',status:r.status||'active',returned:r.returned_on||'',fee:r.fee==null?null:Number(r.fee),feeCur:r.fee_currency||r.currency||'TRY',accId:r.account_id||'',note:r.note||''}));N.pos=((gx[25]&&gx[25].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,supId:r.supplier_id,no:r.no||'',on:r.po_date||'',promised:r.promised_on||'',status:r.status||'draft',lines:r.lines||[],note:r.note||'',deliveredOn:r.delivered_on||''}));N.finLog=((gx[26]&&gx[26].data)||[]).map(r=>({id:r.id,at:r.created_at,by:r.user_id,tb:r.tbl,op:r.op,rid:r.rec_id,before:r.before||null,after:r.after||null,restored:!!r.restored}));N.quotes=((gx[17]&&gx[17].data)||[]);N.docDrafts=((gx[18]&&gx[18].data)||[]);N.itemSales={};(((gx[13]&&gx[13].data)||[])).forEach(r=>{N.itemSales[r.item_id]={price:r.price==null?null:Number(r.price),cur:r.currency||'USD',by:r.updated_by,at:r.updated_at}});N.userPerms=((gx[12]&&gx[12].data)||[]).map(r=>({userId:r.user_id,perm:r.perm,at:ts(r.created_at)}));const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,sel:!!r.selected,incl:!!r.included,spec:r.spec||'',at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
  const bt=(gx[7]&&gx[7].data)||[],bi=(gx[8]&&gx[8].data)||[];N.tenders.forEach(x=>{x.batches=bt.filter(b=>b.tender_id===x.id).map(b=>({id:b.id,no:b.no,tracking:b.tracking||'',stage:b.stage,eta:b.eta||'',carrier:b.carrier||'',plate:b.plate||'',note:b.note||'',detail:b.detail||{},by:b.created_by||'',at:ts(b.created_at),up:ts(b.updated_at),items:bi.filter(r=>r.shipment_id===b.id).map(r=>({itemId:r.item_id,qty:Number(r.qty)})),docs:fi.data.filter(f=>f.owner_type==='ship'&&f.owner_id===b.id).map(f=>({fileId:f.id,kind:f.kind})),events:x.ship.filter(e=>e.sid===b.id)}))});
  S=N;
 }
@@ -1375,7 +1408,7 @@ function shell(inner){
  ${typeof areaOk==='function'&&areaOk('cash')?navBtn('cash','savings',t('nav_cash')):''}
  ${navBtn('catalog','menu_book',t('nav_catalog'))}
  ${navBtn('sectors','category',t('nav_sectors'))}
- ${areaOk('rpt')?`<div class="sgrp">${t('g_analysis')}</div>${navBtn('reports','monitoring',t('nav_reports'))}`:''}
+ ${areaOk('rpt')||areaOk('acc')?`<div class="sgrp">${t('g_analysis')}</div>${areaOk('rpt')?navBtn('reports','monitoring',t('nav_reports')):''}${typeof vFinLog==='function'&&(areaOk('acc')||isAdminUser())?navBtn('finlog','manage_history',t('fl_nav')):''}`:''}
  ${isAdminUser()?`<div class="sgrp">${t('g_manage')}</div>`+navBtn('admin','admin_panel_settings',t('nav_admin')):''}
  </nav>
  <button class="sidecol" onclick="A.sideMini()" title="${t(UI.sideMini?'side_expand':'side_collapse')}" aria-label="${t(UI.sideMini?'side_expand':'side_collapse')}">${ic(UI.sideMini?'left_panel_open':'left_panel_close')}<span class="nl">${t('side_collapse')}</span></button>
@@ -1768,7 +1801,7 @@ function render(){
  const ae=document.activeElement,aid=ae&&ae.id&&app.contains(ae)?ae.id:null,sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
  if(UI.loading)html=`<div class="lock" style="margin-top:30vh">${ic('progress_activity','l')}<p class="mut">${t('loading')}</p></div>`;
  else if(!me())html=vLogin();
- else switch(UI.route){case'tenders':html=vTenders();break;case'tender':html=vTender();break;case'tasks':html=vTasks();break;case'notifs':html=vNotifs();break;case'catalog':html=vCatalog();break;case'customers':html=vCustomers();break;case'suppliers':html=vSuppliers();break;case'reports':html=vReports();break;case'ledger':html=vLedger();break;case'cash':html=vCash();break;case'sectors':html=vSectors();break;case'admin':html=vAdmin();break;default:html=vDash()}
+ else switch(UI.route){case'tenders':html=vTenders();break;case'tender':html=vTender();break;case'tasks':html=vTasks();break;case'notifs':html=vNotifs();break;case'catalog':html=vCatalog();break;case'customers':html=vCustomers();break;case'suppliers':html=vSuppliers();break;case'reports':html=vReports();break;case'ledger':html=vLedger();break;case'cash':html=vCash();break;case'finlog':html=vFinLog();break;case'sectors':html=vSectors();break;case'admin':html=vAdmin();break;default:html=vDash()}
  app.innerHTML=html;document.documentElement.lang=lang();document.title=(me()?t('nav_'+({tender:'tenders',notifs:'notif'}[UI.route]||UI.route))+' · ':'')+S.settings.company;
  for(const id in keep){const e=document.getElementById(id);if(e&&id==='chatIn')e.value=keep[id]}
  if(aid){const e=document.getElementById(aid);if(e){e.focus();if(sel&&e.setSelectionRange)try{e.setSelectionRange(sel[0],sel[1])}catch(_){}}}
@@ -1780,7 +1813,7 @@ function post(){
  for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,q=c;while(q=q.previousElementSibling)i+=q.colSpan;const th=c.closest('table').rows[0].cells[i];c.dataset.l=th?th.textContent.trim():''}
  document.querySelectorAll('img[data-fid]:not([src])').forEach(async im=>{const f=await ensureFile(im.dataset.fid);if(f)im.src=objUrl(im.dataset.fid)});
  const pw=$('#pw');if(pw)pw.focus()}
-function routeFromHash(){const h=location.hash.slice(1);if(h.startsWith('tender-')){UI.route='tender';UI.param=h.slice(7)}else if(['dash','tenders','tasks','notifs','catalog','customers','suppliers','sectors','admin','reports','ledger','cash'].includes(h)){UI.route=h==='suppliers'?'ledger':h;UI.param=null;if(h==='suppliers'&&UI.lg)UI.lg.tab='sup'}else{UI.route='dash';UI.param=null}}
+function routeFromHash(){const h=location.hash.slice(1);if(h.startsWith('tender-')){UI.route='tender';UI.param=h.slice(7)}else if(['dash','tenders','tasks','notifs','catalog','customers','suppliers','sectors','admin','reports','ledger','cash','finlog'].includes(h)){UI.route=h==='suppliers'?'ledger':h;UI.param=null;if(h==='suppliers'&&UI.lg)UI.lg.tab='sup'}else{UI.route='dash';UI.param=null}}
 function setHash(h){if(location.hash.slice(1)!==h){try{history.replaceState(null,'','#'+h)}catch(_){}}}
 let CH=null;
 function subscribe(){if(CH)return;CH=SB.channel('agc-db').on('postgres_changes',{event:'*',schema:'public'},()=>schedule()).subscribe()}
@@ -4679,6 +4712,13 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
+ ['lock','YENİ · Kur sabitleme ve kur farkı','Talep "Kazanıldı" olunca kur kilitlenir (Kârlılık bölümünden elle de kilitlenir/açılır). Kâr bu kurla hesaplanır; farklı kurla yapılan ödeme/tahsilatın farkı "Kur farkı" olarak görünür. Planlanan kâr saklanır.','tenders'],
+ ['receipt_long','YENİ · Faturalar ve vade planı','Talep › Ödemeler: her firma ve müşteri için fatura (no, tarih, vade, PDF) ve vade planı (%100 peşin, %30/%70 …). Fatura girilince teklif borcunun yerini alır. Ödemeler vadelere sırayla düşülür; geciken vade hatırlatmalarda ve caride.','tenders'],
+ ['verified_user','YENİ · Teminat mektupları','Talepte geçici/kesin/avans teminatı: banka, bitiş, iade, komisyon (talep maliyetine ve banka hesabına işlenir). Bitişe 30 gün kala ve kaybedilen talepte iade için hatırlatma.','tenders'],
+ ['shopping_cart_checkout','YENİ · Tedarikçi siparişleri','Alım › firma kartı › "Sipariş oluştur": PO numarası, onaylanan miktar, söz verilen teslim, durum; gecikme uyarısı, "Belgeye aktar".','tenders'],
+ ['trending_up','YENİ · Nakit akışı, yaşlandırma, planlanan/gerçekleşen kâr','Raporlar ve Banka ve kasa sayfasında 30/60/90 günlük nakit tahmini (eksiye düşme uyarısı), alacak/borç yaşlandırma, talep bazında planlanan ve gerçekleşen kâr.','reports'],
+ ['manage_history','YENİ · Finans geçmişi ve ödeme onayı','Analiz › Finans geçmişi: kim, ne zaman, neyi ekledi/değiştirdi/sildi; silineni geri al. Banka ve kasa › "Ödeme onayı": eşik üstü tedarikçi ödemeleri admin onayına gider.','finlog'],
+ ['expand','Talep sayfasında bölüm çubuğu','Sayfanın üstündeki çiplerle istediğiniz bölüme atlayın.','tenders'],
  ['local_shipping','YENİ · Nakliyeci = firma','Talep › Sevkiyat › Nakliye / navlun maliyeti: "Nakliye firması" seçilir ya da "+ Yeni nakliye firması ekle". Talep kazanılınca navlun bu firmanın carisine borç yazılır, ödemesi talepten yapılır. Firmalara tür verildi: Tedarikçi · Nakliye / lojistik · Hizmet; Cari\'de türe göre süzülür.','ledger'],
  ['auto_awesome','YENİ · Arayüz toparlandı','Kart başlıkları ve düğmeler tek boyda; tutarlar satır kırmadan; talep sayfasında içerik daha geniş, sohbet dar; ödeme satırları ve cari ekstresi sadeleşti; telefonda panel kartları ikili, filtreler alt alta.','dash'],
  ['savings','YENİ · Banka ve kasa','Banka hesapları ve kasalar (her biri kendi para biriminde), açılış bakiyesi, para giriş/çıkışı (masraf, vergi, maaş…), hesaplar arası virman (farklı para biriminde kur otomatik). Talepteki ödeme/tahsilatlarda ve carideki ödemelerde "Banka / kasa hesabı" seçilir, bakiye kendiliğinden işlenir. Excel.','cash'],
@@ -5617,6 +5657,431 @@ const _lgPartiesFr=lgParties;lgParties=function(pt){const P=_lgPartiesFr(pt);if(
 const _vLedgerFr=vLedger;vLedger=function(){let h=_vLedgerFr.apply(this,arguments);if(UI.lg.tab!=='sup')return h;
  const chips=`<div class="lg-kf" role="group" aria-label="${esc(t('sp_kind'))}">${['','sup','carrier','service'].map(k=>`<button class="chip ${UI.lg.k===k?'on':''}" aria-pressed="${UI.lg.k===k}" onclick="UI.lg.k='${k}';UI.lg.sel=null;render()">${t(k?'sp_k_'+k:'sp_k_all')}</button>`).join('')}</div>`;
  const m='<div class="lg-lh">';const i=h.indexOf(m);return i<0?h:h.slice(0,i)+chips+h.slice(i)};
+
+// ================= P5 · Finans çekirdeği: kur kilidi, kur farkı, talep masrafları, faturalar, vade planı, onay =================
+Object.assign(T,{
+ fx_lock:['Kur sabitlendi','Rates locked','Курс зафіксовано'],fx_lock_on:['{d} kuruyla sabit','Locked at {d} rates','Курс від {d}'],fx_lock_do:['Kuru sabitle','Lock rates','Зафіксувати курс'],fx_unlock:['Kilidi aç','Unlock','Розблокувати'],
+ fx_lock_hint:['Talep "Kazanıldı" olunca o günün kuru talebe kilitlenir; bu talepteki tüm çevirmeler ve kâr bu kurla hesaplanır. Ödeme/tahsilat farklı kurla yapılırsa fark "Kur farkı" olarak ayrıca gösterilir.','When the request is won, that day\'s rates are locked to it.','Коли запит виграно, курс фіксується.'],
+ fx_unlock_q:['Kur kilidi açılsın mı? Talep yeniden güncel kurla hesaplanır; planlanan kâr kaydı silinmez.','Unlock rates? The request will use live rates again.','Розблокувати курс?'],
+ pf_fxdiff:['Kur farkı (gerçekleşen)','Realised FX difference','Курсова різниця'],pf_other:['Talebe bağlı masraflar','Request expenses','Витрати запиту'],pf_oinc:['Talebe bağlı diğer gelirler','Other request income','Інші доходи запиту'],pf_bondfee:['Teminat komisyonları','Guarantee fees','Комісії за гарантії'],
+ pf_invadj:['Fatura farkı (teklife göre)','Invoice difference (vs. quote)','Різниця рахунків'],pf_planned:['Planlanan kâr (kur sabitlenirken)','Planned profit (at lock)','Плановий прибуток'],
+ apr_pending:['Onay bekliyor','Awaiting approval','Очікує погодження'],apr_rejected:['Reddedildi','Rejected','Відхилено'],
+});
+// ---- kur kilidi: talep bağlamında kilitli kurlar kullanılır ----
+UI._fxT=UI._fxT||null;
+function fxLive(){const c=fxCfg();if(c.mode==='auto'&&UI.fxLive&&UI.fxLive[c.kind])return UI.fxLive[c.kind];return c.rates}
+fxRates=function(){const id=UI._fxT;if(id){const x=tenderById(id);if(x&&x.fxLock&&x.fxLock.rates)return x.fxLock.rates}return fxLive()};
+function fxWith(x,fn){const prev=UI._fxT;UI._fxT=x?x.id:null;try{return fn()}finally{UI._fxT=prev}}
+function convAt(v,from,to,R){if(v==null||isNaN(v))return null;if(from===to)return v;if(!R||!R[from]||!R[to])return null;return v*R[from]/R[to]}
+// ---- faturalar ----
+function invOf(x,pt,pid){return(S.invoices||[]).filter(i=>i.tenderId===x.id&&i.pt===pt&&(pid==null||i.pid===pid))}
+function invSums(L){const o={};L.forEach(i=>{o[i.cur]=(o[i.cur]||0)+i.amount});return o}
+// fatura girilen firmada talepten doğan borç = fatura toplamı (kalan otomatik borcun yerini alır)
+const _tsdInv=tenderSupDebt;tenderSupDebt=function(x){const out=_tsdInv(x);const by={};invOf(x,'sup').forEach(i=>{(by[i.pid]=by[i.pid]||[]).push(i)});Object.keys(by).forEach(sid=>{out[sid]=invSums(by[sid])});return out};
+function custInvSum(x,b){const L=x.customerId?invOf(x,'cust',x.customerId):[];if(!L.length)return null;let s=0;for(const i of L){const v=fxConv(i.amount,i.cur,b);if(v==null)return null;s+=v}return s}
+// ---- ödeme onayı ----
+function aprCfg(){const a=(S.settings&&S.settings.apr)||{};return{on:!!a.on,limit:Number(a.limit||0),cur:a.cur||fxBase()}}
+function aprNeeded(amount,cur){const c=aprCfg();if(!c.on||!c.limit)return false;if(window.aprAdmin())return false;const v=fxConv(amount,cur,c.cur);return v!=null&&v>c.limit}
+window.aprAdmin=()=>isAdminUser(me());
+function aprOk(r){return!r||!r.apr||r.apr==='ok'}
+// onaysız ödemeler hesaplara, cariye ve talep toplamlarına girmez
+const _payOfApr=payOf;payOf=function(x,dir,sid){return _payOfApr(x,dir,sid).filter(aprOk)};
+function payPending(x){return(S.payments||[]).filter(p=>p.tenderId===x.id&&!aprOk(p))}
+const _csMovesApr=csMoves;csMoves=function(){const bad=new Set([...(S.payments||[]).filter(p=>!aprOk(p)).map(p=>p.id),...(S.ledger||[]).filter(e=>!aprOk(e)).map(e=>e.id)]);return _csMovesApr().filter(m=>!((m.src==='pay'||m.src==='led')&&bad.has(m.id)))};
+// ---- kur farkı: kilitli talepte, ödeme anındaki kur ile kilit kuru arasındaki fark (talep para biriminde; + kazanç) ----
+function fxDiffOf(x){if(!x.fxLock||!x.fxLock.rates)return{v:0,rows:[]};const b=tenderCur(x),L=x.fxLock.rates;const rows=[];let v=0;
+ (S.payments||[]).filter(p=>p.tenderId===x.id&&aprOk(p)&&p.fxR&&p.cur!==b).forEach(p=>{const now=convAt(p.amount,p.cur,b,p.fxR),lk=convAt(p.amount,p.cur,b,L);if(now==null||lk==null)return;const d=p.dir==='in'?now-lk:lk-now;if(Math.abs(d)<0.005)return;v+=d;rows.push({p,d})});
+ return{v,rows}}
+// ---- talebe bağlı masraf/gelir (banka-kasa hareketleri) ve teminat komisyonları ----
+function tenderCosts(x,b){let out=0,inc=0,bond=0,ok=true;(S.cashMoves||[]).filter(m=>m.tenderId===x.id).forEach(m=>{const a=csAcc(m.accId);if(!a)return;const v=fxConv(m.amount,a.cur,b);if(v==null){ok=false;return}if(m.dir==='out')out+=v;else inc+=v});
+ (S.bonds||[]).filter(z=>z.tenderId===x.id&&z.fee).forEach(z=>{const v=fxConv(z.fee,z.feeCur,b);if(v==null)ok=false;else bond+=v});return{out,inc,bond,ok}}
+// kârlılık: fatura farkı + masraflar + teminat + kur farkı; talep kilitliyse kilitli kurla
+const _profitOfFin=profitOf;profitOf=function(x){return fxWith(x,()=>{const p=_profitOfFin(x);const b=p.base;
+ // fatura farkı: fatura girilen tedarikçilerde teklif maliyeti yerine fatura
+ let adj=0;const by={};invOf(x,'sup').forEach(i=>{(by[i.pid]=by[i.pid]||[]).push(i)});
+ const auto=_tsdInv(x);Object.keys(by).forEach(sid=>{const a=auto[sid]||{};let av=0;Object.keys(a).forEach(c=>{av+=fxConv(a[c],c,b)||0});let iv=0;by[sid].forEach(i=>{iv+=fxConv(i.amount,i.cur,b)||0});adj+=iv-av});
+ const cs=custInvSum(x,b);let sadj=0;if(cs!=null&&p.hasSale){sadj=cs-p.sale;p.sale=cs}else if(cs!=null){p.sale=cs;p.hasSale=true}
+ const c=tenderCosts(x,b);if(!c.ok)p.noRate=true;const fd=fxDiffOf(x);
+ p.invAdj=adj;p.saleAdj=sadj;p.other=c.out;p.oinc=c.inc;p.bondFee=c.bond;p.fxDiff=fd.v;
+ p.cost+=adj+c.out+c.bond;p.profit=p.sale-p.cost+c.inc+fd.v;p.margin=p.sale?p.profit/p.sale*100:null;return p})};
+// kilit anındaki planlanan kâr
+function fxLockNow(x){const R=fxLive();const p=(()=>{const prev=x.fxLock;x.fxLock={rates:R};try{return profitOf(x)}finally{x.fxLock=prev}})();
+ return{on:new Date().toISOString().slice(0,10),rates:{...R},by:UI.uid,cur:tenderCur(x),planned:{sale:p.sale,cost:p.cost,profit:p.profit,margin:p.margin}}}
+// ---- vade planı ve vadeler ----
+function partyTotal(x,pt,pid,b){// talep para biriminde toplam borç/alacak
+ if(pt==='sup'){const d=tenderSupDebt(x)[pid]||{};let s=0;for(const c in d){const v=fxConv(d[c],c,b);if(v==null)return null;s+=v}return s}
+ const cs=custInvSum(x,b);if(cs!=null)return cs;const p=profitOf(x);return p.hasSale?p.sale:null}
+function planOf(x,pt,pid){return(S.plans||[]).filter(r=>r.tenderId===x.id&&r.pt===pt&&r.pid===pid).sort((a,b)=>String(a.due).localeCompare(String(b.due))||a.seq-b.seq)}
+// taraf için vadeli kalemler: plan varsa plan; yoksa vadeli faturalar
+function dueItems(x,pt,pid){const P=planOf(x,pt,pid);if(P.length)return P.map(r=>({src:'plan',id:r.id,due:r.due,amount:r.amount,cur:r.cur,note:r.note}));
+ return invOf(x,pt,pid).filter(i=>i.due).map(i=>({src:'inv',id:i.id,due:i.due,amount:i.amount,cur:i.cur,note:i.no}))}
+// ödemeleri vadelere sırayla dağıt
+function dueStatus(x,pt,pid){const D=dueItems(x,pt,pid).sort((a,b)=>String(a.due).localeCompare(String(b.due)));if(!D.length)return[];const b=tenderCur(x);
+ const pays=(S.payments||[]).filter(p=>p.tenderId===x.id&&aprOk(p)&&(pt==='sup'?p.dir==='out'&&p.supId===pid:p.dir==='in'));let pool=pays.reduce((s,p)=>s+(fxConv(p.amount,p.cur,b)||0),0);
+ if(pt==='sup')pool+=(S.ledger||[]).filter(e=>e.pt==='sup'&&e.pid===pid&&e.tenderId===x.id&&e.dir==='credit'&&aprOk(e)).reduce((s,e)=>s+(fxConv(e.amount,e.cur,b)||0),0);
+ else pool+=(S.ledger||[]).filter(e=>e.pt==='cust'&&e.pid===pid&&e.tenderId===x.id&&e.dir==='credit'&&aprOk(e)).reduce((s,e)=>s+(fxConv(e.amount,e.cur,b)||0),0);
+ return D.map(d=>{const v=fxConv(d.amount,d.cur,b)||0;const paid=Math.min(v,Math.max(0,pool));pool-=paid;const open=v-paid;const dd=daysTo(d.due);
+  return{...d,tid:x.id,pt,pid,valB:v,paid,open,b,days:dd,st:open<=0.005?'paid':dd!=null&&dd<0?'late':dd!=null&&dd<=7?'soon':'open'}})}
+function allDues(){const R=[];visTenders().forEach(x=>{const parties=[];Object.keys(tenderSupDebt(x)).forEach(sid=>parties.push(['sup',sid]));(S.plans||[]).filter(r=>r.tenderId===x.id&&r.pt==='sup').forEach(r=>{if(!parties.some(p=>p[1]===r.pid))parties.push(['sup',r.pid])});
+  invOf(x,'sup').forEach(i=>{if(!parties.some(p=>p[1]===i.pid))parties.push(['sup',i.pid])});if(x.customerId)parties.push(['cust',x.customerId]);
+  parties.forEach(([pt,pid])=>dueStatus(x,pt,pid).forEach(d=>R.push(d)))});return R}
+
+// ================= P5 · Finans arayüzü: kur kilidi, faturalar, vade planı, onay, cari ve hatırlatma bağlantıları =================
+Object.assign(T,{
+ inv_title:['Faturalar','Invoices','Рахунки'],inv_add:['Fatura ekle','Add invoice','Додати рахунок'],inv_edit:['Faturayı düzenle','Edit invoice','Редагувати рахунок'],inv_no:['Fatura no','Invoice no.','№ рахунку'],inv_date:['Fatura tarihi','Invoice date','Дата рахунку'],
+ inv_due:['Vade tarihi','Due date','Термін оплати'],inv_ship:['Sevkiyat partisi','Shipment batch','Партія'],inv_file:['Fatura dosyası (PDF / resim)','Invoice file (PDF / image)','Файл рахунку'],inv_file_big:['Dosya en fazla 3 MB olabilir.','File must be 3 MB or less.','Файл до 3 МБ.'],
+ inv_replaces:['Fatura girilince bu firmanın teklif fiyatından doğan borcu yerine fatura toplamı geçerli olur.','Once an invoice is entered, it replaces the quote-based debt for this company.','Рахунок замінює борг за пропозицією.'],
+ inv_replaces_c:['Satış faturası girilince satış tutarı olarak fatura toplamı kullanılır.','Sales invoices replace the computed sale amount.','Рахунок замінює суму продажу.'],
+ inv_del_q:['Bu fatura silinsin mi?','Delete this invoice?','Видалити рахунок?'],inv_need:['Fatura no ve tutarı girin.','Enter the invoice number and amount.','Введіть № і суму.'],inv_open_file:['Dosyayı aç','Open file','Відкрити файл'],
+ inv_dup:['Bu numarada fatura zaten var.','An invoice with this number already exists.','Рахунок з таким № уже є.'],
+ pl_title:['Vade planı','Payment schedule','Графік платежів'],pl_edit:['Vade planını düzenle','Edit payment schedule','Редагувати графік'],pl_total:['Plan tabanı: {v}','Plan base: {v}','База: {v}'],
+ pl_pre:['Hazır plan','Preset','Шаблон'],pl_p100:['%100 peşin','100% upfront','100% передоплата'],pl_p3070:['%30 peşin · %70 sevkiyatta','30% upfront · 70% on shipment','30% / 70%'],pl_p5050:['%50 · %50','50% · 50%','50% · 50%'],pl_p306010:['%30 · %60 · %10','30% · 60% · 10%','30% · 60% · 10%'],
+ pl_row_add:['Taksit ekle','Add instalment','Додати платіж'],pl_pct:['%','%','%'],pl_amt:['Tutar','Amount','Сума'],pl_note:['Açıklama','Note','Примітка'],pl_sum:['Toplam {a} · plan tabanı {b}','Total {a} · base {b}','Разом {a} · база {b}'],
+ pl_none:['Vade planı yok','No schedule','Графіка немає'],pl_clear:['Planı kaldır','Remove schedule','Видалити графік'],pl_need:['En az bir taksit için tarih ve tutar girin.','Enter a date and amount for at least one instalment.','Вкажіть дату і суму.'],
+ pl_st_paid:['Ödendi','Paid','Сплачено'],pl_st_late:['{n} gün gecikti','{n} days late','прострочено {n} дн.'],pl_st_soon:['{n} gün kaldı','{n} days left','залишилось {n} дн.'],pl_st_today:['Bugün','Today','Сьогодні'],pl_st_open:['Bekliyor','Open','Очікує'],
+ pl_upfront:['Peşin','Upfront','Передоплата'],pl_onship:['Sevkiyatta','On shipment','При відвантаженні'],pl_rest:['Kalan','Balance','Залишок'],
+ due_title:['Vadeler','Due dates','Терміни'],due_late_sum:['Vadesi geçen: {v}','Overdue: {v}','Прострочено: {v}'],due_none:['Bu firma için vade yok.','No due dates for this company.','Термінів немає.'],
+ rm_paydue:['Ödeme vadesi','Payment due','Термін оплати'],rm_colldue:['Tahsilat vadesi','Collection due','Термін надходження'],
+ apr_list:['Onay bekleyen ödemeler','Payments awaiting approval','Платежі на погодженні'],apr_ok:['Onayla','Approve','Погодити'],apr_no:['Reddet','Reject','Відхилити'],apr_sent:['Ödeme onaya gönderildi.','Payment sent for approval.','Платіж надіслано на погодження.'],
+ apr_cfg:['Ödeme onayı','Payment approval','Погодження платежів'],apr_cfg_on:['Eşik üstü tedarikçi ödemeleri admin onayına gitsin','Supplier payments above the limit need admin approval','Платежі понад ліміт потребують погодження'],apr_limit:['Onay eşiği','Approval limit','Ліміт'],
+ apr_cfg_hint:['Eşiği aşan ödeme "Onay bekliyor" olarak kaydedilir; admin onaylayana kadar bankaya, cariye ve talep toplamlarına işlenmez. Adminin kendi girdiği ödemeler doğrudan geçer.','Payments above the limit wait for admin approval before they post.','Платежі понад ліміт очікують погодження.'],
+ apr_by:['{u} girdi','entered by {u}','вніс {u}'],
+});
+const PL_PRE={p100:[[100,'pl_upfront',0]],p3070:[[30,'pl_upfront',0],[70,'pl_onship',30]],p5050:[[50,'pl_upfront',0],[50,'pl_rest',30]],p306010:[[30,'pl_upfront',0],[60,'pl_onship',30],[10,'pl_rest',60]]};
+// talep sayfası kilitli kurla çizilir
+const _vTenderFx=vTender;vTender=function(){const x=tenderById(UI.param);return x?fxWith(x,()=>_vTenderFx.apply(this,arguments)):_vTenderFx.apply(this,arguments)};
+// "Kazanıldı" olunca kur otomatik sabitlenir
+const _saveStatusFx=A.saveStatus;A.saveStatus=async function(tid){const ns=v('sm_s');await _saveStatusFx.apply(this,arguments);const x=tenderById(tid);
+ if(x&&ns==='won'&&x.status==='won'&&!x.fxLock){await saveX(SB.from('tenders').update({fx_lock:fxLockNow(x)}).eq('id',tid));await reload();render()}};
+Object.assign(A,{
+ async fxLockSet(tid){const x=tenderById(tid);if(!x||!areaEdit('prf'))return;if(!await saveX(SB.from('tenders').update({fx_lock:fxLockNow(x)}).eq('id',tid)))return;toast(t('fx_lock'),'ok');await reload();render()},
+ fxUnlock(tid){A.confirm(t('fx_unlock_q'),async()=>{const x=tenderById(tid);if(!await saveX(SB.from('tenders').update({fx_lock:null,fx_lock_prev:x&&x.fxLock?x.fxLock:null}).eq('id',tid)))return;await reload();render()})}});
+function fxLockBox(x){const L=x.fxLock;const E=areaEdit('prf');const b=tenderCur(x);
+ const rates=L?FX_CUR.filter(c=>c!==b).map(c=>`1 ${c} = <b>${(convAt(1,c,b,L.rates)||0).toLocaleString(LOC[lang()],{maximumFractionDigits:4})}</b> ${b}`).join(' · '):'';
+ return`<div class="fxl ${L?'on':''}"><span class="fxl-i">${ic(L?'lock':'lock_open','s')}</span><div class="grow" style="min-width:0"><b class="sm">${L?t('fx_lock_on',{d:fd(L.on)}):t('fx_lock_do')}</b><div class="xs mut">${L?rates:t('fx_lock_hint')}</div></div>${E?(L?`<button class="btn sm ghost" onclick="A.fxUnlock('${x.id}')">${ic('lock_open','s')} ${t('fx_unlock')}</button>`:`<button class="btn sm" onclick="A.fxLockSet('${x.id}')">${ic('lock','s')} ${t('fx_lock_do')}</button>`):''}</div>`}
+// kârlılık bölümüne ek satırlar
+const _profitSectionFin=profitSection;profitSection=function(x){return fxWith(x,()=>{let h=_profitSectionFin(x);if(!h)return h;const p=profitOf(x);const b=p.base;
+ const row=(lbl,v,sign)=>`<div class="pf-xr"><span>${t(lbl)}</span><b class="${sign>0?(v>=0?'pf-pos':'pf-neg'):''}">${sign>0?(v>0?'+':''):'−'}${money(Math.abs(v)*(sign>0&&v<0?-1:1),b)}</b></div>`;
+ let extra='';if(Math.abs(p.invAdj||0)>0.005)extra+=row('pf_invadj',p.invAdj,-1);if(p.other)extra+=row('pf_other',p.other,-1);if(p.bondFee)extra+=row('pf_bondfee',p.bondFee,-1);if(p.oinc)extra+=row('pf_oinc',p.oinc,1);if(Math.abs(p.fxDiff||0)>0.005)extra+=row('pf_fxdiff',p.fxDiff,1);
+ const L=x.fxLock;if(L&&L.planned&&L.planned.profit!=null){const pl=convAt(L.planned.profit,L.cur||b,b,L.rates);extra+=`<div class="pf-xr pf-plan"><span>${t('pf_planned')}: <b>${money(pl,b)}</b></span><b class="${p.profit-pl>=0?'pf-pos':'pf-neg'}">Δ ${p.profit-pl>=0?'+':''}${money(p.profit-pl,b)}</b></div>`}
+ const k='<p class="xs faint" style="margin:0;padding:10px 16px 14px">';const i=h.lastIndexOf(k);if(i>=0&&extra)h=h.slice(0,i)+`<div class="pf-xs">${extra}</div>`+h.slice(i);
+ const j=h.indexOf('</div></div>',h.indexOf('class="ch pl-top"'));if(j>=0)h=h.slice(0,j+12)+`<div style="padding:0 16px 10px">${fxLockBox(x)}</div>`+h.slice(j+12);return h})};
+// ---- ödemeler bölümü: faturalar + vade planı + onay bekleyenler ----
+function dueChip(d){const st=d.st==='paid'?t('pl_st_paid'):d.st==='late'?t('pl_st_late',{n:-d.days}):d.days===0?t('pl_st_today'):d.st==='soon'?t('pl_st_soon',{n:d.days}):t('pl_st_open');return`<span class="due-ch ${d.st}">${st}</span>`}
+function dueBlock(x,pt,pid,E){const D=dueStatus(x,pt,pid);const hasPlan=planOf(x,pt,pid).length;
+ return`<div class="py-sub"><div class="py-subh"><span>${ic('event','s')} ${t('pl_title')}</span>${E?`<button class="btn sm ghost" onclick="A.plModal('${x.id}','${pt}','${pid}')">${ic(hasPlan?'edit_calendar':'calendar_add_on','s')} ${hasPlan?t('edit'):t('pl_title')}</button>`:''}</div>
+ ${D.length?`<div class="due-ls">${D.map(d=>`<div class="due-r ${d.st}"><span class="nw">${fd(d.due)}</span><span class="grow xs mut due-n" title="${esc(d.note||'')}">${d.src==='inv'?ic('receipt_long','s')+' ':''}${esc(d.note||'')}</span><b class="nw">${money(d.valB,d.b)}</b>${dueChip(d)}</div>`).join('')}</div>`:`<p class="xs mut" style="margin:2px 0 0">${t('pl_none')}</p>`}</div>`}
+function invBlock(x,pt,pid,E){const L=invOf(x,pt,pid).sort((a,b)=>String(a.on).localeCompare(String(b.on)));
+ return`<div class="py-sub"><div class="py-subh"><span>${ic('receipt_long','s')} ${t('inv_title')}${L.length?` <span class="xs mut">· ${curSumTxt(invSums(L))}</span>`:''}</span>${E?`<button class="btn sm ghost" onclick="A.invModal('${x.id}','${pt}','${pid}','')">${ic('add','s')} ${t('inv_add')}</button>`:''}</div>
+ ${L.length?`<div class="due-ls">${L.map(i=>`<div class="due-r inv-r"><span class="grow"><span class="mono xs">${esc(i.no)}</span><span class="xs mut inv-m">${fd(i.on)}${i.due?' · '+t('inv_due')+': '+fd(i.due):''}${i.fileData?` · <button class="lnk" onclick="A.invFile('${i.id}')">${ic('attach_file','s')} ${t('inv_open_file')}</button>`:''}</span></span><b class="nw">${money(i.amount,i.cur)}</b>${E?`<span class="pl-a"><button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.invModal('${x.id}','${pt}','${pid}','${i.id}')">${ic('edit','s')}</button></span>`:''}</div>`).join('')}</div>`:''}</div>`}
+function aprBlock(x){const P=payPending(x);if(!P.length)return'';const adm=isAdminUser(me());
+ return`<div class="apr"><div class="py-subh"><span>${ic('hourglass_top','s')} ${t('apr_list')}</span></div>${P.map(p=>{const s=p.supId?supById(p.supId):null;return`<div class="due-r"><span class="nw">${fd(p.on)}</span><span class="grow xs">${esc(s?s.name:'—')} <span class="mut">· ${t('apr_by',{u:uName(p.by)})}</span>${p.apr==='rejected'?` <span class="tag tsm bad">${t('apr_rejected')}</span>`:` <span class="tag tsm warn">${t('apr_pending')}</span>`}</span><b class="nw">${money(p.amount,p.cur)}</b>${adm&&p.apr!=='rejected'?`<button class="btn sm pri" onclick="A.aprSet('${p.id}','ok')">${t('apr_ok')}</button><button class="btn sm ghost dan" onclick="A.aprSet('${p.id}','rejected')">${t('apr_no')}</button>`:''}${p.apr==='rejected'&&areaEdit('pay')?`<button class="btn ico ghost dan" aria-label="${t('remove')}" onclick="A.payDel('${p.id}')">${ic('delete','s')}</button>`:''}</div>`}).join('')}</div>`}
+paySection=function(x){if(!areaOk('pay'))return'';return fxWith(x,()=>{const E=areaEdit('pay');const b=tenderCur(x);const sc=spAllowed();
+ const sups=paySupIds(x).map(sid=>{const L=payOf(x,'out',sid);const paid=payTot(L,b)||0;const owed=sc&&sid?supOwed(x,sid,b):null;const s=sid?supById(sid):null;const hasInv=sid&&invOf(x,'sup',sid).length;
+  return`<div class="py-g"><div class="py-gh"><b>${s?`<button class="lnk" onclick="A.spOpen('${sid}')">${esc(s.name)}</button>`:t('py_none_sup')}</b>${s?spKindTag(s):''}${hasInv?`<span class="tag tsm acc">${t('inv_title')}</span>`:''}${E?`<button class="btn sm ghost" onclick="A.payModal('${x.id}','out','','${sid}')">${ic('add','s')} ${t('py_add_out')}</button>`:''}</div>
+  ${payStat(paid,owed,b)}${L.length?`<div class="py-ls">${L.map(p=>payRow(x,p)).join('')}</div>`:''}${sid?invBlock(x,'sup',sid,E)+dueBlock(x,'sup',sid,E):''}</div>`}).join('');
+ const IN=payOf(x,'in');const coll=payTot(IN,b)||0;let sale=null;if(areaOk('prf')){const p=profitOf(x);if(p.hasSale&&!p.noRate)sale=p.sale}else{const cs=custInvSum(x,b);if(cs!=null)sale=cs}
+ const cust=x.customerId?custName(x.customerId):(x.institution||'');
+ const mini=ovmHtml(payRows(x,b).map(([k,v,c])=>[k,v==null?null:OV_CUR.map(([cc])=>fxConv(v,b,cc)),c]),b);
+ return`<section class="card" id="sec-pay"><div class="ch pl-top"><h2>${ic('account_balance_wallet','s')} ${t('py_title')}</h2><div class="pl-tb">${x.fxLock?`<span class="tag tsm">${ic('lock','s')} ${t('fx_lock')}</span>`:''}${lockTag()}</div></div>
+ ${mini?`<div style="padding-top:2px">${mini}</div>`:''}${aprBlock(x)}
+ <div class="py-cols">
+  <div class="py-col"><div class="py-ch"><h3>${ic('north_east','s')} ${t('py_out')}</h3>${E?`<button class="btn sm" onclick="A.payModal('${x.id}','out','','')">${ic('add','s')} ${t('py_add_out')}</button>`:''}</div>
+   ${sups||`<p class="sm mut" style="margin:6px 0">${t('py_none_out')}</p>`}</div>
+  <div class="py-col"><div class="py-ch"><h3>${ic('south_west','s')} ${t('py_in')}</h3>${E?`<button class="btn sm" onclick="A.payModal('${x.id}','in','')">${ic('add','s')} ${t('py_add_in')}</button>`:''}</div>
+   <div class="py-g"><div class="py-gh"><b>${x.customerId&&areaOk('acc')?`<button class="lnk" onclick="A.lgOpenCust('${x.customerId}')">${esc(cust)}</button>`:esc(cust||'—')}</b></div>
+   <div class="py-st"><span><small>${t('py_sale')}</small><b>${sale==null?'—':money(sale,b)}</b></span><span><small>${t('py_coll')}</small><b>${money(coll,b)}</b></span><span class="${sale!=null&&sale-coll<=0.005&&sale?'ok':''}"><small>${t('py_recv')}</small><b>${sale==null?'—':money(Math.max(0,sale-coll),b)}</b></span></div>${payBar(coll,sale)}
+   ${IN.length?`<div class="py-ls">${IN.map(p=>payRow(x,p)).join('')}</div>`:`<p class="sm mut" style="margin:8px 0 0">${t('py_none_in')}</p>`}
+   ${x.customerId?invBlock(x,'cust',x.customerId,E)+dueBlock(x,'cust',x.customerId,E):''}</div></div>
+ </div></section>`})};
+// ödeme kaydında: kur anlık kaydı + onay eşiği
+const _paySaveFin=A.paySave;
+A.paySave=async function(){const F=UI.pay;if(!F||!areaEdit('pay'))return;const e=document.getElementById('py_amt');const n=decNum(e?e.value:'');
+ if(n==null||n<=0){if(e)e.classList.add('bad');return toast(t('py_need'),'bad')}
+ const rec={amount:n,currency:v('py_cur'),paid_on:v('py_on')||new Date().toISOString().slice(0,10),method:v('py_m'),note:v('py_note').trim()};
+ if(F.dir==='out')rec.supplier_id=(document.getElementById('py_sup')||{}).value||null;
+ if(document.getElementById('cs_acc')){const ac=csAccRead('py_cur');if(ac.account_id&&csAcc(ac.account_id).cur!==rec.currency&&(ac.account_amount==null||ac.account_amount<=0))return toast(t('py_need'),'bad');Object.assign(rec,ac)}
+ const old=F.pid?(S.payments||[]).find(z=>z.id===F.pid):null;
+ if(!old||old.amount!==n||old.cur!==rec.currency)rec.fx_rates={...fxLive()};
+ let pend=false;if(F.dir==='out'&&aprNeeded(n,rec.currency)){rec.approval='pending';rec.approved_by=null;pend=true}
+ const ok=F.pid?await saveX(SB.from('tender_payments').update(rec).eq('id',F.pid)):await saveX(SB.from('tender_payments').insert({...rec,tender_id:F.tid,direction:F.dir}));
+ if(!ok)return;UI.pay=null;closeModal();if(pend)toast(t('apr_sent'),'warn');await reload();render()};
+// cariden talebe bağlı ödeme: aynı kurallar
+const _lgSaveFin=A.lgSave;A.lgSave=async function(){const M=UI.lgm;const dir=v('lg_dir'),kind=v('lg_kind'),tid=v('lg_t')||null;const cashy=dir==='credit'&&LG_CASH_KINDS.includes(kind);
+ const n=decNum(v('lg_amt'));const cur=v('lg_cur');
+ if(M&&!M.eid&&cashy&&n>0){const orig=SB.from.bind(SB);const pend=M.pt==='sup'&&!!tid&&aprNeeded(n,cur);
+  SB.from=function(tb){const q=orig(tb);if(tb!=='tender_payments'&&tb!=='ledger_entries')return q;const ins=q.insert.bind(q);q.insert=function(r){return ins({...r,fx_rates:{...fxLive()},...(pend&&tb==='tender_payments'?{approval:'pending'}:{})})};return q};
+  try{await _lgSaveFin.apply(this,arguments)}finally{SB.from=orig}if(pend)toast(t('apr_sent'),'warn');return}
+ return _lgSaveFin.apply(this,arguments)};
+Object.assign(A,{
+ async aprSet(id,st){if(!isAdminUser(me()))return;if(!await saveX(SB.from('tender_payments').update({approval:st,approved_by:UI.uid}).eq('id',id)))return;toast(t('saved'),'ok');await reload();render()},
+ // fatura
+ invModal(tid,pt,pid,iid){if(!areaEdit('pay'))return;const x=tenderById(tid);const i=iid?(S.invoices||[]).find(z=>z.id===iid):null;const b=tenderCur(x);UI.inv={tid,pt,pid,iid:iid||'',file:i?{name:i.fileName,data:i.fileData}:null};
+  const B=(x.batches||[]);const nm=pt==='sup'?(supById(pid)||{}).name:custName(pid);
+  openModal(mHead((i?t('inv_edit'):t('inv_add'))+' · '+esc(nm||''))+`<div class="mb"><div class="fg">
+  <label class="f"><span class="req">${t('inv_no')}</span><input class="in mono" id="iv_no" value="${esc(i?i.no:'')}"></label>
+  <label class="f">${t('inv_date')}<input class="in" type="date" id="iv_on" value="${esc(i?i.on:new Date().toISOString().slice(0,10))}"></label>
+  <label class="f"><span class="req">${t('fr_amount')}</span><input class="in" id="iv_amt" inputmode="decimal" placeholder="0,00" value="${i?esc(String(i.amount).replace('.',',')):''}"></label>
+  <label class="f">${t('set_cur')}<select class="in" id="iv_cur">${FX_CUR.map(c=>`<option ${c===(i?i.cur:b)?'selected':''}>${c}</option>`).join('')}</select></label>
+  <label class="f">${t('inv_due')}<input class="in" type="date" id="iv_due" value="${esc(i?i.due:'')}"></label>
+  ${B.length?`<label class="f">${t('inv_ship')}<select class="in" id="iv_ship"><option value="">—</option>${B.map((z,k)=>`<option value="${z.id}" ${i&&i.shipId===z.id?'selected':''}>#${k+1}${z.eta?' · '+fd(z.eta):''}</option>`).join('')}</select></label>`:''}
+  <label class="f w">${t('inv_file')}<span class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="btn sm ghost">${ic('upload_file','s')} ${t('inv_file')}<input type="file" accept="application/pdf,image/*" hidden onchange="A.invPick(this)"></label><span class="xs mut" id="iv_fn">${esc(i&&i.fileName||'')}</span></span></label>
+  <label class="f w">${t('isup_note')}<input class="in" id="iv_note" value="${esc(i?i.note:'')}"></label>
+  <p class="xs mut w" style="margin:0">${ic('info','s')} ${t(pt==='sup'?'inv_replaces':'inv_replaces_c')}</p></div>
+  ${i?`<div style="margin-top:12px"><button class="btn sm ghost dan" onclick="A.invDel('${i.id}')">${ic('delete','s')} ${t('del')}</button></div>`:''}</div>`+mFoot('A.invSave()'))},
+ invPick(inp){const f=inp.files&&inp.files[0];if(!f)return;if(f.size>3*1024*1024){inp.value='';return toast(t('inv_file_big'),'bad')}const r=new FileReader();r.onload=()=>{UI.inv.file={name:f.name,data:r.result};document.getElementById('iv_fn').textContent=f.name};r.readAsDataURL(f)},
+ async invSave(){const F=UI.inv;if(!F)return;const no=v('iv_no').trim(),n=decNum(v('iv_amt'));if(!no||n==null||n<=0){if(!no)document.getElementById('iv_no').classList.add('bad');if(n==null||n<=0)document.getElementById('iv_amt').classList.add('bad');return toast(t('inv_need'),'bad')}
+  if((S.invoices||[]).some(z=>z.id!==F.iid&&z.pt===F.pt&&z.pid===F.pid&&_in(z.no)===_in(no)))return toast(t('inv_dup'),'bad');
+  const rec={tender_id:F.tid,party_type:F.pt,party_id:F.pid,no,inv_date:v('iv_on')||null,due_on:v('iv_due')||null,amount:n,currency:v('iv_cur'),shipment_id:(document.getElementById('iv_ship')||{}).value||null,note:v('iv_note').trim(),file_name:F.file?F.file.name:null,file_data:F.file?F.file.data:null};
+  const ok=F.iid?await saveX(SB.from('invoices').update(rec).eq('id',F.iid)):await saveX(SB.from('invoices').insert(rec));if(!ok)return;UI.inv=null;closeModal();toast(t('saved'),'ok');await reload();render()},
+ invDel(id){A.confirm(t('inv_del_q'),async()=>{if(!await saveX(SB.from('invoices').delete().eq('id',id)))return;closeModal();await reload();render()})},
+ invFile(id){const i=(S.invoices||[]).find(z=>z.id===id);if(!i||!i.fileData)return;try{const [h,b64]=i.fileData.split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const bin=atob(b64);const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);const url=URL.createObjectURL(new Blob([u],{type:mime}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(_){toast(t('err_generic'),'bad')}},
+ // vade planı
+ plModal(tid,pt,pid){if(!areaEdit('pay'))return;const x=tenderById(tid);const b=tenderCur(x);const tot=fxWith(x,()=>partyTotal(x,pt,pid,b));const P=planOf(x,pt,pid);
+  UI.pl={tid,pt,pid,b,tot:tot||0,rows:P.length?P.map(r=>({due:r.due,pct:r.pct,amount:r.amount,note:r.note})):[{due:new Date().toISOString().slice(0,10),pct:100,amount:tot||0,note:t('pl_upfront')}]};
+  const nm=pt==='sup'?(supById(pid)||{}).name:custName(pid);
+  openModal(mHead(t('pl_edit')+' · '+esc(nm||''))+`<div class="mb"><p class="sm" style="margin:0 0 8px">${t('pl_total',{v:tot==null?'—':money(tot,b)})}</p>
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="xs mut">${t('pl_pre')}:</span>${Object.keys(PL_PRE).map(k=>`<button class="btn sm ghost" onclick="A.plPre('${k}')">${t('pl_'+k)}</button>`).join('')}</div>
+  <div id="plRows"></div><button class="btn sm ghost" onclick="A.plAdd()" style="margin-top:6px">${ic('add','s')} ${t('pl_row_add')}</button><p class="xs mut" id="plSum" style="margin:8px 0 0"></p>
+  ${P.length?`<div style="margin-top:12px"><button class="btn sm ghost dan" onclick="A.plClear()">${ic('delete','s')} ${t('pl_clear')}</button></div>`:''}</div>`+mFoot('A.plSave()'));plPaint()},
+ plPre(k){const F=UI.pl;const d0=new Date();F.rows=PL_PRE[k].map(([p,l,dd])=>{const d=new Date(d0.getTime()+dd*864e5);return{due:d.toISOString().slice(0,10),pct:p,amount:Math.round(F.tot*p)/100,note:t(l)}});plPaint()},
+ plAdd(){plRead();UI.pl.rows.push({due:'',pct:null,amount:0,note:''});plPaint()},
+ plDel(i){plRead();UI.pl.rows.splice(i,1);plPaint()},
+ plPct(i){plRead();const F=UI.pl;const r=F.rows[i];if(r.pct!=null)r.amount=Math.round(F.tot*r.pct)/100;plPaint()},
+ plAmt(i){plRead();const F=UI.pl;const r=F.rows[i];r.pct=F.tot?Math.round(r.amount/F.tot*10000)/100:null;plPaint()},
+ async plSave(){plRead();const F=UI.pl;const R=F.rows.filter(r=>r.due&&r.amount>0);if(!R.length)return toast(t('pl_need'),'bad');
+  const old=planOf(tenderById(F.tid),F.pt,F.pid);for(const o of old)await SB.from('pay_plans').delete().eq('id',o.id);
+  for(let k=0;k<R.length;k++){const r=R[k];await SB.from('pay_plans').insert({tender_id:F.tid,party_type:F.pt,party_id:F.pid,due_on:r.due,amount:r.amount,currency:F.b,pct:r.pct,note:r.note,seq:k})}
+  UI.pl=null;closeModal();toast(t('saved'),'ok');await reload();render()},
+ plClear(){const F=UI.pl;A.confirm(t('pl_clear')+'?',async()=>{for(const o of planOf(tenderById(F.tid),F.pt,F.pid))await SB.from('pay_plans').delete().eq('id',o.id);UI.pl=null;closeModal();await reload();render()})},
+});
+function plRead(){const F=UI.pl;if(!F)return;F.rows.forEach((r,i)=>{const g=k=>document.getElementById('pl_'+k+'_'+i);if(!g('due'))return;r.due=g('due').value;const p=decNum(g('pct').value);r.pct=p;const a=decNum(g('amt').value);r.amount=a||0;r.note=g('note').value})}
+function plPaint(){const F=UI.pl;const el=document.getElementById('plRows');if(!F||!el)return;const dec=v=>v==null?'':String(Math.round(v*100)/100).replace('.',',');
+ el.innerHTML=F.rows.map((r,i)=>`<div class="pl-row"><input class="in" type="date" id="pl_due_${i}" value="${esc(r.due||'')}" aria-label="${t('inv_due')}"><span class="pl-pc"><input class="in" id="pl_pct_${i}" inputmode="decimal" value="${dec(r.pct)}" onchange="A.plPct(${i})" aria-label="%"><span>%</span></span><input class="in" id="pl_amt_${i}" inputmode="decimal" value="${dec(r.amount)}" onchange="A.plAmt(${i})" aria-label="${t('pl_amt')}"><input class="in" id="pl_note_${i}" value="${esc(r.note||'')}" placeholder="${t('pl_note')}"><button class="btn ico ghost dan" aria-label="${t('remove')}" onclick="A.plDel(${i})">${ic('close','s')}</button></div>`).join('');
+ const s=F.rows.reduce((a,r)=>a+(r.amount||0),0);const S2=document.getElementById('plSum');if(S2){S2.textContent=t('pl_sum',{a:money(s,F.b),b:money(F.tot,F.b)});S2.className='xs '+(Math.abs(s-F.tot)>0.01&&F.tot?'warn-t':'mut')}}
+['invSave','plSave','aprSet','paySave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
+// ---- cari: faturalar otomatik borcun yerine, vadeler ----
+const _lgEntInv=lgEntries;lgEntries=function(pt,pid){let E=_lgEntInv(pt,pid);const I=(S.invoices||[]).filter(i=>i.pt===pt&&i.pid===pid);if(!I.length&&!(S.ledger||[]).some(e=>!aprOk(e)))return E;
+ const withInv=new Set(I.map(i=>i.tenderId));E=E.filter(e=>!(e.auto&&!e.pay&&e.dir==='debit'&&withInv.has(e.tid)));
+ E=E.filter(e=>!e.id||aprOk((S.ledger||[]).find(z=>z.id===e.id)));
+ I.forEach(i=>{const x=tenderById(i.tenderId);if(!x)return;E.push({auto:1,inv:i.id,on:i.on,desc:(pt==='sup'?t('inv_title'):t('inv_title'))+' '+i.no+(i.due?' · '+t('inv_due')+' '+fd(i.due):''),tid:i.tenderId,dir:'debit',amount:i.amount,cur:i.cur,docNo:i.no})});
+ return E.sort((a,b)=>String(a.on).localeCompare(String(b.on)))};
+function partyDues(pt,pid){return allDues().filter(d=>d.pt===pt&&d.pid===pid)}
+const _vLedgerDue=vLedger;vLedger=function(){let h=_vLedgerDue.apply(this,arguments);const L=UI.lg;if(!L.sel||!areaOk('acc'))return h;const D=partyDues(L.tab,L.sel).filter(d=>d.st!=='paid');
+ const to=lgCur();const late=D.filter(d=>d.st==='late').reduce((s,d)=>s+(fxConv(d.open,d.b,to)||0),0);
+ const box=`<div class="subh" style="margin-top:14px">${t('due_title')}${late>0.005?` <span class="due-ch late">${t('due_late_sum',{v:money(late,to)})}</span>`:''}</div>${D.length?`<div class="due-ls">${D.map(d=>{const x=tenderById(d.tid);return`<div class="due-r ${d.st}"><span class="nw">${fd(d.due)}</span><span class="grow xs"><button class="lnk" onclick="A.open('${d.tid}')">${esc(x?x.ref:'')}</button> <span class="mut">${esc(d.note||'')}</span></span><b class="nw">${money(d.open,d.b)}</b>${dueChip(d)}</div>`}).join('')}</div>`:`<p class="xs mut" style="margin:2px 0 0">${t('due_none')}</p>`}`;
+ const k='<div class="subh" style="margin-top:14px">';const i=h.indexOf(k);return i<0?h:h.slice(0,i)+box+h.slice(i)};
+// listede vadesi geçen işareti
+// ---- hatırlatmalar: vadeler (+ diğer modüllerin ekledikleri) ----
+const REM_FIN=[];// (x)=>[{kind,date,icon,sec,label}]
+REM_FIN.push(x=>{const R=[];const ds=[];Object.keys(tenderSupDebt(x)).forEach(sid=>dueStatus(x,'sup',sid).forEach(d=>ds.push(d)));if(x.customerId)dueStatus(x,'cust',x.customerId).forEach(d=>ds.push(d));
+ ds.filter(d=>d.st!=='paid'&&d.days!=null&&d.days<=14).forEach(d=>{const nm=d.pt==='sup'?(supById(d.pid)||{}).name:custName(d.pid);R.push({kind:'fin_'+d.id,date:d.due,icon:d.pt==='sup'?'north_east':'south_west',sec:'sec-pay',label:t(d.pt==='sup'?'rm_paydue':'rm_colldue')+' · '+(nm||'')+' · '+money(d.open,d.b)})});return R});
+function remFin(x){if(!areaOk('pay')&&!areaOk('cash'))return[];let R=[];REM_FIN.forEach(f=>{try{R=R.concat(f(x)||[])}catch(_){}});return R}
+const _remListFin=remList;remList=function(u){const R=_remListFin(u);u=u||me();const isMine=x=>x.ownerId===u.id||(x.coOwners||[]).includes(u.id)||x.createdBy===u.id;
+ visTenders().filter(x=>UI.rmMine?isMine(x):true).forEach(x=>remFin(x).forEach(m=>{const d=daysTo(m.date);if(d!=null)R.push({x,kind:m.kind,date:m.date,d})}));return R.sort((a,b)=>a.d-b.d)};
+const _remMsFin=remMilestones;remMilestones=function(x,hit){const M=_remMsFin(x,hit);remFin(x).filter(m=>hit.has(m.kind)).forEach(m=>{const d=daysTo(m.date);M.push({...m,d,hit:true})});return M.sort((a,b)=>a.d-b.d)};
+const _remChipFin=remChip;remChip=function(m){if(!m.label)return _remChipFin(m);const b=remBucket(m.d);
+ return`<button class="rm-ms hit ${b}" onclick="event.stopPropagation();A.remGo('${m.x}','${m.sec}')"><span class="rm-msi">${ic(m.icon,'s')}</span><span class="rm-msl">${esc(m.label)}</span><span class="rm-msd">${fd(m.date)}</span><span class="rm-msw">${remWhen2(m.d)}</span></button>`};
+// onay ayarı (yalnız admin) ve settings
+const _mapSettingsApr=mapSettings;mapSettings=function(r){const o=_mapSettingsApr(r);o.apr=r.approval_cfg||null;return o};
+Object.assign(A,{aprCfgModal(){if(!isAdminUser(me()))return;const c=aprCfg();
+ openModal(mHead(t('apr_cfg'))+`<div class="mb"><label class="chk"><input type="checkbox" id="ap_on" ${c.on?'checked':''}> ${t('apr_cfg_on')}</label><div class="fg" style="margin-top:10px"><label class="f">${t('apr_limit')}<input class="in" id="ap_lim" inputmode="decimal" value="${c.limit?esc(String(c.limit).replace('.',',')):''}" placeholder="10.000"></label><label class="f">${t('set_cur')}<select class="in" id="ap_cur">${FX_CUR.map(z=>`<option ${z===c.cur?'selected':''}>${z}</option>`).join('')}</select></label></div><p class="xs mut" style="margin:10px 0 0">${t('apr_cfg_hint')}</p></div>`+mFoot('A.aprCfgSave()'),'nar')},
+ async aprCfgSave(){const cfg={on:document.getElementById('ap_on').checked,limit:decNum(v('ap_lim'))||0,cur:v('ap_cur')};if(!await saveX(SB.from('settings').update({approval_cfg:cfg}).eq('id',1)))return;closeModal();toast(t('saved'),'ok');await reload();render()}});
+// ---- talep sayfası: bölüm geçiş çubuğu ----
+const _vTenderJump=vTender;vTender=function(){let h=_vTenderJump.apply(this,arguments);const re=/<section class="card[^"]*" id="(sec-[a-z]+)"[^>]*>[\s\S]*?<h[23][^>]*>([\s\S]*?)<\/h[23]>/g;const L=[];let m;
+ while((m=re.exec(h))){if(m[1]==='sec-ovw')continue;const lbl=m[2].replace(/<span class="ic[^>]*>[^<]*<\/span>/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(lbl&&!L.some(z=>z[0]===m[1]))L.push([m[1],lbl])}
+ if(L.length<4)return h;const bar=`<nav class="tjump" aria-label="${esc(t('tj_nav'))}">${L.map(([id,l])=>`<button onclick="A.accGo('${id}')">${esc(l)}</button>`).join('')}</nav>`;
+ const k='<section class="card" id="sec-ovw"';const i=h.indexOf(k);return i<0?h:h.slice(0,i)+bar+h.slice(i)};
+T.tj_nav=['Bölümler','Sections','Розділи'];
+
+// ================= P5 · Teminat mektupları ve tedarikçi siparişleri (PO) =================
+Object.assign(T,{
+ bd_title:['Teminat mektupları','Bank guarantees','Банківські гарантії'],bd_add:['Teminat ekle','Add guarantee','Додати гарантію'],bd_edit:['Teminatı düzenle','Edit guarantee','Редагувати гарантію'],
+ bd_k_bid:['Geçici teminat','Bid bond','Тендерна гарантія'],bd_k_perf:['Kesin teminat','Performance bond','Гарантія виконання'],bd_k_adv:['Avans teminatı','Advance payment guarantee','Авансова гарантія'],bd_k_other:['Diğer teminat','Other guarantee','Інша гарантія'],
+ bd_no:['Mektup no','Guarantee no.','№ гарантії'],bd_bank:['Banka','Bank','Банк'],bd_issued:['Düzenleme tarihi','Issue date','Дата видачі'],bd_expires:['Bitiş tarihi','Expiry date','Дата закінчення'],
+ bd_st:['Durum','Status','Статус'],bd_s_active:['Aktif','Active','Активна'],bd_s_returned:['İade edildi','Returned','Повернута'],bd_s_forfeited:['Nakde çevrildi','Called / forfeited','Стягнута'],bd_returned:['İade tarihi','Return date','Дата повернення'],
+ bd_fee:['Banka komisyonu','Bank fee','Комісія банку'],bd_fee_acc:['Komisyonun ödendiği hesap','Fee paid from account','Рахунок для комісії'],bd_fee_hint:['Komisyon talebin maliyetine eklenir; hesap seçilirse banka-kasa bakiyesinden düşer.','The fee is added to the request cost; if an account is chosen it is deducted from it.','Комісія додається до витрат запиту.'],
+ bd_left:['{n} gün kaldı','{n} days left','залишилось {n} дн.'],bd_expired:['Süresi doldu ({n} gün)','Expired ({n} days)','Закінчилась ({n} дн.)'],bd_await:['İade bekleniyor','Awaiting return','Очікує повернення'],
+ bd_none:['Bu talepte teminat mektubu yok.','No guarantees for this request.','Гарантій немає.'],bd_del_q:['Bu teminat silinsin mi?','Delete this guarantee?','Видалити гарантію?'],bd_need:['Tutar ve bitiş tarihini girin.','Enter the amount and expiry date.','Вкажіть суму і дату.'],
+ bd_active_all:['Aktif teminatlar','Active guarantees','Активні гарантії'],bd_rm_exp:['Teminat bitişi','Guarantee expiry','Закінчення гарантії'],bd_rm_ret:['Teminat iadesi bekleniyor','Guarantee return pending','Очікується повернення гарантії'],
+ bd_fee_mv:['Teminat komisyonu · {n}','Guarantee fee · {n}','Комісія за гарантію · {n}'],
+ po_title:['Siparişler','Purchase orders','Замовлення'],po_add:['Sipariş oluştur','Create order','Створити замовлення'],po_edit:['Siparişi düzenle','Edit order','Редагувати замовлення'],po_no:['Sipariş no','Order no.','№ замовлення'],po_date:['Sipariş tarihi','Order date','Дата замовлення'],
+ po_promised:['Söz verilen teslim','Promised delivery','Обіцяна поставка'],po_s_draft:['Taslak','Draft','Чернетка'],po_s_sent:['Gönderildi','Sent','Надіслано'],po_s_confirmed:['Onaylandı','Confirmed','Підтверджено'],po_s_delivered:['Teslim alındı','Delivered','Отримано'],po_s_cancelled:['İptal','Cancelled','Скасовано'],
+ po_lines:['Sipariş satırları','Order lines','Позиції замовлення'],po_qty:['Onaylanan miktar','Confirmed qty','Підтв. кількість'],po_late:['{n} gün gecikti','{n} days late','прострочено {n} дн.'],po_doc:['Belgeye aktar','Open as document','Відкрити як документ'],
+ po_del_q:['Bu sipariş silinsin mi?','Delete this order?','Видалити замовлення?'],po_none_lines:['Bu firmaya atanmış kalem yok.','No lines for this company.','Немає позицій.'],po_rm:['Söz verilen teslim','Promised delivery','Обіцяна поставка'],po_deliv_on:['Teslim tarihi','Delivered on','Дата отримання'],
+});
+ADMIN_AREAS.push({key:'bond',icon:'verified_user',view:'bond_view',edit:'bond_edit',name:['Teminat mektupları','Bank guarantees','Банківські гарантії'],
+ desc:['Talepteki teminat mektupları: tutar, banka, bitiş, iade, komisyon. Görür: listeyi görür; Düzenler: ekler, iade/nakde çevrildi işaretler.','Bank guarantees on requests.','Банківські гарантії в запитах.'],where:[['bd_title']]});
+if(typeof AREA_PERMS!=='undefined')AREA_PERMS.push('bond_view','bond_edit');
+const BD_K=['bid','perf','adv','other'],BD_S=['active','returned','forfeited'],PO_S=['draft','sent','confirmed','delivered','cancelled'];
+function bdOf(x){return(S.bonds||[]).filter(b=>b.tenderId===x.id).sort((a,b)=>String(a.expires).localeCompare(String(b.expires)))}
+function bdState(b,x){if(b.status!=='active')return{cls:b.status==='returned'?'paid':'bad',txt:t('bd_s_'+b.status)};const d=daysTo(b.expires);
+ if(x&&(x.status==='lost'||x.status==='arc')&&b.kind==='bid')return{cls:'soon',txt:t('bd_await')};if(d==null)return{cls:'open',txt:t('bd_s_active')};if(d<0)return{cls:'late',txt:t('bd_expired',{n:-d})};return{cls:d<=30?'soon':'open',txt:t('bd_left',{n:d})}}
+function bondSection(x){if(!areaOk('bond'))return'';const E=areaEdit('bond');const L=bdOf(x);
+ return`<section class="card" id="sec-bond"><div class="ch pl-top"><h2>${ic('verified_user','s')} ${t('bd_title')}</h2><div class="pl-tb">${lockTag()}${E?`<button class="btn sm" onclick="A.bdModal('${x.id}','')">${ic('add','s')} ${t('bd_add')}</button>`:''}</div></div>
+ <div class="cp">${L.length?`<div class="bd-ls">${L.map(b=>{const s=bdState(b,x);return`<div class="bd-r"><div class="grow" style="min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><b class="sm">${t('bd_k_'+b.kind)}</b>${b.no?`<span class="mono xs">${esc(b.no)}</span>`:''}<span class="due-ch ${s.cls}">${s.txt}</span></div><div class="xs mut">${esc([b.bank,b.issued?fd(b.issued)+' → '+fd(b.expires):(b.expires?'→ '+fd(b.expires):''),b.fee?t('bd_fee')+': '+money(b.fee,b.feeCur):'',b.returned?t('bd_returned')+': '+fd(b.returned):''].filter(Boolean).join(' · '))}</div></div><b class="nw">${money(b.amount,b.cur)}</b>${E?`<button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.bdModal('${x.id}','${b.id}')">${ic('edit','s')}</button>`:''}</div>`}).join('')}</div>`:`<p class="sm mut" style="margin:0">${t('bd_none')}</p>`}</div></section>`}
+const _paySectionBd=paySection;paySection=function(x){return _paySectionBd(x)+bondSection(x)};
+// komisyon: banka-kasa hareketi olarak
+const _csMovesBd=csMoves;csMoves=function(){const M=_csMovesBd();(S.bonds||[]).filter(b=>b.fee&&b.accId).forEach(b=>{const x=tenderById(b.tenderId);M.push({src:'bond',id:b.id,tid:b.tenderId,acc:b.accId,dir:'out',amount:b.fee,on:b.issued||'',desc:t('bd_fee_mv',{n:t('bd_k_'+b.kind)})+(b.bank?' · '+b.bank:'')})});return M.sort((a,b)=>String(a.on).localeCompare(String(b.on)))};
+Object.assign(A,{
+ bdModal(tid,id){if(!areaEdit('bond'))return;const x=tenderById(tid);const b=id?(S.bonds||[]).find(z=>z.id===id):null;UI.bd={tid,id:id||''};const cur=b?b.cur:tenderCur(x);
+  const accs=typeof csAccs==='function'&&areaOk('cash')?csAccs(false):[];
+  openModal(mHead(b?t('bd_edit'):t('bd_add'))+`<div class="mb"><div class="fg">
+  <label class="f">${t('cs_kind')}<select class="in" id="bd_kind">${BD_K.map(k=>`<option value="${k}" ${b&&b.kind===k?'selected':''}>${t('bd_k_'+k)}</option>`).join('')}</select></label>
+  <label class="f">${t('bd_no')}<input class="in mono" id="bd_no" value="${esc(b?b.no:'')}"></label>
+  <label class="f">${t('bd_bank')}<input class="in" id="bd_bank" value="${esc(b?b.bank:'')}"></label>
+  <label class="f"><span class="req">${t('fr_amount')}</span><input class="in" id="bd_amt" inputmode="decimal" placeholder="0,00" value="${b?esc(String(b.amount).replace('.',',')):''}"></label>
+  <label class="f">${t('set_cur')}<select class="in" id="bd_cur">${FX_CUR.map(c=>`<option ${c===cur?'selected':''}>${c}</option>`).join('')}</select></label>
+  <label class="f">${t('bd_issued')}<input class="in" type="date" id="bd_iss" value="${esc(b?b.issued:new Date().toISOString().slice(0,10))}"></label>
+  <label class="f"><span class="req">${t('bd_expires')}</span><input class="in" type="date" id="bd_exp" value="${esc(b?b.expires:'')}"></label>
+  <label class="f">${t('bd_st')}<select class="in" id="bd_st" onchange="document.getElementById('bd_retf').hidden=this.value==='active'">${BD_S.map(k=>`<option value="${k}" ${b&&b.status===k?'selected':''}>${t('bd_s_'+k)}</option>`).join('')}</select></label>
+  <label class="f" id="bd_retf" ${b&&b.status!=='active'?'':'hidden'}>${t('bd_returned')}<input class="in" type="date" id="bd_ret" value="${esc(b?b.returned:'')}"></label>
+  <label class="f">${t('bd_fee')}<input class="in" id="bd_fee" inputmode="decimal" placeholder="0,00" value="${b&&b.fee?esc(String(b.fee).replace('.',',')):''}"></label>
+  ${accs.length?`<label class="f">${t('bd_fee_acc')}<select class="in" id="bd_acc" onchange="const o=this.selectedOptions[0];const c=document.getElementById('bd_fcur');if(o&&o.dataset.cur){c.value=o.dataset.cur;c.disabled=true}else c.disabled=false"><option value="">${t('cs_acc_none')}</option>${accs.map(a=>`<option value="${a.id}" data-cur="${a.cur}" ${b&&b.accId===a.id?'selected':''}>${esc(a.name)} · ${a.cur}</option>`).join('')}</select></label>`:''}
+  <label class="f">${t('set_cur')} (${t('bd_fee').toLocaleLowerCase('tr')})<select class="in" id="bd_fcur" ${b&&b.accId?'disabled':''}>${FX_CUR.map(c=>`<option ${c===(b?b.feeCur:'TRY')?'selected':''}>${c}</option>`).join('')}</select></label>
+  <label class="f w">${t('isup_note')}<input class="in" id="bd_note" value="${esc(b?b.note:'')}"></label><p class="xs mut w" style="margin:0">${ic('info','s')} ${t('bd_fee_hint')}</p></div>
+  ${b?`<div style="margin-top:12px"><button class="btn sm ghost dan" onclick="A.bdDel('${b.id}')">${ic('delete','s')} ${t('del')}</button></div>`:''}</div>`+mFoot('A.bdSave()'))},
+ async bdSave(){const F=UI.bd;if(!F)return;const n=decNum(v('bd_amt')),exp=v('bd_exp');if(n==null||n<=0||!exp){if(n==null||n<=0)document.getElementById('bd_amt').classList.add('bad');if(!exp)document.getElementById('bd_exp').classList.add('bad');return toast(t('bd_need'),'bad')}
+  const st=v('bd_st');const acc=(document.getElementById('bd_acc')||{}).value||null;const fee=decNum(v('bd_fee'));
+  const rec={tender_id:F.tid,kind:v('bd_kind'),no:v('bd_no').trim(),bank:v('bd_bank').trim(),amount:n,currency:v('bd_cur'),issued_on:v('bd_iss')||null,expires_on:exp,status:st,returned_on:st==='active'?null:(v('bd_ret')||new Date().toISOString().slice(0,10)),fee:fee||null,fee_currency:acc?csAcc(acc).cur:v('bd_fcur'),account_id:fee?acc:null,note:v('bd_note').trim()};
+  const ok=F.id?await saveX(SB.from('bonds').update(rec).eq('id',F.id)):await saveX(SB.from('bonds').insert(rec));if(!ok)return;UI.bd=null;closeModal();toast(t('saved'),'ok');await reload();render()},
+ bdDel(id){A.confirm(t('bd_del_q'),async()=>{if(!await saveX(SB.from('bonds').delete().eq('id',id)))return;closeModal();await reload();render()})},
+});
+// banka-kasa sayfasında aktif teminatlar
+const _vCashBd=vCash;vCash=function(){let h=_vCashBd.apply(this,arguments);if(!areaOk('bond'))return h;const L=(S.bonds||[]).filter(b=>b.status==='active'&&tenderById(b.tenderId));if(!L.length)return h;
+ const sums={};L.forEach(b=>{sums[b.cur]=(sums[b.cur]||0)+b.amount});
+ const box=`<section class="card bd-all"><div class="ch"><h2>${ic('verified_user','s')} ${t('bd_active_all')} <span class="xs mut" style="font-weight:500">· ${curSumTxt(sums)}</span></h2></div><div class="cp"><div class="bd-ls">${L.sort((a,b)=>String(a.expires).localeCompare(String(b.expires))).map(b=>{const x=tenderById(b.tenderId);const s=bdState(b,x);return`<div class="bd-r"><div class="grow" style="min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><button class="lnk" onclick="A.remGo('${x.id}','sec-bond')">${esc(x.ref)}</button><b class="sm">${t('bd_k_'+b.kind)}</b><span class="due-ch ${s.cls}">${s.txt}</span></div><div class="xs mut">${esc([b.bank,b.no,fd(b.expires)].filter(Boolean).join(' · '))}</div></div><b class="nw">${money(b.amount,b.cur)}</b></div>`}).join('')}</div></div></section>`;
+ const k='<div class="lg-lay';const i=h.indexOf(k);return i<0?h+box:h.slice(0,i)+box+h.slice(i)};
+REM_FIN.push(x=>{if(!areaOk('bond'))return[];const R=[];bdOf(x).filter(b=>b.status==='active').forEach(b=>{const s=bdState(b,x);const d=daysTo(b.expires);
+ if(s.txt===t('bd_await'))R.push({kind:'bd_r_'+b.id,date:new Date().toISOString().slice(0,10),icon:'verified_user',sec:'sec-bond',label:t('bd_rm_ret')+' · '+t('bd_k_'+b.kind)+' · '+money(b.amount,b.cur)});
+ else if(d!=null&&d<=30)R.push({kind:'bd_e_'+b.id,date:b.expires,icon:'verified_user',sec:'sec-bond',label:t('bd_rm_exp')+' · '+t('bd_k_'+b.kind)+(b.bank?' · '+b.bank:'')})});return R});
+// ---- siparişler ----
+function poOf(x,sid){return(S.pos||[]).filter(p=>p.tenderId===x.id&&(!sid||p.supId===sid)).sort((a,b)=>String(a.on).localeCompare(String(b.on)))}
+function poLate(p){if(['delivered','cancelled'].includes(p.status)||!p.promised)return null;const d=daysTo(p.promised);return d}
+function poNext(){const y=new Date().getFullYear();const n=(S.pos||[]).filter(p=>String(p.no).startsWith('PO-'+y)).length+1;let no;let k=n;do{no=`PO-${y}-${String(k).padStart(3,'0')}`;k++}while((S.pos||[]).some(p=>p.no===no));return no}
+function poDefaultLines(x,sid){const b=tenderCur(x);const L=[];(x.items||[]).forEach(it=>{const l=itemCostLink(it,b);if(l&&l.supplierId===sid)L.push({ref:l.id,name:tx(it.name),qty:linkQty(l),unit:l.unit||it.unit||'',price:l.price,cur:l.cur})});
+ (S.itemSups||[]).filter(l=>l.tenderId===x.id&&!l.itemId&&l.supplierId===sid).forEach(l=>L.push({ref:l.id,name:l.name+(l.spec?' – '+l.spec:''),qty:linkQty(l),unit:l.unit||'',price:l.incl?null:l.price,cur:l.cur}));return L}
+function poStrip(x,sid){const P=poOf(x,sid);const E=spCanEdit();if(!P.length&&!E)return'';
+ return`<div class="po-s"><span class="xs mut">${ic('shopping_cart_checkout','s')} ${t('po_title')}</span>${P.map(p=>{const d=poLate(p);return`<button class="po-c ${p.status}" onclick="A.poModal('${x.id}','${sid}','${p.id}')"><span class="mono">${esc(p.no)}</span><span class="due-ch ${p.status==='delivered'?'paid':d!=null&&d<0?'late':p.status==='cancelled'?'':'open'}">${d!=null&&d<0?t('po_late',{n:-d}):t('po_s_'+p.status)}</span>${p.promised&&!['delivered','cancelled'].includes(p.status)?`<span class="xs mut">${fd(p.promised)}</span>`:''}</button>`}).join('')}${E?`<button class="btn sm ghost" onclick="A.poModal('${x.id}','${sid}','')">${ic('add','s')} ${t('po_add')}</button>`:''}</div>`}
+const _supSectionPo=supSection;supSection=function(x){let h=_supSectionPo(x);if(UI.plView==='item')return h;const parts=h.split('<div class="pv-card');
+ for(let k=1;k<parts.length;k++){const m=parts[k].match(/A\.spOpen\('([^']+)'\)/);if(!m)continue;const sid=m[1];const j=parts[k].indexOf('<div class="pv-sub">');const strip=poStrip(x,sid);if(!strip)continue;parts[k]=j<0?parts[k]:parts[k].slice(0,j)+strip+parts[k].slice(j)}return parts.join('<div class="pv-card')};
+Object.assign(A,{
+ poModal(tid,sid,id){if(!spCanEdit()&&!id)return;const x=tenderById(tid);const p=id?(S.pos||[]).find(z=>z.id===id):null;const s=supById(sid);
+  UI.po={tid,sid,id:id||'',lines:p?JSON.parse(JSON.stringify(p.lines||[])):poDefaultLines(x,sid)};const E=spCanEdit();
+  openModal(mHead((p?t('po_edit'):t('po_add'))+' · '+esc(s?s.name:''))+`<div class="mb"><div class="fg">
+  <label class="f">${t('po_no')}<input class="in mono" id="po_no" value="${esc(p?p.no:poNext())}"></label>
+  <label class="f">${t('po_date')}<input class="in" type="date" id="po_on" value="${esc(p?p.on:new Date().toISOString().slice(0,10))}"></label>
+  <label class="f">${t('po_promised')}<input class="in" type="date" id="po_pr" value="${esc(p?p.promised:'')}"></label>
+  <label class="f">${t('bd_st')}<select class="in" id="po_st">${PO_S.map(k=>`<option value="${k}" ${(p?p.status:'draft')===k?'selected':''}>${t('po_s_'+k)}</option>`).join('')}</select></label>
+  <label class="f w">${t('isup_note')}<input class="in" id="po_note" value="${esc(p?p.note:'')}"></label></div>
+  <div class="subh" style="margin-top:12px">${t('po_lines')}</div><div id="poLines"></div></div>
+  <div class="mf">${p?`<button class="btn ghost dan" onclick="A.poDel('${p.id}')">${ic('delete','s')} ${t('del')}</button>`:''}<span class="grow"></span>${areaOk('doc')?`<button class="btn" onclick="A.poDoc()">${ic('description','s')} ${t('po_doc')}</button>`:''}<button class="btn" onclick="closeModal()">${t('cancel')}</button>${E?`<button class="btn pri" onclick="A.poSave()">${t('save')}</button>`:''}</div>`);poPaint()},
+ async poSave(){poRead();const F=UI.po;if(!F)return;const st=v('po_st');const old=F.id?(S.pos||[]).find(z=>z.id===F.id):null;
+  const rec={tender_id:F.tid,supplier_id:F.sid,no:v('po_no').trim()||poNext(),po_date:v('po_on')||null,promised_on:v('po_pr')||null,status:st,lines:F.lines,note:v('po_note').trim(),delivered_on:st==='delivered'?(old&&old.deliveredOn||new Date().toISOString().slice(0,10)):null};
+  const ok=F.id?await saveX(SB.from('purchase_orders').update(rec).eq('id',F.id)):await saveX(SB.from('purchase_orders').insert(rec));if(!ok)return;UI.po=null;closeModal();toast(t('saved'),'ok');await reload();render()},
+ poDel(id){A.confirm(t('po_del_q'),async()=>{if(!await saveX(SB.from('purchase_orders').delete().eq('id',id)))return;closeModal();await reload();render()})},
+ poDoc(){poRead();const F=UI.po;if(!F)return;const s=supById(F.sid);const no=v('po_no').trim();const pr=v('po_pr');closeModal();A.docModal(F.tid,'order');const D=UI.db;if(!D)return;
+  D.no=no||D.no;D.cust={name:s?s.name:'',addr:s?[s.country].filter(Boolean).join(', '):'',att:s?s.contact:'',tax:''};
+  D.lines=F.lines.map(l=>({_auto:false,name:l.name,spec:'',qty:String(l.qty).replace('.',','),unit:l.unit||'',price:l.price==null?'':String(l.price).replace('.',',')}));const c=F.lines.find(l=>l.cur);if(c)D.cur=c.cur;if(pr)D.terms.delivery=fd(pr);UI.po=null;render()},
+});
+function poRead(){const F=UI.po;if(!F)return;F.lines.forEach((l,i)=>{const q=document.getElementById('poq_'+i);if(q){const n=decNum(q.value);l.qty=n==null?l.qty:n}})}
+function poPaint(){const F=UI.po;const el=document.getElementById('poLines');if(!F||!el)return;
+ el.innerHTML=F.lines.length?`<div class="scroll"><table class="tbl"><thead><tr><th>${t('pv_items')}</th><th class="r">${t('po_qty')}</th><th>${t('unit')}</th><th class="r">${t('pf_cost')}</th><th></th></tr></thead><tbody>${F.lines.map((l,i)=>`<tr><td>${esc(l.name)}</td><td class="r"><input class="in po-q" id="poq_${i}" inputmode="decimal" value="${esc(String(l.qty).replace('.',','))}"></td><td>${esc(unitShort(l.unit||''))}</td><td class="r nw">${l.price==null?'<span class="xs mut">'+t('db_ex_incl')+'</span>':money(l.price,l.cur)}</td><td><button class="btn ico ghost dan" aria-label="${t('remove')}" onclick="poRead();UI.po.lines.splice(${i},1);poPaint()">${ic('close','s')}</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="sm mut">${t('po_none_lines')}</p>`}
+['bdSave','poSave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
+REM_FIN.push(x=>{if(!spAllowed())return[];const R=[];poOf(x).forEach(p=>{const d=poLate(p);if(d!=null&&d<=7){const s=supById(p.supId);R.push({kind:'po_'+p.id,date:p.promised,icon:'shopping_cart_checkout',sec:'sec-sup',label:t('po_rm')+' · '+p.no+(s?' · '+s.name:'')})}});return R});
+
+// ================= P5 · Nakit akışı, yaşlandırma, planlanan/gerçekleşen kâr, finans işlem geçmişi, onay listesi =================
+Object.assign(T,{
+ cf_title:['Nakit akışı tahmini','Cash-flow forecast','Прогноз грошових потоків'],cf_sub:['Banka-kasa bakiyesi + vadesi gelen tahsilatlar − ödemeler (vade planı ve fatura vadelerinden).','Cash balances plus due collections minus due payments.','Залишки + надходження − платежі за термінами.'],
+ cf_days:['{n} gün','{n} days','{n} дн.'],cf_week:['Hafta','Week','Тиждень'],cf_in:['Tahsilat','In','Надходження'],cf_out:['Ödeme','Out','Платежі'],cf_bal:['Tahmini bakiye','Projected balance','Прогнозний залишок'],cf_open:['Bugünkü bakiye','Balance today','Залишок сьогодні'],
+ cf_overdue:['Vadesi geçmiş (bugüne yazıldı)','Overdue (counted today)','Прострочені (на сьогодні)'],cf_neg:['{c} bakiyesi {d} haftasında eksiye düşüyor ({v}).','{c} balance goes negative in the week of {d} ({v}).','Залишок {c} стає від\'ємним у тиждень {d} ({v}).'],cf_ok:['Seçilen dönemde hiçbir para biriminde eksi bakiye öngörülmüyor.','No negative balance expected in the period.','Від\'ємних залишків не очікується.'],
+ cf_by_cur:['Para birimine göre','By currency','За валютою'],cf_none:['Dönemde vadeli tahsilat veya ödeme yok. Talepteki Ödemeler bölümünden vade planı ya da vadeli fatura girin.','No due items in the period.','Немає платежів у періоді.'],
+ ag_title:['Yaşlandırma','Ageing','Старіння заборгованості'],ag_recv:['Alacaklar (müşteriler)','Receivables (customers)','Дебіторська'],ag_pay:['Borçlar (tedarikçiler)','Payables (suppliers)','Кредиторська'],
+ ag_nd:['Vadesi gelmemiş','Not due','Не настав'],ag_b1:['0–30 gün','0–30 days','0–30 дн.'],ag_b2:['31–60 gün','31–60 days','31–60 дн.'],ag_b3:['61–90 gün','61–90 days','61–90 дн.'],ag_b4:['90+ gün','90+ days','90+ дн.'],ag_tot:['Toplam','Total','Разом'],ag_party:['Firma','Company','Компанія'],ag_none:['Açık vade yok.','No open items.','Відкритих позицій немає.'],
+ pa_title:['Planlanan ve gerçekleşen kâr','Planned vs actual profit','Плановий і фактичний прибуток'],pa_sub:['Planlanan: kur sabitlendiği andaki kâr. Gerçekleşen: faturalar, masraflar, teminat komisyonu ve kur farkı dahil bugünkü kâr.','Planned = at rate lock. Actual = today incl. invoices, expenses and FX.','План — на момент фіксації курсу.'],
+ pa_planned:['Planlanan','Planned','План'],pa_actual:['Gerçekleşen','Actual','Факт'],pa_none:['Kuru sabitlenmiş (kazanılmış) talep yok.','No requests with locked rates yet.','Немає запитів із зафіксованим курсом.'],
+ fl_nav:['Finans geçmişi','Finance history','Фінансова історія'],fl_sub:['Ödeme, tahsilat, cari, banka-kasa, fatura, vade, teminat, sipariş ve navlun kayıtlarında kim, ne zaman, ne yaptı. Silinen kayıt geri alınabilir.','Who changed which finance record and when. Deleted records can be restored.','Хто і коли змінив фінансові записи.'],
+ fl_ins:['Eklendi','Added','Додано'],fl_upd:['Değiştirildi','Changed','Змінено'],fl_del:['Silindi','Deleted','Видалено'],fl_restore:['Geri al','Restore','Відновити'],fl_revert:['Önceki hâline dön','Revert','Повернути'],fl_restored:['Geri alındı','Restored','Відновлено'],
+ fl_all_t:['Tüm kayıt türleri','All record types','Усі типи'],fl_all_o:['Tüm işlemler','All actions','Усі дії'],fl_all_u:['Tüm kişiler','All people','Усі'],fl_none:['Henüz kayıt yok.','No entries yet.','Записів немає.'],
+ fl_restore_q:['Bu kayıt eski hâline getirilsin mi?','Restore this record?','Відновити запис?'],fl_gone:['Kayıt artık yok.','The record no longer exists.','Запису більше немає.'],
+ fl_t_tender_payments:['Talep ödemesi','Request payment','Платіж запиту'],fl_t_ledger_entries:['Cari hareket','Ledger entry','Запис контрагента'],fl_t_cash_accounts:['Banka/kasa hesabı','Bank/cash account','Рахунок'],fl_t_cash_moves:['Para giriş/çıkış','Cash movement','Рух коштів'],fl_t_cash_transfers:['Virman','Transfer','Переказ'],
+ fl_t_invoices:['Fatura','Invoice','Рахунок'],fl_t_pay_plans:['Vade planı','Payment schedule','Графік'],fl_t_bonds:['Teminat mektubu','Guarantee','Гарантія'],fl_t_purchase_orders:['Sipariş','Purchase order','Замовлення'],fl_t_tender_freight:['Navlun','Freight','Фрахт'],
+ fin_late:['Vadesi geçen tahsilat','Overdue receivables','Прострочена дебіторка'],fin_apr:['Onay bekleyen ödeme','Payments to approve','Платежі на погодження'],apr_cfg_now:['Ödeme onayı: {s}','Payment approval: {s}','Погодження: {s}'],apr_off:['kapalı','off','вимкнено'],apr_on_lim:['{v} üstü','above {v}','понад {v}'],apr_set:['Ayarla','Configure','Налаштувати'],
+});
+// ---- nakit akışı ----
+UI.cfl=UI.cfl||{days:60,cur:''};
+function cfData(days){const M=csMoves();const open={};csAccs(true).forEach(a=>{open[a.cur]=(open[a.cur]||0)+csBalance(a,M)});
+ const D=allDues().filter(d=>d.st!=='paid'&&d.open>0.005&&d.days!=null&&d.days<=days);const today=new Date();today.setHours(0,0,0,0);
+ const wk=d=>{const n=Math.max(0,d);return Math.floor(n/7)};const W=Math.ceil(days/7);
+ const curs=[...new Set([...Object.keys(open),...D.map(d=>d.b)])];const per={};curs.forEach(c=>{per[c]=Array.from({length:W},()=>({in:0,out:0}))});
+ D.forEach(d=>{const w=Math.min(W-1,wk(d.days));const c=per[d.b];if(d.pt==='cust')c[w].in+=d.open;else c[w].out+=d.open});return{open,per,curs,W,D,today}}
+function cfHtml(){if(!areaOk('cash')||!areaOk('acc'))return'';const C=UI.cfl;const days=C.days;const to=C.cur||fxBase();const d=cfData(days);
+ const wd=k=>{const z=new Date(d.today.getTime()+k*7*864e5);return fd(z.toISOString().slice(0,10))};
+ let bal=d.curs.reduce((s,c)=>s+(fxConv(d.open[c]||0,c,to)||0),0);const rows=[];
+ for(let k=0;k<d.W;k++){let i=0,o=0;d.curs.forEach(c=>{i+=fxConv(d.per[c][k].in,c,to)||0;o+=fxConv(d.per[c][k].out,c,to)||0});bal+=i-o;rows.push({k,i,o,bal})}
+ const warn=[];d.curs.forEach(c=>{let b=d.open[c]||0;for(let k=0;k<d.W;k++){b+=d.per[c][k].in-d.per[c][k].out;if(b<-0.005){warn.push(t('cf_neg',{c,d:wd(k),v:money(b,c)}));break}}});
+ const late=d.D.filter(z=>z.days<0).length;
+ const sw=`<span class="rm-sw" role="group">${[30,60,90].map(n=>`<button aria-pressed="${days===n}" onclick="UI.cfl.days=${n};render()">${t('cf_days',{n})}</button>`).join('')}</span><span class="rm-sw" role="group">${FX_CUR.map(c=>`<button aria-pressed="${c===to}" onclick="UI.cfl.cur='${c}';render()">${c==='TRY'?'TL':c}</button>`).join('')}</span>`;
+ return`<section class="card" id="rp-cf"><div class="ch" style="flex-wrap:wrap;gap:8px"><h2>${ic('trending_up','s')} ${t('cf_title')}</h2><div class="row" style="gap:6px;flex-wrap:wrap">${sw}</div></div><div class="cp">
+ <p class="xs mut" style="margin:0 0 10px">${t('cf_sub')}</p>
+ ${warn.length?warn.map(w=>`<div class="note warn" style="margin-bottom:8px">${ic('warning')}<div>${esc(w)}</div></div>`).join(''):`<div class="note ok" style="margin-bottom:8px">${ic('check_circle')}<div>${t('cf_ok')}</div></div>`}
+ ${d.D.length?'':`<p class="sm mut">${t('cf_none')}</p>`}
+ <div class="scroll"><table class="tbl cf-t"><thead><tr><th>${t('cf_week')}</th><th class="r">${t('cf_in')}</th><th class="r">${t('cf_out')}</th><th class="r">${t('cf_bal')}</th></tr></thead><tbody>
+ <tr class="cs-open"><td>${t('cf_open')}</td><td></td><td></td><td class="r nw"><b>${money(d.curs.reduce((s,c)=>s+(fxConv(d.open[c]||0,c,to)||0),0),to)}</b></td></tr>
+ ${rows.map(r=>`<tr><td class="nw">${wd(r.k)}${r.k===0&&late?` <span class="xs mut">· ${t('cf_overdue')}</span>`:''}</td><td class="r nw pos">${r.i?money(r.i,to):''}</td><td class="r nw">${r.o?money(r.o,to):''}</td><td class="r nw"><b class="${r.bal<-0.005?'neg':''}">${money(r.bal,to)}</b></td></tr>`).join('')}</tbody></table></div>
+ <div class="subh" style="margin-top:12px">${t('cf_by_cur')}</div><div class="lg-curs">${d.curs.map(c=>{let b=d.open[c]||0;for(let k=0;k<d.W;k++)b+=d.per[c][k].in-d.per[c][k].out;return`<span class="lg-cb"><small>${c} · ${t('cf_open')}: ${money(d.open[c]||0,c)}</small><b class="${b<-0.005?'neg':''}">${money(b,c)}</b></span>`}).join('')}</div></div></section>`}
+// ---- yaşlandırma ----
+function agHtml(){if(!areaOk('acc'))return'';const to=UI.cfl.cur||fxBase();const D=allDues().filter(d=>d.st!=='paid'&&d.open>0.005);
+ const bucket=d=>d.days>=0?0:-d.days<=30?1:-d.days<=60?2:-d.days<=90?3:4;
+ const tbl=pt=>{const by={};D.filter(d=>d.pt===pt).forEach(d=>{const r=by[d.pid]=by[d.pid]||[0,0,0,0,0];r[bucket(d)]+=fxConv(d.open,d.b,to)||0});const ids=Object.keys(by);
+  if(!ids.length)return`<p class="sm mut">${t('ag_none')}</p>`;const T5=[0,0,0,0,0];ids.forEach(id=>by[id].forEach((v,i)=>T5[i]+=v));
+  const nm=id=>pt==='sup'?((supById(id)||{}).name||'?'):custName(id);
+  return`<div class="scroll"><table class="tbl ag-t"><thead><tr><th>${t('ag_party')}</th>${['ag_nd','ag_b1','ag_b2','ag_b3','ag_b4'].map(k=>`<th class="r">${t(k)}</th>`).join('')}<th class="r">${t('ag_tot')}</th></tr></thead><tbody>
+  ${ids.sort((a,b)=>by[b].reduce((s,v)=>s+v,0)-by[a].reduce((s,v)=>s+v,0)).map(id=>`<tr><td><button class="lnk" onclick="UI.lg.tab='${pt}';UI.lg.sel='${id}';UI.lg.dt='state';A.go('ledger')">${esc(nm(id))}</button></td>${by[id].map((v,i)=>`<td class="r nw ${i>=2&&v?'neg':''}">${v?money(v,to):''}</td>`).join('')}<td class="r nw"><b>${money(by[id].reduce((s,v)=>s+v,0),to)}</b></td></tr>`).join('')}
+  <tr class="ag-sum"><td><b>${t('ag_tot')}</b></td>${T5.map(v=>`<td class="r nw"><b>${v?money(v,to):''}</b></td>`).join('')}<td class="r nw"><b>${money(T5.reduce((s,v)=>s+v,0),to)}</b></td></tr></tbody></table></div>`};
+ return`<section class="card" id="rp-ag"><div class="ch"><h2>${ic('hourglass_bottom','s')} ${t('ag_title')}</h2><span class="tag tsm">${to}</span></div><div class="cp"><div class="subh">${t('ag_recv')}</div>${tbl('cust')}<div class="subh" style="margin-top:14px">${t('ag_pay')}</div>${tbl('sup')}</div></section>`}
+// ---- planlanan / gerçekleşen ----
+function paHtml(){if(!areaOk('prf'))return'';const L=visTenders().filter(x=>x.fxLock&&x.fxLock.planned);
+ const rows=L.map(x=>{const b=tenderCur(x);const pl=convAt(x.fxLock.planned.profit,x.fxLock.cur||b,b,x.fxLock.rates);const p=profitOf(x);const dl=p.profit-pl;
+  return`<tr><td><button class="lnk" onclick="A.open('${x.id}')">${esc(x.ref)}</button><div class="xs mut">${esc(tx(x.title))}</div></td><td class="r nw">${money(pl,b)}<div class="xs mut">${x.fxLock.planned.margin==null?'':'%'+x.fxLock.planned.margin.toFixed(1)}</div></td><td class="r nw">${money(p.profit,b)}<div class="xs mut">${p.margin==null?'':'%'+p.margin.toFixed(1)}</div></td><td class="r nw"><b class="${dl>=0?'pos':'neg'}">${dl>=0?'+':''}${money(dl,b)}</b></td></tr>`}).join('');
+ return`<section class="card" id="rp-pa"><div class="ch"><h2>${ic('compare_arrows','s')} ${t('pa_title')}</h2></div><div class="cp"><p class="xs mut" style="margin:0 0 10px">${t('pa_sub')}</p>${L.length?`<div class="scroll"><table class="tbl"><thead><tr><th>${t('lg_req')}</th><th class="r">${t('pa_planned')}</th><th class="r">${t('pa_actual')}</th><th class="r">Δ</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="sm mut">${t('pa_none')}</p>`}</div></section>`}
+const _vReportsFin=vReports;vReports=function(){if(!areaOk('rpt'))return _vReportsFin();const extra=`<div class="rp-fin">${cfHtml()}${agHtml()}${paHtml()}</div>`;const o=shell;shell=function(inner){return o(inner+extra)};try{return _vReportsFin.apply(this,arguments)}finally{shell=o}};
+// banka-kasa sayfasında da nakit akışı + onay bekleyenler + onay ayarı
+const _vCashFin=vCash;vCash=function(){if(!areaOk('cash'))return _vCashFin();const adm=isAdminUser(me());const c=aprCfg();
+ const P=(S.payments||[]).filter(p=>p.apr==='pending'&&tenderById(p.tenderId));
+ const apr=`${P.length?`<section class="card"><div class="ch"><h2>${ic('hourglass_top','s')} ${t('apr_list')} <span class="tag tsm warn">${P.length}</span></h2></div><div class="cp"><div class="due-ls">${P.map(p=>{const x=tenderById(p.tenderId);const s=p.supId?supById(p.supId):null;return`<div class="due-r"><span class="nw">${fd(p.on)}</span><span class="grow xs"><button class="lnk" onclick="A.remGo('${x.id}','sec-pay')">${esc(x.ref)}</button> ${esc(s?s.name:'')} <span class="mut">· ${t('apr_by',{u:uName(p.by)})}</span></span><b class="nw">${money(p.amount,p.cur)}</b>${adm?`<button class="btn sm pri" onclick="A.aprSet('${p.id}','ok')">${t('apr_ok')}</button><button class="btn sm ghost dan" onclick="A.aprSet('${p.id}','rejected')">${t('apr_no')}</button>`:''}</div>`}).join('')}</div></div></section>`:''}
+ ${adm?`<p class="xs mut apr-cfg">${ic('verified','s')} ${t('apr_cfg_now',{s:c.on&&c.limit?t('apr_on_lim',{v:money(c.limit,c.cur)}):t('apr_off')})} <button class="lnk" onclick="A.aprCfgModal()">${t('apr_set')}</button></p>`:''}`;
+ const extra=areaOk('acc')?cfHtml():'';const o=shell;shell=function(inner){const k='<div class="lg-lay';const i=inner.indexOf(k);return o(i<0?inner+apr+extra:inner.slice(0,i)+apr+inner.slice(i)+extra)};try{return _vCashFin.apply(this,arguments)}finally{shell=o}};
+// panel finans özeti: vadesi geçen alacak + onay bekleyen
+const _finStripP5=finStrip;finStrip=function(){let h=_finStripP5();if(!h)return h;const add=[];
+ if(areaOk('acc')){const to=fxBase();const late=allDues().filter(d=>d.pt==='cust'&&d.st==='late').reduce((s,d)=>s+(fxConv(d.open,d.b,to)||0),0);if(late>0.005)add.push(`<button class="fin-c warn" onclick="A.go('reports');setTimeout(()=>{const e=document.getElementById('rp-ag');if(e)e.scrollIntoView({behavior:'smooth'})},120)"><small>${t('fin_late')}</small><b class="neg">${money(late,to)}</b></button>`)}
+ if(isAdminUser(me())){const n=(S.payments||[]).filter(p=>p.apr==='pending').length;if(n)add.push(`<button class="fin-c warn" onclick="A.go('cash')"><small>${t('fin_apr')}</small><b>${n}</b></button>`)}
+ if(!add.length)return h;const k='</div></section>';const i=h.lastIndexOf(k);return i<0?h:h.slice(0,i)+add.join('')+h.slice(i)};
+// ---- finans işlem geçmişi (kayıt farkı ile) ----
+const FIN_T=['tender_payments','ledger_entries','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','bonds','purchase_orders','tender_freight'];
+let FIN_SNAP=null;
+async function finFetch(){const o={};for(const tb of FIN_T){try{const r=await SB.from(tb).select('*');o[tb]={};(r.data||[]).forEach(x=>{o[tb][x.id]=x})}catch(_){o[tb]={}}}return o}
+function finSlim(r){if(!r)return r;const c={...r};if(c.file_data&&String(c.file_data).length>400000)c.file_data=null;return c}
+const _reloadFin=reload;reload=async function(){const res=await _reloadFin.apply(this,arguments);try{if(!UI.uid)return res;const now=await finFetch();
+ if(FIN_SNAP){const logs=[];for(const tb of FIN_T){const a=FIN_SNAP[tb]||{},b=now[tb]||{};
+  for(const id in b){if(!a[id])logs.push({tbl:tb,op:'ins',rec_id:id,before:null,after:finSlim(b[id])});else if(JSON.stringify(a[id])!==JSON.stringify(b[id]))logs.push({tbl:tb,op:'upd',rec_id:id,before:finSlim(a[id]),after:finSlim(b[id])})}
+  for(const id in a)if(!b[id])logs.push({tbl:tb,op:'del',rec_id:id,before:finSlim(a[id]),after:null})}
+  if(logs.length&&logs.length<60){for(const l of logs)await SB.from('fin_log').insert({...l,user_id:UI.uid});FIN_SNAP=now;return _reloadFin.apply(this,arguments)}}
+ FIN_SNAP=now}catch(_){}return res};
+UI.fl=UI.fl||{tb:'',op:'',u:''};
+function flSummary(r){if(!r)return'';const p=[];if(r.no)p.push(r.no);if(r.name)p.push(r.name);if(r.amount!=null)p.push(money(Number(r.amount),r.currency||''));if(r.amount_from!=null)p.push(money(Number(r.amount_from),'')+' → '+money(Number(r.amount_to),''));if(r.paid_on||r.on_date||r.inv_date||r.due_on)p.push(fd(r.paid_on||r.on_date||r.inv_date||r.due_on));
+ const x=r.tender_id?tenderById(r.tender_id):null;if(x)p.push(x.ref);return p.join(' · ')}
+function flDiff(a,b){if(!a||!b)return'';const skip=new Set(['updated_at','created_at','fx_rates','file_data']);const D=[];new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>{if(skip.has(k))return;const x=JSON.stringify(a[k]),y=JSON.stringify(b[k]);if(x!==y)D.push(`<span class="fl-d"><b>${esc(k)}</b>: ${esc(String(a[k]==null?'—':typeof a[k]==='object'?'…':a[k]))} → ${esc(String(b[k]==null?'—':typeof b[k]==='object'?'…':b[k]))}</span>`)});return D.join('')}
+function vFinLog(){if(!(areaOk('acc')||isAdminUser(me())))return shell(`<div class="card">${emptyBox('lock',t('no_access'))}</div>`);const F=UI.fl;
+ let L=(S.finLog||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));if(F.tb)L=L.filter(l=>l.tb===F.tb);if(F.op)L=L.filter(l=>l.op===F.op);if(F.u)L=L.filter(l=>l.by===F.u);
+ const users=[...new Set((S.finLog||[]).map(l=>l.by))];const adm=isAdminUser(me())||areaEdit('acc');
+ const filt=`<div class="row tfbar" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><select class="in" onchange="UI.fl.tb=this.value;render()"><option value="">${t('fl_all_t')}</option>${FIN_T.map(k=>`<option value="${k}" ${F.tb===k?'selected':''}>${t('fl_t_'+k)}</option>`).join('')}</select><select class="in" onchange="UI.fl.op=this.value;render()"><option value="">${t('fl_all_o')}</option>${['ins','upd','del'].map(k=>`<option value="${k}" ${F.op===k?'selected':''}>${t('fl_'+k)}</option>`).join('')}</select><select class="in" onchange="UI.fl.u=this.value;render()"><option value="">${t('fl_all_u')}</option>${users.map(u=>`<option value="${u}" ${F.u===u?'selected':''}>${esc(uName(u))}</option>`).join('')}</select></div>`;
+ const rows=L.slice(0,300).map(l=>`<div class="fl-r ${l.op}"><span class="fl-op">${ic(l.op==='ins'?'add_circle':l.op==='del'?'delete':'edit','s')}</span><div class="grow" style="min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><b class="sm">${t('fl_t_'+l.tb)}</b><span class="tag tsm ${l.op==='del'?'bad':''}">${t('fl_'+l.op)}</span><span class="xs mut">${fdt(l.at)} · ${esc(uName(l.by))}</span>${l.restored?`<span class="tag tsm ok">${t('fl_restored')}</span>`:''}</div>
+  <div class="xs">${esc(flSummary(l.after||l.before))}</div>${l.op==='upd'?`<div class="fl-ds">${flDiff(l.before,l.after)}</div>`:''}</div>${adm&&!l.restored&&l.op!=='ins'?`<button class="btn sm ghost" onclick="A.flRestore('${l.id}')">${ic('undo','s')} ${l.op==='del'?t('fl_restore'):t('fl_revert')}</button>`:''}</div>`).join('');
+ return shell(ph(t('fl_nav'),t('fl_sub'),'')+filt+`<div class="card"><div class="cp">${rows||`<p class="sm mut">${t('fl_none')}</p>`}</div></div>`)}
+Object.assign(A,{flRestore(id){const l=(S.finLog||[]).find(z=>z.id===id);if(!l)return;A.confirm(t('fl_restore_q'),async()=>{let ok;
+ if(l.op==='del'){ok=await saveX(SB.from(l.tb).insert(l.before))}else{const ex=await SB.from(l.tb).select('id').eq('id',l.rid);if(!ex.data||!ex.data.length)return toast(t('fl_gone'),'bad');const b={...l.before};delete b.id;ok=await saveX(SB.from(l.tb).update(b).eq('id',l.rid))}
+ if(!ok)return;await SB.from('fin_log').update({restored:true}).eq('id',id);toast(t('saved'),'ok');await reload();render()})}});
 
 
 // ---------- açılış ----------
