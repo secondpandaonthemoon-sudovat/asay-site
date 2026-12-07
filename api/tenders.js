@@ -25,7 +25,7 @@ async function pzSearch(q,status,page){const body={text:q||'',page:page||1};if(s
 const PZ_IDS=new Map();
 async function pzResolve(tenderID){if(/^[0-9a-f]{32}$/.test(tenderID))return tenderID;if(PZ_IDS.has(tenderID))return PZ_IDS.get(tenderID);
  let url=`${PZ}/tenders?descending=1&limit=100&opt_fields=tenderID`;const t0=Date.now();
- for(let i=0;i<60&&Date.now()-t0<14000;i++){const r=await get(url,{headers:{Accept:'application/json'}},6000);if(!r.ok)break;const j=await r.json();for(const d of j.data||[]){if(d.tenderID)PZ_IDS.set(d.tenderID,d.id)}
+ for(let i=0;i<40&&Date.now()-t0<6000;i++){const r=await get(url,{headers:{Accept:'application/json'}},6000);if(!r.ok)break;const j=await r.json();for(const d of j.data||[]){if(d.tenderID)PZ_IDS.set(d.tenderID,d.id)}
   if(PZ_IDS.has(tenderID))return PZ_IDS.get(tenderID);if(!j.next_page||!j.next_page.uri||!(j.data||[]).length)break;url=j.next_page.uri.replace(/^http:/,'https:')}
  return null}
 async function pzDetail(tid){const id=await pzResolve(tid);if(!id)throw new Error('notfound');const r=await get(`${PZ}/tenders/${encodeURIComponent(id)}`,{headers:{Accept:'application/json'}},8000);if(!r.ok)throw new Error('prozorro HTTP '+r.status);const d=(await r.json()).data||{};const row=pzRow(d);
