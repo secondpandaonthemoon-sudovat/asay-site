@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/tenders.js": { "regions": ["fra1"], "maxDuration": 20 }
+  }
+}
