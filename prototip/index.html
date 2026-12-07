@@ -18,7 +18,7 @@
 // Kaydet / sil / düzenle işlemlerinin TAMAMI bu yerel kopyaya gider; canlı siteye hiçbir şey yazılmaz.
 (function(){
 const REAL=window.supabase;if(!REAL||!REAL.createClient)return;
-const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','bonds','purchase_orders','fin_log'];
+const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','bonds','purchase_orders','fin_log','push_subs'];
 const ANON=['settings','geo_countries','geo_cities'];
 const KEY=u=>'proto_db_v2_'+u;
 let DB={},UID=null,real=null,READY=Promise.resolve();
@@ -27,7 +27,7 @@ const now=()=>new Date().toISOString();
 const uuid=()=>(crypto&&crypto.randomUUID)?crypto.randomUUID():'p'+Date.now().toString(36)+Math.random().toString(36).slice(2);
 const nextNum=(t,c)=>DB[t].reduce((m,r)=>Math.max(m,Number(r[c])||0),0)+1;
 function nextRef(){const y=new Date().getFullYear();const n=DB.tenders.reduce((m,r)=>{const k=String(r.ref||'').match(/(\d+)$/);return Math.max(m,k?+k[1]:0)},0)+1;return 'IH-'+y+'-'+String(n).padStart(3,'0')}
-const defaults={invoices:()=>({id:uuid(),note:'',created_at:now()}),pay_plans:()=>({id:uuid(),note:'',seq:0,created_at:now()}),bonds:()=>({id:uuid(),status:'active',kind:'bid',note:'',created_at:now()}),purchase_orders:()=>({id:uuid(),status:'draft',lines:[],note:'',created_at:now()}),fin_log:()=>({id:uuid(),created_at:now()}),cash_accounts:()=>({id:uuid(),kind:'bank',currency:'TRY',opening:0,active:true,bank:'',iban:'',note:'',created_at:now()}),cash_moves:()=>({id:uuid(),kind:'other',note:'',tender_id:null,created_at:now()}),cash_transfers:()=>({id:uuid(),note:'',created_at:now()}),item_sales:()=>({updated_at:now(),updated_by:UID||null}),tender_freight:()=>({id:uuid(),kind:'freight',carrier:'',note:'',shipment_id:null,created_by:UID||null,created_at:now(),updated_at:now()}),tender_payments:()=>({id:uuid(),method:'transfer',note:'',supplier_id:null,paid_on:now().slice(0,10),created_by:UID||null,created_at:now()}),ledger_entries:()=>({id:uuid(),tender_id:null,doc_no:'',note:'',created_by:UID||null,created_at:now()}),supplier_quotes:()=>({id:uuid(),created_at:now(),updated_at:now()}),doc_drafts:()=>({id:uuid(),created_by:UID||null,created_at:now(),updated_at:now()}),suppliers:()=>({id:uuid(),contact:'',phone:'',email:'',country:'',note:'',created_at:now()}),tender_suppliers:()=>({id:uuid(),note:'',created_at:now()}),user_perms:()=>({created_at:now()}),item_suppliers:()=>({id:uuid(),note:'',currency:'USD',qty:null,unit_price:null,name:'',unit:'',parent_item_id:null,item_id:null,created_at:now(),updated_at:now()}),shipments:()=>({id:uuid(),created_at:now(),updated_at:now(),created_by:UID||null,carrier:'',plate:'',note:'',eta:null,tracking:'',no:0}),shipment_items:()=>({}),tender_shipments:()=>({id:uuid(),created_at:now(),created_by:UID||null,carrier:'',plate:'',tracking:'',qty:'',note:'',eta:null}),company_contacts:()=>({id:uuid(),created_at:now(),phone:'',title:'',sort:0,is_primary:false}),customers:()=>({id:uuid(),created_at:now()}),tags:()=>({id:uuid(),color:"acc"}),tenders:()=>({id:uuid(),ref:nextRef(),created_at:now(),descr:{},tech_note:{},notes:{},company_ids:[],app_time:'',orig_ref:'',link:'',institution:'',place:''}),items:()=>({id:uuid(),created_at:now(),specs:{}}),tasks:()=>({id:uuid(),created_at:now(),done:false,descr:{}}),messages:()=>({id:uuid(),created_at:now()}),files:()=>({id:uuid(),created_at:now()}),activity:()=>({id:nextNum('activity','id'),at:now()}),products:()=>({id:uuid(),created_at:now()}),companies:()=>({id:uuid(),active:true,created_at:now()}),departments:()=>({id:uuid()}),roles:()=>({id:uuid()}),sectors:()=>({id:uuid()}),categories:()=>({id:uuid()}),profiles:()=>({active:true,created_at:now()}),notifications:()=>({id:nextNum('notifications','id'),created_at:now(),read:false})};
+const defaults={push_subs:()=>({id:uuid(),created_at:now()}),invoices:()=>({id:uuid(),note:'',created_at:now()}),pay_plans:()=>({id:uuid(),note:'',seq:0,created_at:now()}),bonds:()=>({id:uuid(),status:'active',kind:'bid',note:'',created_at:now()}),purchase_orders:()=>({id:uuid(),status:'draft',lines:[],note:'',created_at:now()}),fin_log:()=>({id:uuid(),created_at:now()}),cash_accounts:()=>({id:uuid(),kind:'bank',currency:'TRY',opening:0,active:true,bank:'',iban:'',note:'',created_at:now()}),cash_moves:()=>({id:uuid(),kind:'other',note:'',tender_id:null,created_at:now()}),cash_transfers:()=>({id:uuid(),note:'',created_at:now()}),item_sales:()=>({updated_at:now(),updated_by:UID||null}),tender_freight:()=>({id:uuid(),kind:'freight',carrier:'',note:'',shipment_id:null,created_by:UID||null,created_at:now(),updated_at:now()}),tender_payments:()=>({id:uuid(),method:'transfer',note:'',supplier_id:null,paid_on:now().slice(0,10),created_by:UID||null,created_at:now()}),ledger_entries:()=>({id:uuid(),tender_id:null,doc_no:'',note:'',created_by:UID||null,created_at:now()}),supplier_quotes:()=>({id:uuid(),created_at:now(),updated_at:now()}),doc_drafts:()=>({id:uuid(),created_by:UID||null,created_at:now(),updated_at:now()}),suppliers:()=>({id:uuid(),contact:'',phone:'',email:'',country:'',note:'',created_at:now()}),tender_suppliers:()=>({id:uuid(),note:'',created_at:now()}),user_perms:()=>({created_at:now()}),item_suppliers:()=>({id:uuid(),note:'',currency:'USD',qty:null,unit_price:null,name:'',unit:'',parent_item_id:null,item_id:null,created_at:now(),updated_at:now()}),shipments:()=>({id:uuid(),created_at:now(),updated_at:now(),created_by:UID||null,carrier:'',plate:'',note:'',eta:null,tracking:'',no:0}),shipment_items:()=>({}),tender_shipments:()=>({id:uuid(),created_at:now(),created_by:UID||null,carrier:'',plate:'',tracking:'',qty:'',note:'',eta:null}),company_contacts:()=>({id:uuid(),created_at:now(),phone:'',title:'',sort:0,is_primary:false}),customers:()=>({id:uuid(),created_at:now()}),tags:()=>({id:uuid(),color:"acc"}),tenders:()=>({id:uuid(),ref:nextRef(),created_at:now(),descr:{},tech_note:{},notes:{},company_ids:[],app_time:'',orig_ref:'',link:'',institution:'',place:''}),items:()=>({id:uuid(),created_at:now(),specs:{}}),tasks:()=>({id:uuid(),created_at:now(),done:false,descr:{}}),messages:()=>({id:uuid(),created_at:now()}),files:()=>({id:uuid(),created_at:now()}),activity:()=>({id:nextNum('activity','id'),at:now()}),products:()=>({id:uuid(),created_at:now()}),companies:()=>({id:uuid(),active:true,created_at:now()}),departments:()=>({id:uuid()}),roles:()=>({id:uuid()}),sectors:()=>({id:uuid()}),categories:()=>({id:uuid()}),profiles:()=>({active:true,created_at:now()}),notifications:()=>({id:nextNum('notifications','id'),created_at:now(),read:false})};
 function B(table){this.t=table;this.f=[];this.op='select';this.ord=null;this.lim=null;this.one=0;this.ret=false}
 B.prototype={select(){if(this.op!=='select')this.ret=true;return this},eq(c,v){this.f.push(r=>r[c]===v);return this},in(c,vs){this.f.push(r=>vs.includes(r[c]));return this},or(){return this},order(c,o){this.ord=[c,!(o&&o.ascending===false)];return this},limit(n){this.lim=n;return this},maybeSingle(){this.one=1;return this},single(){this.one=2;return this},
 insert(rows){this.op='insert';this.rows=Array.isArray(rows)?rows:[rows];return this},update(p){this.op='update';this.patch=p;return this},delete(){this.op='delete';return this},upsert(rows){this.op='upsert';this.rows=Array.isArray(rows)?rows:[rows];return this},
@@ -1038,6 +1038,36 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .tjump button:hover{border-color:var(--acc);color:var(--acc)}
 @media(max-width:900px){.tjump{top:56px}}
 .tjump button{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+/* ===== P6 · Özet bölümü tek düzen ===== */
+#sec-ovw .ovm{background:var(--card);margin:0 16px 14px;border-radius:12px}
+#sec-ovw .ovm-h{background:var(--bg2);font-size:12px}
+#sec-ovw .ovm-r{padding:9px 14px}
+#sec-ovw .ovm-r:nth-child(even):not(.ovm-h){background:color-mix(in srgb,var(--bg2) 45%,transparent)}
+#sec-ovw .ovg{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 16px 16px;align-items:stretch}
+#sec-ovw .ovb{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:6px;row-gap:4px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:88px;box-shadow:none}
+#sec-ovw .ovb:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 4%,var(--card))}
+#sec-ovw .ovb-i{grid-column:1;grid-row:1;display:grid;place-items:center;color:var(--mut)}
+#sec-ovw .ovb-l{grid-column:2;grid-row:1;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sec-ovw .ovb-v{grid-column:1/-1;grid-row:2;font-size:17px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#sec-ovw .ovb-s{grid-column:1/-1;grid-row:3;align-self:start;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#sec-ovw .ovb.warn{background:color-mix(in srgb,var(--warn) 6%,var(--card))}
+@media(max-width:1100px){#sec-ovw .ovg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#sec-ovw .ovg{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 12px 12px;gap:8px}#sec-ovw .ovm{margin:0 12px 12px}#sec-ovw .ovb{min-height:80px}#sec-ovw .ovb-v{font-size:16px}}
+/* bölüm çubuğu: masaüstünde satıra sığar (alt satıra geçer), telefonda açılır liste */
+.tjump{position:static;flex-wrap:wrap;overflow:visible;margin:0 0 14px;padding:0;background:none}
+.tjump button{max-width:none}
+.tjump-m{display:none}
+@media(max-width:900px){.tjump{display:none}.tjump-m{display:flex;position:sticky;top:56px;z-index:6;align-items:center;gap:8px;margin:0 0 12px;padding:6px 0;background:var(--bg)}.tjump-m select{flex:1;min-width:0;font-size:16px}}
+#sec-ovw .ovm-r:not(.ovm-h){background:var(--card)}#sec-ovw .ovm-r:nth-child(odd):not(.ovm-h){background:color-mix(in srgb,var(--bg2) 40%,var(--card))}
+/* P6 · İhale bul, e-posta, bildirim */
+.tf-box .tf-seg{margin-bottom:12px}.tf-f{display:flex;gap:8px}.tf-f .in{flex:1;min-width:0}
+.tf-sv{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}.chip-x{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card)}.chip-x .chip{border:0;background:none;padding:4px 4px 4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}.chip-del{border:0;background:none;color:var(--mut);cursor:pointer;padding:2px 10px 2px 4px;font-size:15px}.tf-new{color:var(--acc);font-size:11px}
+.tf-list{margin-top:14px;display:flex;flex-direction:column;gap:10px}.tf-r{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.tf-h{display:flex;gap:14px;justify-content:space-between;align-items:flex-start}.tf-t{display:block;font-size:15px;margin:4px 0 2px;line-height:1.35}
+.tf-m{display:flex;gap:16px;flex:0 0 auto;text-align:end}.tf-m>div{display:flex;flex-direction:column}.tf-m small{font-size:11px;color:var(--mut)}.tf-m b{white-space:nowrap;font-size:14px}
+.tf-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tf-a .btn{min-height:30px}.tf-d{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.tf-docs{display:flex;flex-direction:column;gap:4px}.tf-i{grid-template-columns:minmax(0,1fr) auto}
+.pu-card{margin-bottom:14px}.pu-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pu-i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--bg2);color:var(--mut)}.pu-i.on{background:var(--acc-soft);color:var(--acc)}
+@media(max-width:640px){.tf-h{flex-direction:column}.tf-m{text-align:start}.tf-f{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -1401,6 +1431,7 @@ function shell(inner){
  <div class="sgrp">${t('g_work')}</div>
  ${navBtn('dash','space_dashboard',t('nav_dash'))}
  ${navBtn('tenders','request_quote',t('nav_tenders'),totalUnread?`<span class="tag bad nb">${totalUnread}</span>`:'')}
+ ${typeof vTFind==='function'&&can('tender_create')?navBtn('tfind','travel_explore',t('nav_tfind')):''}
  ${navBtn('tasks','task_alt',t('nav_tasks'))}
  <div class="sgrp">${t('g_records')}</div>
  ${isPartner()?'':navBtn('customers','corporate_fare',t('nav_customers'))}
@@ -1801,7 +1832,7 @@ function render(){
  const ae=document.activeElement,aid=ae&&ae.id&&app.contains(ae)?ae.id:null,sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
  if(UI.loading)html=`<div class="lock" style="margin-top:30vh">${ic('progress_activity','l')}<p class="mut">${t('loading')}</p></div>`;
  else if(!me())html=vLogin();
- else switch(UI.route){case'tenders':html=vTenders();break;case'tender':html=vTender();break;case'tasks':html=vTasks();break;case'notifs':html=vNotifs();break;case'catalog':html=vCatalog();break;case'customers':html=vCustomers();break;case'suppliers':html=vSuppliers();break;case'reports':html=vReports();break;case'ledger':html=vLedger();break;case'cash':html=vCash();break;case'finlog':html=vFinLog();break;case'sectors':html=vSectors();break;case'admin':html=vAdmin();break;default:html=vDash()}
+ else switch(UI.route){case'tenders':html=vTenders();break;case'tender':html=vTender();break;case'tasks':html=vTasks();break;case'notifs':html=vNotifs();break;case'catalog':html=vCatalog();break;case'customers':html=vCustomers();break;case'suppliers':html=vSuppliers();break;case'reports':html=vReports();break;case'ledger':html=vLedger();break;case'cash':html=vCash();break;case'finlog':html=vFinLog();break;case'tfind':html=vTFind();break;case'sectors':html=vSectors();break;case'admin':html=vAdmin();break;default:html=vDash()}
  app.innerHTML=html;document.documentElement.lang=lang();document.title=(me()?t('nav_'+({tender:'tenders',notifs:'notif'}[UI.route]||UI.route))+' · ':'')+S.settings.company;
  for(const id in keep){const e=document.getElementById(id);if(e&&id==='chatIn')e.value=keep[id]}
  if(aid){const e=document.getElementById(aid);if(e){e.focus();if(sel&&e.setSelectionRange)try{e.setSelectionRange(sel[0],sel[1])}catch(_){}}}
@@ -1813,7 +1844,7 @@ function post(){
  for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,q=c;while(q=q.previousElementSibling)i+=q.colSpan;const th=c.closest('table').rows[0].cells[i];c.dataset.l=th?th.textContent.trim():''}
  document.querySelectorAll('img[data-fid]:not([src])').forEach(async im=>{const f=await ensureFile(im.dataset.fid);if(f)im.src=objUrl(im.dataset.fid)});
  const pw=$('#pw');if(pw)pw.focus()}
-function routeFromHash(){const h=location.hash.slice(1);if(h.startsWith('tender-')){UI.route='tender';UI.param=h.slice(7)}else if(['dash','tenders','tasks','notifs','catalog','customers','suppliers','sectors','admin','reports','ledger','cash','finlog'].includes(h)){UI.route=h==='suppliers'?'ledger':h;UI.param=null;if(h==='suppliers'&&UI.lg)UI.lg.tab='sup'}else{UI.route='dash';UI.param=null}}
+function routeFromHash(){const h=location.hash.slice(1);if(h.startsWith('tender-')){UI.route='tender';UI.param=h.slice(7)}else if(['dash','tenders','tasks','notifs','catalog','customers','suppliers','sectors','admin','reports','ledger','cash','finlog','tfind'].includes(h)){UI.route=h==='suppliers'?'ledger':h;UI.param=null;if(h==='suppliers'&&UI.lg)UI.lg.tab='sup'}else{UI.route='dash';UI.param=null}}
 function setHash(h){if(location.hash.slice(1)!==h){try{history.replaceState(null,'','#'+h)}catch(_){}}}
 let CH=null;
 function subscribe(){if(CH)return;CH=SB.channel('agc-db').on('postgres_changes',{event:'*',schema:'public'},()=>schedule()).subscribe()}
@@ -4712,6 +4743,10 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
+ ['travel_explore','YENİ · İhale bul (Prozorro + EKAP)','Sol menü › İhale bul: Prozorro (Ukrayna) ve EKAP (Türkiye) ihalelerinde kelimeyle arayın, ayrıntı ve belgelere bakın, "Talep olarak ekle" ile başlık, son tarih, bağlantı, ihale no ve kalemler yeni talep formuna dolsun. Aramaları kaydedebilirsiniz.','tfind'],
+ ['mail','YENİ · Belgeyi e-postayla gönder','Belge oluştur › "E-posta ile gönder": alıcı, konu, mesaj; belge PDF olarak eklenir. E-posta servisi bağlanana kadar "PDF indir" ve "E-posta uygulamasında aç" çalışır.','tenders'],
+ ['notifications_active','YENİ · Telefona anlık bildirim','Bildirimler sayfası › "Bu cihazda aç". Onay bekleyen ödeme (adminlere) ve size atanan görev için bildirim gelir. iPhone\'da önce Ana Ekrana Ekle. Sunucu anahtarı admin tarafından bir kez tanımlanır.','notifs'],
+ ['dashboard','Özet ve bölüm çubuğu düzenlendi','Talep özetindeki kutular ve 4 para birimli tablo tek görünümde; bölüm çipleri masaüstünde alt satıra geçer, telefonda "Bölüme git" listesi olur.','tenders'],
  ['lock','YENİ · Kur sabitleme ve kur farkı','Talep "Kazanıldı" olunca kur kilitlenir (Kârlılık bölümünden elle de kilitlenir/açılır). Kâr bu kurla hesaplanır; farklı kurla yapılan ödeme/tahsilatın farkı "Kur farkı" olarak görünür. Planlanan kâr saklanır.','tenders'],
  ['receipt_long','YENİ · Faturalar ve vade planı','Talep › Ödemeler: her firma ve müşteri için fatura (no, tarih, vade, PDF) ve vade planı (%100 peşin, %30/%70 …). Fatura girilince teklif borcunun yerini alır. Ödemeler vadelere sırayla düşülür; geciken vade hatırlatmalarda ve caride.','tenders'],
  ['verified_user','YENİ · Teminat mektupları','Talepte geçici/kesin/avans teminatı: banka, bitiş, iade, komisyon (talep maliyetine ve banka hesabına işlenir). Bitişe 30 gün kala ve kaybedilen talepte iade için hatırlatma.','tenders'],
@@ -5890,9 +5925,9 @@ Object.assign(A,{aprCfgModal(){if(!isAdminUser(me()))return;const c=aprCfg();
 // ---- talep sayfası: bölüm geçiş çubuğu ----
 const _vTenderJump=vTender;vTender=function(){let h=_vTenderJump.apply(this,arguments);const re=/<section class="card[^"]*" id="(sec-[a-z]+)"[^>]*>[\s\S]*?<h[23][^>]*>([\s\S]*?)<\/h[23]>/g;const L=[];let m;
  while((m=re.exec(h))){if(m[1]==='sec-ovw')continue;const lbl=m[2].replace(/<span class="ic[^>]*>[^<]*<\/span>/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();if(lbl&&!L.some(z=>z[0]===m[1]))L.push([m[1],lbl])}
- if(L.length<4)return h;const bar=`<nav class="tjump" aria-label="${esc(t('tj_nav'))}">${L.map(([id,l])=>`<button onclick="A.accGo('${id}')">${esc(l)}</button>`).join('')}</nav>`;
+ if(L.length<4)return h;const bar=`<nav class="tjump" aria-label="${esc(t('tj_nav'))}">${L.map(([id,l])=>`<button onclick="A.accGo('${id}')">${esc(l)}</button>`).join('')}</nav><div class="tjump-m"><span class="ic s" aria-hidden="true">toc</span><select class="in" aria-label="${esc(t('tj_nav'))}" onchange="if(this.value){A.accGo(this.value);this.value=''}"><option value="">${t('tj_go')}</option>${L.map(([id,l])=>`<option value="${id}">${esc(l)}</option>`).join('')}</select></div>`;
  const k='<section class="card" id="sec-ovw"';const i=h.indexOf(k);return i<0?h:h.slice(0,i)+bar+h.slice(i)};
-T.tj_nav=['Bölümler','Sections','Розділи'];
+T.tj_nav=['Bölümler','Sections','Розділи'];T.tj_go=['Bölüme git…','Go to section…','Перейти до розділу…'];
 
 // ================= P5 · Teminat mektupları ve tedarikçi siparişleri (PO) =================
 Object.assign(T,{
@@ -6082,6 +6117,140 @@ function vFinLog(){if(!(areaOk('acc')||isAdminUser(me())))return shell(`<div cla
 Object.assign(A,{flRestore(id){const l=(S.finLog||[]).find(z=>z.id===id);if(!l)return;A.confirm(t('fl_restore_q'),async()=>{let ok;
  if(l.op==='del'){ok=await saveX(SB.from(l.tb).insert(l.before))}else{const ex=await SB.from(l.tb).select('id').eq('id',l.rid);if(!ex.data||!ex.data.length)return toast(t('fl_gone'),'bad');const b={...l.before};delete b.id;ok=await saveX(SB.from(l.tb).update(b).eq('id',l.rid))}
  if(!ok)return;await SB.from('fin_log').update({restored:true}).eq('id',id);toast(t('saved'),'ok');await reload();render()})}});
+
+// ================= P6 · Sunucu bağlantılı özellikler: İhale bul (Prozorro + EKAP), e-posta ile gönder, anlık bildirim =================
+Object.assign(T,{
+ nav_tfind:['İhale bul','Find tenders','Пошук тендерів'],tf_sub:['Prozorro (Ukrayna) ve EKAP (Türkiye) ihalelerinde arayın; uygun olanı tek tıkla talep olarak ekleyin.','Search Prozorro (Ukraine) and EKAP (Turkey); add a tender as a request in one click.','Шукайте в Prozorro та EKAP і додавайте як запит.'],
+ tf_pz:['Prozorro · Ukrayna','Prozorro · Ukraine','Prozorro · Україна'],tf_ek:['EKAP · Türkiye','EKAP · Turkey','EKAP · Туреччина'],tf_q:['Anahtar kelime (ör. котел, kazan, насос)','Keyword','Ключове слово'],tf_go:['Ara','Search','Шукати'],
+ tf_open_only:['Yalnız teklif aşamasındakiler','Only open for bids','Лише відкриті'],tf_none:['Sonuç yok. Farklı bir kelime deneyin.','No results. Try another keyword.','Нічого не знайдено.'],tf_hint_pz:['Prozorro\'da son güncellenen {n} ihale tarandı.','Scanned the {n} most recently updated Prozorro tenders.','Переглянуто {n} останніх тендерів.'],
+ tf_more:['Daha fazla tara','Scan more','Шукати далі'],tf_detail:['Ayrıntı','Details','Деталі'],tf_add:['Talep olarak ekle','Add as request','Додати як запит'],tf_added:['Talebe git','Open request','Відкрити запит'],tf_src:['Kaynakta aç','Open at source','Відкрити джерело'],
+ tf_items:['Kalemler','Items','Позиції'],tf_docs:['Belgeler','Documents','Документи'],tf_contact:['İletişim','Contact','Контакт'],tf_deadline:['Son teklif','Bid deadline','Кінцевий термін'],tf_value:['Yaklaşık bedel','Expected value','Очікувана вартість'],
+ tf_err:['Kaynağa ulaşılamadı: {e}','Source unreachable: {e}','Джерело недоступне: {e}'],tf_auth:['Oturum doğrulanamadı; sayfayı yenileyip tekrar giriş yapın.','Session could not be verified.','Сесію не підтверджено.'],
+ tf_saved:['Kayıtlı aramalar','Saved searches','Збережені пошуки'],tf_save:['Aramayı kaydet','Save search','Зберегти пошук'],tf_new:['{n} yeni','{n} new','{n} нових'],tf_imported:['{n} kalemle talep formu açıldı; kategori ve eksik alanları tamamlayın.','The request form opened with {n} items; complete categories and missing fields.','Форма відкрита.'],
+ tf_left:['{n} gün kaldı','{n} days left','залишилось {n} дн.'],tf_past:['süresi geçti','closed','завершено'],
+ ml_send:['E-posta ile gönder','Send by e-mail','Надіслати e-mail'],ml_to:['Alıcı','To','Кому'],ml_cc:['Bilgi (CC)','CC','Копія'],ml_subj:['Konu','Subject','Тема'],ml_msg:['Mesaj','Message','Повідомлення'],ml_att:['Ek: {f}','Attachment: {f}','Вкладення: {f}'],
+ ml_sending:['Gönderiliyor…','Sending…','Надсилання…'],ml_sent:['E-posta gönderildi.','E-mail sent.','Лист надіслано.'],ml_nocfg:['E-posta servisi henüz bağlı değil. PDF\'i indirip e-posta uygulamanızda gönderebilirsiniz; servis bağlanınca bu düğme doğrudan gönderir.','The e-mail service is not connected yet. Download the PDF and send it from your mail app.','Поштовий сервіс ще не підключено.'],
+ ml_pdf:['PDF indir','Download PDF','Завантажити PDF'],ml_mailto:['E-posta uygulamasında aç','Open in mail app','Відкрити в пошті'],ml_bad:['Geçerli bir alıcı adresi girin.','Enter a valid recipient address.','Введіть коректну адресу.'],ml_fail:['Gönderilemedi: {e}','Could not send: {e}','Не надіслано: {e}'],
+ ml_body:['Merhaba,\n\nEkte {d} belgesini bilginize sunarız.\n\nSaygılarımızla,\n{u}','Hello,\n\nPlease find attached {d}.\n\nKind regards,\n{u}','Добрий день!\n\nНадсилаємо у вкладенні {d}.\n\nЗ повагою,\n{u}'],
+ pu_title:['Anlık bildirim (bu cihaz)','Push notifications (this device)','Push-сповіщення (цей пристрій)'],pu_on:['Bu cihazda aç','Turn on for this device','Увімкнути'],pu_off:['Kapat','Turn off','Вимкнути'],pu_test:['Test bildirimi gönder','Send test notification','Тестове сповіщення'],
+ pu_is_on:['Bu cihazda açık','On for this device','Увімкнено'],pu_is_off:['Bu cihazda kapalı','Off for this device','Вимкнено'],pu_denied:['Tarayıcı bildirim iznini engelledi; tarayıcı ayarlarından izin verin.','Notifications are blocked in the browser settings.','Сповіщення заблоковано в браузері.'],
+ pu_nosupport:['Bu tarayıcı anlık bildirimi desteklemiyor. iPhone\'da önce Paylaş › Ana Ekrana Ekle ile uygulamayı ekleyin, oradan açın.','This browser does not support push. On iPhone, add the app to the Home Screen first.','Браузер не підтримує push.'],
+ pu_nokey:['Sunucu bildirim anahtarı henüz tanımlı değil.','The server push key is not set yet.','Ключ сервера не задано.'],pu_gen:['Anahtar üret (admin)','Generate key (admin)','Створити ключ'],pu_test_body:['Bildirimler bu cihazda çalışıyor.','Notifications work on this device.','Сповіщення працюють.'],
+ pu_what:['Bildirim gelenler: onay bekleyen ödeme (adminlere), size atanan görev, yaklaşan vade ve teminat bitişi.','You get: payments awaiting approval (admins), tasks assigned to you, upcoming due dates and guarantee expiries.','Ви отримаєте: платежі на погодження, задачі, терміни.'],
+ pu_sent:['Test bildirimi gönderildi.','Test sent.','Тест надіслано.'],pu_gen_t:['Bildirim anahtarı','Push key','Ключ сповіщень'],
+ pu_gen_steps:['1) Vercel › asay-deploy-probe › Settings › Environment Variables › Add.\n2) VAPID_PUBLIC_KEY = aşağıdaki açık anahtar; VAPID_PRIVATE_KEY = gizli anahtar (Sensitive seçin).\n3) Kaydedin ve son dağıtımı "Redeploy" edin.\nGizli anahtarı kimseyle paylaşmayın; bu pencere kapanınca tekrar gösterilmez.','1) Vercel › Settings › Environment Variables.\n2) VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY (Sensitive).\n3) Save and redeploy.','1) Vercel › Settings › Environment Variables.\n2) VAPID_PUBLIC_KEY і VAPID_PRIVATE_KEY.\n3) Redeploy.'],
+ pu_pub:['Açık anahtar (VAPID_PUBLIC_KEY)','Public key','Публічний ключ'],pu_priv:['Gizli anahtar (VAPID_PRIVATE_KEY)','Private key','Приватний ключ'],pu_copy:['Kopyala','Copy','Копіювати'],pu_copied:['Kopyalandı','Copied','Скопійовано'],
+});
+async function apiTok(){try{const r=await SB.auth.getSession();return(r&&r.data&&r.data.session&&r.data.session.access_token)||''}catch(_){return''}}
+async function api(path,opt){const tok=await apiTok();const o=opt||{};const r=await fetch(path,{...o,headers:{...(o.headers||{}),...(tok?{Authorization:'Bearer '+tok}:{}),...(o.body?{'Content-Type':'application/json'}:{})}});let j={};try{j=await r.json()}catch(_){}return{status:r.status,...j}}
+// ---------------- İhale bul ----------------
+UI.tfd=UI.tfd||{src:'prozorro',q:'',open:true,res:null,busy:false,pages:8,det:{},err:''};
+function tfSaved(){try{return JSON.parse(localStorage.getItem('tf_saved_'+UI.uid)||'[]')}catch(_){return[]}}
+function tfSavedSet(L){try{localStorage.setItem('tf_saved_'+UI.uid,JSON.stringify(L))}catch(_){}}
+function tfImported(r){const key=r.url&&r.url.includes(r.ref)?r.url:r.ref;return S.tenders.find(x=>(x.link&&(x.link===r.url||x.link.includes(r.ref)))||(x.origRef&&x.origRef===r.ref))}
+function tfRow(r){const D=UI.tfd.det[r.id];const imp=tfImported(r);const d=r.deadline?daysTo(r.deadline.slice(0,10)):null;
+ return`<article class="tf-r"><div class="tf-h"><div style="min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="mono xs">${esc(r.ref)}</span>${r.status?`<span class="tag tsm">${esc(r.status)}</span>`:''}${r.category?`<span class="tag tsm">${esc(r.category)}</span>`:''}</div>
+ <b class="tf-t">${esc(r.title)}</b><div class="xs mut">${esc([r.authority,r.city||r.region].filter(Boolean).join(' · '))}</div></div>
+ <div class="tf-m">${r.amount!=null?`<div><small>${t('tf_value')}</small><b>${money(r.amount,r.currency)}</b></div>`:''}${r.deadline?`<div><small>${t('tf_deadline')}</small><b>${fd(r.deadline.slice(0,10))}</b><span class="xs ${d!=null&&d<0?'mut':d!=null&&d<=7?'warn-t':'mut'}">${d==null?'':d<0?t('tf_past'):t('tf_left',{n:d})}</span></div>`:''}</div></div>
+ <div class="tf-a"><button class="btn sm ghost" onclick="A.tfDetail('${r.id}')">${ic(D?'expand_less':'expand_more','s')} ${t('tf_detail')}</button>${r.url?`<a class="btn sm ghost" href="${esc(r.url)}" target="_blank" rel="noopener">${ic('open_in_new','s')} ${t('tf_src')}</a>`:''}
+ ${imp?`<button class="btn sm" onclick="A.open('${imp.id}')">${ic('arrow_forward','s')} ${t('tf_added')}</button>`:(can('tender_create')?`<button class="btn sm pri" onclick="A.tfImport('${r.id}')">${ic('add','s')} ${t('tf_add')}</button>`:'')}</div>
+ ${D?(D==='…'?`<p class="xs mut">${t('ml_sending').replace('Gönderiliyor','Yükleniyor')}</p>`:tfDetHtml(D)):''}</article>`}
+function tfDetHtml(D){if(D.err)return`<p class="xs" style="color:var(--bad)">${esc(D.err)}</p>`;
+ return`<div class="tf-d">${D.description?`<p class="sm" style="margin:0 0 8px;white-space:pre-line">${esc(D.description.slice(0,1500))}</p>`:''}
+ ${(D.items||[]).length?`<div class="subh">${t('tf_items')} · ${D.items.length}</div><div class="due-ls">${D.items.slice(0,40).map(i=>`<div class="due-r tf-i"><span class="grow sm">${esc(i.name)}${i.code?` <span class="xs mut">· ${esc(i.code)}</span>`:''}</span><b class="nw sm">${i.qty!=null?esc(String(i.qty))+' '+esc(i.unit||''):''}</b></div>`).join('')}</div>`:''}
+ ${(D.documents||[]).length?`<div class="subh" style="margin-top:8px">${t('tf_docs')}</div><div class="tf-docs">${D.documents.slice(0,15).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" class="xs">${ic('description','s')} ${esc(x.title||x.url)}</a>`).join('')}</div>`:''}
+ ${D.contact&&(D.contact.name||D.contact.email||D.contact.phone)?`<div class="subh" style="margin-top:8px">${t('tf_contact')}</div><p class="xs mut" style="margin:0">${esc([D.contact.name,D.contact.phone,D.contact.email,D.address||D.place].filter(Boolean).join(' · '))}</p>`:''}</div>`}
+function vTFind(){if(!can('tender_create')&&!can('tender_view_all'))return shell(`<div class="card">${emptyBox('lock',t('no_access'))}</div>`);const F=UI.tfd;const sv=tfSaved().filter(s=>s.src===F.src);
+ const R=F.res;const list=R?(R.items.length?R.items.map(tfRow).join(''):`<p class="sm mut">${t('tf_none')}</p>`):'';
+ return shell(ph(t('nav_tfind'),t('tf_sub'),'')+`<div class="card tf-box"><div class="cp">
+ <div class="seg tf-seg" role="tablist">${[['prozorro','tf_pz'],['ekap','tf_ek']].map(([k,l])=>`<button class="${F.src===k?'on':''}" onclick="UI.tfd.src='${k}';UI.tfd.res=null;UI.tfd.det={};render()">${t(l)}</button>`).join('')}</div>
+ <form class="tf-f" onsubmit="event.preventDefault();A.tfSearch()"><input class="in" id="tfq" value="${esc(F.q)}" placeholder="${esc(t('tf_q'))}" aria-label="${esc(t('tf_q'))}"><button class="btn pri" ${F.busy?'disabled':''}>${ic('search','s')} ${F.busy?'…':t('tf_go')}</button></form>
+ <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">${F.src==='prozorro'?`<label class="chk xs"><input type="checkbox" ${F.open?'checked':''} onchange="UI.tfd.open=this.checked"> ${t('tf_open_only')}</label>`:''}${F.q?`<button class="lnk xs" onclick="A.tfSave()">${ic('bookmark_add','s')} ${t('tf_save')}</button>`:''}</div>
+ ${sv.length?`<div class="tf-sv"><span class="xs mut">${t('tf_saved')}:</span>${sv.map((s,i)=>`<span class="chip-x"><button class="chip" onclick="UI.tfd.q=${esc(JSON.stringify(s.q))};A.tfSearch()">${esc(s.q)}${s.nNew?` <b class="tf-new">${t('tf_new',{n:s.nNew})}</b>`:''}</button><button class="chip-del" aria-label="${t('remove')}" onclick="A.tfUnsave(${i})">×</button></span>`).join('')}</div>`:''}
+ ${F.err?`<div class="note warn" style="margin-top:10px">${ic('warning')}<div>${esc(F.err)}</div></div>`:''}</div></div>
+ ${R?`<div class="tf-list">${R.scanned?`<p class="xs mut" style="margin:0 0 8px">${t('tf_hint_pz',{n:R.scanned})}</p>`:''}${list}${F.src==='prozorro'&&R.scanned?`<div style="text-align:center;margin-top:10px"><button class="btn" onclick="A.tfMore()" ${F.busy?'disabled':''}>${t('tf_more')}</button></div>`:''}${F.src==='ekap'&&R.total>R.items.length?`<div style="text-align:center;margin-top:10px"><button class="btn" onclick="A.tfMore()" ${F.busy?'disabled':''}>${t('tf_more')} (${R.items.length}/${R.total})</button></div>`:''}</div>`:''}`)}
+Object.assign(A,{
+ async tfSearch(more){const F=UI.tfd;const e=document.getElementById('tfq');if(e)F.q=e.value.trim();if(F.busy)return;F.busy=true;F.err='';if(!more){F.pages=8;F.res=null;F.det={}}render();
+  const p=F.src==='prozorro'?`/api/tenders?src=prozorro&q=${encodeURIComponent(F.q)}&status=${F.open?'active.tendering':''}&pages=${F.pages}`:`/api/tenders?src=ekap&q=${encodeURIComponent(F.q)}&skip=0&take=${more&&F.res?F.res.items.length+20:20}`;
+  try{const j=await api(p);if(!j.ok)F.err=j.code==='auth'?t('tf_auth'):t('tf_err',{e:j.err||j.code||j.status});else{F.res=j;const L=tfSaved();const s=L.find(z=>z.src===F.src&&z.q===F.q);if(s){const seen=new Set(s.seen||[]);s.nNew=0;s.seen=[...new Set([...(s.seen||[]),...j.items.map(i=>i.id)])].slice(-500);tfSavedSet(L)}}}
+  catch(err){F.err=t('tf_err',{e:String(err.message||err)})}F.busy=false;render()},
+ tfMore(){const F=UI.tfd;if(F.src==='prozorro')F.pages=Math.min(15,F.pages+7);A.tfSearch(true)},
+ tfSave(){const F=UI.tfd;if(!F.q)return;const L=tfSaved();if(!L.some(s=>s.src===F.src&&s.q===F.q))L.push({src:F.src,q:F.q,seen:F.res?F.res.items.map(i=>i.id):[]});tfSavedSet(L);toast(t('saved'),'ok');render()},
+ tfUnsave(i){const L=tfSaved().filter(s=>s.src===UI.tfd.src);const all=tfSaved();const rm=L[i];tfSavedSet(all.filter(s=>s!==rm&&!(s.src===rm.src&&s.q===rm.q)));render()},
+ async tfDetail(id){const F=UI.tfd;if(F.det[id]&&F.det[id]!=='…'){delete F.det[id];return render()}F.det[id]='…';render();
+  try{const j=await api(`/api/tenders?src=${F.src}&id=${encodeURIComponent(id)}`);F.det[id]=j.ok?j.item:{err:t('tf_err',{e:j.err||j.code})}}catch(e){F.det[id]={err:t('tf_err',{e:String(e.message||e)})}}render()},
+ async tfImport(id){const F=UI.tfd;const r=(F.res&&F.res.items||[]).find(z=>z.id===id);if(!r)return;let D=F.det[id];
+  if(!D||D==='…'||D.err){try{const j=await api(`/api/tenders?src=${F.src}&id=${encodeURIComponent(id)}`);if(j.ok)D=j.item}catch(_){}}D=D&&!D.err&&D!=='…'?D:r;
+  A.newTender();await new Promise(z=>setTimeout(z,60));const set=(i,v)=>{const e=document.getElementById(i);if(e&&v!=null&&v!=='')e.value=v};
+  set('nt_title_main',(D.title||r.title).slice(0,240));const dl=(D.deadline||r.deadline||'').slice(0,10);set('nt_offer',dl);set('nt_dead',dl);set('nt_link',r.url);set('nt_oref',r.ref);set('nt_src','portal');set('nt_lang',F.src==='prozorro'?'uk':'tr');
+  set('nt_desc',[D.authority||r.authority,D.address||D.place||'',D.description?D.description.slice(0,1500):''].filter(Boolean).join('\n'));
+  if(typeof syncNT==='function')syncNT();const N=UI.nt;const want=F.src==='prozorro'?['UA','UKR','ukr','ua']:['TR','TUR','tr'];const c=(typeof sortCountries==='function'?sortCountries():[]).find(z=>want.includes(String(z.code))||/ukrayna|україна|türkiye|turkey/i.test(tx(z.name))&&((F.src==='prozorro')===/ukrayna|україна|ukraine/i.test(tx(z.name))));
+  if(c){N.country=c.code;N.city=''}
+  const cust=(S.customers||[]).find(z=>_in(tx(z.name))===_in(D.authority||r.authority||''));if(cust)N.cust=cust.id;
+  const its=(D.items||[]).filter(i=>i.name).slice(0,60).map(i=>({name:String(i.name).slice(0,200),catId:'',qty:i.qty!=null?String(i.qty).replace('.',','):'1',unit:/штук|шт|adet|piece/i.test(i.unit||'')||!i.unit?'adet':String(i.unit).slice(0,20),specs:{}}));
+  if(its.length)N.items=its;if(typeof ntRefresh==='function')ntRefresh();toast(t('tf_imported',{n:its.length}),'ok')},
+});
+['tfImport'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
+// ---------------- e-posta ile gönder (belge oluşturucu) ----------------
+const JSPDF_URL='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',H2C_URL='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+async function dbPdf(){await loadLib(H2C_URL);await loadLib(JSPDF_URL);const el=document.querySelector('#dbPrev .db-a4')||document.getElementById('dbPrev');const fit=document.getElementById('dbFit');const prev=fit?fit.style.transform:'';if(fit)fit.style.transform='none';
+ try{const cv=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true});const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4'});const W=210,H=297;const ih=cv.height*W/cv.width;let y=0;const img=cv.toDataURL('image/jpeg',0.92);
+  pdf.addImage(img,'JPEG',0,0,W,ih);let left=ih-H;while(left>0){y-=H;pdf.addPage();pdf.addImage(img,'JPEG',0,y,W,ih);left-=H}return pdf}finally{if(fit)fit.style.transform=prev}}
+function dbFileName(){const D=UI.db;return((D.no||'belge')+'_'+(D.cust&&D.cust.name||'')).replace(/[^\p{L}\p{N}_-]+/gu,'_').replace(/_+$/,'')+'.pdf'}
+Object.assign(A,{
+ async mlModal(){const D=UI.db;if(!D)return;const x=tenderById(D.tid);const c=x&&x.customerId?(S.customers||[]).find(z=>z.id===x.customerId):null;const to=(D.cust&&D.cust.email)||(c&&c.email)||'';
+  const dn=(D.title||t('db_k_'+D.kind)||'')+(D.no?' '+D.no:'');UI.ml={cfg:null};const L=D.lang||lang();const body=(T.ml_body[{tr:0,en:1,uk:2}[L]??0]||T.ml_body[0]).replace('{d}',dn).replace('{u}',uName(UI.uid));
+  openModal(mHead(t('ml_send'))+`<div class="mb"><div class="fg"><label class="f w"><span class="req">${t('ml_to')}</span><input class="in" id="ml_to" type="email" multiple value="${esc(to)}" placeholder="ornek@firma.com"></label>
+  <label class="f w">${t('ml_cc')}<input class="in" id="ml_cc" type="email" multiple></label><label class="f w">${t('ml_subj')}<input class="in" id="ml_sub" value="${esc(dn)}"></label>
+  <label class="f w">${t('ml_msg')}<textarea class="in" id="ml_msg" rows="7">${esc(body)}</textarea></label><p class="xs mut w" style="margin:0">${ic('attach_file','s')} ${t('ml_att',{f:esc(dbFileName())})}</p></div><div id="ml_note"></div></div>`+
+  `<div class="mf"><button class="btn ghost" onclick="A.mlPdf()">${ic('download','s')} ${t('ml_pdf')}</button><span class="grow"></span><button class="btn" onclick="closeModal()">${t('cancel')}</button><button class="btn pri" id="ml_go" onclick="A.mlSend()">${ic('send','s')} ${t('ml_send')}</button></div>`);
+  try{const j=await api('/api/mail');UI.ml.cfg=!!j.configured;if(!j.configured){const n=document.getElementById('ml_note');if(n)n.innerHTML=`<div class="note warn" style="margin-top:10px">${ic('info')}<div>${t('ml_nocfg')}<div style="margin-top:6px"><button class="btn sm" onclick="A.mlMailto()">${ic('mail','s')} ${t('ml_mailto')}</button></div></div></div>`;const g=document.getElementById('ml_go');if(g)g.disabled=true}}catch(_){}},
+ async mlPdf(){try{const p=await dbPdf();p.save(dbFileName())}catch(e){toast(t('err_generic'),'bad')}},
+ mlMailto(){const to=v('ml_to').trim(),cc=v('ml_cc').trim();const q=[`subject=${encodeURIComponent(v('ml_sub'))}`,`body=${encodeURIComponent(v('ml_msg'))}`,cc?`cc=${encodeURIComponent(cc)}`:''].filter(Boolean).join('&');A.mlPdf();setTimeout(()=>{location.href=`mailto:${encodeURIComponent(to).replace(/%40/g,'@').replace(/%2C/g,',')}?${q}`},400)},
+ async mlSend(){const to=v('ml_to').split(/[;,]/).map(s=>s.trim()).filter(Boolean);if(!to.length||to.some(e=>!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e))){document.getElementById('ml_to').classList.add('bad');return toast(t('ml_bad'),'bad')}
+  const g=document.getElementById('ml_go');if(g){g.disabled=true;g.textContent=t('ml_sending')}
+  try{const p=await dbPdf();const b64=p.output('datauristring').split(',')[1];const msg=v('ml_msg');
+   const j=await api('/api/mail',{method:'POST',body:JSON.stringify({to,cc:v('ml_cc'),subject:v('ml_sub'),text:msg,html:'<div style="font-family:Arial,sans-serif;font-size:14px;white-space:pre-line">'+esc(msg)+'</div>',attachments:[{filename:dbFileName(),content:b64}]})});
+   if(j.ok){closeModal();toast(t('ml_sent'),'ok');return}
+   toast(j.code==='not_configured'?t('ml_nocfg'):t('ml_fail',{e:j.err||j.code||j.status}),'bad')}catch(e){toast(t('ml_fail',{e:String(e.message||e)}),'bad')}
+  if(g){g.disabled=false;g.innerHTML=`${ic('send','s')} ${t('ml_send')}`}},
+});
+// belge oluşturucu araç çubuğuna "E-posta ile gönder"
+const _vDocbMl=typeof vDocb==='function'?vDocb:null;if(_vDocbMl)vDocb=function(){let h=_vDocbMl.apply(this,arguments);const k='onclick="A.dbPrint()"';const i=h.indexOf(k);if(i<0)return h;const j=h.lastIndexOf('<button',i);
+ return h.slice(0,j)+`<button class="btn" onclick="A.mlModal()">${ic('mail','s')} ${t('ml_send')}</button>`+h.slice(j)};
+// ---------------- anlık bildirim ----------------
+UI.pu=UI.pu||{st:'',key:null};
+function puSupported(){return'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window}
+function b64uToU8(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function puReg(){return navigator.serviceWorker.register('/prototip/sw.js',{scope:'/prototip/'})}
+async function puMine(){if(!puSupported())return null;try{const r=await navigator.serviceWorker.getRegistration('/prototip/');return r?await r.pushManager.getSubscription():null}catch(_){return null}}
+function puSubsOf(uids){return(S.pushSubs||[]).filter(s=>uids.includes(s.user_id)).map(s=>({endpoint:s.endpoint,keys:s.keys}))}
+// başka modüllerin kullanacağı: kullanıcılara bildirim gönder
+async function pushNotify(uids,msg){const subs=puSubsOf(uids);if(!subs.length)return;try{const j=await api('/api/push',{method:'POST',body:JSON.stringify({subs,...msg})});(j.results||[]).filter(r=>r.gone).forEach(r=>{const s=(S.pushSubs||[]).find(z=>z.endpoint===r.endpoint);if(s)SB.from('push_subs').delete().eq('id',s.id).then(()=>{},()=>{})})}catch(_){}}
+const _reloadPu=reload;reload=async function(){const r=await _reloadPu.apply(this,arguments);try{const q=await SB.from('push_subs').select('*');S.pushSubs=q.data||[]}catch(_){S.pushSubs=[]}return r};
+async function puState(){const el=document.getElementById('puBox');if(!el)return;if(!puSupported()){el.innerHTML=puHtml('nosupport');return}
+ if(Notification.permission==='denied'){el.innerHTML=puHtml('denied');return}const sub=await puMine();
+ if(UI.pu.key==null){try{const j=await api('/api/push');UI.pu.key=j.ok?j.key:''}catch(_){UI.pu.key=''}}el.innerHTML=puHtml(!UI.pu.key?'nokey':sub?'on':'off')}
+function puHtml(st){const adm=isAdminUser(me());
+ const msg={nosupport:t('pu_nosupport'),denied:t('pu_denied'),nokey:t('pu_nokey'),on:t('pu_is_on'),off:t('pu_is_off')}[st];
+ return`<div class="pu-r"><span class="pu-i ${st}">${ic(st==='on'?'notifications_active':'notifications_off','s')}</span><div class="grow" style="min-width:0"><b class="sm">${t('pu_title')}</b><div class="xs mut">${msg}</div></div>
+ <div class="row" style="gap:6px;flex-wrap:wrap">${st==='off'?`<button class="btn sm pri" onclick="A.puOn()">${t('pu_on')}</button>`:''}${st==='on'?`<button class="btn sm" onclick="A.puTest()">${t('pu_test')}</button><button class="btn sm ghost" onclick="A.puOff()">${t('pu_off')}</button>`:''}${st==='nokey'&&adm?`<button class="btn sm" onclick="A.puGen()">${ic('key','s')} ${t('pu_gen')}</button>`:''}</div></div><p class="xs faint" style="margin:6px 0 0">${t('pu_what')}</p>`}
+Object.assign(A,{
+ async puOn(){try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast(t('pu_denied'),'bad');return puState()}const reg=await puReg();await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToU8(UI.pu.key)});const j=sub.toJSON();
+  const old=(S.pushSubs||[]).find(s=>s.endpoint===j.endpoint);if(!old)await SB.from('push_subs').insert({user_id:UI.uid,endpoint:j.endpoint,keys:j.keys,ua:navigator.userAgent.slice(0,160)});await reload();toast(t('saved'),'ok');puState()}catch(e){toast(t('err_generic')+' '+(e.message||''),'bad');puState()}},
+ async puOff(){const sub=await puMine();if(sub){const ep=sub.endpoint;try{await sub.unsubscribe()}catch(_){}const s=(S.pushSubs||[]).find(z=>z.endpoint===ep);if(s)await SB.from('push_subs').delete().eq('id',s.id);await reload()}puState()},
+ async puTest(){const sub=await puMine();if(!sub)return puState();const j=await api('/api/push',{method:'POST',body:JSON.stringify({subs:[sub.toJSON()],title:'ASAY Global Connect',body:t('pu_test_body'),url:'/prototip/#notifs',tag:'test'})});toast(j.ok?t('pu_sent'):t('err_generic')+' '+(j.code||''),j.ok?'ok':'bad')},
+ async puGen(){if(!isAdminUser(me()))return;const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);const jw=await crypto.subtle.exportKey('jwk',k.privateKey);
+  const u8=s=>b64uToU8(s);const pub=new Uint8Array(65);pub[0]=4;pub.set(u8(jw.x),1);pub.set(u8(jw.y),33);const b64u=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const P=b64u(pub),D=jw.d;const row=(lbl,val,id)=>`<label class="f w">${lbl}<span class="row" style="gap:6px"><input class="in mono" id="${id}" value="${esc(val)}" readonly style="flex:1;min-width:0"><button class="btn sm" onclick="navigator.clipboard.writeText(document.getElementById('${id}').value).then(()=>toast(t('pu_copied'),'ok'))">${t('pu_copy')}</button></span></label>`;
+  openModal(mHead(t('pu_gen_t'))+`<div class="mb"><p class="sm" style="white-space:pre-line;margin:0 0 10px">${t('pu_gen_steps')}</p><div class="fg">${row(t('pu_pub'),P,'pg_pub')}${row(t('pu_priv'),D,'pg_priv')}</div></div><div class="mf"><span class="grow"></span><button class="btn pri" onclick="closeModal()">${t('close')}</button></div>`)}});
+// bildirimler sayfasının üstüne cihaz kartı
+const _vNotifsPu=typeof vNotifs==='function'?vNotifs:null;if(_vNotifsPu)vNotifs=function(){const o=shell;shell=function(inner){const k='<div class="card';const i=inner.indexOf(k);const box=`<div class="card pu-card"><div class="cp" id="puBox"><p class="xs mut">…</p></div></div>`;return o(i<0?box+inner:inner.slice(0,i)+box+inner.slice(i))};try{return _vNotifsPu.apply(this,arguments)}finally{shell=o;setTimeout(puState,0)}};
+// tetikleyiciler: onay bekleyen ödeme → adminler; görev ataması → atanan kişi
+const _paySavePu=A.paySave;A.paySave=async function(){const tid=UI.pay&&UI.pay.tid;const before=new Set((S.payments||[]).map(p=>p.id));await _paySavePu.apply(this,arguments);
+ const nw=(S.payments||[]).filter(p=>!before.has(p.id)&&p.apr==='pending');if(nw.length){const adm=(S.users||[]).filter(u=>isAdminUser(u)).map(u=>u.id);const x=tenderById(tid);pushNotify(adm,{title:t('apr_list'),body:`${x?x.ref+' · ':''}${money(nw[0].amount,nw[0].cur)} · ${uName(UI.uid)}`,url:'/prototip/#cash',tag:'apr'})}};
+const _taskSavePu=A.saveTask;if(_taskSavePu)A.saveTask=async function(){const before=new Set((S.tasks||[]).map(k=>k.id));await _taskSavePu.apply(this,arguments);(S.tasks||[]).filter(k=>!before.has(k.id)&&k.assigneeId&&k.assigneeId!==UI.uid).forEach(k=>{const x=tenderById(k.tenderId);pushNotify([k.assigneeId],{title:t('nav_tasks'),body:(x?x.ref+' · ':'')+(typeof k.title==='object'?tx(k.title):(k.title||'')),url:'/prototip/#tasks',tag:'task'})})};
 
 
 // ---------- açılış ----------
