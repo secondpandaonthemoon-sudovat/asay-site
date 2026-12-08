@@ -1084,6 +1084,46 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .pc-r input{margin-top:3px;flex:none}
 .pc-r .grow{display:flex;flex-direction:column;gap:2px}
 .pc-note{margin:0 0 12px}
+/* P8 · yükleme planı */
+.ld-tw{overflow-x:auto;margin:0 -2px}
+.ld-t td,.ld-t th,.ld-c td,.ld-c th{padding:8px 8px;vertical-align:middle;text-align:left}
+.ld-t th,.ld-c th{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
+.ld-t .ac{text-align:center}
+.ld-in{min-height:34px;padding:4px 8px}
+.ld-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.ld-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
+.ld-k{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:2px}
+.ld-k b{font-size:18px}
+.ld-k .ic{font-size:14px;vertical-align:-2px}
+.ld-r{cursor:pointer}
+.ld-r:hover{background:var(--bg2)}
+.ld-r.on{background:color-mix(in srgb,var(--pri) 9%,var(--card));box-shadow:inset 3px 0 0 var(--pri)}
+.ld-v{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--card)}
+.ld-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.ld-bars{grid-template-columns:1fr}}
+.ld-bar .prog{margin-top:4px}
+.ld-svg{width:100%;height:auto;display:block}
+.ld-bed{fill:var(--bg2);stroke:var(--line2)}
+.ld-tx{font-size:11px;fill:#fff;font-weight:600}
+.ld-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}
+.ld-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ld-cus{margin:10px 0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.ld-es{display:flex;flex-direction:column;gap:8px}
+.ld-e{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.ld-eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px;align-items:end}
+.ld-eg .f{margin:0;font-size:12px}
+.ld-st{align-self:center;font-size:13px}
+.ld-bar .row{flex-wrap:wrap;gap:2px 8px}
+@media(max-width:700px){
+ .ld-t thead,.ld-c thead{display:none}
+ .ld-t,.ld-t tbody,.ld-c,.ld-c tbody{display:block}
+ .ld-t tr,.ld-c tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 6px;border-bottom:1px solid var(--line)}
+ .ld-t td,.ld-c td{padding:0!important;border:0!important;white-space:normal}
+ .ld-t td:first-child,.ld-c td:first-child{grid-column:1/-1}
+ .ld-t td[data-l]::before,.ld-c td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut);font-weight:400}
+ .ld-c td:nth-child(2){grid-column:1/-1}
+ .ld-tw{overflow:visible}
+}
 </style>
 </head>
 <body>
@@ -1363,7 +1403,7 @@ async function reload(){
  N.sectors=se.data.map(s=>({id:s.id,icon:s.icon,color:s.color||'',name:s.name,defense:s.defense,sort:s.sort,cats:ca.data.filter(c=>c.sector_id===s.id).map(c=>({id:c.id,name:c.name,unit:c.unit,fields:c.fields||[],sort:c.sort}))}));
  N.fileMeta={};fi.data.forEach(f=>{N.fileMeta[f.id]={name:f.name,size:f.size,type:f.type,by:f.uploaded_by,at:ts(f.created_at),path:f.path,kind:f.kind,ownerType:f.owner_type,ownerId:f.owner_id,tenderId:f.tender_id}});
  const reads={};mr.data.forEach(r=>{(reads[r.message_id]=reads[r.message_id]||[]).push(r.user_id)});
- N.tenders=te.data.map(x=>({id:x.id,ref:x.ref,title:x.title||{},desc:x.descr||{},sectorId:x.sector_id,companyIds:x.company_ids||[],status:x.status,fxLock:x.fx_lock||null,priority:x.priority,source:x.source,srcLang:x.src_lang,country:x.country,city:x.city,place:x.place,institution:x.institution,countryCode:x.country_code||'',cityId:x.city_id||'',customerId:x.customer_id||'',tagIds:[],origRef:x.orig_ref,link:x.link,reqDate:x.req_date||'',appDeadline:x.app_deadline||'',appTime:x.app_time||'',offerDeadline:x.offer_deadline||'',currency:x.currency||'',deadline:x.deadline||'',ownerId:x.owner_id,coOwners:(x.co_owners||[]).slice().sort(),deptId:x.dept_id||'',techNote:x.tech_note||{},notes:x.notes||{},createdBy:x.created_by,createdAt:ts(x.created_at),
+ N.tenders=te.data.map(x=>({id:x.id,ref:x.ref,title:x.title||{},desc:x.descr||{},sectorId:x.sector_id,companyIds:x.company_ids||[],status:x.status,fxLock:x.fx_lock||null,loadPlan:x.load_plan||null,priority:x.priority,source:x.source,srcLang:x.src_lang,country:x.country,city:x.city,place:x.place,institution:x.institution,countryCode:x.country_code||'',cityId:x.city_id||'',customerId:x.customer_id||'',tagIds:[],origRef:x.orig_ref,link:x.link,reqDate:x.req_date||'',appDeadline:x.app_deadline||'',appTime:x.app_time||'',offerDeadline:x.offer_deadline||'',currency:x.currency||'',deadline:x.deadline||'',ownerId:x.owner_id,coOwners:(x.co_owners||[]).slice().sort(),deptId:x.dept_id||'',techNote:x.tech_note||{},notes:x.notes||{},createdBy:x.created_by,createdAt:ts(x.created_at),
   items:it.data.filter(i=>i.tender_id===x.id).map(i=>({id:i.id,name:i.name||{},catId:i.cat_id,qty:i.qty,unit:i.unit,specs:i.specs||{},files:fi.data.filter(f=>f.owner_type==='item'&&f.owner_id===i.id).map(f=>f.id)})),
   docs:fi.data.filter(f=>f.owner_type==='tender'&&f.owner_id===x.id).map(f=>({fileId:f.id,kind:f.kind})),
   log:ac.data.filter(a=>a.tender_id===x.id).map(a=>({id:a.id,at:ts(a.at),uid:a.user_id,k:a.k,p:a.p,note:a.note||{}})),
@@ -4759,6 +4799,7 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
+ ['view_in_ar','YENİ · Ambalaj ölçüleri ve yükleme planı','Talep › Yükleme planı: her kalemin koli ölçüsü, brüt ağırlığı ve istif bilgisini girin; tır, mega tır, kamyon, 20/40/40HC konteyner, kapalı vagon ve özel araç için kaç araç gerektiği, hacim/tonaj doluluğu, navlun tonu ve LDM, üstten yerleşim çizimiyle görünür.','tenders'],
  ['account_balance','YENİ · Cari kayıt aç (alım onayı)','Teklif girmek artık borç doğurmaz. Talep › Alım yapılacak firma: gerçekten alım yaptığınız firmada "Cari kayıt aç" deyin, alınan kalemleri işaretleyin; borç yalnız o firmanın carisine yazılır. Kalemleri iki firmaya bölebilir, kaydı düzenleyip geri alabilirsiniz.','tenders'],
  ['add_box','YENİ · Ekstra ürün ve ürün detayları','Yeni talep › Kalemler: "Ekstra ürün ekle" ile kategori dışı ürün eklenir; her kaleme "Detay ekle" ile serbest özellik (Marka, Güç, Hacim…) yazılır. Katalogdaki ekstra ürünler kendi detaylarıyla gelir. Detaylar talep sayfasında etiket olarak görünür.','tenders'],
  ['travel_explore','YENİ · İhale bul (Prozorro + EKAP)','Sol menü › İhale bul: Prozorro (Ukrayna) ve EKAP (Türkiye) ihalelerinde kelimeyle arayın, ayrıntı ve belgelere bakın, "Talep olarak ekle" ile başlık, son tarih, bağlantı, ihale no ve kalemler yeni talep formuna dolsun. Aramaları kaydedebilirsiniz.','tfind'],
@@ -6362,6 +6403,115 @@ const _paySectionPc=paySection;paySection=function(x){let h=_paySectionPc(x);if(
  const k='<div class="py-cols">';const i=h.indexOf(k);return i<0?h:h.slice(0,i)+note+h.slice(i)};
 // sipariş: cari kaydı varsa varsayılan satırlar onaylanan alım satırları
 const _poDefPc=poDefaultLines;poDefaultLines=function(x,sid){const c=purConfOf(x,sid)[0];if(!c)return _poDefPc(x,sid);const ids=new Set(c.links||[]);return(S.itemSups||[]).filter(l=>ids.has(l.id)).map(l=>{const it=l.itemId?itemOf(l.itemId):null;return{ref:l.id,name:it?tx(it.it.name):l.name+(l.spec?' – '+l.spec:''),qty:linkQty(l),unit:l.unit||(it?it.it.unit:'')||'',price:l.incl?null:l.price,cur:l.cur}})};
+
+// ================= P8 · Ambalaj ölçüleri + yükleme planı (tır / konteyner / vagon) =================
+Object.assign(T,{
+ ld_title:['Yükleme planı','Load plan','План завантаження'],
+ ld_hint:['Her kalemin koli (ambalaj) ölçüsünü ve brüt ağırlığını girin; sistem tır, konteyner ve vagona kaç araç gerektiğini, doluluğu ve tonajı hesaplar.','Enter package size and gross weight per line; the plan shows how many trucks, containers or wagons you need.','Вкажіть розміри та вагу упаковки.'],
+ ld_kal:['Kalem','Line','Позиція'],ld_dim:['Koli ölçüsü (cm)','Package (cm)','Упаковка (см)'],ld_cus_add:['Özel araç tanımla','Define custom vehicle','Власний транспорт'],ld_pk:['Ambalaj ölçüleri','Package dimensions','Розміри упаковки'],ld_edit:['Ölçüleri düzenle','Edit dimensions','Редагувати'],
+ ld_per:['Adet / koli','Units / pkg','Од./уп.'],ld_np:['Koli sayısı','Packages','Упаковок'],ld_l:['Boy (cm)','Length (cm)','Довж. (см)'],ld_w:['En (cm)','Width (cm)','Шир. (см)'],ld_h:['Yükseklik (cm)','Height (cm)','Вис. (см)'],
+ ld_kg:['Koli brüt (kg)','Gross / pkg (kg)','Брутто/уп. (кг)'],ld_st:['Üst üste konur','Stackable','Штабелюється'],ld_stx:['İstiflenmez','Not stackable','Не штабел.'],
+ ld_vol:['Hacim','Volume','Обʼєм'],ld_wt:['Ağırlık','Weight','Вага'],ld_auto:['otomatik: {n}','auto: {n}','авто: {n}'],
+ ld_nodim:['{n} kalemin ölçüsü girilmemiş; hesap yalnız ölçüsü olan kalemlerle yapılır.','{n} lines have no dimensions; they are left out.','{n} позицій без розмірів.'],
+ ld_empty:['Henüz ölçü girilmedi. "Ölçüleri düzenle" ile koli ölçülerini ve ağırlığını girin.','No dimensions yet.','Розмірів ще немає.'],
+ ld_sum_pk:['Koli','Packages','Упаковки'],ld_sum_vol:['Toplam hacim','Total volume','Загальний обʼєм'],ld_sum_wt:['Brüt ağırlık','Gross weight','Брутто'],ld_sum_wm:['Navlun tonu (W/M)','Freight ton (W/M)','Фрахт. тонна (W/M)'],ld_sum_ldm:['Yükleme metresi (LDM)','Loading metres (LDM)','Вантажні метри'],
+ ld_wm_h:['Gemi/parsiyel navlunda ağırlık (ton) ile hacimden (m³) büyük olan ücretlendirilir.','Sea/LCL freight charges the larger of tonnes and m³.','Більше з тонн та м³.'],
+ ld_cmp:['Taşıma seçenekleri','Transport options','Варіанти перевезення'],ld_veh:['Araç','Vehicle','Транспорт'],ld_need:['Gereken','Needed','Потрібно'],ld_fill:['Doluluk (hacim / ağırlık)','Fill (volume / weight)','Заповнення'],ld_lim:['Sınırlayan','Limit','Обмеження'],
+ ld_lim_l:['taban / hacim','floor / volume','площа'],ld_lim_w:['tonaj','tonnage','тоннаж'],ld_fits1:['Tek araca sığar','Fits in one','Вміщується'],ld_nfit:['{n} araç','{n} vehicles','{n} од.'],ld_over:['Sığmıyor','Does not fit','Не вміщується'],
+ ld_over_d:['{p}: koli ölçüsü araçtan büyük','{p}: package larger than vehicle','{p}: більше за транспорт'],ld_over_w:['{p}: tek koli araç tonajını aşıyor','{p}: one package exceeds payload','{p}: перевищує вантажопідйомність'],
+ ld_det:['Yerleşim · {v}','Layout · {v}','Розміщення · {v}'],ld_unit_n:['{i}. araç','Vehicle {i}','№{i}'],ld_len:['Taban uzunluğu','Floor length','Довжина'],
+ ld_more:['+{n} araç daha (aynı düzen)','+{n} more','+{n}'],ld_note:['Yaklaşık hesap: koliler dik durur, zeminde 90° döndürülebilir; aynı kalem sıra sıra dizilir. Aks yükü, sabitleme ve kapı ölçüsü ayrıca kontrol edilmeli.','Approximate: packages stay upright, may rotate on the floor. Check axle loads and lashing separately.','Орієнтовно.'],
+ ld_cus:['Özel araç','Custom vehicle','Власний'],ld_cus_kg:['Taşıma kapasitesi (kg)','Payload (kg)','Вантажопідйомність (кг)'],ld_top:['Üstten görünüm (ön → arka)','Top view (front → rear)','Вигляд зверху'],
+ ld_m_road:['Kara','Road','Авто'],ld_m_box:['Gemi / tren konteyneri','Sea / rail container','Контейнер'],ld_m_rail:['Demiryolu','Rail','Залізниця'],
+ ld_layers:['{n} kat','{n} tiers','{n} ярус'],ld_pkg_tag:['Ambalaj','Package','Упаковка'],
+});
+const LD_VEH=[
+ {id:'tir',m:'road',ic:'local_shipping',n:['Tır · tenteli 13,6 m','Truck · 13.6 m','Фура 13,6 м'],l:1360,w:245,h:270,kg:24000},
+ {id:'mega',m:'road',ic:'local_shipping',n:['Mega tır · 3 m iç yükseklik','Mega trailer · 3 m','Мега 3 м'],l:1360,w:248,h:300,kg:24000},
+ {id:'kmy',m:'road',ic:'local_shipping',n:['Kamyon · 7,2 m','Lorry · 7.2 m','Вантажівка 7,2 м'],l:720,w:245,h:250,kg:10000},
+ {id:'c20',m:'box',ic:'directions_boat',n:["20' konteyner","20' container","20' контейнер"],l:590,w:235,h:239,kg:28000},
+ {id:'c40',m:'box',ic:'directions_boat',n:["40' konteyner","40' container","40' контейнер"],l:1203,w:235,h:239,kg:26500},
+ {id:'c40h',m:'box',ic:'directions_boat',n:["40' HC konteyner","40' HC container","40' HC"],l:1203,w:235,h:269,kg:26400},
+ {id:'vag',m:'rail',ic:'train',n:['Kapalı vagon · 120 m³','Covered wagon · 120 m³','Критий вагон 120 м³'],l:1384,w:276,h:279,kg:68000},
+];
+const LD_COL=['#2f6fdb','#e07a1f','#2f9e6b','#9b4dca','#d6455d','#1aa3b8','#b8902a','#5c6b7a'];
+const ldN=s=>{const n=parseFloat(String(s==null?'':s).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+const ldF=(n,d=1)=>Number(n||0).toLocaleString(LOC[lang()],{maximumFractionDigits:d,minimumFractionDigits:0});
+function ldPk(it){const p=(it.specs&&it.specs._pk)||null;if(!p)return null;const l=ldN(p.l),w=ldN(p.w),h=ldN(p.h),kg=ldN(p.kg);if(!(l>0&&w>0&&h>0))return null;
+ const per=ldN(p.per)>0?ldN(p.per):1;const n=ldN(p.np)>0?Math.round(ldN(p.np)):Math.max(1,Math.ceil(ldN(it.qty)/per));return{l,w,h,kg,per,n,st:p.st!==false}}
+function ldPkgs(x){return(x.items||[]).map((it,i)=>{const p=ldPk(it);return p?{id:it.id,name:tx(it.name),col:LD_COL[i%LD_COL.length],...p}:null}).filter(Boolean)}
+function ldVeh(x,id){if(id==='cus'){const c=(x.loadPlan&&x.loadPlan.cus)||{};return{id:'cus',m:'road',ic:'tune',n:[t('ld_cus'),t('ld_cus'),t('ld_cus')],l:ldN(c.l)||1360,w:ldN(c.w)||245,h:ldN(c.h)||270,kg:ldN(c.kg)||24000}}return LD_VEH.find(v=>v.id===id)||LD_VEH[0]}
+function ldVehName(V){return V.n[['tr','en','uk'].indexOf(lang())]||V.n[0]}
+// sıra sıra yerleştirme: her kalem için zeminde en kısa boyu veren yön seçilir, kat sayısı = yükseklik/koli (istiflenebiliyorsa)
+function ldPlan(P,V){const over=[],rows=[];
+ P.forEach(p=>{const fitA=p.l<=V.l&&p.w<=V.w,fitB=p.w<=V.l&&p.l<=V.w;if(p.h>V.h||(!fitA&&!fitB)){over.push(t('ld_over_d',{p:p.name}));return}if(p.kg>V.kg){over.push(t('ld_over_w',{p:p.name}));return}
+  const layers=p.st?Math.max(1,Math.floor(V.h/p.h)):1;const opts=[];if(fitA)opts.push({len:p.l,ad:p.w,ac:Math.floor(V.w/p.w)});if(fitB)opts.push({len:p.w,ad:p.l,ac:Math.floor(V.w/p.l)});
+  let best=null;opts.forEach(o=>{const cap=o.ac*layers;const tot=Math.ceil(p.n/cap)*o.len;if(!best||tot<best.tot)best={...o,cap,tot}});
+  let left=p.n;while(left>0){const c=Math.min(best.cap,left);rows.push({p,len:best.len,ad:best.ad,ac:best.ac,layers,cnt:c});left-=c}});
+ const vs=[];let cur=null;const nv=()=>{cur={rows:[],len:0,kg:0,vol:0};vs.push(cur)};
+ rows.forEach(r=>{let cnt=r.cnt;let g=0;while(cnt>0&&g++<500){if(!cur||cur.len+r.len>V.l+0.01||cur.kg+r.p.kg>V.kg+0.01)nv();const byW=r.p.kg>0?Math.floor((V.kg-cur.kg)/r.p.kg+1e-9):cnt;const c=Math.min(cnt,byW);if(c<=0){cur=null;continue}
+  cur.rows.push({...r,cnt:c,x:cur.len});cur.len+=r.len;cur.kg+=c*r.p.kg;cur.vol+=c*r.p.l*r.p.w*r.p.h/1e6;cnt-=c;if(vs.length>200)break}});
+ const vv=V.l*V.w*V.h/1e6;const last=vs[vs.length-1];const lim=vs.length&&vs.some(v=>v.kg/V.kg>v.len/V.l+0.001&&v.kg/V.kg>0.98)?'w':'l';
+ return{V,vs,over,n:vs.length,vv,lim,volPct:vs.length?vs.reduce((a,v)=>a+v.vol,0)/(vv*vs.length)*100:0,kgPct:vs.length?vs.reduce((a,v)=>a+v.kg,0)/(V.kg*vs.length)*100:0,last}}
+function ldTot(P){const o={n:0,vol:0,kg:0};P.forEach(p=>{o.n+=p.n;o.vol+=p.n*p.l*p.w*p.h/1e6;o.kg+=p.n*p.kg});o.wm=Math.max(o.kg/1000,o.vol);return o}
+function ldBar(lbl,pct,txt){const c=pct>100?'var(--bad,#c53030)':pct>=85?'var(--warn,#b7791f)':'var(--ok,#2f855a)';return`<div class="ld-bar"><div class="row sb xs"><span>${lbl}</span><b>${txt} · %${ldF(pct,0)}</b></div><div class="prog"><i style="width:${Math.min(100,pct)}%;background:${c}"></i></div></div>`}
+function ldSvg(V,v){const W=640,sc=W/V.l,H=Math.max(40,V.w*sc);let g=`<rect x="0" y="0" width="${W}" height="${H}" rx="4" class="ld-bed"/>`;
+ v.rows.forEach(r=>{for(let k=0;k<r.ac;k++){const inRow=Math.min(r.layers,Math.max(0,r.cnt-k*r.layers));if(inRow<=0)break;const x=r.x*sc,y=k*r.ad*sc,w=r.len*sc,h=r.ad*sc;
+  g+=`<rect x="${x+.5}" y="${y+.5}" width="${Math.max(1,w-1)}" height="${Math.max(1,h-1)}" rx="2" fill="${r.p.col}" fill-opacity="${.35+.65*inRow/r.layers}"><title>${esc(r.p.name)} · ${r.p.l}×${r.p.w}×${r.p.h} cm · ${inRow}</title></rect>`;
+  if(w>16&&h>12)g+=`<text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" class="ld-tx">${inRow}</text>`}});
+ return`<svg viewBox="-2 -2 ${W+4} ${H+4}" class="ld-svg" role="img" aria-label="${esc(t('ld_top'))}">${g}</svg>`}
+function loadSection(x){if(!(x.items||[]).length)return'';const P=ldPkgs(x);const ed=UI.ld&&UI.ld.tid===x.id&&UI.ld.ed;const E=can('item_add');const nod=(x.items||[]).filter(it=>!ldPk(it)).length;
+ const lp=x.loadPlan||{};const sel=(UI.ld&&UI.ld.tid===x.id&&UI.ld.veh)||lp.veh||'tir';const T0=ldTot(P);
+ const head=`<div class="ch"><h2>${ic('view_in_ar','s')} ${t('ld_title')}</h2>${E?(ed?`<div class="row" style="gap:6px"><button class="btn sm" onclick="A.ldEd('${x.id}',0)">${t('cancel')}</button><button class="btn sm pri" onclick="A.ldSave('${x.id}')">${ic('save','s')} ${t('save')}</button></div>`:`<button class="btn sm" onclick="A.ldEd('${x.id}',1)">${ic('straighten','s')} ${t('ld_edit')}</button>`):''}</div>`;
+ const pkRow=it=>{const p=(it.specs&&it.specs._pk)||{};const q=ldPk(it);const i=x.items.indexOf(it);const nm=`<span class="ld-dot" style="background:${LD_COL[i%LD_COL.length]}"></span><b class="sm">${esc(tx(it.name))}</b> <span class="xs mut">· ${esc(it.qty)} ${esc(unitShort(it.unit))}</span>`;
+  if(ed){const auto=Math.max(1,Math.ceil(ldN(it.qty)/(ldN(p.per)||1)));const inp=(k,l,ph)=>`<label class="f">${l}<input class="in ld-in" data-k="${k}" inputmode="decimal" value="${esc(p[k]==null?'':p[k])}" placeholder="${esc(ph||'')}"></label>`;
+   return`<div class="ld-e" data-id="${it.id}"><div>${nm}</div><div class="ld-eg">${inp('l',t('ld_l'))}${inp('w',t('ld_w'))}${inp('h',t('ld_h'))}${inp('kg',t('ld_kg'))}${inp('per',t('ld_per'),'1')}${inp('np',t('ld_np'),t('ld_auto',{n:auto}))}<label class="chk w ld-st"><input type="checkbox" data-k="st" ${p.st===false?'':'checked'}> ${t('ld_st')}</label></div></div>`}
+  return`<tr><td>${nm}</td>${q?`<td class="nw" data-l="${t('ld_np')}"><b>${q.n}</b>${q.per!==1?` <span class="xs mut">(${ldF(q.per,2)}/koli)</span>`:''}</td><td class="nw" data-l="${t('ld_dim')}">${ldF(q.l)} × ${ldF(q.w)} × ${ldF(q.h)}${q.st?'':` <span class="tag tsm">${t('ld_stx')}</span>`}</td><td class="nw" data-l="${t('ld_kg')}">${ldF(q.kg)}</td><td class="nw xs" data-l="${t('ld_vol')} · ${t('ld_wt')}">${ldF(q.n*q.l*q.w*q.h/1e6,2)} m³ · ${ldF(q.n*q.kg/1000,2)} t</td>`:`<td colspan="4" class="xs mut">—</td>`}</tr>`};
+ const tbl=ed?`<div class="ld-es">${x.items.map(pkRow).join('')}</div>`:`<div class="ld-tw"><table class="tbl ld-t"><thead><tr><th>${t('ld_kal')}</th><th>${t('ld_np')}</th><th>${t('ld_dim')}</th><th>${t('ld_kg')}</th><th>${t('ld_vol')} · ${t('ld_wt')}</th></tr></thead><tbody>${x.items.map(pkRow).join('')}</tbody></table></div>`;
+ let body=`<p class="xs mut" style="margin:0 0 10px">${ic('info','s')} ${t('ld_hint')}</p>`+`<div class="subh">${ic('inventory_2','s')} ${t('ld_pk')}</div>`+tbl;
+ if(!ed&&!P.length)return`<section class="card" id="sec-load">${head}<div class="cp">${body}${emptyBox('view_in_ar',t('ld_empty'))}</div></section>`;
+ if(!ed){const ldm=ldPlan(P,LD_VEH[0]);
+  body+=(nod?`<div class="note warn" style="margin-top:10px">${ic('warning')}<div>${t('ld_nodim',{n:nod})}</div></div>`:'')+`<div class="ld-kpi">${[[t('ld_sum_pk'),ldF(T0.n,0)],[t('ld_sum_vol'),ldF(T0.vol,2)+' m³'],[t('ld_sum_wt'),ldF(T0.kg/1000,2)+' t'],[t('ld_sum_wm'),ldF(T0.wm,2),t('ld_wm_h')],[t('ld_sum_ldm'),ldF(ldm.vs.reduce((a,v)=>a+v.len,0)/100,2)+' m']].map(([a,b,h])=>`<div class="ld-k"${h?` title="${esc(h)}"`:''}><span class="xs mut">${a}${h?' '+ic('help','s'):''}</span><b>${b}</b></div>`).join('')}</div>`;
+  const all=[...LD_VEH,...(lp.cus||sel==='cus'?[ldVeh(x,'cus')]:[])];const plans=all.map(V=>({V,r:ldPlan(P,V)}));
+  body+=`<div class="subh">${ic('compare_arrows','s')} ${t('ld_cmp')}</div><div class="ld-tw"><table class="tbl ld-c"><thead><tr><th>${t('ld_veh')}</th><th>${t('ld_need')}</th><th>${t('ld_fill')}</th><th>${t('ld_lim')}</th></tr></thead><tbody>${plans.map(({V,r})=>{const on=V.id===sel;const st=r.over.length?`<span class="tag tsm bad">${t('ld_over')}</span>`:r.n===1?`<span class="tag tsm ok">${t('ld_fits1')}</span>`:`<span class="tag tsm">${t('ld_nfit',{n:r.n})}</span>`;
+   return`<tr class="ld-r${on?' on':''}" onclick="A.ldVeh('${x.id}','${V.id}')" tabindex="0"><td><span class="row" style="gap:6px;flex-wrap:nowrap">${ic(V.ic,'s')}<span><b class="sm">${esc(ldVehName(V))}</b><span class="xs mut" style="display:block">${t('ld_m_'+V.m)} · ${ldF(V.l/100,2)}×${ldF(V.w/100,2)}×${ldF(V.h/100,2)} m · ${ldF(V.kg/1000,1)} t</span></span></span></td><td>${st}</td><td class="nw sm" data-l="${t('ld_fill')}">${r.over.length?'—':`%${ldF(r.volPct,0)} / %${ldF(r.kgPct,0)}`}</td><td class="xs" data-l="${t('ld_lim')}">${r.over.length||r.n<2?'—':t(r.lim==='w'?'ld_lim_w':'ld_lim_l')}</td></tr>`}).join('')}</tbody></table></div>${!lp.cus&&sel!=='cus'&&E?`<button class="btn sm ghost" style="margin-top:6px" onclick="A.ldVeh('${x.id}','cus')">${ic('add','s')} ${t('ld_cus_add')}</button>`:''}`;
+  const S0=plans.find(p=>p.V.id===sel)||plans[0];const V=S0.V,R=S0.r;
+  if(sel==='cus'&&E){const c=lp.cus||{};const ci=(k,l,vv)=>`<label class="f">${l}<input class="in" id="ldc_${k}" inputmode="decimal" value="${esc(c[k]==null?vv:c[k])}"></label>`;
+   body+=`<div class="ld-cus fg">${ci('l',t('ld_l'),1360)}${ci('w',t('ld_w'),245)}${ci('h',t('ld_h'),270)}${ci('kg',t('ld_cus_kg'),24000)}<div class="f" style="align-self:end"><button class="btn sm" onclick="A.ldCus('${x.id}')">${ic('refresh','s')} ${t('save')}</button></div></div>`}
+  body+=`<div class="subh">${ic(V.ic,'s')} ${t('ld_det',{v:esc(ldVehName(V))})}</div>`;
+  if(R.over.length)body+=`<div class="note bad">${ic('block')}<div>${R.over.map(esc).join('<br>')}</div></div>`;
+  const show=R.vs.slice(0,4);body+=show.map((v,i)=>`<div class="ld-v"><div class="row sb sm" style="margin-bottom:6px"><b>${t('ld_unit_n',{i:i+1})}</b><span class="xs mut">${v.rows.length?[...new Set(v.rows.map(r=>r.p.name))].map(esc).join(', '):''}</span></div>
+   <div class="ld-bars">${ldBar(t('ld_len'),v.len/V.l*100,ldF(v.len/100,2)+' / '+ldF(V.l/100,2)+' m')}${ldBar(t('ld_vol'),v.vol/R.vv*100,ldF(v.vol,1)+' / '+ldF(R.vv,1)+' m³')}${ldBar(t('ld_wt'),v.kg/V.kg*100,ldF(v.kg/1000,2)+' / '+ldF(V.kg/1000,1)+' t')}</div>
+   <div class="xs mut" style="margin:8px 0 4px">${t('ld_top')}</div>${ldSvg(V,v)}<div class="ld-leg">${[...new Map(v.rows.map(r=>[r.p.id,r])).values()].map(r=>`<span class="xs"><i style="background:${r.p.col}"></i>${esc(r.p.name)} · ${t('ld_layers',{n:r.layers})}</span>`).join('')}</div></div>`).join('')+(R.vs.length>4?`<p class="xs mut">${t('ld_more',{n:R.vs.length-4})}</p>`:'');
+  body+=`<p class="xs faint" style="margin:10px 0 0">${ic('info','s')} ${t('ld_note')}</p>`}
+ return`<section class="card" id="sec-load">${head}<div class="cp">${body}</div></section>`}
+Object.assign(A,{
+ ldEd(tid,on){UI.ld={...(UI.ld&&UI.ld.tid===tid?UI.ld:{}),tid,ed:!!on};render();setTimeout(()=>{const e=document.getElementById('sec-load');if(e&&on)e.scrollIntoView({block:'start'})},30)},
+ async ldSave(tid){const x=tenderById(tid);if(!x)return;const rows=[...document.querySelectorAll('#sec-load .ld-e[data-id]')];let bad=false;
+  for(const tr of rows){const it=x.items.find(i=>i.id===tr.dataset.id);if(!it)continue;const g=k=>{const e=tr.querySelector(`[data-k="${k}"]`);return e?e.value.trim():''};
+   const pk={per:g('per'),np:g('np'),l:g('l'),w:g('w'),h:g('h'),kg:g('kg'),st:tr.querySelector('[data-k="st"]').checked};const any=['l','w','h','kg'].some(k=>pk[k]!=='');
+   tr.querySelectorAll('.ld-in').forEach(e=>e.classList.remove('err'));if(any)['l','w','h'].forEach(k=>{if(!(ldN(pk[k])>0)){bad=true;tr.querySelector(`[data-k="${k}"]`).classList.add('err')}});
+   Object.keys(pk).forEach(k=>{if(k!=='st'&&pk[k]!=='')pk[k]=ldN(pk[k])});const specs={...(it.specs||{})};if(any)specs._pk=pk;else delete specs._pk;
+   if(JSON.stringify(specs._pk||null)!==JSON.stringify((it.specs||{})._pk||null)){if(bad)continue;if(!await saveX(SB.from('items').update({specs}).eq('id',it.id)))return}}
+  if(bad)return toast(t('required_missing'),'bad');UI.ld={tid,ed:false,veh:UI.ld&&UI.ld.veh};toast(t('saved'),'ok');await reload();render()},
+ async ldVeh(tid,id){const x=tenderById(tid);UI.ld={...(UI.ld||{}),tid,veh:id,ed:false};render();if(can('item_add')){await SB.from('tenders').update({load_plan:{...(x.loadPlan||{}),veh:id}}).eq('id',tid);await reload();render()}},
+ async ldCus(tid){const x=tenderById(tid);const c={};['l','w','h','kg'].forEach(k=>c[k]=ldN(v('ldc_'+k)));if(!(c.l>0&&c.w>0&&c.h>0&&c.kg>0))return toast(t('required_missing'),'bad');
+  if(!await saveX(SB.from('tenders').update({load_plan:{...(x.loadPlan||{}),veh:'cus',cus:c}}).eq('id',tid)))return;UI.ld={tid,veh:'cus'};await reload();render()},
+});
+['ldSave','ldCus'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
+// talep sayfasına: sevkiyattan önce
+const _shipSectionLd=shipSection;shipSection=function(x){return loadSection(x)+_shipSectionLd(x)};
+// kalem listesinde ambalaj etiketi
+const _itemSecTagLd=itemSecTag;itemSecTag=function(x,it){const q=ldPk(it);return _itemSecTagLd(x,it)+(q?` <span class="tag tsm" title="${esc(t('ld_pkg_tag'))}">${ic('inventory_2','s')} ${q.n} × ${ldF(q.l)}×${ldF(q.w)}×${ldF(q.h)} cm · ${ldF(q.kg)} kg</span>`:'')};
+// kalem düzenleme penceresinde de ambalaj alanları
+const _itemModalLd=A.itemModal;A.itemModal=function(tid,iid){const r=_itemModalLd.apply(this,arguments);const f=document.getElementById('imFields');if(!f)return r;const it=iid?(itemOf(iid)||{}).it:null;const p=(it&&it.specs&&it.specs._pk)||{};
+ const inp=(k,l)=>`<label class="f">${l}<input class="in" id="impk_${k}" inputmode="decimal" value="${esc(p[k]==null?'':p[k])}"></label>`;
+ f.insertAdjacentHTML('afterend',`<div class="sect">${ic('inventory_2','s')} ${t('ld_pk')}</div><div class="fg">${inp('per',t('ld_per'))}${inp('np',t('ld_np'))}${inp('l',t('ld_l'))}${inp('w',t('ld_w'))}${inp('h',t('ld_h'))}${inp('kg',t('ld_kg'))}<label class="chk w"><input type="checkbox" id="impk_st" ${p.st===false?'':'checked'}> ${t('ld_st')}</label></div>`);return r};
+// kalem kaydında özel alanlar (_x, _pk) kaybolmasın
+const _readSpecsLd=readSpecs;readSpecs=function(catId,pre){const r=_readSpecsLd.apply(this,arguments);if(pre!=='ims_'||!r||!r.specs)return r;
+ const old=UI.im&&UI.im.iid?(itemOf(UI.im.iid)||{}).it:null;if(old)Object.keys(old.specs||{}).filter(k=>k[0]==='_').forEach(k=>{if(r.specs[k]===undefined)r.specs[k]=old.specs[k]});
+ if(document.getElementById('impk_l')){const g=k=>v('impk_'+k).trim();const pk={per:g('per'),np:g('np'),l:g('l'),w:g('w'),h:g('h'),kg:g('kg'),st:document.getElementById('impk_st').checked};
+  if(['l','w','h','kg'].some(k=>pk[k]!=='')){Object.keys(pk).forEach(k=>{if(k!=='st'&&pk[k]!=='')pk[k]=ldN(pk[k])});r.specs._pk=pk}else delete r.specs._pk}return r};
 
 
 // ---------- açılış ----------
