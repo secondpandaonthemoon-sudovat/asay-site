@@ -5043,6 +5043,7 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
+ ['playlist_add_check','YENİ · Firma listesinden toplu ekle','Talep › Ürün kalemleri › "Firma listesinden ekle" (admin): alım yapılacak firma listesindeki ek ürünlerin ve talep dışı ürünlerin hepsini ya da seçtiklerinizi tek seferde ürün kalemlerine ekleyin. Firma fiyatları bağlanır, aynı ürün iki kez kaydedilmez.','tenders'],
  ['playlist_add','YENİ · Yükleme planında ek ürün seç','Yükleme planı › Ek ürünler › "Ürün seç / ekle": talepteki ek ürünlerden ve talep dışı ürünlerden plana girecekleri işaretleyin (arama, tümü). Admin buradan yeni talep dışı ürün de ekleyebilir. Ölçüsü olmayanlar için ölçü girme ekranı açılır.','load'],
  ['groups','YENİ · Prototip artık ekipçe ortak','Prototipte girdiğiniz her şey (yükleme ölçüleri, notlar, ek ürünler…) prototipi kullanan ekip arkadaşlarınızda da görünür; 15 sn içinde kendiliğinden gelir. Canlıya yine yazılmaz. Kısıtlı alan verileri yalnız yetkililere gider; iş ortakları ortak veriyi almaz.','dash'],
  ['playlist_add','YENİ · Ürün kalemlerinde ek ürünler','Talep › Ürün kalemleri › "Ek ürün ekle" (admin): yeni yazın ya da alım yapılacak firma listesindeki ek ürünlerden seçin (aynı ürün iki kez kaydedilmez). "Kimler görebilir?" ile rollere açın; hiçbiri seçilmezse Kısıtlı alan.','tenders'],
@@ -7206,6 +7207,7 @@ Object.assign(T,{
  te_del_q:['"{x}" silinsin mi? Bu ürüne bağlanan firma fiyatları silinmez, yalnız bağlantısı kalkar.','Delete "{x}"? Linked supplier prices stay, only the link is removed.','Видалити «{x}»?'],
  te_h:['Talepte olmayan ama teklife / alıma eklenecek ürünler. Firma karşılaştırmasında ve yükleme planında da çıkar.','Products not in the request but added to the offer / purchase. Also shown in comparison and load plan.','Товари поза запитом.'],
  te_from:['Alım yapılacak firma listesinden seç','Pick from supplier list','Обрати зі списку постачальників'],te_from_new:['— Yeni ürün yaz —','— Type a new product —','— Новий товар —'],te_from_h:['Firmaların zaten fiyat verdiği ek ürünlerden birini seçin; aynı ürün ikinci kez kaydedilmez, firma fiyatları bu ürüne bağlanır.','Pick an extra already quoted by suppliers; it is not saved twice and the prices are linked.','Оберіть уже оцінений товар.'],
+ te_bulk:['Firma listesinden ekle','Add from supplier list','Додати зі списку'],te_bulk_t:['Alım yapılacak firma listesinden ekle','Add from the supplier list','Додати зі списку постачальників'],te_bulk_h:['Firmaların fiyat verdiği ek ürünler ve talep dışı ürünler. Seçtikleriniz ürün kalemlerine eklenir; firma fiyatları bu ürünlere bağlanır, aynı ürün ikinci kez kaydedilmez.','Extras quoted by suppliers. Selected ones are added; prices are linked, nothing is saved twice.','Обрані товари буде додано.'],te_bulk_ok:['{n} ürün eklendi.','{n} products added.','Додано {n}.'],te_bulk_none:['Eklenecek ürün seçin.','Select products to add.','Оберіть товари.'],te_bulk_all:['Tümü','All','Усі'],te_bulk_n:['{n} seçili','{n} selected','{n} обрано'],
  te_none:['Henüz ek ürün yok.','No extra products yet.','Ще немає.'],
 });
 function teVis(e){if(isAdminUser())return true;const u=me();return !!(u&&e.roles.includes(u.roleId))}
@@ -7218,7 +7220,7 @@ function teBlock(x){const L=teOf(x);const ad=isAdminUser();if(!L.length&&!ad)ret
   return`<div class="li te-row"><div class="grow" style="min-width:0"><div><b>${esc(e.name)}</b> <span class="mut sm">· ${esc(e.qty||'—')} ${esc(unitShort(e.unit))}</span> <span class="tag tsm">${par?t('te_k_x'):t('te_k_o')}</span>${par?` <span class="xs mut">${t('te_for',{x:esc(tx(par.name))})}</span>`:''}</div>
    ${e.spec?`<div class="sm mut">${esc(e.spec)}</div>`:''}${e.note?`<div class="xs faint">${esc(e.note)}</div>`:''}<div class="row" style="gap:6px;margin-top:2px">${vis}</div></div>
    ${ad?`<div class="row" style="gap:4px"><button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.teModal('${x.id}','${e.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('delete')}" aria-label="${t('delete')}" onclick="A.teDel('${e.id}')">${ic('delete','s')}</button></div>`:''}</div>`}).join('');
- return`<div class="te-blk"><div class="subh te-h"><span>${ic('inventory_2','s')} ${t('te_sec')}</span>${ad?`<button class="btn sm" onclick="A.teModal('${x.id}','')">${ic('add_box','s')} ${t('te_add')}</button>`:''}</div>
+ return`<div class="te-blk"><div class="subh te-h"><span>${ic('inventory_2','s')} ${t('te_sec')}</span>${ad?`<div class="row" style="gap:6px;flex-wrap:wrap">${teSrc(x).length?`<button class="btn sm" onclick="A.teBulk('${x.id}')">${ic('playlist_add_check','s')} ${t('te_bulk')} <span class="xs mut">(${teSrc(x).length})</span></button>`:''}<button class="btn sm" onclick="A.teModal('${x.id}','')">${ic('add_box','s')} ${t('te_add')}</button></div>`:''}</div>
   ${ad?`<p class="xs faint" style="margin:0 12px 6px">${t('te_h')}</p>`:''}${rows||`<p class="sm mut" style="margin:4px 12px 10px">${t('te_none')}</p>`}</div>`}
 
 // karşılaştırma / yükleme planı entegrasyonu: tender_extras → 'te:<id>' grubu
@@ -7251,6 +7253,24 @@ Object.assign(A,{
    <p class="xs faint" style="margin:6px 0 0">${rLk()} ${t('te_roles_h')}</p></div>`+mFoot('A.teSave()'));setTimeout(()=>{const n=document.getElementById('te_n');if(n)n.focus()},30)},
  teFrom(k){const F=UI.tef;if(!F)return;const g=teSrc(tenderById(F.tid)).find(z=>z.key===k);if(!g)return;const set=(id,val)=>{const el=document.getElementById(id);if(el)el.value=val};
   const l=g.links[0]||{};set('te_n',g.name);set('te_s',g.spec||'');set('te_q',String(linkQty(l)||l.qty||1));const u=document.getElementById('te_u');if(u&&l.unit){const c=unitCode(l.unit);if([...u.options].some(o=>o.value===c))u.value=c}set('te_p',g.parentId||'')},
+ teBulk(tid){if(!isAdminUser())return;const x=tenderById(tid);if(!x)return;const src=teSrc(x);UI.teb={tid};
+  const row=g=>{const par=g.parentId?(x.items||[]).find(i=>i.id===g.parentId):null;const l=g.links[0]||{};const sup=[...new Set(g.links.map(z=>(supById(z.supplierId)||{}).name||'?'))];
+   return`<label class="ld-xo" data-q="${esc((g.name+' '+(g.spec||'')+' '+sup.join(' ')).toLocaleLowerCase('tr'))}"><input type="checkbox" class="teb-c" value="${esc(g.key)}" checked onchange="A.tebCnt()"><span class="grow" style="min-width:0"><b class="sm">${esc(g.name)}</b>${g.spec?` <span class="xs mut">– ${esc(g.spec)}</span>`:''}<span class="xs mut" style="display:block">${esc(String(linkQty(l)||l.qty||1))} ${esc(unitShort(l.unit||g.unit||'adet'))} · ${par?t('te_for',{x:esc(tx(par.name))}):t('te_k_o')} · ${esc(sup.join(', '))}</span></span><span class="tag tsm">${par?t('te_k_x'):t('te_k_o')}</span></label>`};
+  openModal(mHead(t('te_bulk_t'))+`<div class="mb"><p class="sm mut" style="margin-top:0">${t('te_bulk_h')}</p>
+   ${src.length>6?`<input class="in" placeholder="${esc(t('ld_x_q'))}" oninput="A.tebF(this.value)" style="margin-bottom:8px">`:''}
+   <div class="row sb" style="margin-bottom:6px"><label class="chk sm"><input type="checkbox" id="teb_all" checked onchange="document.querySelectorAll('.ld-xo:not([hidden]) .teb-c').forEach(c=>c.checked=this.checked);A.tebCnt()"> ${t('te_bulk_all')}</label><span class="xs mut" id="teb_n"></span></div>
+   <div class="ld-xl">${src.map(row).join('')}</div>
+   <div class="sect">${ic('visibility','s')} ${t('te_roles')}</div><div class="te-roles">${teRoleOpts().map(r=>`<label class="chk"><input type="checkbox" class="teb-r" value="${esc(r.id)}"> ${esc(roleName(r))}</label>`).join('')}</div>
+   <p class="xs faint" style="margin:6px 0 0">${rLk()} ${t('te_roles_h')}</p></div>`+mFoot('A.tebSave()'));A.tebCnt()},
+ tebF(q){q=String(q||'').toLocaleLowerCase('tr').trim();document.querySelectorAll('.ld-xo').forEach(e=>e.hidden=!!q&&!e.dataset.q.includes(q))},
+ tebCnt(){const n=document.querySelectorAll('.teb-c:checked').length;const e=document.getElementById('teb_n');if(e)e.textContent=t('te_bulk_n',{n})},
+ async tebSave(){const F=UI.teb;if(!F||!isAdminUser())return;const x=tenderById(F.tid);if(!x)return;const ks=new Set([...document.querySelectorAll('.teb-c:checked')].map(c=>c.value));if(!ks.size)return toast(t('te_bulk_none'),'bad');
+  const roles=[...document.querySelectorAll('.teb-r:checked')].map(i=>i.value);const G=teSrc(x).filter(g=>ks.has(g.key));let n=0;
+  for(const g of G){const l=g.links[0]||{};const u=l.unit?unitCode(l.unit):(g.unit||'adet');
+   const r=await SB.from('tender_extras').insert({tender_id:x.id,name:g.name,spec:g.spec||'',qty:String(linkQty(l)||l.qty||1),unit:u||'adet',parent_item_id:g.parentId||null,note:'',roles,created_by:UI.uid}).select('id').single();
+   if(r.error){toast(r.error.message||t('err'),'bad');break}
+   for(const z of g.links){if(!await saveX(SB.from('item_suppliers').update({cmp_key:'te:'+r.data.id}).eq('id',z.id)))break}n++}
+  UI.teb=null;closeModal();toast(t('te_bulk_ok',{n}),'ok');await reload();render()},
  async teSave(){const F=UI.tef;if(!F||!isAdminUser())return;const name=v('te_n').trim();if(!name){document.getElementById('te_n').classList.add('err');return toast(t('te_need'),'bad')}
   const rec={tender_id:F.tid,name,spec:v('te_s').trim(),qty:v('te_q').trim()||null,unit:v('te_u')||'adet',parent_item_id:v('te_p')||null,note:v('te_no').trim(),roles:[...document.querySelectorAll('.te-r:checked')].map(i=>i.value)};
   const fk=!F.id&&v('te_f');let ok,newId=null;if(F.id)ok=await saveX(SB.from('tender_extras').update(rec).eq('id',F.id));
