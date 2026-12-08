@@ -1146,6 +1146,15 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .ld-cog{position:relative;height:8px;border-radius:4px;margin-top:8px;background:linear-gradient(90deg,var(--warn,#b7791f) 0,var(--ok,#2f855a) 40%,var(--ok,#2f855a) 60%,var(--warn,#b7791f) 100%);opacity:.85}
 .ld-cog i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ink,#111);transform:translateX(-2px)}
 .ld-sum{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
+.ld-cvw{position:relative}
+.ld-tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;z-index:2}
+.ld-selp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--card)}
+.ld-selp.none{border-style:dashed}
+.ld-sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.ld-sk>div,.ld-gc{display:flex;flex-direction:column;gap:2px}
+.ld-gg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:700px){.ld-gg{grid-template-columns:repeat(3,1fr)}}
+.ld-gc{border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 </style>
 </head>
 <body>
@@ -4822,7 +4831,7 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
- ['view_in_ar','YENİ · Yükleme planı sayfası (3B)','Sol menü › Yükleme planı: talebi seçin, koli ölçülerini ve boşluk paylarını (koli arası, duvar, tavan, kapı) girin; tır, konteyner, vagon ve özel araç için gereken araç sayısı, doluluk, tonaj, ağırlık merkezi ve döndürülebilir 3B yerleşim görünür.','load'],
+ ['view_in_ar','YENİ · Yükleme planı sayfası (3B)','Sol menü › Yükleme planı: talebi seçin, koli ölçülerini ve boşluk paylarını (koli arası, duvar, tavan, kapı) girin; tır, konteyner, vagon ve özel araç için gereken araç sayısı, doluluk, tonaj, ağırlık merkezi ve döndürülebilir 3B yerleşim görünür. 3B görünümde araç ölçüleri, boşluk payları, kalan boşluklar ve koli ölçüleri yazılıdır; bir koliye tıklayınca konumu ve çevresindeki boşluklar (cm) çıkar.','load'],
  ['account_balance','YENİ · Cari kayıt aç (alım onayı)','Teklif girmek artık borç doğurmaz. Talep › Alım yapılacak firma: gerçekten alım yaptığınız firmada "Cari kayıt aç" deyin, alınan kalemleri işaretleyin; borç yalnız o firmanın carisine yazılır. Kalemleri iki firmaya bölebilir, kaydı düzenleyip geri alabilirsiniz.','tenders'],
  ['add_box','YENİ · Ekstra ürün ve ürün detayları','Yeni talep › Kalemler: "Ekstra ürün ekle" ile kategori dışı ürün eklenir; her kaleme "Detay ekle" ile serbest özellik (Marka, Güç, Hacim…) yazılır. Katalogdaki ekstra ürünler kendi detaylarıyla gelir. Detaylar talep sayfasında etiket olarak görünür.','tenders'],
  ['travel_explore','YENİ · İhale bul (Prozorro + EKAP)','Sol menü › İhale bul: Prozorro (Ukrayna) ve EKAP (Türkiye) ihalelerinde kelimeyle arayın, ayrıntı ve belgelere bakın, "Talep olarak ekle" ile başlık, son tarih, bağlantı, ihale no ve kalemler yeni talep formuna dolsun. Aramaları kaydedebilirsiniz.','tfind'],
@@ -6453,8 +6462,13 @@ Object.assign(T,{
  ld_cus:['Özel araç','Custom vehicle','Власний'],ld_cus_kg:['Taşıma kapasitesi (kg)','Payload (kg)','Вантажопідйомність (кг)'],ld_cus_add:['Özel araç tanımla','Define custom vehicle','Власний транспорт'],
  ld_m_road:['Kara','Road','Авто'],ld_m_box:['Gemi / tren konteyneri','Sea / rail container','Контейнер'],ld_m_rail:['Demiryolu','Rail','Залізниця'],
  ld_layers:['{n} kat','{n} tiers','{n} ярус'],ld_pkg_tag:['Ambalaj','Package','Упаковка'],
- ld_3d:['3B görünüm','3D view','3D-вигляд'],ld_v_iso:['3B','3D','3D'],ld_v_top:['Üstten','Top','Згори'],ld_v_side:['Yandan','Side','Збоку'],ld_v_back:['Kapıdan','From door','З дверей'],ld_v_h:['Sürükleyerek döndürün, tekerlek ya da iki parmakla yakınlaştırın. Renge tıklayınca o kalem öne çıkar.','Drag to rotate, scroll or pinch to zoom.','Перетягніть, щоб обертати.'],
+ ld_3d:['3B görünüm','3D view','3D-вигляд'],ld_v_iso:['3B','3D','3D'],ld_v_top:['Üstten','Top','Згори'],ld_v_side:['Yandan','Side','Збоку'],ld_v_back:['Kapıdan','From door','З дверей'],ld_v_h:['Sürükleyerek döndürün, tekerlek ya da iki parmakla yakınlaştırın. Koliye tıklayınca çevresindeki boşluklar görünür; renge tıklayınca o kalem öne çıkar.','Drag to rotate, scroll or pinch to zoom.','Перетягніть, щоб обертати.'],
  ld_free:['Boş hacim','Free volume','Вільний обʼєм'],ld_cog:['Ağırlık merkezi','Centre of gravity','Центр ваги'],ld_cog_f:['öne yakın','towards front','ближче до переду'],ld_cog_r:['kapıya yakın','towards door','ближче до дверей'],ld_cog_ok:['dengeli','balanced','збалансовано'],
+ ld_dims:['Ölçüler','Dimensions','Розміри'],ld_g_lbl_door:['kapı payı {n}','door {n}','двері {n}'],ld_g_lbl_top:['tavan payı {n}','ceiling {n}','стеля {n}'],ld_g_lbl_wall:['duvar payı {n}','wall {n}','стіна {n}'],ld_g_lbl_box:['koli arası {n}','gap {n}','зазор {n}'],ld_free_x:['arkada boş {n}','free behind {n}','вільно ззаду {n}'],ld_free_z:['üstte boş {n}','free above {n}','вільно зверху {n}'],ld_free_y:['yanda boş {n}','free at side {n}','вільно збоку {n}'],
+ ld_sel:['Seçilen koli','Selected package','Обрана упаковка'],ld_sel_h:['Görünümde bir koliye tıklayın; ölçüsü, konumu ve çevresindeki boşluklar burada görünür.','Click a package in the view to see its size, position and surrounding gaps.','Натисніть упаковку.'],
+ ld_pos:['Konum (önden · soldan · yerden)','Position (front · left · floor)','Положення'],ld_gaps:['Çevresindeki boşluklar','Surrounding gaps','Зазори навколо'],
+ ld_s_front:['Önde','Front','Спереду'],ld_s_rear:['Arkada (kapı yönü)','Rear (door side)','Ззаду'],ld_s_left:['Solda','Left','Зліва'],ld_s_right:['Sağda','Right','Справа'],ld_s_top:['Üstte','Above','Зверху'],ld_s_bot:['Altında','Below','Знизу'],
+ ld_to_box:['koliye','to package','до упаковки'],ld_to_wall:['duvara','to wall','до стіни'],ld_to_door:['kapıya','to door','до дверей'],ld_to_roof:['tavana','to ceiling','до стелі'],ld_on_floor:['zeminde','on floor','на підлозі'],ld_on_box:['koli üstünde','on a package','на упаковці'],ld_clr:['Seçimi kaldır','Clear selection','Скасувати'],
  ld_cont:['Araç içeriği','Contents','Вміст'],ld_front:['ön','front','перед'],ld_door:['kapı','door','двері'],ld_card_t:['Yükleme planı','Load plan','План завантаження'],
 });
 const LD_VEH=[
@@ -6505,27 +6519,71 @@ function ldDraw(){const cv=document.getElementById('ldCanvas');if(!cv)return;con
  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,Hh);
  const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);const ox=V.l/2,oy=V.w/2,oz=V.h/2;
  const rot=(x,y,z)=>{x-=ox;y-=oy;z-=oz;const x1=x*cy-y*sy,y1=x*sy+y*cy;return{u:x1,v:y1*sp+z*cp,d:-y1*cp+z*sp}};
- const R=Math.hypot(V.l,V.w,V.h)/2;const s=Math.min(W/(2*R),Hh/(2*R*0.75))*0.95*cam.zoom;const P=p=>[W/2+p.u*s,Hh/2-p.v*s];
+ const R=Math.hypot(V.l,V.w,V.h)/2;const s=Math.min(W/(2*R),Hh/(2*R*0.75))*0.9*cam.zoom;const P=p=>[W/2+p.u*s,Hh/2-p.v*s];const PW=(x,y,z)=>P(rot(x,y,z));
  const corners=(x,y,z,dx,dy,dz)=>[[x,y,z],[x+dx,y,z],[x+dx,y+dy,z],[x,y+dy,z],[x,y,z+dz],[x+dx,y,z+dz],[x+dx,y+dy,z+dz],[x,y+dy,z+dz]].map(a=>rot(...a));
  const F=[[0,1,2,3,[0,0,-1]],[4,5,6,7,[0,0,1]],[0,1,5,4,[0,-1,0]],[3,2,6,7,[0,1,0]],[0,3,7,4,[-1,0,0]],[1,2,6,5,[1,0,0]]];
  const vis=n=>{const y1=n[0]*sy+n[1]*cy;return -y1*cp+n[2]*sp>0.001};const lit=n=>n[2]>0?1:n[0]!==0?0.78:0.64;
  const poly=(pts,fill,stroke,lw)=>{c.beginPath();pts.forEach((p,i)=>{const[a,b]=P(p);i?c.lineTo(a,b):c.moveTo(a,b)});c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1;c.stroke()}};
- const th=document.documentElement.getAttribute('data-theme');const dark=th==='dark'||(th!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);const line=dark?'rgba(200,210,225,.45)':'rgba(70,80,100,.45)',bg2=dark?'rgba(200,210,225,.10)':'rgba(70,80,100,.10)',mut=dark?'#aab3c2':'#5b6474';
+ const th=document.documentElement.getAttribute('data-theme');const dark=th==='dark'||(th!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ const line=dark?'rgba(200,210,225,.45)':'rgba(70,80,100,.45)',bg2=dark?'rgba(200,210,225,.10)':'rgba(70,80,100,.10)',mut=dark?'#aab3c2':'#5b6474',ink=dark?'#e8edf5':'#1f2733',pill=dark?'rgba(20,24,32,.86)':'rgba(255,255,255,.9)',red='#d6455d',dimc=dark?'#7fb0ff':'#1f5fbf';
  const K=corners(0,0,0,V.l,V.w,V.h);F.forEach(f=>{if(!vis(f[4]))poly([K[f[0]],K[f[1]],K[f[2]],K[f[3]]],f[4][2]<0?bg2:'rgba(127,140,160,.07)',line,1)});
  if(G.door>0){const q=corners(V.l-G.door,0,0,G.door,V.w,0.1);c.setLineDash([4,4]);poly([q[4],q[5],q[6],q[7]],'rgba(214,69,93,.10)','rgba(214,69,93,.55)',1);c.setLineDash([])}
- const B=v.boxes.map(b=>({b,d:rot(b.x+b.dx/2,b.y+b.dy/2,b.z+b.dz/2).d})).sort((a,b)=>a.d-b.d);
- const hl=UI.ld.hl;B.forEach(({b})=>{const k=corners(b.x,b.y,b.z,b.dx,b.dy,b.dz);const dim=hl&&hl!==b.p.id;F.forEach(f=>{if(vis(f[4]))poly([k[f[0]],k[f[1]],k[f[2]],k[f[3]]],dim?'rgba(160,170,185,.16)':ldShade(b.p.col,lit(f[4])),dim?'rgba(160,170,185,.35)':'rgba(0,0,0,.30)',0.8)})});
+ const B=v.boxes.map((b,i)=>({b,i,d:rot(b.x+b.dx/2,b.y+b.dy/2,b.z+b.dz/2).d})).sort((a,b)=>a.d-b.d);
+ const hl=UI.ld.hl,sel=UI.ld.sel;const hits=[];
+ B.forEach(({b,i})=>{const k=corners(b.x,b.y,b.z,b.dx,b.dy,b.dz);const dim=(hl&&hl!==b.p.id)||(sel!=null&&sel!==i&&UI.ld.selDim);const on=sel===i;
+  F.forEach(f=>{if(!vis(f[4]))return;const pts=[k[f[0]],k[f[1]],k[f[2]],k[f[3]]];poly(pts,dim?'rgba(160,170,185,.16)':on?ldShade(b.p.col,lit(f[4])*1.25):ldShade(b.p.col,lit(f[4])),on?ink:dim?'rgba(160,170,185,.35)':'rgba(0,0,0,.30)',on?2.2:0.8);hits.push({i,pts:pts.map(P)})})});
+ UI.ld._hits=hits;
  F.forEach(f=>{if(vis(f[4]))poly([K[f[0]],K[f[1]],K[f[2]],K[f[3]]],null,line,1.2)});
- c.fillStyle=mut;c.font='12px system-ui,sans-serif';const lab=(x,y,z,tx)=>{const[a,b]=P(rot(x,y,z));c.fillText(tx,a+4,b-4)};
- lab(0,V.w/2,V.h,t('ld_front'));lab(V.l,V.w/2,V.h,t('ld_door'));
- c.fillText(`${ldF(V.l/100,2)} × ${ldF(V.w/100,2)} × ${ldF(V.h/100,2)} m`,10,Hh-10)}
-function ldBind(){const cv=document.getElementById('ldCanvas');if(!cv||cv._b)return;cv._b=1;let drag=null,pin=null;const pts=new Map();
- cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)drag=[e.clientX,e.clientY];else{const[a,b]=[...pts.values()];pin=Math.hypot(a[0]-b[0],a[1]-b[1]);drag=null}});
- cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);const cam=ldCam();
-  if(pts.size===2&&pin){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);cam.zoom=Math.max(.4,Math.min(5,cam.zoom*d/pin));pin=d;ldDraw();return}
-  if(!drag)return;cam.yaw+=(e.clientX-drag[0])*0.01;cam.pitch=Math.max(-0.1,Math.min(1.5707,cam.pitch+(e.clientY-drag[1])*0.01));drag=[e.clientX,e.clientY];UI.ld.view=null;ldDraw()});
- const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pin=null;if(!pts.size)drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
- cv.addEventListener('wheel',e=>{e.preventDefault();const cam=ldCam();cam.zoom=Math.max(.4,Math.min(5,cam.zoom*(e.deltaY<0?1.1:0.9)));ldDraw()},{passive:false})}
+ // etiket ve ölçü çizgisi yardımcıları
+ c.font='11px system-ui,sans-serif';c.textBaseline='middle';
+ const placed=[];const tag=(x,y,tx,col)=>{const w=c.measureText(tx).width+10;const hit=(yy)=>placed.some(r=>Math.abs(r[0]-x)<(r[2]+w)/2+2&&Math.abs(r[1]-yy)<20);let k=0;const y0=y;while(hit(y)&&k<8){k++;y=y0+(k%2?1:-1)*Math.ceil(k/2)*20}placed.push([x,y,w]);c.fillStyle=pill;c.strokeStyle=col||line;c.lineWidth=1;c.beginPath();if(c.roundRect)c.roundRect(x-w/2,y-9,w,18,9);else c.rect(x-w/2,y-9,w,18);c.fill();c.stroke();c.fillStyle=col||ink;c.textAlign='center';c.fillText(tx,x,y+0.5);c.textAlign='left'};
+ const dimL=(a,b,tx,off,col)=>{const A=[a[0]+off[0],a[1]+off[1],a[2]+off[2]],Bp=[b[0]+off[0],b[1]+off[1],b[2]+off[2]];const pa=PW(...A),pb=PW(...Bp);if(Math.hypot(pa[0]-pb[0],pa[1]-pb[1])<6)return;
+  c.strokeStyle=col;c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();const qa=PW(...a),qb=PW(...b);c.moveTo(qa[0],qa[1]);c.lineTo(pa[0],pa[1]);c.moveTo(qb[0],qb[1]);c.lineTo(pb[0],pb[1]);c.stroke();c.setLineDash([]);
+  c.beginPath();c.moveTo(pa[0],pa[1]);c.lineTo(pb[0],pb[1]);c.stroke();const ang=Math.atan2(pb[1]-pa[1],pb[0]-pa[0]);[pa,pb].forEach((p,j)=>{const d=j?-1:1;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]+d*7*Math.cos(ang-0.4),p[1]+d*7*Math.sin(ang-0.4));c.moveTo(p[0],p[1]);c.lineTo(p[0]+d*7*Math.cos(ang+0.4),p[1]+d*7*Math.sin(ang+0.4));c.stroke()});
+  tag((pa[0]+pb[0])/2,(pa[1]+pb[1])/2,tx,col)};
+ const cm=n=>ldF(n,1)+' cm';
+ if(UI.ld.dims!==false){const o=Math.max(V.w,V.h)*0.16;
+  // araç dış ölçüleri
+  dimL([0,0,0],[V.l,0,0],ldF(V.l/100,2)+' m',[0,-o,0],dimc);dimL([V.l,0,0],[V.l,V.w,0],ldF(V.w/100,2)+' m',[o*0.6,0,0],dimc);dimL([V.l,0,0],[V.l,0,V.h],ldF(V.h/100,2)+' m',[o*0.6,-o*0.3,0],dimc);
+  // kullanılan sınırlar
+  let mx=0,my=G.wall,mz=0;v.boxes.forEach(b=>{mx=Math.max(mx,b.x+b.dx);my=Math.max(my,b.y+b.dy);mz=Math.max(mz,b.z+b.dz)});
+  // kapı payı ve arkada kalan boş uzunluk
+  if(G.door>0)dimL([V.l-G.door,V.w,0],[V.l,V.w,0],t('ld_g_lbl_door',{n:cm(G.door)}),[0,o*0.5,0],red);
+  const fl=V.l-G.door-mx;if(fl>1)dimL([mx,V.w,0],[V.l-G.door,V.w,0],t('ld_free_x',{n:cm(fl)}),[0,o*0.5,0],'#2f855a');
+  // tavan: payı ve üstte kalan boşluk
+  const fz=V.h-G.top-mz;dimL([0,0,V.h-G.top],[0,0,V.h],t('ld_g_lbl_top',{n:cm(G.top)}),[-o*0.5,0,0],red);if(fz>1)dimL([0,0,mz],[0,0,V.h-G.top],t('ld_free_z',{n:cm(fz)}),[-o*0.5,0,0],'#2f855a');
+  // duvarlar: sol pay, sağda kalan boşluk
+  if(G.wall>0){dimL([0,0,0],[0,G.wall,0],t('ld_g_lbl_wall',{n:cm(G.wall)}),[-o*0.5,0,-o*0.2],red)}
+  const fy=V.w-G.wall-my;if(fy>1)dimL([0,my,0],[0,V.w-G.wall,0],t('ld_free_y',{n:cm(fy)}),[-o*0.5,0,-o*0.2],'#2f855a');
+  // her kalemin ilk kolisi: ölçü etiketi; koli arası boşluk
+  const best=new Map();v.boxes.forEach(b=>{const d=rot(b.x+b.dx/2,b.y+b.dy/2,b.z+b.dz).d+b.z*0.001;const o=best.get(b.p.id);if(!o||d>o.d)best.set(b.p.id,{b,d})});[...best.values()].forEach(({b})=>{const pt=PW(b.x+b.dx/2,b.y+b.dy/2,b.z+b.dz);tag(pt[0],pt[1]-12,`${ldF(b.dx)}×${ldF(b.dy)}×${ldF(b.dz)} cm`,b.p.col);
+   const nb=v.boxes.find(z=>z!==b&&z.p.id===b.p.id&&Math.abs(z.x-b.x)<0.01&&Math.abs(z.z-b.z)<0.01&&Math.abs(z.y-(b.y+b.dy))<G.box+0.5)||v.boxes.find(z=>z!==b&&z.p.id===b.p.id&&Math.abs(z.x-b.x)<0.01&&Math.abs(z.z-b.z)<0.01&&Math.abs(b.y-(z.y+z.dy))<G.box+0.5);if(nb&&G.box>0){const lo=nb.y>b.y?b:nb,hi=nb.y>b.y?nb:b;const g0=hi.y-(lo.y+lo.dy);if(g0>0.01){const q=PW(b.x+b.dx/2,lo.y+lo.dy+g0/2,b.z+b.dz);tag(q[0],q[1]+12,t('ld_g_lbl_box',{n:cm(g0)}),red)}}})}
+ c.fillStyle=mut;const lab=(x,y,z,tx)=>{const[a,b]=PW(x,y,z);c.fillText(tx,a+4,b-4)};lab(0,V.w/2,V.h,t('ld_front'));lab(V.l,V.w/2,V.h,t('ld_door'))}
+function ldHit(px,py){const H=UI.ld&&UI.ld._hits;if(!H)return null;const inP=(pts)=>{let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))ins=!ins}return ins};
+ for(let k=H.length-1;k>=0;k--)if(inP(H[k].pts))return H[k].i;return null}
+function ldBind(){const cv=document.getElementById('ldCanvas');if(!cv||cv._b)return;cv._b=1;let drag=null,pin=null,moved=0;const pts=new Map();const tip=document.getElementById('ldTip');
+ const loc=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;if(pts.size===1)drag=[e.clientX,e.clientY];else{const[a,b]=[...pts.values()];pin=Math.hypot(a[0]-b[0],a[1]-b[1]);drag=null}});
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)){if(tip&&e.pointerType==='mouse'){const[x,y]=loc(e);const i=ldHit(x,y);const D=UI.ld._draw;if(i==null||!D){tip.hidden=true;return}const b=D.v.boxes[i];tip.hidden=false;tip.style.left=(x+14)+'px';tip.style.top=(y+10)+'px';tip.innerHTML=`<b>${esc(b.p.name)}</b><br>${ldF(b.dx)}×${ldF(b.dy)}×${ldF(b.dz)} cm · ${ldF(b.p.kg)} kg`}return}
+  pts.set(e.pointerId,[e.clientX,e.clientY]);const cam=ldCam();
+  if(pts.size===2&&pin){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);cam.zoom=Math.max(.4,Math.min(6,cam.zoom*d/pin));pin=d;moved=99;ldDraw();return}
+  if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);if(moved<4)return;if(tip)tip.hidden=true;cam.yaw+=dx*0.01;cam.pitch=Math.max(-0.1,Math.min(1.5707,cam.pitch+dy*0.01));drag=[e.clientX,e.clientY];UI.ld.view=null;ldDraw()});
+ const up=e=>{const was=pts.has(e.pointerId);pts.delete(e.pointerId);if(pts.size<2)pin=null;if(!pts.size){if(was&&moved<4&&e.type==='pointerup'){const[x,y]=loc(e);const i=ldHit(x,y);A.ldSel(i)}drag=null}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('pointerleave',()=>{if(tip)tip.hidden=true});
+ cv.addEventListener('wheel',e=>{e.preventDefault();const cam=ldCam();cam.zoom=Math.max(.4,Math.min(6,cam.zoom*(e.deltaY<0?1.1:0.9)));ldDraw()},{passive:false})}
+// seçilen kolinin çevresindeki boşluklar
+function ldNear(D,i){const{V,v}=D;const a=v.boxes[i];const ov=(p0,p1,q0,q1)=>p0<q1-0.01&&q0<p1-0.01;const B=v.boxes.filter((b,j)=>j!==i);
+ const side=(test,dist,wall,wl)=>{let best=null;B.forEach(b=>{if(!test(b))return;const d=dist(b);if(d>-0.01&&(best==null||d<best))best=d});return best==null?{d:wall,to:wl}:{d:best,to:'box'}};
+ const oyz=b=>ov(a.y,a.y+a.dy,b.y,b.y+b.dy)&&ov(a.z,a.z+a.dz,b.z,b.z+b.dz),oxz=b=>ov(a.x,a.x+a.dx,b.x,b.x+b.dx)&&ov(a.z,a.z+a.dz,b.z,b.z+b.dz),oxy=b=>ov(a.x,a.x+a.dx,b.x,b.x+b.dx)&&ov(a.y,a.y+a.dy,b.y,b.y+b.dy);
+ return{a,front:side(b=>oyz(b)&&b.x+b.dx<=a.x+0.01,b=>a.x-(b.x+b.dx),a.x,'wall'),rear:side(b=>oyz(b)&&b.x>=a.x+a.dx-0.01,b=>b.x-(a.x+a.dx),V.l-(a.x+a.dx),'door'),
+  left:side(b=>oxz(b)&&b.y+b.dy<=a.y+0.01,b=>a.y-(b.y+b.dy),a.y,'wall'),right:side(b=>oxz(b)&&b.y>=a.y+a.dy-0.01,b=>b.y-(a.y+a.dy),V.w-(a.y+a.dy),'wall'),
+  top:side(b=>oxy(b)&&b.z>=a.z+a.dz-0.01,b=>b.z-(a.z+a.dz),V.h-(a.z+a.dz),'roof'),bot:a.z<0.01?{d:0,to:'floor'}:{d:0,to:'onbox'}}}
+function ldSelPanel(D){const i=UI.ld.sel;if(i==null||!D||!D.v.boxes[i])return`<div class="ld-selp none"><span class="xs mut">${ic('touch_app','s')} ${t('ld_sel_h')}</span></div>`;
+ const n=ldNear(D,i);const a=n.a;const to=k=>({box:t('ld_to_box'),wall:t('ld_to_wall'),door:t('ld_to_door'),roof:t('ld_to_roof')})[k]||'';
+ const cell=(l,o)=>`<div class="ld-gc"><span class="xs mut">${l}</span><b>${ldF(o.d,1)} cm</b><span class="xs mut">${to(o.to)}</span></div>`;
+ return`<div class="ld-selp"><div class="row sb" style="gap:8px;flex-wrap:wrap"><span><span class="ld-dot" style="background:${a.p.col}"></span><b class="sm">${t('ld_sel')} · ${esc(a.p.name)}</b></span><button class="btn sm ghost" onclick="A.ldSel(null)">${ic('close','s')} ${t('ld_clr')}</button></div>
+  <div class="ld-sk"><div><span class="xs mut">${t('ld_dim')}</span><b>${ldF(a.dx)} × ${ldF(a.dy)} × ${ldF(a.dz)}</b></div><div><span class="xs mut">${t('ld_kg')}</span><b>${ldF(a.p.kg)}</b></div><div><span class="xs mut">${t('ld_pos')}</span><b>${ldF(a.x,1)} · ${ldF(a.y,1)} · ${ldF(a.z,1)} cm</b></div><div><span class="xs mut">${t('ld_s_bot')}</span><b>${n.bot.to==='floor'?t('ld_on_floor'):t('ld_on_box')}</b></div></div>
+  <div class="subh" style="margin-top:8px">${t('ld_gaps')}</div><div class="ld-gg">${cell(t('ld_s_front'),n.front)}${cell(t('ld_s_rear'),n.rear)}${cell(t('ld_s_left'),n.left)}${cell(t('ld_s_right'),n.right)}${cell(t('ld_s_top'),n.top)}</div></div>`}
 window.addEventListener('resize',()=>{if(UI.route==='load')ldDraw()});
 // ---------- sayfa ----------
 function ldPkTable(x,ed){const pkRow=it=>{const p=(it.specs&&it.specs._pk)||{};const q=ldPk(it);const i=x.items.indexOf(it);const nm=`<span class="ld-dot" style="background:${LD_COL[i%LD_COL.length]}"></span><b class="sm">${esc(tx(it.name))}</b> <span class="xs mut">· ${esc(it.qty)} ${esc(unitShort(it.unit))}</span>`;
@@ -6557,9 +6615,9 @@ function vLoad(){const L=ldTenders();const x=ldCur();const E=can('item_add');UI.
  if(R.vs.length){const vi=Math.min(UI.ld.vi||0,R.vs.length-1);const v=R.vs[vi];UI.ld._draw={V,v,G};const Lx=V.l-G.door;
   if(R.vs.length>1)h+=`<div class="chips ld-vt">${R.vs.map((z,i)=>`<button class="chip${i===vi?' on':''}" onclick="A.ldVi(${i})">${t('ld_unit_n',{i:i+1})} · %${ldF(z.vol/R.vv*100,0)}</button>`).join('')}</div>`;
   const vb=(k,l)=>`<button class="chip${(UI.ld.view||'iso')===k?' on':''}" onclick="A.ldView('${k}')">${l}</button>`;
-  h+=`<div class="ld-3d"><div class="row sb" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><b class="sm">${ic('view_in_ar','s')} ${t('ld_3d')}</b><div class="chips">${vb('iso',t('ld_v_iso'))}${vb('top',t('ld_v_top'))}${vb('side',t('ld_v_side'))}${vb('back',t('ld_v_back'))}<button class="chip" onclick="A.ldZoom(1.2)" aria-label="+">${ic('zoom_in','s')}</button><button class="chip" onclick="A.ldZoom(0.83)" aria-label="-">${ic('zoom_out','s')}</button></div></div>
-   <canvas id="ldCanvas" class="ld-cv" aria-label="${esc(t('ld_3d'))}"></canvas><p class="xs faint" style="margin:6px 0 0">${t('ld_v_h')}</p>
-   <div class="ld-leg">${v.items.map(o=>`<button class="ld-lg${UI.ld.hl===o.p.id?' on':''}" onclick="A.ldHl('${o.p.id}')"><i style="background:${o.p.col}"></i>${esc(o.p.name)} · ${o.n}</button>`).join('')}</div></div>`;
+  h+=`<div class="ld-3d"><div class="row sb" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><b class="sm">${ic('view_in_ar','s')} ${t('ld_3d')}</b><div class="chips">${vb('iso',t('ld_v_iso'))}${vb('top',t('ld_v_top'))}${vb('side',t('ld_v_side'))}${vb('back',t('ld_v_back'))}<button class="chip${UI.ld.dims!==false?' on':''}" onclick="A.ldDims()">${ic('straighten','s')} ${t('ld_dims')}</button><button class="chip" onclick="A.ldZoom(1.2)" aria-label="+">${ic('zoom_in','s')}</button><button class="chip" onclick="A.ldZoom(0.83)" aria-label="-">${ic('zoom_out','s')}</button></div></div>
+   <div class="ld-cvw"><canvas id="ldCanvas" class="ld-cv" aria-label="${esc(t('ld_3d'))}"></canvas><div id="ldTip" class="ld-tip" hidden></div></div><p class="xs faint" style="margin:6px 0 0">${t('ld_v_h')}</p>
+   ${ldSelPanel(UI.ld._draw)}<div class="ld-leg">${v.items.map(o=>`<button class="ld-lg${UI.ld.hl===o.p.id?' on':''}" onclick="A.ldHl('${o.p.id}')"><i style="background:${o.p.col}"></i>${esc(o.p.name)} · ${o.n}</button>`).join('')}</div></div>`;
   const cog=v.cog;const cogT=cog<40?t('ld_cog_f'):cog>60?t('ld_cog_r'):t('ld_cog_ok');
   h+=`<div class="ld-bars">${ldBar(t('ld_len'),v.len/Lx*100,ldF(v.len/100,2)+' / '+ldF(Lx/100,2)+' m')}${ldBar(t('ld_area'),v.area/(Lx*(V.w-2*G.wall)/1e4)*100,ldF(v.area,1)+' m²')}${ldBar(t('ld_vol'),v.vol/R.vv*100,ldF(v.vol,1)+' / '+ldF(R.vv,1)+' m³')}${ldBar(t('ld_wt'),v.kg/V.kg*100,ldF(v.kg/1000,2)+' / '+ldF(V.kg/1000,1)+' t')}</div>
    <div class="ld-kpi ld-kpi2"><div class="ld-k"><span class="xs mut">${t('ld_free')}</span><b>${ldF(R.vv-v.vol,1)} m³</b></div><div class="ld-k"><span class="xs mut">${t('ld_cog')}</span><b>%${ldF(cog,0)} <span class="xs mut">${cogT}</span></b><div class="ld-cog"><i style="left:${Math.max(0,Math.min(100,cog))}%"></i></div><div class="row sb xs mut"><span>${t('ld_front')}</span><span>${t('ld_door')}</span></div></div></div>
@@ -6568,12 +6626,14 @@ function vLoad(){const L=ldTenders();const x=ldCur();const E=can('item_add');UI.
  return shell(h)}
 const LD_VIEWS={iso:{yaw:-0.6,pitch:0.55},top:{yaw:0,pitch:1.5707},side:{yaw:0,pitch:0.02},back:{yaw:-1.5707,pitch:0.15}};
 Object.assign(A,{
- ldPick(id){UI.ld={tid:id||null,ed:false,vi:0,cam:UI.ld&&UI.ld.cam};if(UI.route!=='load')A.go('load');else render()},
+ ldPick(id){UI.ld={tid:id||null,ed:false,vi:0,cam:UI.ld&&UI.ld.cam,dims:UI.ld&&UI.ld.dims};if(UI.route!=='load')A.go('load');else render()},
  ldOpen(tid){UI.ld={tid,ed:false,vi:0};A.go('load')},
  ldEd(on){UI.ld.ed=!!on;render()},
- ldVi(i){UI.ld.vi=i;UI.ld.hl=null;render()},
+ ldVi(i){UI.ld.vi=i;UI.ld.hl=null;UI.ld.sel=null;render()},
+ ldSel(i){UI.ld.sel=i==null?null:i;render()},
+ ldDims(){UI.ld.dims=UI.ld.dims===false;render()},
  ldView(k){const c=ldCam();Object.assign(c,LD_VIEWS[k]);c.zoom=1;UI.ld.view=k;render()},
- ldZoom(f){const c=ldCam();c.zoom=Math.max(.4,Math.min(5,c.zoom*f));ldDraw()},
+ ldZoom(f){const c=ldCam();c.zoom=Math.max(.4,Math.min(6,c.zoom*f));ldDraw()},
  ldHl(id){UI.ld.hl=UI.ld.hl===id?null:id;render()},
  async ldSave(){const x=ldCur();if(!x)return;const rows=[...document.querySelectorAll('#ld-pk .ld-e[data-id]')];let bad=false;
   for(const tr of rows){const it=x.items.find(i=>i.id===tr.dataset.id);if(!it)continue;const g=k=>{const e=tr.querySelector(`[data-k="${k}"]`);return e?e.value.trim():''};
@@ -6584,7 +6644,7 @@ Object.assign(A,{
   if(bad)return toast(t('required_missing'),'bad');UI.ld.ed=false;toast(t('saved'),'ok');await reload();render()},
  async ldGapSave(){const x=ldCur();if(!x)return;const g={};Object.keys(LD_GAP0).forEach(k=>g[k]=Math.max(0,ldN(v('ldg_'+k))));
   if(!await saveX(SB.from('tenders').update({load_plan:{...(x.loadPlan||{}),gap:g}}).eq('id',x.id)))return;toast(t('saved'),'ok');await reload();render()},
- async ldVeh(id){const x=ldCur();if(!x)return;UI.ld.veh=id;UI.ld.vi=0;UI.ld.hl=null;render();if(can('item_add')){await SB.from('tenders').update({load_plan:{...(x.loadPlan||{}),veh:id}}).eq('id',x.id);await reload();render()}},
+ async ldVeh(id){const x=ldCur();if(!x)return;UI.ld.veh=id;UI.ld.vi=0;UI.ld.hl=null;UI.ld.sel=null;render();if(can('item_add')){await SB.from('tenders').update({load_plan:{...(x.loadPlan||{}),veh:id}}).eq('id',x.id);await reload();render()}},
  async ldCus(){const x=ldCur();if(!x)return;const c={};['l','w','h','kg'].forEach(k=>c[k]=ldN(v('ldc_'+k)));if(!(c.l>0&&c.w>0&&c.h>0&&c.kg>0))return toast(t('required_missing'),'bad');
   if(!await saveX(SB.from('tenders').update({load_plan:{...(x.loadPlan||{}),veh:'cus',cus:c}}).eq('id',x.id)))return;UI.ld.veh='cus';await reload();render()},
 });
