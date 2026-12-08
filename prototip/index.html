@@ -37,7 +37,7 @@ const areaOf=(t,r)=>{if(t==='tender_extras'){const ro=r&&Array.isArray(r.roles)?
 let OPQ=[],SHARED=true,LAST=0,FLUSH=null,POLL=null;const MINE=new Set();
 function rec(t,op,r){if(!UID||!SHARED||t==='proto_ops')return;OPQ.push({tbl:t,op,k:keyOf(t,r),row:op==='put'?JSON.parse(JSON.stringify(r)):null,area:areaOf(t,r)});if(!FLUSH)FLUSH=setTimeout(flush,60)}
 async function flush(){FLUSH=null;if(!OPQ.length||!real)return;const b=OPQ.splice(0,200);
- try{const r=await real.from('proto_ops').insert(b).select('id');if(r.error){if(/proto_ops|permission|policy|relation/i.test(r.error.message||''))SHARED=false;console.warn('ortak kayıt yazılamadı',r.error.message);return}(r.data||[]).forEach(x=>MINE.add(x.id))}catch(e){console.warn(e)}
+ try{const r=await real.from('proto_ops').insert(b).select('id');if(r.error){if(/proto_ops|permission|policy|relation/i.test(r.error.message||''))SHARED=false;console.warn('ortak kayıt yazılamadı',r.error.message);if(typeof window.__protoErr==='function')window.__protoErr(r.error.message);return}(r.data||[]).forEach(x=>MINE.add(x.id))}catch(e){console.warn(e)}
  if(OPQ.length)FLUSH=setTimeout(flush,60)}
 function applyOp(o){const t=o.tbl;if(!DB[t])DB[t]=[];const T=DB[t];const i=T.findIndex(r=>keyOf(t,r)===o.k);
  if(o.op==='put'){if(i>=0)T[i]=o.row;else T.push(o.row)}else if(i>=0){T.splice(i,1);if(t==='shipments'){DB.shipment_items=DB.shipment_items.filter(r=>r.shipment_id!==o.k);DB.tender_shipments=DB.tender_shipments.filter(r=>r.shipment_id!==o.k)}}}
@@ -833,7 +833,7 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .pb-txt{flex:1;min-width:0;opacity:.95}.pb-act{display:flex;gap:6px}
 .pb-act button{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-weight:600;cursor:pointer}
 .pb-act button:hover{background:rgba(255,255,255,.22)}
-@media(max-width:700px){.pb-txt{font-size:12px}.pb-act button span{display:none}.pb-act button{padding:4px 8px}}
+@media(max-width:700px){.pb-txt{font-size:12px}.pb-act button span:not(.ic){display:none}.pb-act button{padding:4px 8px}}
 .prnew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(max-width:640px){.prnew{grid-template-columns:minmax(0,1fr)}}
 .prn{display:flex;gap:10px;align-items:flex-start;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink)}
 .prn:hover{border-color:var(--acc)}.prn small{display:block;color:var(--mut);font-size:13px;margin-top:2px;line-height:1.4}
@@ -1351,6 +1351,10 @@ h1 .rtag{font-size:12px;vertical-align:4px}
 .te-vis{display:inline-flex;align-items:center;gap:4px}
 .cm tr.cm-xsep>th{white-space:normal}
 .cm-xsh{position:sticky;left:8px;max-width:min(100%,calc(100vw - 64px))}
+
+/* P12e: iOS'ta yatay taşma sayfayı küçültmesin (clip yapışkan başlıkları bozmaz) */
+html{overflow-x:clip}
+.pb-act button .ic{font-size:18px}
 </style>
 </head>
 <body>
@@ -5027,6 +5031,7 @@ Object.assign(T,{
  pr_upd:['Ekipten {n} yeni değişiklik geldi.','{n} new changes from the team.','{n} нових змін від команди.'],pr_upd_btn:['Göster','Show','Показати'],
  pr_reset_sh:['Ortak prototip verisini sıfırla','Reset shared prototype data','Скинути спільні дані'],
  pr_reset_sh_q:['Prototipte herkesin yaptığı TÜM değişiklikler kalıcı olarak silinir ve herkes canlı verinin güncel kopyasına döner. Canlı veriler etkilenmez. Geri alınamaz. Devam edilsin mi?','ALL prototype changes by everyone will be permanently deleted. Live data is not affected. This cannot be undone. Continue?','Усі зміни в прототипі буде видалено назавжди. Продовжити?'],
+ pr_err:['Prototip değişikliği ekiple paylaşılamadı: {e}. Yalnız bu tarayıcıda kaldı.','Could not share the change: {e}. Kept in this browser only.','Не вдалося поділитися зміною: {e}.'],
  pr_new:['Neler yeni?','What\'s new?','Що нового?'],
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
@@ -5091,6 +5096,7 @@ document.addEventListener('DOMContentLoaded',()=>{try{protoBarPaint()}catch(_){}
 let _prPend=0;
 window.__protoChanged=function(n){_prPend+=n;const busy=document.querySelector('#modal .ov')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
  if(busy){toast(t('pr_upd',{n:_prPend}),'info');return}_prPend=0;Promise.resolve(typeof reload==='function'?reload():null).then(()=>render()).catch(()=>{})};
+let _prErr=0;window.__protoErr=function(e){if(_prErr++)return;toast(t('pr_err',{e:String(e||'')}),'bad')};
 
 // ================= P2 · Cari hesaplar: tedarikçi ve müşteri cari takibi — kısıtlı alan: acc =================
 Object.assign(T,{
