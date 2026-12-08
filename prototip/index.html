@@ -1362,6 +1362,39 @@ html{overflow-x:clip}
 .ld-xo{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
 .ld-xo:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent)}
 .ld-xo input{width:18px;height:18px;flex:none}
+/* P13: Kurum ve müşteriler */
+.cu-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.cu-k{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;color:var(--ink);cursor:pointer;min-height:56px}
+.cu-k .ic{grid-row:1/3;color:var(--acc);font-size:20px}.cu-k b{font-size:18px;line-height:1.1}.cu-k small{color:var(--mut);font-size:12px;line-height:1.2}
+.cu-k.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.cu-k.warn .ic,.cu-k.warn b{color:var(--bad,#dc2626)}
+.cu-tools{display:flex;gap:8px;padding:10px 14px 0;flex-wrap:wrap}.cu-q{flex:1 1 260px;min-width:0}.cu-sel{display:flex;gap:8px;flex:0 1 auto;min-width:0}.cu-sel select{width:auto;max-width:220px}
+.cu-chips{display:flex;gap:6px;align-items:center;padding:8px 14px 10px;overflow-x:auto;scrollbar-width:none}.cu-chips::-webkit-scrollbar{display:none}.cu-chips .chip{min-height:30px;padding:4px 12px}
+.cu-list{display:flex;flex-direction:column}
+.cu-row{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}
+.cu-row:hover{background:color-mix(in srgb,var(--acc) 4%,transparent)}.cu-row:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.cu-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cu-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cu-n{font-size:15px;overflow-wrap:anywhere}
+.cu-m{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.cu-m .ic{font-size:14px}
+.cu-st{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cu-c{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.cu-c.cu-open{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}.cu-c.cu-won{color:#16a34a;border-color:#16a34a55}
+.cu-fu{font-size:12px;display:inline-flex;align-items:center;gap:4px;color:var(--mut)}.cu-fu .ic{font-size:14px}
+.cu-fu.late{color:#dc2626}.cu-fu.today{color:#d97706}.cu-fu.soon{color:var(--acc)}
+.cu-pos{color:#16a34a}.cu-neg{color:#dc2626}.cu-bal{display:inline-flex;align-items:center;gap:4px}
+.cu-act{display:flex;gap:2px;flex:none}
+.cu-dstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px}
+.cu-dk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:0}.cu-dk small{display:flex;align-items:center;gap:4px;color:var(--mut);font-size:12px}.cu-dk b{font-size:16px;display:block;overflow-wrap:anywhere}
+.cu-dk.w{grid-column:span 2}.cu-dk.w b{font-size:14px;font-weight:600}
+.cu-qa{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+@media(max-width:760px){
+ .cu-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cu-tools{padding:10px 12px 0}.cu-q{flex-basis:100%}.cu-sel{flex:1 1 100%}.cu-sel select{flex:1;max-width:none}
+ .cu-chips{padding:8px 12px 10px}
+ .cu-row{padding:12px}.cu-act{flex-direction:column}
+ .cu-card>.ch{padding:10px 12px}.cu-card>.ch .seg{width:100%;overflow-x:auto}
+ .cu-dk.w{grid-column:1/-1}
+}
+#cu_cnt{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -5043,6 +5076,7 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
+ ['groups','YENİ · Kurum ve müşteriler yenilendi','Üstte özet kutuları (kayıt, açık talebi olan, takip bekleyen, kazanılan; tıklayınca süzer). Ülke ve sıralama seçimi, hızlı filtreler. Telefona uygun kartlar: etiketli talep sayıları, gecikmiş/bugünkü takip, tek dokunuşla Ara / E-posta / Not ekle, cari bakiye (Kısıtlı alan). Detayda özet şeridi ve hızlı işlemler.','customers'],
  ['playlist_add_check','YENİ · Firma listesinden toplu ekle','Talep › Ürün kalemleri › "Firma listesinden ekle" (admin): alım yapılacak firma listesindeki ek ürünlerin ve talep dışı ürünlerin hepsini ya da seçtiklerinizi tek seferde ürün kalemlerine ekleyin. Firma fiyatları bağlanır, aynı ürün iki kez kaydedilmez.','tenders'],
  ['playlist_add','YENİ · Yükleme planında ek ürün seç','Yükleme planı › Ek ürünler › "Ürün seç / ekle": talepteki ek ürünlerden ve talep dışı ürünlerden plana girecekleri işaretleyin (arama, tümü). Admin buradan yeni talep dışı ürün de ekleyebilir. Ölçüsü olmayanlar için ölçü girme ekranı açılır.','load'],
  ['groups','YENİ · Prototip artık ekipçe ortak','Prototipte girdiğiniz her şey (yükleme ölçüleri, notlar, ek ürünler…) prototipi kullanan ekip arkadaşlarınızda da görünür; 15 sn içinde kendiliğinden gelir. Canlıya yine yazılmaz. Kısıtlı alan verileri yalnız yetkililere gider; iş ortakları ortak veriyi almaz.','dash'],
@@ -7283,6 +7317,81 @@ Object.assign(A,{
   A.confirm(t('te_del_q',{x:e.name}),async()=>{const k='te:'+id;for(const l of(S.itemSups||[]).filter(z=>z.cmpKey===k)){if(!await saveX(SB.from('item_suppliers').update({cmp_key:null}).eq('id',l.id)))return}
    if(!await saveX(SB.from('tender_extras').delete().eq('id',id)))return;toast(t('saved'),'ok');await reload();render()})},
 });
+
+// ================= P13 · Kurum ve müşteriler sayfası geliştirmesi =================
+// Liste: telefona uygun kartlar, özet kutuları, sıralama, hızlı filtreler, ülke filtresi, takip (görüşme notu) bilgisi,
+// tek dokunuşla ara / e-posta, cari bakiye (Kısıtlı alan). Detay: özet şeridi ve hızlı işlemler.
+Object.assign(T,{
+ cu_k_all:['Kayıt','Records','Записи'],cu_k_open:['Açık talebi olan','With open requests','З відкритими'],cu_k_fu:['Takip bekleyen','Follow-up due','Очікують дії'],cu_k_won:['Kazanılan talep','Won requests','Виграні'],
+ cu_sort:['Sırala','Sort','Сортувати'],cu_s_last:['Son işlem','Last activity','Остання дія'],cu_s_name:['Ad','Name','Назва'],cu_s_tot:['Talep sayısı','Requests','Запити'],cu_s_open:['Açık talep','Open requests','Відкриті'],cu_s_fu:['Takip tarihi','Follow-up date','Дата дії'],
+ cu_f_open:['Açık talebi olan','Has open requests','З відкритими'],cu_f_fu:['Takip bekleyen','Follow-up due','Очікують дії'],cu_f_none:['Talebi olmayan','No requests','Без запитів'],cu_f_cc:['Tüm ülkeler','All countries','Усі країни'],
+ cu_req:['{n} talep','{n} requests','{n} запитів'],cu_open:['{n} açık','{n} open','{n} відкр.'],cu_won:['{n} kazanıldı','{n} won','{n} виграно'],
+ cu_lastn:['Son görüşme: {d}','Last contact: {d}','Остання розмова: {d}'],cu_next:['Sonraki adım','Next step','Наступний крок'],cu_late:['gecikti','overdue','прострочено'],cu_today:['bugün','today','сьогодні'],
+ cu_lastact:['Son işlem: {d}','Last activity: {d}','Остання дія: {d}'],cu_noact:['Henüz işlem yok','No activity yet','Ще немає дій'],
+ cu_call:['Ara','Call','Дзвонити'],cu_mail:['E-posta','E-mail','Лист'],cu_note:['Not ekle','Add note','Нотатка'],cu_bal:['Cari bakiye','Balance','Сальдо'],cu_clear:['Filtreleri temizle','Clear filters','Скинути'],
+ cu_winr:['Kazanma oranı','Win rate','Частка виграшів'],cu_d_last:['Son görüşme','Last contact','Остання розмова'],cu_d_tot:['Talepler','Requests','Запити'],cu_d_open:['Açık','Open','Відкриті'],cu_d_won:['Kazanıldı','Won','Виграно'],
+ cu_shown:['{a} / {b} kayıt','{a} of {b} records','{a} з {b}'],
+});
+const _cuDay=s=>{if(!s)return null;const d=new Date(String(s).slice(0,10)+'T00:00:00');return isNaN(d)?null:d};
+const _cuToday=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+function cuNotes(id){return(S.custNotes||[]).filter(n=>n.custId===id)}
+function cuFollow(id){// en yakın açık "sonraki adım"
+ const L=cuNotes(id).filter(n=>!n.done&&n.nextOn).sort((a,b)=>String(a.nextOn).localeCompare(String(b.nextOn)));return L[0]||null}
+function cuLastNote(id){const L=cuNotes(id).filter(n=>n.at).sort((a,b)=>String(b.at).localeCompare(String(a.at)));return L[0]||null}
+function cuDue(f){if(!f)return 0;const d=_cuDay(f.nextOn);if(!d)return 0;const t0=_cuToday();return d<t0?2:+d===+t0?1:(d-t0)/864e5<=7?0.5:0}
+function cuBal(id){if(typeof lgBal!=='function'||typeof lgEntries!=='function'||!areaOk('acc'))return null;try{return lgBal(lgEntries('cust',id))}catch(e){return null}}
+function cuBalHtml(b){const ks=b?Object.keys(b):[];if(!ks.length)return'';return ks.map(c=>`<span class="${b[c]>0?'cu-pos':'cu-neg'}">${money(Math.abs(b[c]),c)}${b[c]<0?' <span class="xs">(A)</span>':''}</span>`).join(' · ')}
+const _customerRowsP13=customerRows;
+customerRows=function(){return _customerRowsP13().map(r=>{const f=cuFollow(r.c.id),ln=cuLastNote(r.c.id);const la=Math.max(r.last||0,ln?new Date(ln.at).getTime()||0:0);return{...r,fu:f,due:cuDue(f),ln,lastAct:la,cc:r.c.countryCode||''}})};
+filteredCustomers=function(){const C=UI.cu||{};const q=_lc(C.q||'');let R=customerRows().filter(r=>(!C.kind||r.kind===C.kind)&&(!q||_lc([r.name,r.country,r.city,r.contact,r.phone,r.email,r.refs.join(' ')].join(' ')).includes(q)));
+ if(C.cc)R=R.filter(r=>r.cc===C.cc);if(C.f==='open')R=R.filter(r=>r.active);else if(C.f==='fu')R=R.filter(r=>r.due>=1);else if(C.f==='none')R=R.filter(r=>!r.total);
+ const s=C.sort||'last';const by={name:(a,b)=>a.name.localeCompare(b.name,'tr'),last:(a,b)=>(b.lastAct||0)-(a.lastAct||0)||a.name.localeCompare(b.name,'tr'),tot:(a,b)=>b.total-a.total||a.name.localeCompare(b.name,'tr'),open:(a,b)=>b.active-a.active||b.total-a.total,
+  fu:(a,b)=>(a.fu?String(a.fu.nextOn):'9999').localeCompare(b.fu?String(b.fu.nextOn):'9999')||a.name.localeCompare(b.name,'tr')};return R.sort(by[s]||by.last)};
+function cuFuHtml(r,short){const f=r.fu;if(!f)return'';const d=_cuDay(f.nextOn);const lab=r.due===2?`<b>${t('cu_late')}</b>`:r.due===1?`<b>${t('cu_today')}</b>`:'';
+ return`<span class="cu-fu ${r.due===2?'late':r.due===1?'today':r.due?'soon':''}">${ic('event','s')} ${d?fd(f.nextOn):''}${lab?' · '+lab:''}${!short&&f.next?` · ${esc(f.next)}`:''}</span>`}
+customerListHtml=function(rows){if(!rows.length)return emptyBox('search_off',t('cu_empty'));const E=can('tender_edit');const notes=!isPartner();
+ return`<div class="cu-list">${rows.map(r=>{const b=cuBal(r.c.id);const bh=cuBalHtml(b);const tel=r.phone?r.phone.replace(/[^0-9+]/g,''):'';
+  return`<div class="cu-row" role="button" tabindex="0" onclick="A.customerOpen('${r.c.id}')" onkeydown="if(event.key==='Enter')A.customerOpen('${r.c.id}')">
+   <div class="cu-main"><div class="cu-t"><b class="cu-n">${esc(r.name)}</b>${pkTag(r.kind)}</div>
+    ${r.country||r.city||r.contact?`<div class="cu-m xs mut">${esc([r.country,r.city].filter(Boolean).join(' · '))}${r.contact?`${r.country||r.city?' · ':''}${ic('person','s')} ${esc(r.contact)}`:''}</div>`:''}
+    <div class="cu-st">${r.total?`<span class="cu-c">${t('cu_req',{n:r.total})}</span>`:`<span class="cu-c faint">${t('cu_req',{n:0})}</span>`}${r.active?`<span class="cu-c cu-open">${t('cu_open',{n:r.active})}</span>`:''}${r.won?`<span class="cu-c cu-won">${t('cu_won',{n:r.won})}</span>`:''}${cuFuHtml(r,true)}</div>
+    <div class="cu-m xs faint">${r.lastAct?t('cu_lastact',{d:fd(new Date(r.lastAct).toISOString())}):t('cu_noact')}${bh?` · <span class="cu-bal">${rLk()} ${t('cu_bal')}: ${bh}</span>`:''}</div></div>
+   <div class="cu-act" onclick="event.stopPropagation()">${tel?`<a class="btn ico ghost" href="tel:${esc(tel)}" title="${t('cu_call')}" aria-label="${t('cu_call')}">${ic('call','s')}</a>`:''}${r.email?`<a class="btn ico ghost" href="mailto:${esc(r.email)}" title="${t('cu_mail')}" aria-label="${t('cu_mail')}">${ic('mail','s')}</a>`:''}${notes&&typeof A.cnModal==='function'?`<button class="btn ico ghost" title="${t('cu_note')}" aria-label="${t('cu_note')}" onclick="A.cnModal('${r.c.id}','')">${ic('edit_note','s')}</button>`:''}${E?`<button class="btn ico ghost" title="${t('cu_edit')}" aria-label="${t('cu_edit')}" onclick="A.custModal('${r.c.id}')">${ic('edit','s')}</button>`:''}</div></div>`}).join('')}</div>`};
+const _vCustomersP13=vCustomers;
+vCustomers=function(){if(isPartner())return _vCustomersP13.apply(this,arguments);UI.cu=UI.cu||{q:'',kind:'',sel:''};if(UI.cu.sel&&custById(UI.cu.sel))return _vCustomersP13.apply(this,arguments);
+ let h=_vCustomersP13.apply(this,arguments);const all=customerRows();const C=UI.cu;const rows=filteredCustomers();
+ const k=(ic_,n,l,f,cls)=>`<button class="cu-k ${cls||''} ${C.f===f&&f?'on':''}" ${f?`onclick="A.cuF('${f}')"`:'onclick="A.cuF(\'\')"'}>${ic(ic_,'s')}<b>${n}</b><small>${l}</small></button>`;
+ const kpi=`<div class="cu-kpi">${k('groups',all.length,t('cu_k_all'),'')}${k('pending_actions',all.filter(r=>r.active).length,t('cu_k_open'),'open')}${k('event_upcoming',all.filter(r=>r.due>=1).length,t('cu_k_fu'),'fu',all.some(r=>r.due===2)?'warn':'')}${k('emoji_events',all.reduce((a,r)=>a+r.won,0),t('cu_k_won'),'')}</div>`;
+ const ccs=[...new Set(all.map(r=>r.cc).filter(Boolean))].map(c=>[c,countryName(c)]).sort((a,b)=>a[1].localeCompare(b[1],'tr'));
+ const sorts=[['last',t('cu_s_last')],['name',t('cu_s_name')],['tot',t('cu_s_tot')],['open',t('cu_s_open')],['fu',t('cu_s_fu')]];
+ const fl=[['',t('pk_all')],['open',t('cu_f_open')],['fu',t('cu_f_fu')],['none',t('cu_f_none')]];
+ const tools=`<div class="cu-tools"><input class="in cu-q" type="search" placeholder="${t('cu_search')}" value="${esc(C.q||'')}" oninput="A.cuQ(this.value)">
+  <div class="cu-sel">${ccs.length>1?`<select class="in" aria-label="${t('country')}" onchange="A.cuCc(this.value)"><option value="">${t('cu_f_cc')}</option>${ccs.map(([c,n])=>`<option value="${esc(c)}" ${C.cc===c?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}
+  <select class="in" aria-label="${t('cu_sort')}" onchange="A.cuSort(this.value)">${sorts.map(([v,l])=>`<option value="${v}" ${(C.sort||'last')===v?'selected':''}>${t('cu_sort')}: ${l}</option>`).join('')}</select></div></div>
+  <div class="cu-chips">${fl.map(([v,l])=>`<button class="chip ${(C.f||'')===v?'on':''}" onclick="A.cuF('${v}')">${l}</button>`).join('')}<span class="grow"></span><span class="xs mut" id="cu_cnt">${t('cu_shown',{a:rows.length,b:all.length})}</span>${C.q||C.f||C.cc?`<button class="lnk xs" onclick="A.cuClear()">${t('cu_clear')}</button>`:''}</div>`;
+ // eski arama kutusunu kaldır, yerine araç çubuğu; özet kutularını kartın üstüne koy
+ h=h.replace(/<input class="in grow" style="max-width:420px"[^>]*>/,'');
+ h=h.replace('<div class="card"><div class="ch" style="gap:12px;flex-wrap:wrap">',kpi+'<div class="card cu-card"><div class="ch" style="gap:12px;flex-wrap:wrap">');
+ h=h.replace('<div id="culist">',tools+'<div id="culist">');
+ return h};
+// arama yazarken yalnız listeyi ve sayacı yenile (odak kaybolmasın)
+A.cuQ=function(q){UI.cu=UI.cu||{};UI.cu.q=q;const el=document.getElementById('culist');if(!el)return render();const R=filteredCustomers();el.innerHTML=customerListHtml(R);const c=document.getElementById('cu_cnt');if(c)c.textContent=t('cu_shown',{a:R.length,b:customerRows().length})};
+Object.assign(A,{
+ cuF(f){UI.cu=UI.cu||{};UI.cu.f=UI.cu.f===f&&f?'':f;render()},
+ cuSort(s){UI.cu=UI.cu||{};UI.cu.sort=s;render()},
+ cuCc(c){UI.cu=UI.cu||{};UI.cu.cc=c;render()},
+ cuClear(){UI.cu=Object.assign(UI.cu||{},{q:'',f:'',cc:''});render()},
+});
+// detay: özet şeridi + hızlı işlemler
+const _vCustDetP13=vCustomerDetail;
+vCustomerDetail=function(c){let h=_vCustDetP13.apply(this,arguments);if(isPartner())return h;
+ const vis=visTenders().filter(x=>x.customerId===c.id);const open=vis.filter(x=>ACTIVE.includes(x.status)).length,won=vis.filter(x=>x.status==='won').length,lost=vis.filter(x=>x.status==='lost').length;
+ const wr=won+lost?Math.round(won*100/(won+lost))+'%':'—';const ln=cuLastNote(c.id);const f=cuFollow(c.id);const r={fu:f,due:cuDue(f)};const b=cuBal(c.id);const bh=cuBalHtml(b);
+ const tel=c.phone?c.phone.replace(/[^0-9+]/g,''):'';
+ const box=(l,v,cls)=>`<div class="cu-dk ${cls||''}"><small>${l}</small><b>${v}</b></div>`;
+ const strip=`<div class="cu-dstrip">${box(t('cu_d_tot'),vis.length)}${box(t('cu_d_open'),open)}${box(t('cu_d_won'),won)}${box(t('cu_winr'),wr)}${box(t('cu_d_last'),ln?fd(ln.at):'—')}${box(t('cu_next'),f?cuFuHtml(r,false):'—','w')}${bh?box(`${rLk()} ${t('cu_bal')}`,bh,'w'):''}</div>
+  <div class="cu-qa">${tel?`<a class="btn sm" href="tel:${esc(tel)}">${ic('call','s')} ${t('cu_call')}</a>`:''}${c.email?`<a class="btn sm" href="mailto:${esc(c.email)}">${ic('mail','s')} ${t('cu_mail')}</a>`:''}${typeof A.cnModal==='function'?`<button class="btn sm" onclick="A.cnModal('${c.id}','')">${ic('edit_note','s')} ${t('cu_note')}</button>`:''}</div>`;
+ const i=h.indexOf('<div class="grid pkgrid">');return i<0?h:h.slice(0,i)+strip+h.slice(i)};
 
 
 // ---------- açılış ----------
