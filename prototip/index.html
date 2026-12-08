@@ -1395,6 +1395,11 @@ html{overflow-x:clip}
  .cu-dk.w{grid-column:1/-1}
 }
 #cu_cnt{white-space:nowrap;flex:none}
+/* P13b: filtre çipleri telefonda üst üste binmesin — sıkışmaz, satıra sarılır */
+.cu-chips{flex-wrap:wrap;overflow:visible}
+.cu-chips .chip{flex:0 0 auto;min-width:max-content;white-space:nowrap}
+.cu-chips .grow{display:none}
+.cu-chips #cu_cnt{margin-left:auto}
 </style>
 </head>
 <body>
