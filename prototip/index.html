@@ -1080,7 +1080,7 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .pc-s.on .ic{color:var(--ok,#2f855a)}
 .pc-ls{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
 .pc-r{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
-.pc-r:has(input:checked){border-color:var(--pri);background:color-mix(in srgb,var(--pri) 6%,var(--card))}
+.pc-r:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
 .pc-r input{margin-top:3px;flex:none}
 .pc-r .grow{display:flex;flex-direction:column;gap:2px}
 .pc-note{margin:0 0 12px}
@@ -1097,7 +1097,7 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .ld-k .ic{font-size:14px;vertical-align:-2px}
 .ld-r{cursor:pointer}
 .ld-r:hover{background:var(--bg2)}
-.ld-r.on{background:color-mix(in srgb,var(--pri) 9%,var(--card));box-shadow:inset 3px 0 0 var(--pri)}
+.ld-r.on{background:color-mix(in srgb,var(--acc) 9%,var(--card));box-shadow:inset 3px 0 0 var(--acc)}
 .ld-v{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--card)}
 .ld-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 @media(max-width:700px){.ld-bars{grid-template-columns:1fr}}
@@ -1131,14 +1131,14 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .ld-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
 .ld-li{display:flex;align-items:center;gap:10px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .ld-li .grow{display:flex;flex-direction:column;gap:2px}
-.ld-li:hover{border-color:var(--pri)}
+.ld-li:hover{border-color:var(--acc)}
 .ld-g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
 .ld-3d{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);margin-bottom:12px}
 .ld-cv{width:100%;height:min(56vh,440px);display:block;border-radius:8px;background:color-mix(in srgb,var(--bg2) 55%,var(--card));touch-action:none;cursor:grab}
 .ld-cv:active{cursor:grabbing}
 .ld-vt{margin-bottom:10px}
 .ld-lg{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;color:inherit;display:inline-flex;align-items:center}
-.ld-lg.on{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 9%,var(--card))}
+.ld-lg.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--card))}
 .ld-bars{grid-template-columns:repeat(4,1fr)}
 @media(max-width:900px){.ld-bars{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.ld-bars{grid-template-columns:1fr}}
@@ -1157,13 +1157,13 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .ld-gc{border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 /* P9 · İletişim & görüşme notları */
 .cn-badge{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-top:4px;white-space:nowrap}
-.cn-badge.on{color:var(--pri);border-color:color-mix(in srgb,var(--pri) 40%,var(--line))}
-.cn-row.cn-on>td{background:color-mix(in srgb,var(--pri) 7%,var(--card))}
+.cn-badge.on{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.cn-row.cn-on>td{background:color-mix(in srgb,var(--acc) 7%,var(--card))}
 .cn-x>td{background:var(--bg2);padding:12px!important}
 .cn-xh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .cn-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .cn-i{display:flex;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
-.cn-ic{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--pri) 10%,var(--card));color:var(--pri)}
+.cn-ic{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--acc)}
 .cn-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .cn-h{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
 .cn-t{white-space:pre-wrap;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
@@ -1235,6 +1235,79 @@ main{padding-top:16px;padding-bottom:48px}
 .cm tr.cm-xr>th{background:color-mix(in srgb,var(--bg2) 60%,var(--card))}
 .cm .cm-xm{margin-top:4px;min-height:28px;padding:2px 6px;font-size:12px;max-width:220px}
 .cm-xon{font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
+.cd-ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.ld-cact{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}
+/* P12 · karşılaştırmada sade ek ürünler */
+.cm tr.cm-xsep>th{background:var(--bg2);font-size:12px;font-weight:600;color:var(--mut);padding:6px 12px;text-align:left}
+.cm .cm-help{display:inline-flex;vertical-align:middle;cursor:help;color:var(--mut)}
+.cm tr.cm-xr>th.cm-xh{padding:6px 12px}
+.cm .cm-xn{display:flex;align-items:center;gap:4px}
+.cm .cm-xn b{font-size:13px;font-weight:600}
+.cm .cm-lk{border:0;background:none;padding:2px;border-radius:6px;color:var(--mut);cursor:pointer;display:inline-flex}
+.cm .cm-lk:hover,.cm .cm-lk.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.cm td.cm-xc{padding:6px 10px;vertical-align:middle}
+.cm td.cm-xc{position:relative}
+.cm .cm-xp{display:flex;flex-direction:column;gap:1px}
+.cm .cm-xp b{font-size:13px}
+.cm .cm-star{position:absolute;top:4px;right:6px;border:0;background:none;font-size:15px;line-height:1;cursor:pointer;color:var(--mut);padding:2px}
+.cm .cm-star.on{color:#d69e2e}
+.cm-mcur{display:flex;flex-direction:column;gap:2px;border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.cm-mlist{display:flex;flex-direction:column;gap:6px}
+.cm-mopt{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font:inherit;color:inherit;cursor:pointer}
+.cm-mopt:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,var(--card))}
+/* P12 · kısıtlı alan işaretleri */
+.rtag{background:color-mix(in srgb,#b7791f 14%,var(--card));color:light-dark(#8a5a12,#f0c070);border:1px solid color-mix(in srgb,#b7791f 35%,transparent);font-weight:600;vertical-align:middle;margin-left:6px}
+.rtag .ic{font-size:13px}
+h1 .rtag{font-size:12px;vertical-align:4px}
+.rlk{display:inline-flex;margin-left:auto;color:light-dark(#8a5a12,#f0c070);opacity:.85}
+.rlk .ic{font-size:14px}
+.snav button .rlk{margin-left:auto}
+.ovb .rlk,.tjump .rlk,.btn .rlk{margin-left:4px}
+.app.mini .snav .rlk{display:none}
+.rrow{margin:0 12px 6px}.rrow .rtag{margin-left:0}.rsv{display:block}.rtag .rsv{display:inline-block;vertical-align:-1px}
+/* P12 · özet kutuları en fazla 2 sıra */
+#sec-ovw .ovg{grid-template-columns:none!important;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;gap:6px;padding:0 12px 10px}
+#sec-ovw .ovb{min-height:54px;padding:6px 9px;row-gap:1px;border-radius:10px;scroll-snap-align:start}
+#sec-ovw .ovb-l{font-size:11.5px}
+#sec-ovw .ovb-v{font-size:14.5px}
+#sec-ovw .ovb-s{font-size:11.5px;-webkit-line-clamp:1}
+#sec-ovw .ovb-i .ic{font-size:15px}
+@media(max-width:700px){#sec-ovw .ovg{grid-auto-columns:minmax(128px,42%);padding:0 10px 10px}}
+/* P12 · telefonda para tablosu: yalnız talep para birimi, diğerleri düğmeyle */
+.ovm-tg{display:none}
+@media(max-width:560px){
+ .ovm:not(.all) .ovm-r:not(.ovm-h){grid-template-columns:1fr auto;padding:7px 12px;align-items:center}
+ .ovm:not(.all) .ovm-v:not(.b){display:none}
+ .ovm:not(.all) .ovm-l{grid-column:auto}
+ .ovm:not(.all) .ovm-v.b{font-weight:650}
+ .ovm-tg{display:inline-flex;margin:-4px 12px 10px;border:0;background:none;color:var(--acc);font:inherit;font-size:13px;cursor:pointer;padding:4px 0}
+}
+/* P12 · boşluğa ekle */
+.ld-fill{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:10px;background:var(--card)}
+.ld-fill>summary{cursor:pointer;display:flex;align-items:center;gap:6px;font-size:14px;list-style:none}
+.ld-fill>summary::-webkit-details-marker{display:none}
+.ld-fs{margin:8px 0 4px;font-weight:600}
+.ld-fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.ld-fc{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.ld-fc:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,var(--card))}
+.ld-fc i{flex:none;width:10px;height:10px;border-radius:3px}
+.ld-fc span{display:flex;flex-direction:column;min-width:0}
+.ld-fc b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-fc small{font-size:11.5px;color:var(--mut)}
+.ld-fn{width:84px;min-height:34px}
+.ld-fcus{display:grid;grid-template-columns:2fr repeat(4,1fr) auto;gap:6px}
+@media(max-width:700px){.ld-fcus{grid-template-columns:repeat(2,1fr)}.ld-fcus .btn{grid-column:1/-1}.ld-fcus #ldf_name{grid-column:1/-1}.ld-fcus .in{font-size:16px}}
+.ld-fa{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ld-fai{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:1px 4px 1px 10px;font-size:12.5px}
+@media(max-width:700px){
+ .ld-fg{grid-template-columns:1fr 1fr}
+ .ld-fc{padding:6px 7px;gap:6px}
+ .ld-fc b{font-size:12.5px;white-space:normal}
+ .ld-fc small{font-size:11px}
+ .ld-cv{height:300px}
+ .ld-3d{padding:10px}
+}
+@media(max-width:860px){.gsearch .rlk{display:none}}
 </style>
 </head>
 <body>
@@ -4911,6 +4984,12 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
+ ['add_box','YENİ · Yükleme planında boşluğa ekle','Seçili aracın altında "Boşluğa ekle": talepteki koliler, Euro/endüstriyel/yarım palet ve standart koli ölçüleri; tıklayınca boşluğa (önce zemine, öne) yerleşir. Özel ölçü, adet, tek tek ya da toplu kaldırma.','load'],
+ ['tune','Özel araçlar: birden çok, düzenle / sil','Taşıma seçeneklerinde özel araçları adıyla tanımlayın; satırdaki kalem ile düzenleyin, çöp kutusuyla silin.','load'],
+ ['delete','Cariyi sil','Cari hesaplarda kullanılmayan tedarikçi ve müşteri carileri silinebilir; kullanılıyorsa nerede kullanıldığı listelenir.','ledger'],
+ ['lock','Kısıtlı alan işaretleri','Yalnız admin (ve adminin izin verdiği kişilerin) gördüğü her menü, bölüm, kutu ve düğmede kilit / "Kısıtlı alan" işareti.','dash'],
+ ['compare','Sade ek ürün karşılaştırması','Ek ürünler ayrı başlık altında; hücrede yalnız fiyat ve ★. Farklı adla yazılmış aynı ürün için zincir simgesi → "Aynı ürün mü?" penceresi.','tenders'],
+ ['view_module','Özet kutuları 2 sıra','Talep özeti kutuları en fazla iki sıra; telefonda yatay kaydırma ve para tablosunda yalnız talep para birimi.','tenders'],
  ['compare','YENİ · Ek ürünler karşılaştırmada','Firma karşılaştırmasında talep dışı ek ürünler de satır olarak çıkar ("Ek ürünleri dahil et"). Aynı adla girilenler otomatik eşleşir, farklı yazılanlar "Eşleştir" ile birleşir; en ucuz yeşil, ★ ile seçilir. Kâr ve alım hesabı her ek üründe yalnız seçilen (yoksa en ucuz) firmayı sayar.','tenders'],
  ['density_small','Daha kompakt görünüm','Kartlar, tablolar, menü ve başlıklar sıkılaştırıldı; telefonda dokunma alanları korunur.','dash'],
  ['sailing','YENİ · Gemi ambarı ve dökme yük','Yükleme planı: koster, Handysize ve Supramax gemi ambarları eklendi (ambar başına hesap). Kalemlerde "Dökme (ambalajsız)" seçilince ton ve yoğunluk (t/m³) girilir; hacim, gereken araç/ambar ve 3B görünüm buna göre çıkar. 3B görünümde kolilerin üstünde ürün adı, her kalemde ad ve koli ölçüsü yazar ("İsimler" ve "Ölçüler" düğmeleri).','load'],
@@ -5323,6 +5402,8 @@ Object.assign(T,{
  cm_best:['En iyi kombinasyon (her kalemde en ucuz)','Best combination (cheapest per item)','Найкраща комбінація'],cm_single:['Tek firmadan en ucuz (tam kapsam)','Cheapest single supplier (full coverage)','Найдешевший постачальник (повне охоплення)'],
  cm_saving:['Fark: {v}','Difference: {v}','Різниця: {v}'],cm_apply:['En ucuzları seç (★)','Select cheapest (★)','Вибрати найдешевші'],cm_applied:['Her kalemde en ucuz firma seçildi','Cheapest supplier selected for each item','Вибрано найдешевших'],
  cm_x_on:['Ek ürünleri dahil et','Include extra products','Включити додаткові'],cm_x_tag:['ek ürün','extra','дод.'],cm_x_for:['{x} için','for {x}','для {x}'],cm_x_incl:['fiyata dahil','included','включено'],
+ cm_x_sec:['Ek ürünler (talep dışı)','Extra products (not in request)','Додаткові товари'],cm_x_link:['Aynı ürünle eşleştir','Match same product','Зіставити'],cm_x_mt:['Aynı ürün mü?','Same product?','Той самий товар?'],
+ cm_x_mh:['Firmalar aynı ürünü farklı adla yazmış olabilir. "{n}" ile aynı olan ürünü seçin; fiyatlar tek satırda karşılaştırılır ve en ucuzu yeşil görünür.','Suppliers may name the same product differently. Pick the one that equals "{n}"; prices are then compared in one row.','Оберіть той самий товар.'],cm_x_none:['Eşleştirilecek başka firma ürünü yok.','No other supplier product to match.','Немає варіантів.'],cm_x_linked:['eşleştirildi','matched','зіставлено'],
  cm_x_match:['Eşleştir…','Match with…','Зіставити…'],cm_x_unmatch:['Eşleşmeyi kaldır','Unmatch','Скасувати'],cm_x_h:['Talep dışı ek ürünler aynı ad ve özellikle girildiyse otomatik eşleşir; farklı yazıldıysa "Eşleştir" ile birleştirin.','Extras with the same name/spec are matched automatically; use Match for differently named ones.','Однакові назви зіставляються автоматично.'],cm_x_add:['Bu firma için fiyat ekle','Add price for this supplier','Додати ціну'],cm_x_sel:['Bu firmayı seç (★)','Select (★)','Вибрати'],
  cm_xl:['Excel indir','Download Excel','Excel'],cm_add_price:['Fiyat ekle','Add price','Додати ціну'],cm_unit:['birim','unit','од.'],cm_expired:['süresi geçti','expired','прострочено'],cm_none_full:['Tüm kalemleri veren firma yok','No supplier covers all items','Жоден не охоплює всі позиції'],
 });
@@ -5347,8 +5428,10 @@ function cmData(x){const to=tenderCur(x);const items=x.items||[];const L=(S.item
 function cmQuote(x,sid){return(S.quotes||[]).find(q=>q.tender_id===x.id&&q.supplier_id===sid)||{}}
 function cmSection(x){if(!areaOk('cmp')||!spAllowed())return'';const D=cmData(x);if(!D.sids.length)return'';const E=spCanEdit();const to=D.to;
  const head=`<tr><th class="cm-sticky">${t('cm_item')}</th>${D.sids.map(sid=>{const s=supById(sid);return`<th><button class="lnk" onclick="A.spOpen('${sid}')">${esc(s?s.name:'?')}</button></th>`}).join('')}</tr>`;
- const body=D.rows.map(r=>`<tr class="${r.x?'cm-xr':''}">${r.x?cmXHead(x,r,D,E):`<th class="cm-sticky"><b>${esc(tx(r.it.name))}</b><span class="xs mut">${esc(r.it.qty)} ${esc(unitShort(r.it.unit))}</span></th>`}${r.cs.map((c,j)=>{if(!c.l)return`<td class="cm-empty">${E?(r.x?`<button class="btn sm ghost" onclick="A.xAddFor('${x.id}','${esc(r.g.key)}','${D.sids[j]}')" aria-label="${t('cm_x_add')}">${ic('add','s')}</button>`:`<button class="btn sm ghost" onclick="A.isupModal('${x.id}','${r.it.id}')" aria-label="${t('cm_add_price')}">${ic('add','s')}</button>`):'—'}</td>`;
+ const firstX=D.rows.findIndex(r=>r.x);const body=D.rows.map((r,ri)=>(ri===firstX?`<tr class="cm-xsep"><th class="cm-sticky" colspan="${D.sids.length+1}">${ic('inventory_2','s')} ${t('cm_x_sec')} <span class="cm-help" title="${esc(t('cm_x_h'))}" tabindex="0" aria-label="${esc(t('cm_x_h'))}">${ic('help','s')}</span></th></tr>`:'')+`<tr class="${r.x?'cm-xr':''}">${r.x?cmXHead(x,r,D,E):`<th class="cm-sticky"><b>${esc(tx(r.it.name))}</b><span class="xs mut">${esc(r.it.qty)} ${esc(unitShort(r.it.unit))}</span></th>`}${r.cs.map((c,j)=>{if(!c.l)return`<td class="cm-empty">${E?(r.x?`<button class="btn sm ghost" onclick="A.xAddFor('${x.id}','${esc(r.g.key)}','${D.sids[j]}')" aria-label="${t('cm_x_add')}">${ic('add','s')}</button>`:`<button class="btn sm ghost" onclick="A.isupModal('${x.id}','${r.it.id}')" aria-label="${t('cm_add_price')}">${ic('add','s')}</button>`):'—'}</td>`;
   const best=c.u!=null&&c.u===r.min&&r.cs.filter(z=>z.l).length>1;const pct=c.u!=null&&r.min?Math.round((c.u-r.min)/r.min*100):0;
+  const multi=r.cs.filter(z=>z.l).length>1;const star=E&&r.x&&multi?`<button class="cm-star${c.l.sel?' on':''}" onclick="A.xSel('${x.id}','${c.l.id}')" title="${esc(t('cm_x_sel'))}" aria-label="${esc(t('cm_x_sel'))}" aria-pressed="${!!c.l.sel}">${c.l.sel?'★':'☆'}</button>`:(r.x&&c.l.sel?'<span class="cm-star on">★</span>':'');
+  if(r.x)return`<td class="cm-xc${best?' cm-best':''}${c.l.sel?' cm-sel':''}"><span class="cm-xp"><b>${c.l.incl?t('cm_x_incl'):money(c.l.price,c.l.cur)}</b>${!c.l.incl&&c.l.cur!==to&&c.u!=null?`<small>≈ ${money(c.u,to)}</small>`:''}</span>${star}</td>`;
   if(c.l.incl)return`<td class="${best?'cm-best':''}${c.l.sel?' cm-sel':''}"><b>${t('cm_x_incl')}</b>${c.l.sel?`<span class="pl-tag sel">★</span>`:''}${E&&r.x&&!c.l.sel&&r.cs.filter(z=>z.l).length>1?`<button class="lnk xs" onclick="A.xSel('${x.id}','${c.l.id}')">☆ ${t('cm_x_sel')}</button>`:''}</td>`;
   return`<td class="${best?'cm-best':''}${c.l.sel?' cm-sel':''}"><b>${money(c.l.price,c.l.cur)}</b>${c.l.cur!==to&&c.u!=null?`<small>≈ ${money(c.u,to)}</small>`:''}<small class="mut">${t('isup_total')}: ${money(linkTotal(c.l),c.l.cur)}</small>${c.l.sel?`<span class="pl-tag sel">★</span>`:''}${best?`<span class="pl-tag ok">${t('pf_cheapest')}</span>`:(pct>0?`<span class="xs cm-pct">+%${pct}</span>`:'')}${E&&r.x&&!c.l.sel&&r.cs.filter(z=>z.l).length>1?`<button class="lnk xs" onclick="A.xSel('${x.id}','${c.l.id}')">☆ ${t('cm_x_sel')}</button>`:''}</td>`}).join('')}</tr>`).join('');
  const q=D.sids.map(sid=>cmQuote(x,sid));
@@ -5364,7 +5447,6 @@ function cmSection(x){if(!areaOk('cmp')||!spAllowed())return'';const D=cmData(x)
  return`<section class="card" id="sec-cmp"><div class="ch pl-top"><h2>${ic('compare','s')} ${t('cm_title')}</h2><div class="pl-tb">${lockTag()}${(S.itemSups||[]).some(l=>l.tenderId===x.id&&!l.itemId)?`<label class="chk cm-xon"><input type="checkbox" ${D.XON?'checked':''} onchange="A.cmX(this.checked)"> ${t('cm_x_on')}</label>`:''}<button class="btn sm ghost" onclick="A.cmXl('${x.id}')">${ic('download','s')}<span class="hm"> ${t('cm_xl')}</span></button>${E&&D.cmpOk?`<button class="btn sm" onclick="A.cmApply('${x.id}')">${ic('star','s')} ${t('cm_apply')}</button>`:''}</div></div>
  <p class="xs mut" style="margin:0 16px 10px">${t('cm_sub')}</p>
  <div class="cm-sum"><div><small>${t('cm_best')}</small><b>${money(D.best,to)}</b></div><div><small>${t('cm_single')}</small><b>${D.full?money(D.full.sum,to)+' · '+esc((supById(D.full.sid)||{}).name||''):`<span class="mut">${t('cm_none_full')}</span>`}</b>${diff>0.005?`<span class="xs mut">${t('cm_saving',{v:money(diff,to)})}</span>`:''}</div></div>
- ${D.XON&&D.G.length?`<p class="xs mut" style="margin:0 16px 10px">${ic('info','s')} ${t('cm_x_h')}</p>`:''}
  ${D.cmpOk?'':`<p class="note" style="margin:0 16px 10px">${ic('info','s')}<span>${t('cm_need')}</span></p>`}
  <div class="cm-wrap"><table class="cm"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div></section>`}
 const _supSectionCm=supSection;supSection=function(x){return _supSectionCm(x)+cmSection(x)};
@@ -5394,13 +5476,18 @@ Object.assign(A,{
 });
 ['cmTermsSave','cmApply'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
 
-function cmXHead(x,r,D,E){const g=r.g;const par=g.parentId?itemOf(g.parentId):null;const one=new Set(g.links.map(l=>l.supplierId)).size===1;const others=D.G.filter(z=>z.key!==g.key);
- const q=g.links.map(l=>linkQty(l)).filter(v=>v);const qs=q.length?`${ldF?ldF(q[0],2):q[0]} ${esc(unitShort(g.unit))}`:'';
- return`<th class="cm-sticky"><b>${esc(g.name)}</b>${g.spec?`<span class="xs">${esc(g.spec)}</span>`:''}<span class="xs mut">${qs}${qs?' · ':''}<span class="tag tsm">${t('cm_x_tag')}</span>${par?' · '+t('cm_x_for',{x:esc(tx(par.it.name))}):''}</span>
-  ${E&&one&&others.length?`<select class="in cm-xm" onchange="if(this.value)A.xMatch('${x.id}','${esc(g.key)}',this.value)"><option value="">${t('cm_x_match')}</option>${others.map(o=>`<option value="${esc(o.key)}">${esc(o.name)}${o.spec?' – '+esc(o.spec):''} · ${esc([...new Set(o.links.map(l=>(supById(l.supplierId)||{}).name||'?'))].join(', '))}</option>`).join('')}</select>`:''}
-  ${E&&g.links.some(l=>l.cmpKey)?`<button class="lnk xs" onclick="A.xUnmatch('${x.id}','${esc(g.key)}')">${t('cm_x_unmatch')}</button>`:''}</th>`}
+function xCands(x,g){const mine=new Set(g.links.map(l=>l.supplierId));return xGroups(x).filter(o=>o.key!==g.key&&!o.links.some(l=>mine.has(l.supplierId)))}
+function cmXHead(x,r,D,E){const g=r.g;const par=g.parentId?itemOf(g.parentId):null;const q=g.links.map(l=>linkQty(l)).filter(v=>v);const qs=q.length?`${Number(q[0]).toLocaleString(LOC[lang()])} ${esc(unitShort(g.unit))}`:'';
+ const linked=g.links.some(l=>l.cmpKey);const can=E&&(linked||xCands(x,g).length);
+ return`<th class="cm-sticky cm-xh"><span class="cm-xn"><b>${esc(g.name)}</b>${can?`<button class="cm-lk${linked?' on':''}" onclick="A.xMatchModal('${x.id}','${esc(g.key)}')" title="${esc(t('cm_x_link'))}" aria-label="${esc(t('cm_x_link'))}">${ic('link','s')}</button>`:''}</span><span class="xs mut">${[qs,g.spec?esc(g.spec):'',par?t('cm_x_for',{x:esc(tx(par.it.name))}):'',linked?t('cm_x_linked'):''].filter(Boolean).join(' · ')}</span></th>`}
 Object.assign(A,{
  cmX(on){UI.cmX=!!on;render()},
+ xMatchModal(tid,key){const x=tenderById(tid);const g=xGroups(x).find(z=>z.key===key);if(!g)return;const C=xCands(x,g);const to=tenderCur(x);const sn=l=>esc((supById(l.supplierId)||{}).name||'?');
+  const pr=l=>l.incl?t('cm_x_incl'):money(l.price,l.cur);
+  openModal(mHead(t('cm_x_mt'))+`<div class="mb"><p class="sm" style="margin-top:0">${t('cm_x_mh',{n:esc(g.name)})}</p>
+   <div class="cm-mcur"><span class="xs mut">${g.links.map(sn).join(', ')}</span><b>${esc(g.name)}</b><span class="sm">${g.links.map(pr).join(' · ')}</span></div>
+   ${C.length?`<div class="cm-mlist">${C.map(o=>`<button class="cm-mopt" onclick="A.xMatch('${tid}','${esc(g.key)}','${esc(o.key)}');closeModal()"><span class="grow" style="min-width:0"><b>${esc(o.name)}</b>${o.spec?`<span class="xs mut"> · ${esc(o.spec)}</span>`:''}<span class="xs mut" style="display:block">${o.links.map(sn).join(', ')}</span></span><span class="sm nw">${o.links.map(pr).join(' · ')}</span>${ic('link','s')}</button>`).join('')}</div>`:`<p class="sm mut">${t('cm_x_none')}</p>`}</div>
+   <div class="mf">${g.links.some(l=>l.cmpKey)?`<button class="btn ghost dan" onclick="A.xUnmatch('${tid}','${esc(g.key)}');closeModal()">${ic('link_off','s')} ${t('cm_x_unmatch')}</button>`:''}<span class="grow"></span><button class="btn" onclick="closeModal()">${t('cancel')}</button></div>`)},
  async xMatch(tid,from,to){if(!spCanEdit())return;const x=tenderById(tid);const G=xGroups(x);const a=G.find(g=>g.key===from),b=G.find(g=>g.key===to);if(!a||!b)return;
   const key=b.links.some(l=>l.cmpKey)?b.key:('m:'+b.key);for(const l of [...a.links,...b.links])if(l.cmpKey!==key){if(!await saveX(SB.from('item_suppliers').update({cmp_key:key}).eq('id',l.id)))return}
   toast(t('saved'),'ok');await reload();render()},
@@ -6575,7 +6662,7 @@ Object.assign(T,{
  ld_over_d:['{p}: koli ölçüsü (paylarla) araçtan büyük','{p}: package larger than vehicle','{p}: більше за транспорт'],ld_over_w:['{p}: tek koli araç tonajını aşıyor','{p}: one package exceeds payload','{p}: перевищує вантажопідйомність'],
  ld_det:['Yerleşim · {v}','Layout · {v}','Розміщення · {v}'],ld_unit_n:['{i}. araç','Vehicle {i}','№{i}'],ld_len:['Taban uzunluğu','Floor length','Довжина'],ld_area:['Taban alanı','Floor area','Площа підлоги'],
  ld_note:['Yaklaşık hesap: koliler kalem kalem sıra halinde dizilir, zeminde 90° döner ("yan yatırılabilir" işaretliyse her yöne). Aks yükü ve sabitleme ayrıca kontrol edilmeli.','Approximate. Check axle loads and lashing separately.','Орієнтовно.'],
- ld_cus:['Özel araç','Custom vehicle','Власний'],ld_cus_kg:['Taşıma kapasitesi (kg)','Payload (kg)','Вантажопідйомність (кг)'],ld_cus_add:['Özel araç tanımla','Define custom vehicle','Власний транспорт'],
+ ld_cus:['Özel araç','Custom vehicle','Власний'],ld_cus_kg:['Taşıma kapasitesi (kg)','Payload (kg)','Вантажопідйомність (кг)'],ld_cus_add:['Özel araç tanımla','Define custom vehicle','Власний транспорт'],ld_cus_edit:['Özel aracı düzenle','Edit custom vehicle','Редагувати'],ld_cus_name:['Araç adı','Vehicle name','Назва'],ld_cus_ph:['ör. Lowbed 13 m, Kırkayak','e.g. Lowbed 13 m','напр. трал'],ld_cus_del_q:['"{n}" özel aracı silinsin mi?','Delete custom vehicle "{n}"?','Видалити "{n}"?'],ld_cus_mode:['Taşıma türü','Mode','Тип'],
  ld_m_road:['Kara','Road','Авто'],ld_m_box:['Gemi / tren konteyneri','Sea / rail container','Контейнер'],ld_m_rail:['Demiryolu','Rail','Залізниця'],
  ld_layers:['{n} kat','{n} tiers','{n} ярус'],ld_pkg_tag:['Ambalaj','Package','Упаковка'],
  ld_3d:['3B görünüm','3D view','3D-вигляд'],ld_v_iso:['3B','3D','3D'],ld_v_top:['Üstten','Top','Згори'],ld_v_side:['Yandan','Side','Збоку'],ld_v_back:['Kapıdan','From door','З дверей'],ld_v_h:['Sürükleyerek döndürün, tekerlek ya da iki parmakla yakınlaştırın. Koliye tıklayınca çevresindeki boşluklar görünür; renge tıklayınca o kalem öne çıkar.','Drag to rotate, scroll or pinch to zoom.','Перетягніть, щоб обертати.'],
@@ -6591,6 +6678,11 @@ Object.assign(T,{
  ld_bulk_tag:['dökme','bulk','навал'],ld_bulk_row:['Dökme · {t} t · {d} t/m³','Bulk · {t} t · {d} t/m³','Навал · {t} т · {d} т/м³'],ld_bulk_mod:['Dökme yük: ölçüler yükleme planı sayfasından düzenlenir.','Bulk cargo: edit on the load plan page.','Навал: редагуйте на сторінці плану.'],
  ld_fits1h:['Tek ambara sığar','Fits in one hold','Вміщується в 1 трюм'],
  ld_names:['İsimler','Names','Назви'],
+ ld_fill:['Boşluğa ekle','Fill empty space','Заповнити простір'],ld_fill_h:['Bir ölçüye tıklayın; seçili araçtaki uygun boşluğa (önce zemine, öne doğru) yerleşir. Paylar, istif ve tonaj dikkate alınır.','Click a size to place it into a free spot of the selected vehicle.','Натисніть розмір, щоб розмістити.'],
+ ld_fill_pk:['Talepteki koliler','Request packages','Упаковки заявки'],ld_fill_std:['Standart palet ve koliler','Standard pallets and boxes','Стандартні палети'],ld_fill_n:['Adet','Qty','К-сть'],ld_fill_cus:['Özel ölçü','Custom size','Свій розмір'],ld_fill_name:['Ad','Name','Назва'],ld_fill_put:['Yerleştir','Place','Розмістити'],
+ ld_fill_ok:['{n} adet yerleştirildi','{n} placed','Розміщено {n}'],ld_fill_part:['{a}/{b} adet yerleşti; kalanına yer yok','{a}/{b} placed; no room for the rest','{a}/{b} розміщено'],ld_fill_none:['Bu araçta bu ölçü için yer yok','No room for this size in this vehicle','Немає місця'],
+ ld_fill_added:['Eklenenler','Added','Додано'],ld_fill_rm:['Kaldır','Remove','Видалити'],ld_fill_clear:['Eklenenleri temizle','Clear added','Очистити'],ld_fill_lost:['{n} eklenen birim artık sığmıyor (plan değişti)','{n} added units no longer fit','{n} не вміщуються'],ld_fill_tag:['eklendi','added','додано'],
+ ld_s_eur:['Euro palet (yüklü)','Euro pallet (loaded)','Європалета'],ld_s_ind:['Endüstriyel palet (yüklü)','Industrial pallet (loaded)','Промислова палета'],ld_s_half:['Yarım palet','Half pallet','Пів палети'],ld_s_box:['Koli','Box','Коробка'],
  ld_cont:['Araç içeriği','Contents','Вміст'],ld_front:['ön','front','перед'],ld_door:['kapı','door','двері'],ld_card_t:['Yükleme planı','Load plan','План завантаження'],
 });
 const LD_VEH=[
@@ -6613,7 +6705,9 @@ function ldPk(it){const p=(it.specs&&it.specs._pk)||null;if(!p)return null;if(p.
  const per=ldN(p.per)>0?ldN(p.per):1;const n=ldN(p.np)>0?Math.round(ldN(p.np)):Math.max(1,Math.ceil(ldN(it.qty)/per));return{l,w,h,kg,per,n,st:p.st!==false,lay:!!p.lay}}
 function ldPkgs(x){return(x.items||[]).map((it,i)=>{const p=ldPk(it);return p?{id:it.id,name:tx(it.name),col:LD_COL[i%LD_COL.length],...p}:null}).filter(Boolean)}
 function ldGap(x){const g=(x&&x.loadPlan&&x.loadPlan.gap)||{};const o={};Object.keys(LD_GAP0).forEach(k=>o[k]=g[k]==null||g[k]===''?LD_GAP0[k]:Math.max(0,ldN(g[k])));return o}
-function ldVeh(x,id){if(id==='cus'){const c=(x&&x.loadPlan&&x.loadPlan.cus)||{};return{id:'cus',m:'road',ic:'tune',n:[t('ld_cus'),t('ld_cus'),t('ld_cus')],l:ldN(c.l)||1360,w:ldN(c.w)||245,h:ldN(c.h)||270,kg:ldN(c.kg)||24000}}return LD_VEH.find(v=>v.id===id)||LD_VEH[0]}
+function ldCusList(x){const lp=(x&&x.loadPlan)||{};if(Array.isArray(lp.cusList))return lp.cusList;return lp.cus?[{id:'c1',name:'',m:'road',...lp.cus}]:[]}
+function ldCusVeh(c){const nm=c.name||t('ld_cus');return{id:'cus:'+c.id,cid:c.id,cus:true,m:c.m||'road',ic:'tune',n:[nm,nm,nm],l:ldN(c.l)||1360,w:ldN(c.w)||245,h:ldN(c.h)||270,kg:ldN(c.kg)||24000}}
+function ldVeh(x,id){if(id==='cus')id='cus:c1';if(String(id).startsWith('cus:')){const c=ldCusList(x).find(z=>'cus:'+z.id===id);if(c)return ldCusVeh(c);return LD_VEH[0]}return LD_VEH.find(v=>v.id===id)||LD_VEH[0]}
 function ldVehName(V){return V.n[['tr','en','uk'].indexOf(lang())]||V.n[0]}
 // yerleştirme: kalem başına en kısa boyu veren yön; sıra = enine sütunlar × katlar; sıralar uzunluk ve tonaja göre araçlara
 function ldPlan(P,V,G){G=G||LD_GAP0;const g=G.box,L=V.l-G.door,W=V.w-2*G.wall,H=V.h-G.top;const over=[],rows=[];
@@ -6637,6 +6731,33 @@ function ldPlan(P,V,G){G=G||LD_GAP0;const g=G.box,L=V.l-G.door,W=V.w-2*G.wall,H=
   const cnt=new Map();v.boxes.forEach(b=>{const o=cnt.get(b.p.id)||{p:b.p,n:0,vol:0,kg:0};if(b.bulk){o.vol+=b.vol;o.kg+=b.kg}else{o.n++;o.vol+=b.p.l*b.p.w*b.p.h/1e6;o.kg+=b.p.kg}cnt.set(b.p.id,o)});v.items=[...cnt.values()]});
  const vv=V.l*V.w*V.h/1e6;const lim=vs.length&&vs.some(v=>v.kg/V.kg>0.98&&v.kg/V.kg>v.len/L+0.001)?'w':'l';
  return{V,G,vs,over,n:vs.length,vv,lim,volPct:vs.length?vs.reduce((a,v)=>a+v.vol,0)/(vv*vs.length)*100:0,kgPct:vs.length?vs.reduce((a,v)=>a+v.kg,0)/(V.kg*vs.length)*100:0}}
+const LD_STD=[{k:'eur',n:'ld_s_eur',l:120,w:80,h:144,kg:500},{k:'ind',n:'ld_s_ind',l:120,w:100,h:144,kg:600},{k:'half',n:'ld_s_half',l:80,w:60,h:100,kg:250},{k:'b60',n:'ld_s_box',l:60,w:40,h:40,kg:20},{k:'b40',n:'ld_s_box',l:40,w:30,h:30,kg:10},{k:'b30',n:'ld_s_box',l:30,w:20,h:20,kg:5}];
+const LD_FCOL='#0d9488';
+function ldFills(x,vid){return(((x&&x.loadPlan)||{}).fill||[]).filter(f=>f.veh===vid)}
+function ldPlace(v,V,G,u){const g=G.box,L=V.l-G.door,W0=G.wall,W1=V.w-G.wall,H=V.h-G.top;if(v.kg+u.kg>V.kg+0.01)return null;const B=v.boxes;
+ const pts=[[0,W0,0]];B.forEach(b=>{if(b.bulk){pts.push([b.x+b.dx+g,W0,0]);return}pts.push([b.x+b.dx+g,b.y,b.z],[b.x,b.y+b.dy+g,b.z],[b.x,b.y,b.z+b.dz+g],[b.x+b.dx+g,W0,0],[b.x,b.y+b.dy+g,0])});
+ const ov=(x,y,z,dx,dy,dz)=>B.some(b=>x<b.x+b.dx+g-0.01&&b.x<x+dx+g-0.01&&y<b.y+b.dy+g-0.01&&b.y<y+dy+g-0.01&&z<b.z+b.dz+g-0.01&&b.z<z+dz+g-0.01);
+ const sup=(x,y,z,dx,dy)=>{if(z<0.5)return true;const cx=x+dx/2,cy=y+dy/2;return B.some(b=>!b.bulk&&b.p.st!==false&&Math.abs(b.z+b.dz+g-z)<0.6&&cx>=b.x&&cx<=b.x+b.dx&&cy>=b.y&&cy<=b.y+b.dy)};
+ let best=null;pts.forEach(([x,y,z])=>[[u.l,u.w,u.h],[u.w,u.l,u.h]].forEach(([dx,dy,dz])=>{if(x<-0.01||y<W0-0.01||x+dx>L+0.01||y+dy>W1+0.01||z+dz>H+0.01)return;if(ov(x,y,z,dx,dy,dz)||!sup(x,y,z,dx,dy))return;const sc=z*1e7+x*1e3+y;if(!best||sc<best.sc)best={x,y,z,dx,dy,dz,sc}}));return best}
+function ldFillDef(key,x){if(key.startsWith('pk:')){const p=ldPkgs(x).find(q=>'pk:'+q.id===key);return p&&!p.bulk?{key,name:p.name,l:p.l,w:p.w,h:p.h,kg:p.kg,st:p.st,col:p.col}:null}
+ const s=LD_STD.find(z=>z.k===key);if(s)return{key,name:t(s.n)+(s.n==='ld_s_box'?` ${s.l}×${s.w}×${s.h}`:''),l:s.l,w:s.w,h:s.h,kg:s.kg,st:true};return null}
+function ldApplyFills(R,G,x){R.lost=[];const F=ldFills(x,R.V.id);const grp={};
+ F.forEach(f=>{const v=R.vs[f.vi||0];if(!v){R.lost.push(f);return}const gk='fill:'+(f.key||'')+'|'+f.l+'x'+f.w+'x'+f.h;
+  const p=grp[gk]||(grp[gk]={id:gk,name:f.name,col:f.col||LD_FCOL,l:f.l,w:f.w,h:f.h,kg:f.kg,st:f.st!==false,fill:true});
+  const pos=ldPlace(v,R.V,G,{l:f.l,w:f.w,h:f.h,kg:f.kg});if(!pos){R.lost.push(f);return}
+  v.boxes.push({p,fid:f.id,fill:true,x:pos.x,y:pos.y,z:pos.z,dx:pos.dx,dy:pos.dy,dz:pos.dz});v.kg+=f.kg;v.vol+=f.l*f.w*f.h/1e6;v.len=Math.max(v.len,pos.x+pos.dx);
+  let o=v.items.find(i=>i.p.id===gk);if(!o){o={p,n:0,vol:0,kg:0,fill:true};v.items.push(o)}o.n++;o.vol+=f.l*f.w*f.h/1e6;o.kg+=f.kg});
+ R.vs.forEach(v=>{let m=0;v.boxes.forEach(b=>m+=(b.bulk?b.kg:b.p.kg)*(b.x+b.dx/2));v.cog=v.kg>0?m/v.kg/R.V.l*100:50})}
+function ldFillPanel(x,R,vi,E){if(!E)return'';const P=ldPkgs(x).filter(p=>!p.bulk);const chip=(key,name,d,kg,col)=>`<button class="ld-fc" onclick="A.ldFill('${key}')"><i style="background:${col||LD_FCOL}"></i><span><b>${esc(name)}</b><small>${d} · ${ldF(kg)} kg</small></span></button>`;
+ const F=ldFills(x,R.V.id).filter(f=>(f.vi||0)===vi);const by={};F.forEach(f=>{const k=f.name+'|'+f.l+'×'+f.w+'×'+f.h;(by[k]=by[k]||[]).push(f)});
+ return`<details class="ld-fill" ${UI.ld.fo?'open':''} ontoggle="UI.ld.fo=this.open"><summary>${ic('add_box','s')} <b>${t('ld_fill')}</b>${F.length?` <span class="tag tsm">${F.length} ${t('ld_fill_tag')}</span>`:''}</summary>
+  <p class="xs mut" style="margin:6px 0 8px">${t('ld_fill_h')}</p>
+  <div class="row" style="gap:8px;align-items:center;margin-bottom:8px"><label class="xs mut" for="ldf_n">${t('ld_fill_n')}</label><input class="in ld-fn" id="ldf_n" type="number" min="1" max="200" value="${UI.ld.fn||1}" onchange="UI.ld.fn=Math.max(1,Math.min(200,+this.value||1))"></div>
+  ${P.length?`<div class="xs mut ld-fs">${t('ld_fill_pk')}</div><div class="ld-fg">${P.map(p=>chip('pk:'+p.id,p.name,`${ldF(p.l)}×${ldF(p.w)}×${ldF(p.h)} cm`,p.kg,p.col)).join('')}</div>`:''}
+  <div class="xs mut ld-fs">${t('ld_fill_std')}</div><div class="ld-fg">${LD_STD.map(s=>chip(s.k,t(s.n),`${s.l}×${s.w}×${s.h} cm`,s.kg)).join('')}</div>
+  <div class="xs mut ld-fs">${t('ld_fill_cus')}</div><div class="ld-fcus"><input class="in" id="ldf_name" placeholder="${esc(t('ld_fill_name'))}"><input class="in" id="ldf_l" inputmode="decimal" placeholder="${esc(t('ld_l'))}"><input class="in" id="ldf_w" inputmode="decimal" placeholder="${esc(t('ld_w'))}"><input class="in" id="ldf_h" inputmode="decimal" placeholder="${esc(t('ld_h'))}"><input class="in" id="ldf_kg" inputmode="decimal" placeholder="kg"><button class="btn sm pri" onclick="A.ldFill('cus')">${ic('add','s')} ${t('ld_fill_put')}</button></div>
+  ${F.length?`<div class="xs mut ld-fs">${t('ld_fill_added')}</div><div class="ld-fa">${Object.values(by).map(L=>`<span class="ld-fai">${esc(L[0].name)} · ${ldF(L[0].l)}×${ldF(L[0].w)}×${ldF(L[0].h)} × <b>${L.length}</b><button class="btn ico ghost" title="${t('ld_fill_rm')}" aria-label="${t('ld_fill_rm')}" onclick="A.ldFillDel('${L[L.length-1].id}')">${ic('remove','s')}</button></span>`).join('')}<button class="btn sm ghost dan" onclick="A.ldFillClear()">${ic('delete_sweep','s')} ${t('ld_fill_clear')}</button></div>`:''}
+  ${R.lost&&R.lost.length?`<div class="note warn" style="margin-top:8px">${ic('warning')}<div>${t('ld_fill_lost',{n:R.lost.length})} <button class="lnk" onclick="A.ldFillPrune()">${t('ld_fill_rm')}</button></div></div>`:''}</details>`}
 function ldTot(P){const o={n:0,vol:0,kg:0};P.forEach(p=>{if(p.bulk){o.vol+=p.vol;o.kg+=p.kgTot;return}o.n+=p.n;o.vol+=p.n*p.l*p.w*p.h/1e6;o.kg+=p.n*p.kg});o.wm=Math.max(o.kg/1000,o.vol);return o}
 function ldBar(lbl,pct,txt){const c=pct>100?'var(--bad,#c53030)':pct>=85?'var(--warn,#b7791f)':'var(--ok,#2f855a)';return`<div class="ld-bar"><div class="row sb xs"><span>${lbl}</span><b>${txt} · %${ldF(pct,0)}</b></div><div class="prog"><i style="width:${Math.min(100,pct)}%;background:${c}"></i></div></div>`}
 function ldTenders(){return visTenders().filter(x=>(x.items||[]).length).slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')))}
@@ -6726,7 +6847,7 @@ function ldNear(D,i){const{V,v}=D;const a=v.boxes[i];const ov=(p0,p1,q0,q1)=>p0<
 function ldSelPanel(D){const i=UI.ld.sel;if(i==null||!D||!D.v.boxes[i])return`<div class="ld-selp none"><span class="xs mut">${ic('touch_app','s')} ${t('ld_sel_h')}</span></div>`;
  const n=ldNear(D,i);const a=n.a;const to=k=>({box:t('ld_to_box'),wall:t('ld_to_wall'),door:t('ld_to_door'),roof:t('ld_to_roof')})[k]||'';
  const cell=(l,o)=>`<div class="ld-gc"><span class="xs mut">${l}</span><b>${ldF(o.d,1)} cm</b><span class="xs mut">${to(o.to)}</span></div>`;
- return`<div class="ld-selp"><div class="row sb" style="gap:8px;flex-wrap:wrap"><span><span class="ld-dot" style="background:${a.p.col}"></span><b class="sm">${t('ld_sel')} · ${esc(a.p.name)}</b></span><button class="btn sm ghost" onclick="A.ldSel(null)">${ic('close','s')} ${t('ld_clr')}</button></div>
+ return`<div class="ld-selp"><div class="row sb" style="gap:8px;flex-wrap:wrap"><span><span class="ld-dot" style="background:${a.p.col}"></span><b class="sm">${t('ld_sel')} · ${esc(a.p.name)}</b></span><span class="row" style="gap:6px">${a.fill&&can('item_add')?`<button class="btn sm ghost dan" onclick="A.ldFillDel('${a.fid}')">${ic('delete','s')} ${t('ld_fill_rm')}</button>`:''}<button class="btn sm ghost" onclick="A.ldSel(null)">${ic('close','s')} ${t('ld_clr')}</button></span></div>
   <div class="ld-sk"><div><span class="xs mut">${t('ld_dim')}</span><b>${ldF(a.dx)} × ${ldF(a.dy)} × ${ldF(a.dz)}</b></div><div><span class="xs mut">${t('ld_kg')}</span><b>${ldF(a.p.kg)}</b></div><div><span class="xs mut">${t('ld_pos')}</span><b>${ldF(a.x,1)} · ${ldF(a.y,1)} · ${ldF(a.z,1)} cm</b></div><div><span class="xs mut">${t('ld_s_bot')}</span><b>${n.bot.to==='floor'?t('ld_on_floor'):t('ld_on_box')}</b></div></div>
   <div class="subh" style="margin-top:8px">${t('ld_gaps')}</div><div class="ld-gg">${cell(t('ld_s_front'),n.front)}${cell(t('ld_s_rear'),n.rear)}${cell(t('ld_s_left'),n.left)}${cell(t('ld_s_right'),n.right)}${cell(t('ld_s_top'),n.top)}</div></div>`}
 window.addEventListener('resize',()=>{if(UI.route==='load')ldDraw()});
@@ -6750,13 +6871,11 @@ function vLoad(){if(isPartner())return shell(`<div class="card">${emptyBox('lock
  if(ed||!P.length){UI.ld._draw=null;return shell(h+(ed?'':emptyBox('view_in_ar',t('ld_empty'))))}
  const T0=ldTot(P);const ldm=ldPlan(P,LD_VEH[0],G);
  h+=`<div class="ld-kpi">${[[t('ld_sum_pk'),ldF(T0.n,0)],[t('ld_sum_vol'),ldF(T0.vol,2)+' m³'],[t('ld_sum_wt'),ldF(T0.kg/1000,2)+' t'],[t('ld_sum_wm'),ldF(T0.wm,2),t('ld_wm_h')],[t('ld_sum_ldm'),ldF(ldm.vs.reduce((a,v)=>a+v.len,0)/100,2)+' m']].map(([a,b,hh])=>`<div class="ld-k"${hh?` title="${esc(hh)}"`:''}><span class="xs mut">${a}${hh?' '+ic('help','s'):''}</span><b>${b}</b></div>`).join('')}</div>`;
- const all=[...LD_VEH,...(lp.cus||sel==='cus'?[ldVeh(x,'cus')]:[])];const plans=all.map(V=>({V,r:ldPlan(P,V,G)}));
- h+=`<section class="card" id="ld-cmp"><div class="ch"><h2>${ic('compare_arrows','s')} ${t('ld_cmp')}</h2></div><div class="cp"><div class="ld-tw"><table class="tbl ld-c"><thead><tr><th>${t('ld_veh')}</th><th>${t('ld_need')}</th><th>${t('ld_fill')}</th><th>${t('ld_lim')}</th></tr></thead><tbody>${plans.map(({V,r})=>{const on=V.id===sel;const st=r.over.length?`<span class="tag tsm bad">${t('ld_over')}</span>`:r.n===1?`<span class="tag tsm ok">${t(V.m==='ship'?'ld_fits1h':'ld_fits1')}</span>`:`<span class="tag tsm">${V.m==='ship'?t('ld_hold_n',{n:r.n}):t('ld_nfit',{n:r.n})}</span>`;
-  return`<tr class="ld-r${on?' on':''}" onclick="A.ldVeh('${V.id}')" tabindex="0" onkeydown="if(event.key==='Enter')A.ldVeh('${V.id}')"><td><span class="row" style="gap:6px;flex-wrap:nowrap">${ic(V.ic,'s')}<span><b class="sm">${esc(ldVehName(V))}</b><span class="xs mut" style="display:block">${t('ld_m_'+V.m)} · ${ldF(V.l/100,2)}×${ldF(V.w/100,2)}×${ldF(V.h/100,2)} m · ${ldF(V.kg/1000,1)} t</span></span></span></td><td>${st}</td><td class="nw sm" data-l="${t('ld_fill')}">${r.over.length?'—':`%${ldF(r.volPct,0)} / %${ldF(r.kgPct,0)}`}</td><td class="xs" data-l="${t('ld_lim')}">${r.over.length||r.n<2?'—':t(r.lim==='w'?'ld_lim_w':'ld_lim_l')}</td></tr>`}).join('')}</tbody></table></div>${!lp.cus&&sel!=='cus'&&E?`<button class="btn sm ghost" style="margin-top:6px" onclick="A.ldVeh('cus')">${ic('add','s')} ${t('ld_cus_add')}</button>`:''}`;
- if(sel==='cus'&&E){const cc=lp.cus||{};const ci=(k,l,vv)=>`<label class="f">${l}<input class="in" id="ldc_${k}" inputmode="decimal" value="${esc(cc[k]==null?vv:cc[k])}"></label>`;
-  h+=`<div class="ld-cus fg">${ci('l',t('ld_l'),1360)}${ci('w',t('ld_w'),245)}${ci('h',t('ld_h'),270)}${ci('kg',t('ld_cus_kg'),24000)}<div class="f" style="align-self:end"><button class="btn sm" onclick="A.ldCus()">${ic('refresh','s')} ${t('save')}</button></div></div>`}
+ const selN=sel==='cus'?'cus:c1':sel;const all=[...LD_VEH,...ldCusList(x).map(ldCusVeh)];const plans=all.map(V=>({V,r:ldPlan(P,V,G)}));
+ h+=`<section class="card" id="ld-cmp"><div class="ch"><h2>${ic('compare_arrows','s')} ${t('ld_cmp')}</h2></div><div class="cp"><div class="ld-tw"><table class="tbl ld-c"><thead><tr><th>${t('ld_veh')}</th><th>${t('ld_need')}</th><th>${t('ld_fill')}</th><th>${t('ld_lim')}</th></tr></thead><tbody>${plans.map(({V,r})=>{const on=V.id===selN;const st=r.over.length?`<span class="tag tsm bad">${t('ld_over')}</span>`:r.n===1?`<span class="tag tsm ok">${t(V.m==='ship'?'ld_fits1h':'ld_fits1')}</span>`:`<span class="tag tsm">${V.m==='ship'?t('ld_hold_n',{n:r.n}):t('ld_nfit',{n:r.n})}</span>`;
+  return`<tr class="ld-r${on?' on':''}" onclick="A.ldVeh('${V.id}')" tabindex="0" onkeydown="if(event.key==='Enter')A.ldVeh('${V.id}')"><td><span class="row" style="gap:6px;flex-wrap:nowrap">${ic(V.ic,'s')}<span><b class="sm">${esc(ldVehName(V))}</b><span class="xs mut" style="display:block">${t('ld_m_'+V.m)} · ${ldF(V.l/100,2)}×${ldF(V.w/100,2)}×${ldF(V.h/100,2)} m · ${ldF(V.kg/1000,1)} t</span></span></span></td><td>${st}</td><td class="nw sm" data-l="${t('ld_fill')}">${r.over.length?'—':`%${ldF(r.volPct,0)} / %${ldF(r.kgPct,0)}`}</td><td class="xs" data-l="${t('ld_lim')}">${r.over.length||r.n<2?'—':t(r.lim==='w'?'ld_lim_w':'ld_lim_l')}${V.cus&&E?`<span class="ld-cact"><button class="btn ico ghost" title="${t('edit')}" aria-label="${t('ld_cus_edit')}" onclick="event.stopPropagation();A.ldCusModal('${V.cid}')">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="event.stopPropagation();A.ldCusDel('${V.cid}')">${ic('delete','s')}</button></span>`:''}</td></tr>`}).join('')}</tbody></table></div>${E?`<button class="btn sm ghost" style="margin-top:6px" onclick="A.ldCusModal('')">${ic('add','s')} ${t('ld_cus_add')}</button>`:''}`;
  h+=`</div></section>`;
- const S0=plans.find(p=>p.V.id===sel)||plans[0];const V=S0.V,R=S0.r;
+ const S0=plans.find(p=>p.V.id===selN)||plans[0];const V=S0.V,R=S0.r;ldApplyFills(R,G,x);
  h+=`<section class="card" id="ld-det"><div class="ch"><h2>${ic(V.ic,'s')} ${t('ld_det',{v:esc(ldVehName(V))})}</h2></div><div class="cp">`;
  if(R.over.length)h+=`<div class="note bad" style="margin-bottom:10px">${ic('block')}<div>${R.over.map(esc).join('<br>')}</div></div>`;
  UI.ld._draw=null;
@@ -6765,11 +6884,11 @@ function vLoad(){if(isPartner())return shell(`<div class="card">${emptyBox('lock
   const vb=(k,l)=>`<button class="chip${(UI.ld.view||'iso')===k?' on':''}" onclick="A.ldView('${k}')">${l}</button>`;
   h+=`<div class="ld-3d"><div class="row sb" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><b class="sm">${ic('view_in_ar','s')} ${t('ld_3d')}</b><div class="chips">${vb('iso',t('ld_v_iso'))}${vb('top',t('ld_v_top'))}${vb('side',t('ld_v_side'))}${vb('back',t('ld_v_back'))}<button class="chip${UI.ld.names!==false?' on':''}" onclick="A.ldNames()">${ic('label','s')} ${t('ld_names')}</button><button class="chip${UI.ld.dims!==false?' on':''}" onclick="A.ldDims()">${ic('straighten','s')} ${t('ld_dims')}</button><button class="chip" onclick="A.ldZoom(1.2)" aria-label="+">${ic('zoom_in','s')}</button><button class="chip" onclick="A.ldZoom(0.83)" aria-label="-">${ic('zoom_out','s')}</button></div></div>
    <div class="ld-cvw"><canvas id="ldCanvas" class="ld-cv" aria-label="${esc(t('ld_3d'))}"></canvas><div id="ldTip" class="ld-tip" hidden></div></div><p class="xs faint" style="margin:6px 0 0">${t('ld_v_h')}</p>
-   ${ldSelPanel(UI.ld._draw)}<div class="ld-leg">${v.items.map(o=>`<button class="ld-lg${UI.ld.hl===o.p.id?' on':''}" onclick="A.ldHl('${o.p.id}')"><i style="background:${o.p.col}"></i>${esc(o.p.name)} · ${o.p.bulk?ldF(o.kg/1000,0)+' t':o.n}</button>`).join('')}</div></div>`;
+   ${ldSelPanel(UI.ld._draw)}<div class="ld-leg">${v.items.map(o=>`<button class="ld-lg${UI.ld.hl===o.p.id?' on':''}" onclick="A.ldHl('${esc(o.p.id)}')"><i style="background:${o.p.col}"></i>${esc(o.p.name)} · ${o.p.bulk?ldF(o.kg/1000,0)+' t':o.n}${o.fill?` <span class="xs mut">+</span>`:''}</button>`).join('')}</div>${ldFillPanel(x,R,vi,E)}</div>`;
   const cog=v.cog;const cogT=cog<40?t('ld_cog_f'):cog>60?t('ld_cog_r'):t('ld_cog_ok');
   h+=`<div class="ld-bars">${ldBar(t('ld_len'),v.len/Lx*100,ldF(v.len/100,2)+' / '+ldF(Lx/100,2)+' m')}${ldBar(t('ld_area'),v.area/(Lx*(V.w-2*G.wall)/1e4)*100,ldF(v.area,1)+' m²')}${ldBar(t('ld_vol'),v.vol/R.vv*100,ldF(v.vol,1)+' / '+ldF(R.vv,1)+' m³')}${ldBar(t('ld_wt'),v.kg/V.kg*100,ldF(v.kg/1000,2)+' / '+ldF(V.kg/1000,1)+' t')}</div>
    <div class="ld-kpi ld-kpi2"><div class="ld-k"><span class="xs mut">${t('ld_free')}</span><b>${ldF(R.vv-v.vol,1)} m³</b></div><div class="ld-k"><span class="xs mut">${t('ld_cog')}</span><b>%${ldF(cog,0)} <span class="xs mut">${cogT}</span></b><div class="ld-cog"><i style="left:${Math.max(0,Math.min(100,cog))}%"></i></div><div class="row sb xs mut"><span>${t('ld_front')}</span><span>${t('ld_door')}</span></div></div></div>
-   <div class="subh">${ic('list','s')} ${t('ld_cont')}</div><div class="ld-tw"><table class="tbl ld-t"><thead><tr><th>${t('ld_kal')}</th><th>${t('ld_np')}</th><th>${t('ld_dim')}</th><th>${t('ld_vol')} · ${t('ld_wt')}</th></tr></thead><tbody>${v.items.map(o=>{const r=v.rows.find(z=>z.p.id===o.p.id);if(o.p.bulk)return`<tr><td><span class="ld-dot" style="background:${o.p.col}"></span><b class="sm">${esc(o.p.name)}</b></td><td data-l="${t('ld_np')}"><span class="tag tsm">${t('ld_bulk_tag')}</span></td><td class="nw" data-l="${t('ld_dim')}">${ldF(r.dx)} × ${ldF(r.dy)} × ${ldF(r.dz,0)}</td><td class="nw xs" data-l="${t('ld_vol')} · ${t('ld_wt')}">${ldF(o.vol,1)} m³ · ${ldF(o.kg/1000,1)} t</td></tr>`;return`<tr><td><span class="ld-dot" style="background:${o.p.col}"></span><b class="sm">${esc(o.p.name)}</b></td><td data-l="${t('ld_np')}"><b>${o.n}</b> <span class="xs mut">· ${t('ld_layers',{n:r.layers})}</span></td><td class="nw" data-l="${t('ld_dim')}">${ldF(r.dx)} × ${ldF(r.dy)} × ${ldF(r.dz)}</td><td class="nw xs" data-l="${t('ld_vol')} · ${t('ld_wt')}">${ldF(o.vol,2)} m³ · ${ldF(o.kg/1000,2)} t</td></tr>`}).join('')}</tbody></table></div>`}
+   <div class="subh">${ic('list','s')} ${t('ld_cont')}</div><div class="ld-tw"><table class="tbl ld-t"><thead><tr><th>${t('ld_kal')}</th><th>${t('ld_np')}</th><th>${t('ld_dim')}</th><th>${t('ld_vol')} · ${t('ld_wt')}</th></tr></thead><tbody>${v.items.map(o=>{if(o.fill)return`<tr><td><span class="ld-dot" style="background:${o.p.col}"></span><b class="sm">${esc(o.p.name)}</b> <span class="tag tsm">${t('ld_fill_tag')}</span></td><td data-l="${t('ld_np')}"><b>${o.n}</b></td><td class="nw" data-l="${t('ld_dim')}">${ldF(o.p.l)} × ${ldF(o.p.w)} × ${ldF(o.p.h)}</td><td class="nw xs" data-l="${t('ld_vol')} · ${t('ld_wt')}">${ldF(o.vol,2)} m³ · ${ldF(o.kg/1000,2)} t</td></tr>`;const r=v.rows.find(z=>z.p.id===o.p.id);if(o.p.bulk)return`<tr><td><span class="ld-dot" style="background:${o.p.col}"></span><b class="sm">${esc(o.p.name)}</b></td><td data-l="${t('ld_np')}"><span class="tag tsm">${t('ld_bulk_tag')}</span></td><td class="nw" data-l="${t('ld_dim')}">${ldF(r.dx)} × ${ldF(r.dy)} × ${ldF(r.dz,0)}</td><td class="nw xs" data-l="${t('ld_vol')} · ${t('ld_wt')}">${ldF(o.vol,1)} m³ · ${ldF(o.kg/1000,1)} t</td></tr>`;return`<tr><td><span class="ld-dot" style="background:${o.p.col}"></span><b class="sm">${esc(o.p.name)}</b></td><td data-l="${t('ld_np')}"><b>${o.n}</b> <span class="xs mut">· ${t('ld_layers',{n:r.layers})}</span></td><td class="nw" data-l="${t('ld_dim')}">${ldF(r.dx)} × ${ldF(r.dy)} × ${ldF(r.dz)}</td><td class="nw xs" data-l="${t('ld_vol')} · ${t('ld_wt')}">${ldF(o.vol,2)} m³ · ${ldF(o.kg/1000,2)} t</td></tr>`}).join('')}</tbody></table></div>`}
  h+=`<p class="xs faint" style="margin:10px 0 0">${ic('info','s')} ${t('ld_note')}</p></div></section>`;
  return shell(h)}
 const LD_VIEWS={iso:{yaw:-0.6,pitch:0.55},top:{yaw:0,pitch:1.5707},side:{yaw:0,pitch:0.02},back:{yaw:-1.5707,pitch:0.15}};
@@ -6794,10 +6913,28 @@ Object.assign(A,{
  async ldGapSave(){const x=ldCur();if(!x)return;const g={};Object.keys(LD_GAP0).forEach(k=>g[k]=Math.max(0,ldN(v('ldg_'+k))));
   if(!await saveX(SB.from('tenders').update({load_plan:{...(x.loadPlan||{}),gap:g}}).eq('id',x.id)))return;toast(t('saved'),'ok');await reload();render()},
  async ldVeh(id){const x=ldCur();if(!x)return;UI.ld.veh=id;UI.ld.vi=0;UI.ld.hl=null;UI.ld.sel=null;render();if(can('item_add')){await SB.from('tenders').update({load_plan:{...(x.loadPlan||{}),veh:id}}).eq('id',x.id);await reload();render()}},
- async ldCus(){const x=ldCur();if(!x)return;const c={};['l','w','h','kg'].forEach(k=>c[k]=ldN(v('ldc_'+k)));if(!(c.l>0&&c.w>0&&c.h>0&&c.kg>0))return toast(t('required_missing'),'bad');
-  if(!await saveX(SB.from('tenders').update({load_plan:{...(x.loadPlan||{}),veh:'cus',cus:c}}).eq('id',x.id)))return;UI.ld.veh='cus';await reload();render()},
+ async ldFill(key){const x=ldCur();if(!x)return;const lp=x.loadPlan||{};const sel=UI.ld.veh||lp.veh||'tir';const selN=sel==='cus'?'cus:c1':sel;const V=ldVeh(x,selN);const G=ldGap(x);
+  let d;if(key==='cus'){const g=k=>ldN(v('ldf_'+k));d={key:'c:'+Date.now().toString(36),name:v('ldf_name').trim()||t('ld_fill_cus'),l:g('l'),w:g('w'),h:g('h'),kg:g('kg'),st:true};if(!(d.l>0&&d.w>0&&d.h>0))return toast(t('required_missing'),'bad')}else d=ldFillDef(key,x);if(!d)return;
+  const n=Math.max(1,Math.min(200,+(document.getElementById('ldf_n')||{}).value||UI.ld.fn||1));const R=ldPlan(ldPkgs(x),V,G);ldApplyFills(R,G,x);const vi=Math.min(UI.ld.vi||0,Math.max(0,R.vs.length-1));
+  if(!R.vs.length)R.vs.push({rows:[],len:0,kg:0,vol:0,boxes:[],items:[]});const vv=R.vs[vi];const add=[];
+  for(let i=0;i<n;i++){const pos=ldPlace(vv,V,G,d);if(!pos)break;vv.boxes.push({p:{st:d.st,kg:d.kg},x:pos.x,y:pos.y,z:pos.z,dx:pos.dx,dy:pos.dy,dz:pos.dz});vv.kg+=d.kg;add.push({id:'f'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5),veh:selN,vi,key:d.key,name:d.name,l:d.l,w:d.w,h:d.h,kg:d.kg||0,st:d.st!==false,col:d.col||''})}
+  if(!add.length)return toast(t('ld_fill_none'),'bad');
+  if(!await saveX(SB.from('tenders').update({load_plan:{...lp,fill:[...(lp.fill||[]),...add]}}).eq('id',x.id)))return;UI.ld.fo=true;toast(add.length===n?t('ld_fill_ok',{n:add.length}):t('ld_fill_part',{a:add.length,b:n}),add.length===n?'ok':'bad');await reload();render()},
+ async ldFillDel(fid){const x=ldCur();if(!x)return;const lp=x.loadPlan||{};UI.ld.sel=null;if(!await saveX(SB.from('tenders').update({load_plan:{...lp,fill:(lp.fill||[]).filter(f=>f.id!==fid)}}).eq('id',x.id)))return;await reload();render()},
+ ldFillClear(){const x=ldCur();if(!x)return;const lp=x.loadPlan||{};const sel=UI.ld.veh||lp.veh||'tir';const vi=UI.ld.vi||0;A.confirm(t('ld_fill_clear')+'?',async()=>{UI.ld.sel=null;if(!await saveX(SB.from('tenders').update({load_plan:{...lp,fill:(lp.fill||[]).filter(f=>!(f.veh===sel&&(f.vi||0)===vi))}}).eq('id',x.id)))return;await reload();render()})},
+ async ldFillPrune(){const x=ldCur();if(!x)return;const lp=x.loadPlan||{};const sel=UI.ld.veh||lp.veh||'tir';const V=ldVeh(x,sel);const G=ldGap(x);const R=ldPlan(ldPkgs(x),V,G);ldApplyFills(R,G,x);const lost=new Set(R.lost.map(f=>f.id));
+  if(!await saveX(SB.from('tenders').update({load_plan:{...lp,fill:(lp.fill||[]).filter(f=>!lost.has(f.id))}}).eq('id',x.id)))return;await reload();render()},
+ ldCusModal(cid){const x=ldCur();if(!x)return;const c=ldCusList(x).find(z=>z.id===cid)||{};UI.ldc={cid:cid||''};const ci=(k,l,vv,ph)=>`<label class="f">${l}<input class="in" id="ldc_${k}" inputmode="${k==='name'?'text':'decimal'}" value="${esc(c[k]==null?vv:c[k])}" placeholder="${esc(ph||'')}"></label>`;
+  openModal(mHead(cid?t('ld_cus_edit'):t('ld_cus_add'))+`<div class="mb"><div class="fg">${ci('name',t('ld_cus_name'),'',t('ld_cus_ph'))}<label class="f">${t('ld_cus_mode')}<select class="in" id="ldc_m">${['road','box','rail','ship'].map(m=>`<option value="${m}" ${(c.m||'road')===m?'selected':''}>${t('ld_m_'+m)}</option>`).join('')}</select></label>
+  ${ci('l',t('ld_l'),1360)}${ci('w',t('ld_w'),245)}${ci('h',t('ld_h'),270)}${ci('kg',t('ld_cus_kg'),24000)}</div></div>`+mFoot('A.ldCusSave()'))},
+ async ldCusSave(){const x=ldCur();const F=UI.ldc;if(!x||!F)return;const c={name:v('ldc_name').trim(),m:v('ldc_m')||'road'};['l','w','h','kg'].forEach(k=>c[k]=ldN(v('ldc_'+k)));
+  let bad=false;['l','w','h','kg'].forEach(k=>{const e=document.getElementById('ldc_'+k);if(!(c[k]>0)){bad=true;e&&e.classList.add('err')}else e&&e.classList.remove('err')});if(bad)return toast(t('required_missing'),'bad');
+  const L=ldCusList(x).slice();const id=F.cid||('c'+Date.now().toString(36));const i=L.findIndex(z=>z.id===id);if(i>=0)L[i]={...L[i],...c};else L.push({id,...c});
+  const lp={...(x.loadPlan||{}),cusList:L,veh:'cus:'+id};delete lp.cus;if(!await saveX(SB.from('tenders').update({load_plan:lp}).eq('id',x.id)))return;UI.ldc=null;closeModal();UI.ld.veh='cus:'+id;UI.ld.vi=0;await reload();render()},
+ ldCusDel(cid){const x=ldCur();if(!x)return;const c=ldCusList(x).find(z=>z.id===cid);if(!c)return;A.confirm(t('ld_cus_del_q',{n:c.name||t('ld_cus')}),async()=>{const L=ldCusList(x).filter(z=>z.id!==cid);const lp={...(x.loadPlan||{}),cusList:L};delete lp.cus;
+  const cur=UI.ld.veh||lp.veh;if(cur==='cus:'+cid||cur==='cus'){lp.veh='tir';UI.ld.veh='tir'}if(!await saveX(SB.from('tenders').update({load_plan:lp}).eq('id',x.id)))return;await reload();render()})},
 });
-['ldSave','ldCus','ldGapSave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
+['ldSave','ldCusSave','ldGapSave','ldFill','ldFillDel','ldFillPrune'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
 const _renderLd=render;render=function(){const r=_renderLd.apply(this,arguments);if(UI.route==='load'){ldBind();ldDraw()}return r};
 // talep sayfasında: kısa özet kartı (planın kendisi ayrı sayfada)
 function loadCard(x){if(isPartner()||!(x.items||[]).length)return'';const P=ldPkgs(x);const lp=x.loadPlan||{};const V=ldVeh(x,lp.veh||'tir');const T0=ldTot(P);const R=P.length?ldPlan(P,V,ldGap(x)):null;
@@ -6891,6 +7028,57 @@ const _purDefX=purDefaultLinks;purDefaultLinks=function(x,sid){const r=_purDefX.
 // karşılaştırmadan "bu firma için fiyat ekle": eşleştirilmiş gruba yeni satırı da bağla
 const _pxSaveX=A.pxSave;A.pxSave=async function(){const P=UI.px;const key=P&&P.cmpKey;const tid=P&&P.tid;const before=new Set((S.itemSups||[]).map(l=>l.id));const r=await _pxSaveX.apply(this,arguments);
  if(key&&tid){const nw=(S.itemSups||[]).filter(l=>l.tenderId===tid&&!l.itemId&&!before.has(l.id));for(const l of nw)await SB.from('item_suppliers').update({cmp_key:key}).eq('id',l.id);if(nw.length){await reload();render()}}return r};
+
+// ================= P12 · Cari sil (kullanılmayan cariler) =================
+Object.assign(T,{
+ cd_del:['Cariyi sil','Delete account','Видалити контрагента'],cd_q:['"{n}" carisi silinsin mi? Bu işlem geri alınamaz.','Delete account "{n}"? This cannot be undone.','Видалити "{n}"?'],
+ cd_used_t:['Bu cari silinemez','This account cannot be deleted','Неможливо видалити'],cd_used_h:['Cari aşağıdaki kayıtlarda kullanılıyor. Silmek için önce bu kayıtlardan çıkarın ya da silin.','The account is used in the records below.','Контрагент використовується.'],
+ cd_u_req:['{n} talepte müşteri','customer in {n} requests','{n} заявок'],cd_u_quote:['{n} teklif / alım satırı','{n} quote lines','{n} рядків пропозицій'],cd_u_pay:['{n} ödeme / tahsilat','{n} payments','{n} платежів'],cd_u_led:['{n} cari hareket','{n} ledger entries','{n} проводок'],
+ cd_u_conf:['{n} cari kaydı (alım onayı)','{n} purchase records','{n} записів закупівлі'],cd_u_fr:['{n} navlun kaydı','{n} freight records','{n} фрахт'],cd_u_inv:['{n} fatura','{n} invoices','{n} рахунків'],cd_u_po:['{n} sipariş','{n} purchase orders','{n} замовлень'],
+ cd_u_plan:['{n} vade planı','{n} payment plans','{n} графіків'],cd_u_note:['{n} görüşme notu','{n} contact notes','{n} нотаток'],cd_u_tsup:['{n} talepte tedarikçi listesinde','in supplier list of {n} requests','у {n} заявках'],
+ cd_ok:['Tamam','OK','Гаразд'],cd_unused:['kullanılmıyor','unused','не використовується'],
+});
+function cariUsage(pt,id){const u=[];const c=(k,n)=>{if(n)u.push(t(k,{n}))};
+ if(pt==='sup'){c('cd_u_quote',(S.itemSups||[]).filter(l=>l.supplierId===id).length);c('cd_u_tsup',(S.tenders||[]).filter(x=>(x.sups||[]).some(k=>k.supplierId===id)).length);
+  c('cd_u_pay',(S.payments||[]).filter(p=>p.supId===id).length);c('cd_u_conf',(S.purConf||[]).filter(z=>z.supId===id).length);c('cd_u_fr',(S.freight||[]).filter(f=>f.supId===id).length);c('cd_u_po',(S.pos||[]).filter(p=>p.supId===id).length)}
+ else{c('cd_u_req',(S.tenders||[]).filter(x=>x.customerId===id).length);c('cd_u_note',(S.custNotes||[]).filter(n=>n.custId===id).length)}
+ c('cd_u_led',(S.ledger||[]).filter(e=>e.pt===pt&&e.pid===id).length);c('cd_u_inv',(S.invoices||[]).filter(v=>v.pt===pt&&v.pid===id).length);c('cd_u_plan',(S.plans||[]).filter(v=>v.pt===pt&&v.pid===id).length);
+ return u}
+function cariCanDel(){return isAdminUser()||areaEdit('acc')}
+const _vLedgerCd=vLedger;vLedger=function(){let h=_vLedgerCd.apply(this,arguments);const L=UI.lg||{};if(!L.sel||!cariCanDel())return h;
+ const i=h.indexOf('class="card lg-det"');if(i<0)return h;const k='<div class="row" style="gap:6px;flex-wrap:wrap">';const j=h.indexOf(k,i);if(j<0)return h;
+ const used=cariUsage(L.tab,L.sel).length>0;const btn=`<button class="btn sm ghost dan" onclick="A.cariDel('${L.tab}','${L.sel}')" title="${esc(t('cd_del'))}">${ic('delete','s')} ${t('cd_del')}</button>${used?'':`<span class="tag tsm">${t('cd_unused')}</span>`}`;
+ return h.slice(0,j+k.length)+btn+h.slice(j+k.length)};
+Object.assign(A,{
+ cariDel(pt,id){if(!cariCanDel())return;const p=pt==='sup'?supById(id):(S.customers||[]).find(c=>c.id===id);if(!p)return;const nm=pt==='sup'?p.name:tx(p.name);const u=cariUsage(pt,id);
+  if(u.length)return openModal(mHead(t('cd_used_t')+' · '+esc(nm))+`<div class="mb"><p class="sm" style="margin-top:0">${t('cd_used_h')}</p><ul class="cd-ul">${u.map(z=>`<li>${esc(z)}</li>`).join('')}</ul></div><div class="mf"><span class="grow"></span><button class="btn pri" onclick="closeModal()">${t('cd_ok')}</button></div>`);
+  A.confirm(t('cd_q',{n:nm}),async()=>{if(!await saveX(SB.from(pt==='sup'?'suppliers':'customers').delete().eq('id',id)))return;UI.lg.sel=null;toast(t('deleted'),'ok');await reload();render()})},
+});
+// ================= P12 · Kısıtlı alan işaretleri: yalnız admin (ve adminin izin verdiği kişiler) gören her yerde =================
+Object.assign(T,{rt_tip:['Kısıtlı alan: yalnız admin ve adminin izin verdiği kullanıcılar görür','Restricted: only admins and users they allow can see this','Обмежено: лише адміністратори та дозволені користувачі']});
+const RLOCK='<svg class="rsv" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>';
+function rTag(){return`<span class="tag tsm rtag" title="${esc(t('rt_tip'))}">${RLOCK} ${t('sup_admin_only')}</span>`}
+const RSEC={'sec-sup':1,'sec-cmp':1,'sec-profit':1,'sec-pay':1,'sec-bond':1,'sec-docgen':1};
+const RROUTE={ledger:1,cash:1,reports:1,finlog:1,admin:1};
+function rLk(){return`<span class="rlk" title="${esc(t('rt_tip'))}" aria-label="${esc(t('rt_tip'))}">${RLOCK}</span>`}
+function rMark(){try{
+ const has=el=>el.querySelector('.rtag,.rlk,[title="'+t('sup_admin_only')+'"]');
+ Object.keys(RSEC).forEach(id=>{const s=document.getElementById(id);if(!s)return;const ch=s.querySelector('.ch');if(!ch)return;const old=ch.querySelector('[title="'+t('sup_admin_only')+'"]:not(.rtag)');if(old)old.remove();if(ch.querySelector('.rtag'))return;const h=ch.querySelector('h2');(h||ch).insertAdjacentHTML('beforeend',' '+rTag())});
+ document.querySelectorAll('.tjump button').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/sec-[a-z]+/);if(m&&RSEC[m[0]]&&!has(b))b.insertAdjacentHTML('beforeend',rLk())});
+ document.querySelectorAll('.tjump-m option').forEach(o=>{if(RSEC[o.value]&&!/🔒/.test(o.textContent))o.textContent='🔒 '+o.textContent});
+ document.querySelectorAll('#sec-ovw .ovb').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/sec-[a-z]+/);if(m&&RSEC[m[0]]&&!has(b)){const l=b.querySelector('.ovb-l');(l||b).insertAdjacentHTML('beforeend',' '+rLk())}});
+ document.querySelectorAll('.snav button').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/go\('([a-z]+)'/);if(m&&RROUTE[m[1]]&&!has(b))b.insertAdjacentHTML('beforeend',rLk())});
+ if(RROUTE[UI.route]){const h=document.querySelector('main .ph h1');if(h&&!h.querySelector('.rtag'))h.insertAdjacentHTML('beforeend',' '+rTag())}
+ document.querySelectorAll('#sec-ovw .ovm').forEach(m=>{if(areaOk('prf')&&!(m.previousElementSibling&&m.previousElementSibling.classList.contains('rrow')))m.insertAdjacentHTML('beforebegin',`<div class="rrow">${rTag()}</div>`)});
+ document.querySelectorAll('main section.card.fin .ch').forEach(ch=>{if(!ch.querySelector('.rtag'))(ch.querySelector('h2')||ch).insertAdjacentHTML('beforeend',' '+rTag())});
+ document.querySelectorAll('[onclick*="A.deleteTender("],[onclick*="A.lgOpenCust("]').forEach(b=>{if(!has(b))b.insertAdjacentHTML('beforeend',rLk())});
+ const gs=document.querySelector('.gsearch');if(gs&&!has(gs))gs.insertAdjacentHTML('beforeend',rLk());
+}catch(e){}}
+const _renderRt=render;render=function(){const r=_renderRt.apply(this,arguments);rMark();return r};
+// telefonda özet para tablosu: tüm para birimlerini aç/kapat
+Object.assign(T,{ov_allcur:['Tüm para birimleri','All currencies','Усі валюти'],ov_onecur:['Yalnız talep para birimi','Request currency only','Лише валюта заявки']});
+const _renderOvm=render;render=function(){const r=_renderOvm.apply(this,arguments);try{document.querySelectorAll('.ovm').forEach(m=>{m.classList.toggle('all',!!UI.ovmAll);
+ const nx=m.nextElementSibling;if(nx&&nx.classList.contains('ovm-tg'))return;m.insertAdjacentHTML('afterend',`<button class="ovm-tg" onclick="UI.ovmAll=!UI.ovmAll;render()">${UI.ovmAll?t('ov_onecur'):t('ov_allcur')}</button>`)})}catch(e){}return r};
 
 
 // ---------- açılış ----------
