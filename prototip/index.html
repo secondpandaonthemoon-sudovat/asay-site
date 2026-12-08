@@ -1355,6 +1355,13 @@ h1 .rtag{font-size:12px;vertical-align:4px}
 /* P12e: iOS'ta yatay taşma sayfayı küçültmesin (clip yapışkan başlıkları bozmaz) */
 html{overflow-x:clip}
 .pb-act button .ic{font-size:18px}
+/* P12f: yükleme planında ek ürün seçici */
+.ld-xsub{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ld-xsub>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ld-xl{display:flex;flex-direction:column;gap:6px;max-height:min(52vh,460px);overflow:auto;padding-right:2px}
+.ld-xo{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.ld-xo:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.ld-xo input{width:18px;height:18px;flex:none}
 </style>
 </head>
 <body>
@@ -5036,6 +5043,7 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
+ ['playlist_add','YENİ · Yükleme planında ek ürün seç','Yükleme planı › Ek ürünler › "Ürün seç / ekle": talepteki ek ürünlerden ve talep dışı ürünlerden plana girecekleri işaretleyin (arama, tümü). Admin buradan yeni talep dışı ürün de ekleyebilir. Ölçüsü olmayanlar için ölçü girme ekranı açılır.','load'],
  ['groups','YENİ · Prototip artık ekipçe ortak','Prototipte girdiğiniz her şey (yükleme ölçüleri, notlar, ek ürünler…) prototipi kullanan ekip arkadaşlarınızda da görünür; 15 sn içinde kendiliğinden gelir. Canlıya yine yazılmaz. Kısıtlı alan verileri yalnız yetkililere gider; iş ortakları ortak veriyi almaz.','dash'],
  ['playlist_add','YENİ · Ürün kalemlerinde ek ürünler','Talep › Ürün kalemleri › "Ek ürün ekle" (admin): yeni yazın ya da alım yapılacak firma listesindeki ek ürünlerden seçin (aynı ürün iki kez kaydedilmez). "Kimler görebilir?" ile rollere açın; hiçbiri seçilmezse Kısıtlı alan.','tenders'],
  ['unfold_less','YENİ · Karşılaştırmada ek ürünler katlanır','Firma karşılaştırma › "Ek ürünler" başlığına tıklayın: küçülür/açılır. "Ek ürünlerde en uygununu seç" her ek üründe en ucuz firmayı ★ yapar.','tenders'],
@@ -6755,6 +6763,7 @@ Object.assign(T,{
  ld_fill_ok:['{n} adet yerleştirildi','{n} placed','Розміщено {n}'],ld_fill_part:['{a}/{b} adet yerleşti; kalanına yer yok','{a}/{b} placed; no room for the rest','{a}/{b} розміщено'],ld_fill_none:['Bu araçta bu ölçü için yer yok','No room for this size in this vehicle','Немає місця'],
  ld_fill_added:['Eklenenler','Added','Додано'],ld_fill_rm:['Kaldır','Remove','Видалити'],ld_fill_clear:['Eklenenleri temizle','Clear added','Очистити'],ld_fill_lost:['{n} eklenen birim artık sığmıyor (plan değişti)','{n} added units no longer fit','{n} не вміщуються'],ld_fill_tag:['eklendi','added','додано'],
  ld_s_eur:['Euro palet (yüklü)','Euro pallet (loaded)','Європалета'],ld_s_ind:['Endüstriyel palet (yüklü)','Industrial pallet (loaded)','Промислова палета'],ld_s_half:['Yarım palet','Half pallet','Пів палети'],ld_s_box:['Koli','Box','Коробка'],
+ ld_x_pick:['Ürün seç / ekle','Pick / add products','Обрати товари'],ld_x_pt:['Plana eklenecek ek ürünler','Extras to add to the plan','Товари для плану'],ld_x_ph:['Talepteki ek ürünler ve talep dışı ürünlerden plana girecekleri işaretleyin. Ölçüsü olmayanların ölçülerini sonra girersiniz.','Tick the extras to include; enter missing dimensions afterwards.','Позначте товари для плану.'],ld_x_q:['Ürün ara…','Search…','Пошук…'],ld_x_new:['Yeni talep dışı ürün','New off-request product','Новий товар'],ld_x_k_o:['talep dışı','off-request','поза запитом'],ld_x_nf:['{n} firma','{n} suppliers','{n} пост.'],ld_x_dim:['ölçü var','has size','є розмір'],ld_x_nodim:['ölçü yok','no size','без розміру'],ld_x_all:['Tümü','All','Усі'],ld_x_nsel:['{n} seçili','{n} selected','{n} обрано'],ld_x_nosel:['Plana eklenmiş ek ürün yok. "Ürün seç / ekle" ile seçin.','No extras in the plan yet. Use "Pick / add products".','Немає товарів у плані.'],ld_x_h2:['Plana girecek ek ürünleri ve talep dışı ürünleri siz seçersiniz. Aynı ürünü birden çok firma fiyatladıysa alınacak olan (★ ya da en ucuz) sayılır.','You choose which extras enter the plan.','Ви обираєте товари для плану.'],
  ld_x_sec:['Ek ürünler ve talep dışı ürünler','Extra and off-request products','Додаткові товари'],ld_x_on:['Plana dahil et','Include in plan','Включити в план'],ld_x_off:['plana dahil değil','not in plan','не в плані'],ld_x_tag:['ek ürün','extra','дод.'],ld_x_none:['Alım listesinde ek ürün yok.','No extra products in the purchase list.','Додаткових товарів немає.'],ld_x_h:['Alım listesindeki ek ürünler. Aynı ürünü birden çok firma fiyatladıysa alınacak olan (★ ya da en ucuz) sayılır.','Extras from the purchase list; for products quoted by several suppliers the chosen one counts.','Додаткові товари зі списку закупівель.'],
  ld_cont:['Araç içeriği','Contents','Вміст'],ld_front:['ön','front','перед'],ld_door:['kapı','door','двері'],ld_card_t:['Yükleme planı','Load plan','План завантаження'],
 });
@@ -6778,8 +6787,8 @@ function ldPk(it){const p=(it.specs&&it.specs._pk)||null;if(!p)return null;if(p.
  const per=ldN(p.per)>0?ldN(p.per):1;const n=ldN(p.np)>0?Math.round(ldN(p.np)):Math.max(1,Math.ceil(ldN(it.qty)/per));return{l,w,h,kg,per,n,st:p.st!==false,lay:!!p.lay}}
 function ldHash(s){let h=5381;for(const c of String(s))h=((h<<5)+h+c.codePointAt(0))|0;return(h>>>0).toString(36)}
 function ldXRows(x){if(typeof xGroups!=='function'||!spAllowed())return[];const lp=x.loadPlan||{};const X=lp.xpk||{};const ch=xChosen(x);
- return xGroups(x).map(g=>{const l=g.links.find(z=>ch.has(z.id))||g.links[0];const raw=X[g.key]||{};const on=raw.on!==false;const pk={...raw};delete pk.on;
-  return{id:'x'+ldHash(g.key),key:g.key,isX:true,nm:g.name+(g.spec?' – '+g.spec:''),qty:String(g.te?(g.te.qty||1):(linkQty(l)||1)),unit:g.te?g.te.unit:(l.unit||g.unit||''),on,raw:pk,specs:{_pk:on&&Object.keys(pk).length?pk:null}}})}
+ return xGroups(x).map(g=>{const l=g.links.find(z=>ch.has(z.id))||g.links[0];const raw=X[g.key]||{};const pk={...raw};delete pk.on;const on=raw.on===true||(raw.on===undefined&&Object.keys(pk).length>0);
+  return{id:'x'+ldHash(g.key),key:g.key,isX:true,g,par:g.parentId||'',nf:new Set(g.links.map(z=>z.supplierId)).size,nm:g.name+(g.spec?' – '+g.spec:''),qty:String(g.te?(g.te.qty||1):(linkQty(l)||1)),unit:g.te?g.te.unit:(l.unit||g.unit||''),on,raw:pk,specs:{_pk:on&&Object.keys(pk).length?pk:null}}})}
 function ldAllRows(x){return[...(x.items||[]),...ldXRows(x)]}
 function ldNm(it){return it.isX?it.nm:tx(it.name)}
 function ldPkgs(x){return ldAllRows(x).map((it,i)=>{const p=ldPk(it);return p?{id:it.id,name:ldNm(it),col:LD_COL[i%LD_COL.length],isX:!!it.isX,...p}:null}).filter(Boolean)}
@@ -6931,17 +6940,17 @@ function ldSelPanel(D){const i=UI.ld.sel;if(i==null||!D||!D.v.boxes[i])return`<d
   <div class="subh" style="margin-top:8px">${t('ld_gaps')}</div><div class="ld-gg">${cell(t('ld_s_front'),n.front)}${cell(t('ld_s_rear'),n.rear)}${cell(t('ld_s_left'),n.left)}${cell(t('ld_s_right'),n.right)}${cell(t('ld_s_top'),n.top)}</div></div>`}
 window.addEventListener('resize',()=>{if(UI.route==='load')ldDraw()});
 // ---------- sayfa ----------
-function ldPkTable(x,ed){const ALL=ldAllRows(x);const XR=ALL.filter(z=>z.isX);const pkRow=it=>{const p=it.isX?(it.raw||{}):((it.specs&&it.specs._pk)||{});const q=ldPk(it);const i=ALL.indexOf(it);const nm=`<span class="ld-dot" style="background:${LD_COL[i%LD_COL.length]}"></span><b class="sm">${esc(ldNm(it))}</b> <span class="xs mut">· ${esc(it.qty)} ${esc(unitShort(it.unit))}</span>${it.isX?` <span class="tag tsm">${t('ld_x_tag')}</span>`:''}${it.isX&&!it.on?` <span class="xs mut">· ${t('ld_x_off')}</span>`:''}`;
+function ldPkTable(x,ed){const ALL=ldAllRows(x);const XA=ALL.filter(z=>z.isX);const XR=XA.filter(z=>z.on);const pkRow=it=>{const p=it.isX?(it.raw||{}):((it.specs&&it.specs._pk)||{});const q=ldPk(it);const i=ALL.indexOf(it);const nm=`<span class="ld-dot" style="background:${LD_COL[i%LD_COL.length]}"></span><b class="sm">${esc(ldNm(it))}</b> <span class="xs mut">· ${esc(it.qty)} ${esc(unitShort(it.unit))}</span>${it.isX?` <span class="tag tsm">${t('ld_x_tag')}</span>`:''}${it.isX&&!it.on?` <span class="xs mut">· ${t('ld_x_off')}</span>`:''}`;
   if(ed){const auto=Math.max(1,Math.ceil(ldN(it.qty)/(ldN(p.per)||1)));const inp=(k,l,ph)=>`<label class="f">${l}<input class="in ld-in" data-k="${k}" inputmode="decimal" value="${esc(p[k]==null?'':p[k])}" placeholder="${esc(ph||'')}"></label>`;
    const bk=!!p.bulk;const tAuto=/^(t|ton|tn|mt)$/i.test(String(it.unit||''))?ldN(it.qty):/^kg$/i.test(String(it.unit||''))?ldN(it.qty)/1000:'';
    return`<div class="ld-e" ${it.isX?`data-x="${it.id}"`:`data-id="${it.id}"`} data-bulk="${bk?1:0}"><div class="row sb" style="gap:8px;flex-wrap:wrap"><span>${nm}</span>${it.isX?`<label class="chk ld-bk"><input type="checkbox" data-k="on" ${it.on?'checked':''}> ${t('ld_x_on')}</label>`:''}<label class="chk ld-bk"><input type="checkbox" data-k="bulk" ${bk?'checked':''} onchange="this.closest('.ld-e').dataset.bulk=this.checked?1:0"> ${t('ld_bulk')}</label></div>
    <div class="ld-eg ld-bulkf">${inp('t',t('ld_bulk_t'),tAuto?ldF(tAuto,2):'')}${inp('den',t('ld_bulk_d'),'0,8')}<p class="xs mut ld-bh">${t('ld_bulk_h')}</p></div><div class="ld-eg ld-pkf">${inp('l',t('ld_l'))}${inp('w',t('ld_w'))}${inp('h',t('ld_h'))}${inp('kg',t('ld_kg'))}${inp('per',t('ld_per'),'1')}${inp('np',t('ld_np'),t('ld_auto',{n:auto}))}<label class="chk w ld-st"><input type="checkbox" data-k="st" ${p.st===false?'':'checked'}> ${t('ld_st')}</label><label class="chk w ld-st"><input type="checkbox" data-k="lay" ${p.lay?'checked':''}> ${t('ld_lay')}</label></div></div>`}
   if(q&&q.bulk)return`<tr><td>${nm}</td><td data-l="${t('ld_np')}"><span class="tag tsm">${t('ld_bulk_tag')}</span></td><td class="nw" data-l="${t('ld_dim')}">${t('ld_bulk_row',{t:ldF(q.t,2),d:ldF(q.den,2)})}</td><td data-l="${t('ld_kg')}">—</td><td class="nw xs" data-l="${t('ld_vol')} · ${t('ld_wt')}">${ldF(q.vol,2)} m³ · ${ldF(q.t,2)} t</td></tr>`;
   return`<tr><td>${nm}</td>${q?`<td class="nw" data-l="${t('ld_np')}"><b>${q.n}</b>${q.per!==1?` <span class="xs mut">(${ldF(q.per,2)}/koli)</span>`:''}</td><td class="nw" data-l="${t('ld_dim')}">${ldF(q.l)} × ${ldF(q.w)} × ${ldF(q.h)}${q.st?'':` <span class="tag tsm">${t('ld_stx')}</span>`}${q.lay?` <span class="tag tsm">${t('ld_layx')}</span>`:''}</td><td class="nw" data-l="${t('ld_kg')}">${ldF(q.kg)}</td><td class="nw xs" data-l="${t('ld_vol')} · ${t('ld_wt')}">${ldF(q.n*q.l*q.w*q.h/1e6,2)} m³ · ${ldF(q.n*q.kg/1000,2)} t</td>`:`<td colspan="4" class="xs mut">—</td>`}</tr>`};
- const xh=XR.length||spAllowed()?`<div class="subh ld-xsub">${ic('inventory_2','s')} ${t('ld_x_sec')} ${typeof rTag==='function'?rTag():''}</div><p class="xs mut" style="margin:0 0 8px">${t('ld_x_h')}</p>`:'';
+ const xh=spAllowed()?`<div class="subh ld-xsub"><span>${ic('inventory_2','s')} ${t('ld_x_sec')} ${typeof rTag==='function'?rTag():''}</span>${!ed&&can('item_add')?`<button class="btn sm" onclick="A.ldXPick()">${ic('playlist_add','s')} ${t('ld_x_pick')}${XA.length?` <span class="xs mut">(${XR.length}/${XA.length})</span>`:''}</button>`:''}</div><p class="xs mut" style="margin:0 0 8px">${t('ld_x_h2')}</p>`:'';
  const head=`<thead><tr><th>${t('ld_kal')}</th><th>${t('ld_np')}</th><th>${t('ld_dim')}</th><th>${t('ld_kg')}</th><th>${t('ld_vol')} · ${t('ld_wt')}</th></tr></thead>`;
- if(ed)return`<div class="ld-es">${x.items.map(pkRow).join('')}</div>`+(xh?xh+(XR.length?`<div class="ld-es">${XR.map(pkRow).join('')}</div>`:`<p class="sm mut">${t('ld_x_none')}</p>`):'');
- return`<div class="ld-tw"><table class="tbl ld-t">${head}<tbody>${x.items.map(pkRow).join('')}</tbody></table></div>`+(xh&&XR.length?xh+`<div class="ld-tw"><table class="tbl ld-t">${head}<tbody>${XR.map(pkRow).join('')}</tbody></table></div>`:'')}
+ if(ed)return`<div class="ld-es">${x.items.map(pkRow).join('')}</div>`+(xh?xh+(XR.length?`<div class="ld-es">${XR.map(pkRow).join('')}</div>`:`<p class="sm mut">${XA.length?t('ld_x_nosel'):t('ld_x_none')}</p>`):'');
+ return`<div class="ld-tw"><table class="tbl ld-t">${head}<tbody>${x.items.map(pkRow).join('')}</tbody></table></div>`+(xh?xh+(XR.length?`<div class="ld-tw"><table class="tbl ld-t">${head}<tbody>${XR.map(pkRow).join('')}</tbody></table></div>`:`<p class="sm mut" style="margin:0">${XA.length?t('ld_x_nosel'):t('ld_x_none')}</p>`):'')}
 function vLoad(){if(isPartner())return shell(`<div class="card">${emptyBox('lock',t('no_access'))}</div>`);const L=ldTenders();const x=ldCur();const E=can('item_add');UI.ld=UI.ld||{};
  const pick=`<div class="card ld-pick"><div class="cp"><label class="f">${t('ld_pick')}<select class="in" id="ld_tid" onchange="A.ldPick(this.value)"><option value="">${t('ld_pick_ph')}</option>${L.map(z=>`<option value="${z.id}" ${x&&x.id===z.id?'selected':''}>${esc((z.ref?z.ref+' · ':'')+tx(z.title))}</option>`).join('')}</select></label>${x?`<button class="btn sm ghost" onclick="A.go('tender','${x.id}')">${ic('open_in_new','s')} ${t('ld_go_t')}</button>`:''}</div></div>`;
  if(!x){return shell(ph(t('ld_title'),t('ld_sub'),'')+pick+`<div class="ld-list">${L.map(z=>{const a=z.items.filter(it=>ldPk(it)).length;return`<button class="card ld-li" onclick="A.ldPick('${z.id}')"><span class="grow" style="min-width:0"><b class="sm">${esc(tx(z.title))}</b><span class="xs mut">${esc(z.ref||'')} · ${t('ld_dimst',{a,b:z.items.length})}</span></span>${stTag(z.status)}</button>`}).join('')||emptyBox('view_in_ar',t('none'))}</div>`)}
@@ -6978,6 +6987,19 @@ Object.assign(A,{
  ldPick(id){UI.ld={tid:id||null,ed:false,vi:0,cam:UI.ld&&UI.ld.cam,dims:UI.ld&&UI.ld.dims,names:UI.ld&&UI.ld.names};if(UI.route!=='load')A.go('load');else render()},
  ldOpen(tid){UI.ld={tid,ed:false,vi:0};A.go('load')},
  ldEd(on){UI.ld.ed=!!on;render()},
+ ldXPick(){const x=ldCur();if(!x||!spAllowed())return;const XA=ldXRows(x);UI.ldx={tid:x.id};
+  const row=z=>{const par=z.par?(x.items||[]).find(i=>i.id===z.par):null;const has=Object.keys(z.raw||{}).length>0;
+   return`<label class="ld-xo" data-q="${esc((z.nm+' '+(par?tx(par.name):'')).toLocaleLowerCase('tr'))}"><input type="checkbox" class="ldx-c" value="${esc(z.key)}" ${z.on?'checked':''} onchange="A.ldXCnt()"><span class="grow" style="min-width:0"><b class="sm">${esc(z.nm)}</b><span class="xs mut" style="display:block">${esc(z.qty)} ${esc(unitShort(z.unit))} · ${par?t('te_for',{x:esc(tx(par.name))}):t('ld_x_k_o')}${z.nf?' · '+t('ld_x_nf',{n:z.nf}):''}</span></span><span class="tag tsm ${has?'ok':''}">${has?t('ld_x_dim'):t('ld_x_nodim')}</span></label>`};
+  openModal(mHead(t('ld_x_pt'))+`<div class="mb"><p class="sm mut" style="margin-top:0">${t('ld_x_ph')}</p>
+   ${XA.length>6?`<input class="in" id="ldx_q" placeholder="${esc(t('ld_x_q'))}" oninput="A.ldXF(this.value)" style="margin-bottom:8px">`:''}
+   ${XA.length?`<div class="row sb" style="margin-bottom:6px"><label class="chk sm"><input type="checkbox" id="ldx_all" onchange="document.querySelectorAll('.ld-xo:not([hidden]) .ldx-c').forEach(c=>c.checked=this.checked);A.ldXCnt()"> ${t('ld_x_all')}</label><span class="xs mut" id="ldx_n"></span></div><div class="ld-xl">${XA.map(row).join('')}</div>`:`<p class="sm mut">${t('ld_x_none')}</p>`}
+   ${isAdminUser()&&typeof A.teModal==='function'?`<button class="btn sm ghost" style="margin-top:10px" onclick="UI.ldxNew='${x.id}';A.teModal('${x.id}','')">${ic('add_box','s')} ${t('ld_x_new')}</button>`:''}</div>`+mFoot('A.ldXSave()'));A.ldXCnt()},
+ ldXF(q){q=String(q||'').toLocaleLowerCase('tr').trim();document.querySelectorAll('.ld-xo').forEach(e=>e.hidden=!!q&&!e.dataset.q.includes(q))},
+ ldXCnt(){const n=document.querySelectorAll('.ldx-c:checked').length;const e=document.getElementById('ldx_n');if(e)e.textContent=t('ld_x_nsel',{n})},
+ async ldXSave(){const F=UI.ldx;const x=F&&tenderById(F.tid);if(!x)return;const lp=x.loadPlan||{};const old=lp.xpk||{};const nx={...old};const ck=new Set([...document.querySelectorAll('.ldx-c:checked')].map(c=>c.value));let needDim=false;
+  ldXRows(x).forEach(z=>{const cur=old[z.key]||{};if(ck.has(z.key)){nx[z.key]={...cur,on:true};const pk={...cur};delete pk.on;if(!Object.keys(pk).length)needDim=true}else if(old[z.key]||z.on)nx[z.key]={...cur,on:false}});
+  if(JSON.stringify(nx)!==JSON.stringify(old)){if(!await saveX(SB.from('tenders').update({load_plan:{...lp,xpk:nx}}).eq('id',x.id)))return}
+  UI.ldx=null;closeModal();toast(t('saved'),'ok');if(needDim)UI.ld.ed=true;await reload();render()},
  ldVi(i){UI.ld.vi=i;UI.ld.hl=null;UI.ld.sel=null;render()},
  ldSel(i){UI.ld.sel=i==null?null:i;render()},
  ldDims(){UI.ld.dims=UI.ld.dims===false;render()},
@@ -7216,7 +7238,7 @@ A.xMatch=async function(tid,from,to){const te=String(to).startsWith('te:')?to:St
  toast(t('saved'),'ok');await reload();render()};
 
 Object.assign(A,{
- teModal(tid,id){if(!isAdminUser())return;const x=tenderById(tid);if(!x)return;const e=id?(S.tExtras||[]).find(z=>z.id===id):null;UI.tef={tid,id:id||''};const src=e?[]:teSrc(x);
+ teModal(tid,id){if(!isAdminUser())return;const x=tenderById(tid);if(!x)return;const e=id?(S.tExtras||[]).find(z=>z.id===id):null;UI.tef={tid,id:id||'',toLoad:!id&&UI.ldxNew===tid};UI.ldxNew=null;const src=e?[]:teSrc(x);
   openModal(mHead(e?t('te_edit'):t('te_add'))+`<div class="mb"><div class="fg">
    ${!e&&src.length?`<label class="f w te-from">${ic('playlist_add_check','s')} ${t('te_from')}<select class="in" id="te_f" onchange="A.teFrom(this.value)"><option value="">${t('te_from_new')}</option>${src.map(g=>`<option value="${esc(g.key)}">${esc(g.name+(g.spec?' – '+g.spec:'')+' · '+g.links.map(l=>(supById(l.supplierId)||{}).name||'?').join(', '))}</option>`).join('')}</select><span class="xs faint">${t('te_from_h')}</span></label>`:''}
    <label class="f w"><span class="req">${t('te_name')}</span><input class="in" id="te_n" value="${esc(e?e.name:'')}"></label>
@@ -7231,10 +7253,12 @@ Object.assign(A,{
   const l=g.links[0]||{};set('te_n',g.name);set('te_s',g.spec||'');set('te_q',String(linkQty(l)||l.qty||1));const u=document.getElementById('te_u');if(u&&l.unit){const c=unitCode(l.unit);if([...u.options].some(o=>o.value===c))u.value=c}set('te_p',g.parentId||'')},
  async teSave(){const F=UI.tef;if(!F||!isAdminUser())return;const name=v('te_n').trim();if(!name){document.getElementById('te_n').classList.add('err');return toast(t('te_need'),'bad')}
   const rec={tender_id:F.tid,name,spec:v('te_s').trim(),qty:v('te_q').trim()||null,unit:v('te_u')||'adet',parent_item_id:v('te_p')||null,note:v('te_no').trim(),roles:[...document.querySelectorAll('.te-r:checked')].map(i=>i.value)};
-  const fk=!F.id&&v('te_f');let ok;if(F.id)ok=await saveX(SB.from('tender_extras').update(rec).eq('id',F.id));
-  else{const r=await SB.from('tender_extras').insert({...rec,created_by:UI.uid}).select('id').single();if(r.error){toast(r.error.message||t('err'),'bad');return}ok=true;
+  const fk=!F.id&&v('te_f');let ok,newId=null;if(F.id)ok=await saveX(SB.from('tender_extras').update(rec).eq('id',F.id));
+  else{const r=await SB.from('tender_extras').insert({...rec,created_by:UI.uid}).select('id').single();if(r.error){toast(r.error.message||t('err'),'bad');return}ok=true;newId=r.data.id;
    if(fk){const g=teSrc(tenderById(F.tid)).find(z=>z.key===fk);for(const l of(g?g.links:[])){if(!await saveX(SB.from('item_suppliers').update({cmp_key:'te:'+r.data.id}).eq('id',l.id)))return}}}if(!ok)return;
-  UI.tef=null;closeModal();toast(t('saved'),'ok');await reload();render()},
+  UI.tef=null;closeModal();toast(t('saved'),'ok');
+  if(newId&&F.toLoad){const x=tenderById(F.tid);const lp=(x&&x.loadPlan)||{};await saveX(SB.from('tenders').update({load_plan:{...lp,xpk:{...(lp.xpk||{}),['te:'+newId]:{on:true}}}}).eq('id',F.tid));UI.ld=UI.ld||{};UI.ld.ed=true}
+  await reload();render()},
  teDel(id){if(!isAdminUser())return;const e=(S.tExtras||[]).find(z=>z.id===id);if(!e)return;
   A.confirm(t('te_del_q',{x:e.name}),async()=>{const k='te:'+id;for(const l of(S.itemSups||[]).filter(z=>z.cmpKey===k)){if(!await saveX(SB.from('item_suppliers').update({cmp_key:null}).eq('id',l.id)))return}
    if(!await saveX(SB.from('tender_extras').delete().eq('id',id)))return;toast(t('saved'),'ok');await reload();render()})},
