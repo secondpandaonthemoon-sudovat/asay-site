@@ -1400,6 +1400,25 @@ html{overflow-x:clip}
 .cu-chips .chip{flex:0 0 auto;min-width:max-content;white-space:nowrap}
 .cu-chips .grow{display:none}
 .cu-chips #cu_cnt{margin-left:auto}
+/* P13c: telefonda sevkiyat tabloları kart düzeni */
+@media(max-width:760px){
+ table.mcard,table.mcard tbody{display:block;width:100%}
+ table.mcard thead{display:none}
+ table.mcard tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px 10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+ table.mcard tr:last-child{border-bottom:0}
+ table.mcard td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:0!important;border:0!important;text-align:left!important;white-space:normal;min-width:0}
+ table.mcard td::before{content:attr(data-l);font-size:11px;color:var(--mut);font-weight:500;line-height:1.2}
+ table.mcard td:first-child{grid-column:1/-1;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+ table.mcard td:first-child::before{display:none}
+ table.mcard td .in{width:100%;max-width:160px}
+ .scroll:has(> table.mcard){overflow:visible}
+}
+@media(max-width:760px){
+ table.mcard tr{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
+ table.mcard td{display:block}
+ table.mcard td::before{display:block;margin-bottom:2px}
+ table.mcard td .xs{display:inline}
+}
 </style>
 </head>
 <body>
@@ -5081,6 +5100,7 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
+ ['local_shipping','DÜZELTME · Telefonda sevkiyat tabloları','Sevkiyat takibi, parti içeriği ve yeni sevkiyat penceresindeki tablolar telefonda kart düzeninde: kalem adı tam genişlikte, altında etiketli Sipariş / Sevk edilen / Teslim edilen / Kalan.','tenders'],
  ['delete','YENİ · Kurum / müşteri silme','Kurum ve müşteriler listesindeki her kartta ve kayıt sayfasında "Sil" düğmesi. Talebi, cari hareketi, faturası veya vade planı olan kayıt silinmez; neyin kullandığı ve bağlı talepler listelenir. Görüşme notları kayıtla birlikte silinir (onayda yazar).','customers'],
  ['groups','YENİ · Kurum ve müşteriler yenilendi','Üstte özet kutuları (kayıt, açık talebi olan, takip bekleyen, kazanılan; tıklayınca süzer). Ülke ve sıralama seçimi, hızlı filtreler. Telefona uygun kartlar: etiketli talep sayıları, gecikmiş/bugünkü takip, tek dokunuşla Ara / E-posta / Not ekle, cari bakiye (Kısıtlı alan). Detayda özet şeridi ve hızlı işlemler.','customers'],
  ['playlist_add_check','YENİ · Firma listesinden toplu ekle','Talep › Ürün kalemleri › "Firma listesinden ekle" (admin): alım yapılacak firma listesindeki ek ürünlerin ve talep dışı ürünlerin hepsini ya da seçtiklerinizi tek seferde ürün kalemlerine ekleyin. Firma fiyatları bağlanır, aynı ürün iki kez kaydedilmez.','tenders'],
@@ -7416,6 +7436,15 @@ A.cuDel=function(id){if(!can('tender_edit'))return;const c=custById(id);if(!c)re
   for(const n of ns){if(!await saveX(SB.from('customer_notes').delete().eq('id',n.id)))return}
   if(!await saveX(SB.from('customers').delete().eq('id',id)))return;if(UI.cu&&UI.cu.sel===id)UI.cu.sel='';toast(t('cu_deleted'),'ok');await reload();render()})};
 A.custModalDelete=A.cuDel;
+
+// ================= P13c · Telefonda sevkiyat tabloları kart düzeni =================
+// Sevkiyat takibi (.shtbl) ve parti içeriği (.sd-tbl) tablolarında hücrelere başlık etiketi eklenir;
+// dar ekranda her satır: kalem adı tam genişlik, altında etiketli sayılar.
+function mobLabelTables(root){(root||document).querySelectorAll('table.shtbl,table.sd-tbl').forEach(tb=>{if(tb.dataset.ml)return;const hs=[...tb.querySelectorAll('thead th')].map(th=>th.textContent.trim());
+ tb.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(!td.hasAttribute('data-l')&&hs[i])td.setAttribute('data-l',hs[i])}));tb.dataset.ml='1';tb.classList.add('mcard')})}
+const _renderMob=render;render=function(){const r=_renderMob.apply(this,arguments);try{mobLabelTables()}catch(e){}return r};
+// pencerelerde (sevkiyat ekle/düzenle) de
+if(typeof openModal==='function'){const _omMob=openModal;openModal=function(){const r=_omMob.apply(this,arguments);try{mobLabelTables(document.getElementById('modal'))}catch(e){}return r}}
 
 
 // ---------- açılış ----------
