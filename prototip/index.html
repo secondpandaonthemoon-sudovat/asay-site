@@ -5081,6 +5081,7 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
+ ['delete','YENİ · Kurum / müşteri silme','Kurum ve müşteriler listesindeki her kartta ve kayıt sayfasında "Sil" düğmesi. Talebi, cari hareketi, faturası veya vade planı olan kayıt silinmez; neyin kullandığı ve bağlı talepler listelenir. Görüşme notları kayıtla birlikte silinir (onayda yazar).','customers'],
  ['groups','YENİ · Kurum ve müşteriler yenilendi','Üstte özet kutuları (kayıt, açık talebi olan, takip bekleyen, kazanılan; tıklayınca süzer). Ülke ve sıralama seçimi, hızlı filtreler. Telefona uygun kartlar: etiketli talep sayıları, gecikmiş/bugünkü takip, tek dokunuşla Ara / E-posta / Not ekle, cari bakiye (Kısıtlı alan). Detayda özet şeridi ve hızlı işlemler.','customers'],
  ['playlist_add_check','YENİ · Firma listesinden toplu ekle','Talep › Ürün kalemleri › "Firma listesinden ekle" (admin): alım yapılacak firma listesindeki ek ürünlerin ve talep dışı ürünlerin hepsini ya da seçtiklerinizi tek seferde ürün kalemlerine ekleyin. Firma fiyatları bağlanır, aynı ürün iki kez kaydedilmez.','tenders'],
  ['playlist_add','YENİ · Yükleme planında ek ürün seç','Yükleme planı › Ek ürünler › "Ürün seç / ekle": talepteki ek ürünlerden ve talep dışı ürünlerden plana girecekleri işaretleyin (arama, tümü). Admin buradan yeni talep dışı ürün de ekleyebilir. Ölçüsü olmayanlar için ölçü girme ekranı açılır.','load'],
@@ -7335,6 +7336,10 @@ Object.assign(T,{
  cu_lastact:['Son işlem: {d}','Last activity: {d}','Остання дія: {d}'],cu_noact:['Henüz işlem yok','No activity yet','Ще немає дій'],
  cu_call:['Ara','Call','Дзвонити'],cu_mail:['E-posta','E-mail','Лист'],cu_note:['Not ekle','Add note','Нотатка'],cu_bal:['Cari bakiye','Balance','Сальдо'],cu_clear:['Filtreleri temizle','Clear filters','Скинути'],
  cu_winr:['Kazanma oranı','Win rate','Частка виграшів'],cu_d_last:['Son görüşme','Last contact','Остання розмова'],cu_d_tot:['Talepler','Requests','Запити'],cu_d_open:['Açık','Open','Відкриті'],cu_d_won:['Kazanıldı','Won','Виграно'],
+ cu_u_req:['{n} talep bu kayda bağlı','{n} requests linked','{n} пов’язаних запитів'],cu_del:['Sil','Delete','Видалити'],cu_del_t:['Kurum / müşteri silinemiyor','Cannot delete','Неможливо видалити'],
+ cu_del_used:['"{x}" kullanımda olduğu için silinemez:','"{x}" is in use and cannot be deleted:','«{x}» використовується:'],
+ cu_del_how:['Önce bu taleplerin talep sahibini değiştirin (ya da talepleri silin) ve cari hareketleri kaldırın; sonra silebilirsiniz.','Reassign or delete these requests and remove ledger entries first.','Спочатку змініть замовника запитів.'],
+ cu_del_q:['"{x}" kalıcı olarak silinsin mi? Geri alınamaz.','Delete "{x}" permanently? This cannot be undone.','Видалити «{x}»?'],cu_del_qn:['"{x}" ve {n} görüşme notu kalıcı olarak silinsin mi? Geri alınamaz.','Delete "{x}" and its {n} notes permanently?','Видалити «{x}» і {n} нотаток?'],cu_deleted:['Silindi.','Deleted.','Видалено.'],
  cu_shown:['{a} / {b} kayıt','{a} of {b} records','{a} з {b}'],
 });
 const _cuDay=s=>{if(!s)return null;const d=new Date(String(s).slice(0,10)+'T00:00:00');return isNaN(d)?null:d};
@@ -7361,7 +7366,7 @@ customerListHtml=function(rows){if(!rows.length)return emptyBox('search_off',t('
     ${r.country||r.city||r.contact?`<div class="cu-m xs mut">${esc([r.country,r.city].filter(Boolean).join(' · '))}${r.contact?`${r.country||r.city?' · ':''}${ic('person','s')} ${esc(r.contact)}`:''}</div>`:''}
     <div class="cu-st">${r.total?`<span class="cu-c">${t('cu_req',{n:r.total})}</span>`:`<span class="cu-c faint">${t('cu_req',{n:0})}</span>`}${r.active?`<span class="cu-c cu-open">${t('cu_open',{n:r.active})}</span>`:''}${r.won?`<span class="cu-c cu-won">${t('cu_won',{n:r.won})}</span>`:''}${cuFuHtml(r,true)}</div>
     <div class="cu-m xs faint">${r.lastAct?t('cu_lastact',{d:fd(new Date(r.lastAct).toISOString())}):t('cu_noact')}${bh?` · <span class="cu-bal">${rLk()} ${t('cu_bal')}: ${bh}</span>`:''}</div></div>
-   <div class="cu-act" onclick="event.stopPropagation()">${tel?`<a class="btn ico ghost" href="tel:${esc(tel)}" title="${t('cu_call')}" aria-label="${t('cu_call')}">${ic('call','s')}</a>`:''}${r.email?`<a class="btn ico ghost" href="mailto:${esc(r.email)}" title="${t('cu_mail')}" aria-label="${t('cu_mail')}">${ic('mail','s')}</a>`:''}${notes&&typeof A.cnModal==='function'?`<button class="btn ico ghost" title="${t('cu_note')}" aria-label="${t('cu_note')}" onclick="A.cnModal('${r.c.id}','')">${ic('edit_note','s')}</button>`:''}${E?`<button class="btn ico ghost" title="${t('cu_edit')}" aria-label="${t('cu_edit')}" onclick="A.custModal('${r.c.id}')">${ic('edit','s')}</button>`:''}</div></div>`}).join('')}</div>`};
+   <div class="cu-act" onclick="event.stopPropagation()">${tel?`<a class="btn ico ghost" href="tel:${esc(tel)}" title="${t('cu_call')}" aria-label="${t('cu_call')}">${ic('call','s')}</a>`:''}${r.email?`<a class="btn ico ghost" href="mailto:${esc(r.email)}" title="${t('cu_mail')}" aria-label="${t('cu_mail')}">${ic('mail','s')}</a>`:''}${notes&&typeof A.cnModal==='function'?`<button class="btn ico ghost" title="${t('cu_note')}" aria-label="${t('cu_note')}" onclick="A.cnModal('${r.c.id}','')">${ic('edit_note','s')}</button>`:''}${E?`<button class="btn ico ghost" title="${t('cu_edit')}" aria-label="${t('cu_edit')}" onclick="A.custModal('${r.c.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('cu_del')}" aria-label="${t('cu_del')}" onclick="A.cuDel('${r.c.id}')">${ic('delete','s')}</button>`:''}</div></div>`}).join('')}</div>`};
 const _vCustomersP13=vCustomers;
 vCustomers=function(){if(isPartner())return _vCustomersP13.apply(this,arguments);UI.cu=UI.cu||{q:'',kind:'',sel:''};if(UI.cu.sel&&custById(UI.cu.sel))return _vCustomersP13.apply(this,arguments);
  let h=_vCustomersP13.apply(this,arguments);const all=customerRows();const C=UI.cu;const rows=filteredCustomers();
@@ -7395,8 +7400,22 @@ vCustomerDetail=function(c){let h=_vCustDetP13.apply(this,arguments);if(isPartne
  const tel=c.phone?c.phone.replace(/[^0-9+]/g,''):'';
  const box=(l,v,cls)=>`<div class="cu-dk ${cls||''}"><small>${l}</small><b>${v}</b></div>`;
  const strip=`<div class="cu-dstrip">${box(t('cu_d_tot'),vis.length)}${box(t('cu_d_open'),open)}${box(t('cu_d_won'),won)}${box(t('cu_winr'),wr)}${box(t('cu_d_last'),ln?fd(ln.at):'—')}${box(t('cu_next'),f?cuFuHtml(r,false):'—','w')}${bh?box(`${rLk()} ${t('cu_bal')}`,bh,'w'):''}</div>
-  <div class="cu-qa">${tel?`<a class="btn sm" href="tel:${esc(tel)}">${ic('call','s')} ${t('cu_call')}</a>`:''}${c.email?`<a class="btn sm" href="mailto:${esc(c.email)}">${ic('mail','s')} ${t('cu_mail')}</a>`:''}${typeof A.cnModal==='function'?`<button class="btn sm" onclick="A.cnModal('${c.id}','')">${ic('edit_note','s')} ${t('cu_note')}</button>`:''}</div>`;
+  <div class="cu-qa">${tel?`<a class="btn sm" href="tel:${esc(tel)}">${ic('call','s')} ${t('cu_call')}</a>`:''}${c.email?`<a class="btn sm" href="mailto:${esc(c.email)}">${ic('mail','s')} ${t('cu_mail')}</a>`:''}${typeof A.cnModal==='function'?`<button class="btn sm" onclick="A.cnModal('${c.id}','')">${ic('edit_note','s')} ${t('cu_note')}</button>`:''}${can('tender_edit')?`<span class="grow"></span><button class="btn sm ghost dan" onclick="A.cuDel('${c.id}')">${ic('delete','s')} ${t('cu_del')}</button>`:''}</div>`;
  const i=h.indexOf('<div class="grid pkgrid">');return i<0?h:h.slice(0,i)+strip+h.slice(i)};
+
+// silme: talebi / cari hareketi / faturası / vade planı olan silinmez (neyin kullandığı gösterilir); görüşme notları birlikte silinir (onayda yazar)
+A.cuDel=function(id){if(!can('tender_edit'))return;const c=custById(id);if(!c)return;const nm=tx(c.name);
+ const ts=(S.tenders||[]).filter(x=>x.customerId===id);const led=(S.ledger||[]).filter(e=>e.pt==='cust'&&e.pid===id).length,inv=(S.invoices||[]).filter(v=>v.pt==='cust'&&v.pid===id).length,pl=(S.plans||[]).filter(v=>v.pt==='cust'&&v.pid===id).length;
+ const u=[];if(ts.length)u.push(t('cu_u_req',{n:ts.length}));if(led)u.push(t('cd_u_led',{n:led}));if(inv)u.push(t('cd_u_inv',{n:inv}));if(pl)u.push(t('cd_u_plan',{n:pl}));
+ if(u.length){const vt=ts.filter(x=>canSeeTender(x)).slice(0,8);
+  return openModal(mHead(t('cu_del_t'))+`<div class="mb"><p style="margin-top:0">${t('cu_del_used',{x:esc(nm)})}</p><ul class="sm">${u.map(z=>`<li>${esc(z)}</li>`).join('')}</ul>
+   ${vt.length?`<div class="col" style="gap:4px;margin:8px 0">${vt.map(x=>`<button class="lnk sm" style="text-align:left" onclick="closeModal();A.open('${x.id}')">${esc((x.ref?x.ref+' · ':'')+tx(x.title))}</button>`).join('')}</div>`:''}
+   <p class="xs mut">${t('cu_del_how')}</p></div><div class="mf"><button class="btn pri" onclick="closeModal()">${t('close')}</button></div>`)}
+ const ns=(S.custNotes||[]).filter(n=>n.custId===id);
+ A.confirm(ns.length?t('cu_del_qn',{x:nm,n:ns.length}):t('cu_del_q',{x:nm}),async()=>{
+  for(const n of ns){if(!await saveX(SB.from('customer_notes').delete().eq('id',n.id)))return}
+  if(!await saveX(SB.from('customers').delete().eq('id',id)))return;if(UI.cu&&UI.cu.sel===id)UI.cu.sel='';toast(t('cu_deleted'),'ok');await reload();render()})};
+A.custModalDelete=A.cuDel;
 
 
 // ---------- açılış ----------
