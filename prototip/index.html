@@ -1180,6 +1180,61 @@ section.acc.cp>.acc-h{margin:-4px -4px 6px;padding:4px 40px 4px 4px}
 .ld-e[data-bulk="1"] .ld-pkf{display:none}
 .ld-bh{grid-column:1/-1;margin:0}
 .ld-bk{font-size:13px}
+/* ===== P10 · Kompakt yoğunluk katmanı (masaüstü + tablet; telefonda dokunma alanları korunur) ===== */
+main{padding-top:16px;padding-bottom:48px}
+.ph{margin-bottom:12px;gap:10px}
+.ph h1{font-size:22px;line-height:1.2}
+.ph p,.ph .sub{margin-top:2px}
+.grid{gap:12px}
+.ch{min-height:44px;padding:8px 14px;gap:8px}
+.ch h2{font-size:15px}
+.cp{padding:12px 14px}
+.kv{gap:8px 14px}
+.fg{gap:10px 12px}
+.tbl th{padding:8px 12px;font-size:12px}
+.tbl td{padding:8px 12px}
+.empty{padding:16px 14px;font-size:13px}
+.note{padding:8px 12px}
+.subh{margin:12px 0 6px}
+.kpi{padding:12px 14px;gap:4px}
+.kpi .n{font-size:26px}
+.kpi .ki{width:30px;height:30px;border-radius:8px}
+.kpi .ki .ic{font-size:18px}
+.tag{padding:1px 7px}
+.chip{min-height:30px;padding:4px 10px}
+.tjump{gap:5px;margin-bottom:10px}
+.tjump button{padding:3px 10px;font-size:12px}
+.sgrp{padding:10px 12px 2px}
+.snav{gap:1px}
+.snav button,.sidecol{padding:7px 12px;font-size:14px;min-height:38px}
+.snav button.on::before{top:7px;bottom:7px}
+@media(min-width:861px){
+ .btn{min-height:34px;padding:5px 14px}
+ .btn.sm{min-height:28px;padding:3px 10px;font-size:12.5px}
+ .in{min-height:34px;padding:6px 10px;font-size:14px}
+ textarea.in{min-height:72px}
+ .f{gap:4px;font-size:12.5px}
+ .top{min-height:56px}
+}
+@media(max-width:860px){
+ main{padding-top:12px}
+ .cp{padding:12px}
+ .ch{padding:8px 12px}
+ .ph h1{font-size:20px}
+ .kpi{padding:10px 12px}
+ .kpi .n{font-size:22px}
+ .snav button{min-height:44px;padding:8px 14px}
+}
+#sec-ovw .ovm-r{padding:6px 12px}
+#sec-ovw .ovb{min-height:64px;padding:8px 10px;row-gap:2px}
+#sec-ovw .ovb-v{font-size:16px}
+#sec-ovw .ovg{gap:8px;padding:0 12px 12px}
+#sec-ovw .ovm{margin:0 12px 10px}
+@media(max-width:860px){.snav button{min-height:44px}}
+/* P11 · karşılaştırmada ek ürünler */
+.cm tr.cm-xr>th{background:color-mix(in srgb,var(--bg2) 60%,var(--card))}
+.cm .cm-xm{margin-top:4px;min-height:28px;padding:2px 6px;font-size:12px;max-width:220px}
+.cm-xon{font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
 </style>
 </head>
 <body>
@@ -1474,7 +1529,7 @@ async function reload(){
  N.tags=(gx[3].data||[]).map(x=>({id:x.id,name:x.name||{},color:x.color||'acc'}));
  N.compContacts=(gx[5].data||[]).map(r=>({id:r.id,companyId:r.company_id,userId:r.user_id||'',name:r.name||'',email:r.email||'',phone:r.phone||'',title:r.title||'',primary:!!r.is_primary,sort:r.sort||0}));
  const tt=gx[4].data||[],sh=(gx[6]&&gx[6].data)||[];N.tenders.forEach(x=>{x.tagIds=tt.filter(r=>r.tender_id===x.id).map(r=>r.tag_id);x.ship=sh.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,stage:r.stage,eta:r.eta||'',carrier:r.carrier||'',plate:r.plate||'',tracking:r.tracking||'',qty:r.qty||'',note:r.note||'',by:r.created_by||'',at:ts(r.created_at),sid:r.shipment_id||''}))});
- N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||'',kind:r.kind||'sup'}));const tsup=(gx[10]&&gx[10].data)||[];N.freight=((gx[14]&&gx[14].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,shipId:r.shipment_id||'',kind:r.kind||'freight',carrier:r.carrier||'',supId:r.supplier_id||'',amount:r.amount==null?null:Number(r.amount),cur:r.currency||'USD',note:r.note||'',by:r.created_by,at:ts(r.created_at)}));N.payments=((gx[15]&&gx[15].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,dir:r.direction,supId:r.supplier_id||'',amount:Number(r.amount),cur:r.currency||'USD',on:r.paid_on,method:r.method||'transfer',note:r.note||'',by:r.created_by,accId:r.account_id||'',accAmt:r.account_amount==null?null:Number(r.account_amount),fxR:r.fx_rates||null,apr:r.approval||'ok',aprBy:r.approved_by||''}));N.ledger=((gx[16]&&gx[16].data)||[]).map(r=>({id:r.id,pt:r.party_type,pid:r.party_id,tenderId:r.tender_id||'',dir:r.dir,kind:r.kind||'',amount:Number(r.amount),cur:r.currency||'USD',on:r.on_date,docNo:r.doc_no||'',note:r.note||'',accId:r.account_id||'',accAmt:r.account_amount==null?null:Number(r.account_amount),apr:r.approval||'ok',aprBy:r.approved_by||'',by:r.created_by||''}));N.cashAcc=((gx[19]&&gx[19].data)||[]).map(r=>({id:r.id,name:r.name||'',kind:r.kind||'bank',cur:r.currency||'TRY',bank:r.bank||'',iban:r.iban||'',open:Number(r.opening||0),openOn:r.opening_on||'',active:r.active!==false,note:r.note||''}));N.cashMoves=((gx[20]&&gx[20].data)||[]).map(r=>({id:r.id,accId:r.account_id,dir:r.dir,amount:Number(r.amount),on:r.on_date,kind:r.kind||'other',note:r.note||'',tenderId:r.tender_id||''}));N.cashTr=((gx[21]&&gx[21].data)||[]).map(r=>({id:r.id,from:r.from_account,to:r.to_account,amtFrom:Number(r.amount_from),amtTo:Number(r.amount_to),on:r.on_date,note:r.note||''}));N.invoices=((gx[22]&&gx[22].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id||'',pt:r.party_type,pid:r.party_id,no:r.no||'',on:r.inv_date||'',due:r.due_on||'',amount:Number(r.amount),cur:r.currency||'EUR',shipId:r.shipment_id||'',fileName:r.file_name||'',fileData:r.file_data||'',note:r.note||''}));N.plans=((gx[23]&&gx[23].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,pt:r.party_type,pid:r.party_id,due:r.due_on||'',amount:Number(r.amount),cur:r.currency||'EUR',pct:r.pct==null?null:Number(r.pct),note:r.note||'',seq:r.seq||0}));N.bonds=((gx[24]&&gx[24].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,kind:r.kind||'bid',amount:Number(r.amount),cur:r.currency||'EUR',bank:r.bank||'',no:r.no||'',issued:r.issued_on||'',expires:r.expires_on||'',status:r.status||'active',returned:r.returned_on||'',fee:r.fee==null?null:Number(r.fee),feeCur:r.fee_currency||r.currency||'TRY',accId:r.account_id||'',note:r.note||''}));N.pos=((gx[25]&&gx[25].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,supId:r.supplier_id,no:r.no||'',on:r.po_date||'',promised:r.promised_on||'',status:r.status||'draft',lines:r.lines||[],note:r.note||'',deliveredOn:r.delivered_on||''}));N.finLog=((gx[26]&&gx[26].data)||[]).map(r=>({id:r.id,at:r.created_at,by:r.user_id,tb:r.tbl,op:r.op,rid:r.rec_id,before:r.before||null,after:r.after||null,restored:!!r.restored}));N.purConf=((gx[27]&&gx[27].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,supId:r.supplier_id,links:r.link_ids||[],on:r.confirmed_on||'',note:r.note||'',by:r.created_by||''}));N.custNotes=((gx[28]&&gx[28].data)||[]).map(r=>({id:r.id,custId:r.customer_id,tenderId:r.tender_id||'',kind:r.kind||'note',at:r.at||r.created_at||'',contact:r.contact||'',text:r.text||'',next:r.next_step||'',nextOn:r.next_on||'',done:!!r.done,by:r.created_by||''}));N.quotes=((gx[17]&&gx[17].data)||[]);N.docDrafts=((gx[18]&&gx[18].data)||[]);N.itemSales={};(((gx[13]&&gx[13].data)||[])).forEach(r=>{N.itemSales[r.item_id]={price:r.price==null?null:Number(r.price),cur:r.currency||'USD',by:r.updated_by,at:r.updated_at}});N.userPerms=((gx[12]&&gx[12].data)||[]).map(r=>({userId:r.user_id,perm:r.perm,at:ts(r.created_at)}));const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,sel:!!r.selected,incl:!!r.included,spec:r.spec||'',at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
+ N.suppliers=((gx[9]&&gx[9].data)||[]).map(r=>({id:r.id,name:r.name||'',contact:r.contact||'',phone:r.phone||'',email:r.email||'',country:r.country||'',note:r.note||'',kind:r.kind||'sup'}));const tsup=(gx[10]&&gx[10].data)||[];N.freight=((gx[14]&&gx[14].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,shipId:r.shipment_id||'',kind:r.kind||'freight',carrier:r.carrier||'',supId:r.supplier_id||'',amount:r.amount==null?null:Number(r.amount),cur:r.currency||'USD',note:r.note||'',by:r.created_by,at:ts(r.created_at)}));N.payments=((gx[15]&&gx[15].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,dir:r.direction,supId:r.supplier_id||'',amount:Number(r.amount),cur:r.currency||'USD',on:r.paid_on,method:r.method||'transfer',note:r.note||'',by:r.created_by,accId:r.account_id||'',accAmt:r.account_amount==null?null:Number(r.account_amount),fxR:r.fx_rates||null,apr:r.approval||'ok',aprBy:r.approved_by||''}));N.ledger=((gx[16]&&gx[16].data)||[]).map(r=>({id:r.id,pt:r.party_type,pid:r.party_id,tenderId:r.tender_id||'',dir:r.dir,kind:r.kind||'',amount:Number(r.amount),cur:r.currency||'USD',on:r.on_date,docNo:r.doc_no||'',note:r.note||'',accId:r.account_id||'',accAmt:r.account_amount==null?null:Number(r.account_amount),apr:r.approval||'ok',aprBy:r.approved_by||'',by:r.created_by||''}));N.cashAcc=((gx[19]&&gx[19].data)||[]).map(r=>({id:r.id,name:r.name||'',kind:r.kind||'bank',cur:r.currency||'TRY',bank:r.bank||'',iban:r.iban||'',open:Number(r.opening||0),openOn:r.opening_on||'',active:r.active!==false,note:r.note||''}));N.cashMoves=((gx[20]&&gx[20].data)||[]).map(r=>({id:r.id,accId:r.account_id,dir:r.dir,amount:Number(r.amount),on:r.on_date,kind:r.kind||'other',note:r.note||'',tenderId:r.tender_id||''}));N.cashTr=((gx[21]&&gx[21].data)||[]).map(r=>({id:r.id,from:r.from_account,to:r.to_account,amtFrom:Number(r.amount_from),amtTo:Number(r.amount_to),on:r.on_date,note:r.note||''}));N.invoices=((gx[22]&&gx[22].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id||'',pt:r.party_type,pid:r.party_id,no:r.no||'',on:r.inv_date||'',due:r.due_on||'',amount:Number(r.amount),cur:r.currency||'EUR',shipId:r.shipment_id||'',fileName:r.file_name||'',fileData:r.file_data||'',note:r.note||''}));N.plans=((gx[23]&&gx[23].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,pt:r.party_type,pid:r.party_id,due:r.due_on||'',amount:Number(r.amount),cur:r.currency||'EUR',pct:r.pct==null?null:Number(r.pct),note:r.note||'',seq:r.seq||0}));N.bonds=((gx[24]&&gx[24].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,kind:r.kind||'bid',amount:Number(r.amount),cur:r.currency||'EUR',bank:r.bank||'',no:r.no||'',issued:r.issued_on||'',expires:r.expires_on||'',status:r.status||'active',returned:r.returned_on||'',fee:r.fee==null?null:Number(r.fee),feeCur:r.fee_currency||r.currency||'TRY',accId:r.account_id||'',note:r.note||''}));N.pos=((gx[25]&&gx[25].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,supId:r.supplier_id,no:r.no||'',on:r.po_date||'',promised:r.promised_on||'',status:r.status||'draft',lines:r.lines||[],note:r.note||'',deliveredOn:r.delivered_on||''}));N.finLog=((gx[26]&&gx[26].data)||[]).map(r=>({id:r.id,at:r.created_at,by:r.user_id,tb:r.tbl,op:r.op,rid:r.rec_id,before:r.before||null,after:r.after||null,restored:!!r.restored}));N.purConf=((gx[27]&&gx[27].data)||[]).map(r=>({id:r.id,tenderId:r.tender_id,supId:r.supplier_id,links:r.link_ids||[],on:r.confirmed_on||'',note:r.note||'',by:r.created_by||''}));N.custNotes=((gx[28]&&gx[28].data)||[]).map(r=>({id:r.id,custId:r.customer_id,tenderId:r.tender_id||'',kind:r.kind||'note',at:r.at||r.created_at||'',contact:r.contact||'',text:r.text||'',next:r.next_step||'',nextOn:r.next_on||'',done:!!r.done,by:r.created_by||''}));N.quotes=((gx[17]&&gx[17].data)||[]);N.docDrafts=((gx[18]&&gx[18].data)||[]);N.itemSales={};(((gx[13]&&gx[13].data)||[])).forEach(r=>{N.itemSales[r.item_id]={price:r.price==null?null:Number(r.price),cur:r.currency||'USD',by:r.updated_by,at:r.updated_at}});N.userPerms=((gx[12]&&gx[12].data)||[]).map(r=>({userId:r.user_id,perm:r.perm,at:ts(r.created_at)}));const isup=(gx[11]&&gx[11].data)||[];N.itemSups=isup.map(r=>({id:r.id,cmpKey:r.cmp_key||'',itemId:r.item_id,tenderId:r.tender_id,supplierId:r.supplier_id,qty:r.qty==null?null:Number(r.qty),price:r.unit_price==null?null:Number(r.unit_price),cur:r.currency||'USD',note:r.note||'',name:r.name||'',unit:r.unit||'',parentId:r.parent_item_id||null,sel:!!r.selected,incl:!!r.included,spec:r.spec||'',at:ts(r.created_at),up:ts(r.updated_at)}));N.tenders.forEach(x=>{x.sups=tsup.filter(r=>r.tender_id===x.id).map(r=>({id:r.id,supplierId:r.supplier_id,note:r.note||'',at:ts(r.created_at)}))});
  const bt=(gx[7]&&gx[7].data)||[],bi=(gx[8]&&gx[8].data)||[];N.tenders.forEach(x=>{x.batches=bt.filter(b=>b.tender_id===x.id).map(b=>({id:b.id,no:b.no,tracking:b.tracking||'',stage:b.stage,eta:b.eta||'',carrier:b.carrier||'',plate:b.plate||'',note:b.note||'',detail:b.detail||{},by:b.created_by||'',at:ts(b.created_at),up:ts(b.updated_at),items:bi.filter(r=>r.shipment_id===b.id).map(r=>({itemId:r.item_id,qty:Number(r.qty)})),docs:fi.data.filter(f=>f.owner_type==='ship'&&f.owner_id===b.id).map(f=>({fileId:f.id,kind:f.kind})),events:x.ship.filter(e=>e.sid===b.id)}))});
  S=N;
 }
@@ -1543,7 +1598,7 @@ function shell(inner){
  <div class="sgrp">${t('g_work')}</div>
  ${navBtn('dash','space_dashboard',t('nav_dash'))}
  ${navBtn('tenders','request_quote',t('nav_tenders'),totalUnread?`<span class="tag bad nb">${totalUnread}</span>`:'')}
- ${typeof vTFind==='function'&&can('tender_create')?navBtn('tfind','travel_explore',t('nav_tfind')):''}
+ ${typeof vTFind==='function'&&!isPartner()&&(can('tender_create')||can('tender_view_all'))?navBtn('tfind','travel_explore',t('nav_tfind')):''}
  ${navBtn('tasks','task_alt',t('nav_tasks'))}
  ${typeof vLoad==='function'&&!isPartner()?navBtn('load','view_in_ar',t('nav_load')):''}
  <div class="sgrp">${t('g_records')}</div>
@@ -4856,6 +4911,8 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
+ ['compare','YENİ · Ek ürünler karşılaştırmada','Firma karşılaştırmasında talep dışı ek ürünler de satır olarak çıkar ("Ek ürünleri dahil et"). Aynı adla girilenler otomatik eşleşir, farklı yazılanlar "Eşleştir" ile birleşir; en ucuz yeşil, ★ ile seçilir. Kâr ve alım hesabı her ek üründe yalnız seçilen (yoksa en ucuz) firmayı sayar.','tenders'],
+ ['density_small','Daha kompakt görünüm','Kartlar, tablolar, menü ve başlıklar sıkılaştırıldı; telefonda dokunma alanları korunur.','dash'],
  ['sailing','YENİ · Gemi ambarı ve dökme yük','Yükleme planı: koster, Handysize ve Supramax gemi ambarları eklendi (ambar başına hesap). Kalemlerde "Dökme (ambalajsız)" seçilince ton ve yoğunluk (t/m³) girilir; hacim, gereken araç/ambar ve 3B görünüm buna göre çıkar. 3B görünümde kolilerin üstünde ürün adı, her kalemde ad ve koli ölçüsü yazar ("İsimler" ve "Ölçüler" düğmeleri).','load'],
  ['forum','YENİ · İletişim & Görüşme Notları','Kurum ve müşteriler › kurum › talepler listesinde bir talebe tıklayın: altında o talebe ait görüşme notları açılır. Telefon, toplantı, e-posta, ziyaret, mesaj; tarih-saat, görüşülen kişi, sonraki adım ve tarihi. Kurumun tüm notları sayfanın altında, talebe bağlı notlar talep sayfasında da görünür.','customers'],
  ['view_in_ar','YENİ · Yükleme planı sayfası (3B)','Sol menü › Yükleme planı: talebi seçin, koli ölçülerini ve boşluk paylarını (koli arası, duvar, tavan, kapı) girin; tır, konteyner, vagon ve özel araç için gereken araç sayısı, doluluk, tonaj, ağırlık merkezi ve döndürülebilir 3B yerleşim görünür. 3B görünümde araç ölçüleri, boşluk payları, kalan boşluklar ve koli ölçüleri yazılıdır; bir koliye tıklayınca konumu ve çevresindeki boşluklar (cm) çıkar.','load'],
@@ -5265,36 +5322,49 @@ Object.assign(T,{
  cm_terms:['Teklif şartları','Quote terms','Умови пропозиції'],cm_terms_edit:['Şartları düzenle','Edit terms','Редагувати умови'],
  cm_best:['En iyi kombinasyon (her kalemde en ucuz)','Best combination (cheapest per item)','Найкраща комбінація'],cm_single:['Tek firmadan en ucuz (tam kapsam)','Cheapest single supplier (full coverage)','Найдешевший постачальник (повне охоплення)'],
  cm_saving:['Fark: {v}','Difference: {v}','Різниця: {v}'],cm_apply:['En ucuzları seç (★)','Select cheapest (★)','Вибрати найдешевші'],cm_applied:['Her kalemde en ucuz firma seçildi','Cheapest supplier selected for each item','Вибрано найдешевших'],
+ cm_x_on:['Ek ürünleri dahil et','Include extra products','Включити додаткові'],cm_x_tag:['ek ürün','extra','дод.'],cm_x_for:['{x} için','for {x}','для {x}'],cm_x_incl:['fiyata dahil','included','включено'],
+ cm_x_match:['Eşleştir…','Match with…','Зіставити…'],cm_x_unmatch:['Eşleşmeyi kaldır','Unmatch','Скасувати'],cm_x_h:['Talep dışı ek ürünler aynı ad ve özellikle girildiyse otomatik eşleşir; farklı yazıldıysa "Eşleştir" ile birleştirin.','Extras with the same name/spec are matched automatically; use Match for differently named ones.','Однакові назви зіставляються автоматично.'],cm_x_add:['Bu firma için fiyat ekle','Add price for this supplier','Додати ціну'],cm_x_sel:['Bu firmayı seç (★)','Select (★)','Вибрати'],
  cm_xl:['Excel indir','Download Excel','Excel'],cm_add_price:['Fiyat ekle','Add price','Додати ціну'],cm_unit:['birim','unit','од.'],cm_expired:['süresi geçti','expired','прострочено'],cm_none_full:['Tüm kalemleri veren firma yok','No supplier covers all items','Жоден не охоплює всі позиції'],
 });
-function cmData(x){const to=tenderCur(x);const items=x.items||[];const L=(S.itemSups||[]).filter(l=>l.tenderId===x.id&&l.itemId);
- const sids=[...new Set(L.map(l=>l.supplierId))].sort((a,b)=>((supById(a)||{}).name||'').localeCompare((supById(b)||{}).name||'','tr'));
+function xKey(l){return l.cmpKey||(_in(l.name)+'|'+_in(l.spec||'')+'|'+(l.parentId||''))}
+function xGroups(x){const m=new Map();(S.itemSups||[]).filter(l=>l.tenderId===x.id&&!l.itemId).forEach(l=>{const k=xKey(l);if(!m.has(k))m.set(k,{key:k,links:[]});m.get(k).links.push(l)});
+ return[...m.values()].map(g=>{const f=g.links.find(l=>!l.cmpKey)||g.links[0];return{...g,name:f.name,spec:f.spec||'',parentId:f.parentId||'',unit:f.unit||''}})}
+// her ek ürün grubunda alınacak satır: ★ seçili, yoksa (birden çok firma varsa) en ucuz, tek firmaysa o
+function xChosen(x){const to=tenderCur(x);const out=new Set();xGroups(x).forEach(g=>{const sel=g.links.filter(l=>l.sel);if(sel.length){sel.forEach(l=>out.add(l.id));return}
+  const sids=new Set(g.links.map(l=>l.supplierId));if(sids.size<=1){g.links.forEach(l=>out.add(l.id));return}
+  let best=null,bv=null;g.links.forEach(l=>{const u=l.incl?0:(l.price==null?null:fxConv(l.price,l.cur,to));if(u==null)return;if(bv==null||u<bv){bv=u;best=l}});(best?[best]:g.links).forEach(l=>out.add(l.id))});return out}
+function cmData(x){const to=tenderCur(x);const items=x.items||[];const L=(S.itemSups||[]).filter(l=>l.tenderId===x.id&&l.itemId);const XON=UI.cmX!==false;const G=XON?xGroups(x):[];
+ const sids=[...new Set([...L,...G.flatMap(g=>g.links)].map(l=>l.supplierId))].sort((a,b)=>((supById(a)||{}).name||'').localeCompare((supById(b)||{}).name||'','tr'));
  const cell=(iid,sid)=>L.find(l=>l.itemId===iid&&l.supplierId===sid&&l.price!=null);
- const conv=l=>l?fxConv(l.price,l.cur,to):null;
- const rows=items.map(it=>{const cs=sids.map(sid=>{const l=cell(it.id,sid);return{l,u:conv(l)}});const vals=cs.map(c=>c.u).filter(v=>v!=null);const min=vals.length?Math.min(...vals):null;const max=vals.length?Math.max(...vals):null;return{it,cs,min,max,q:itemQtyN(it)}});
+ const conv=l=>l?(l.incl?0:fxConv(l.price,l.cur,to)):null;
+ const mk=(cs,extra)=>{const vals=cs.map(c=>c.u).filter(v=>v!=null);return{cs,min:vals.length?Math.min(...vals):null,max:vals.length?Math.max(...vals):null,...extra}};
+ const rows=items.map(it=>mk(sids.map(sid=>{const l=cell(it.id,sid);return{l,u:conv(l)}}),{it,q:itemQtyN(it)}))
+  .concat(G.map(g=>mk(sids.map(sid=>{const l=g.links.find(z=>z.supplierId===sid&&(z.price!=null||z.incl));return{l,u:conv(l)}}),{x:true,g})));
  const tot=sids.map((sid,j)=>{let s=0,n=0,ok=true;rows.forEach(r=>{const c=r.cs[j];if(c.l){if(c.u==null)ok=false;else{s+=c.u*linkQty(c.l)}n++}});return{sid,sum:ok?s:null,n}});
  const best=rows.reduce((a,r)=>{if(r.min==null)return a;const j=r.cs.findIndex(c=>c.u===r.min);return a+r.min*linkQty(r.cs[j].l)},0);
- const full=tot.filter(z=>z.n===items.length&&z.sum!=null).sort((a,b)=>a.sum-b.sum)[0]||null;
- return{to,items,sids,rows,tot,best,full,cmpOk:rows.some(r=>r.cs.filter(c=>c.l).length>=2)}}
+ const N=rows.length;const full=tot.filter(z=>z.n===N&&z.sum!=null).sort((a,b)=>a.sum-b.sum)[0]||null;
+ return{to,items,sids,rows,tot,best,full,N,G,XON,cmpOk:rows.some(r=>r.cs.filter(c=>c.l).length>=2)}}
 function cmQuote(x,sid){return(S.quotes||[]).find(q=>q.tender_id===x.id&&q.supplier_id===sid)||{}}
 function cmSection(x){if(!areaOk('cmp')||!spAllowed())return'';const D=cmData(x);if(!D.sids.length)return'';const E=spCanEdit();const to=D.to;
  const head=`<tr><th class="cm-sticky">${t('cm_item')}</th>${D.sids.map(sid=>{const s=supById(sid);return`<th><button class="lnk" onclick="A.spOpen('${sid}')">${esc(s?s.name:'?')}</button></th>`}).join('')}</tr>`;
- const body=D.rows.map(r=>`<tr><th class="cm-sticky"><b>${esc(tx(r.it.name))}</b><span class="xs mut">${esc(r.it.qty)} ${esc(unitShort(r.it.unit))}</span></th>${r.cs.map((c,j)=>{if(!c.l)return`<td class="cm-empty">${E?`<button class="btn sm ghost" onclick="A.isupModal('${x.id}','${r.it.id}')" aria-label="${t('cm_add_price')}">${ic('add','s')}</button>`:'—'}</td>`;
+ const body=D.rows.map(r=>`<tr class="${r.x?'cm-xr':''}">${r.x?cmXHead(x,r,D,E):`<th class="cm-sticky"><b>${esc(tx(r.it.name))}</b><span class="xs mut">${esc(r.it.qty)} ${esc(unitShort(r.it.unit))}</span></th>`}${r.cs.map((c,j)=>{if(!c.l)return`<td class="cm-empty">${E?(r.x?`<button class="btn sm ghost" onclick="A.xAddFor('${x.id}','${esc(r.g.key)}','${D.sids[j]}')" aria-label="${t('cm_x_add')}">${ic('add','s')}</button>`:`<button class="btn sm ghost" onclick="A.isupModal('${x.id}','${r.it.id}')" aria-label="${t('cm_add_price')}">${ic('add','s')}</button>`):'—'}</td>`;
   const best=c.u!=null&&c.u===r.min&&r.cs.filter(z=>z.l).length>1;const pct=c.u!=null&&r.min?Math.round((c.u-r.min)/r.min*100):0;
-  return`<td class="${best?'cm-best':''}${c.l.sel?' cm-sel':''}"><b>${money(c.l.price,c.l.cur)}</b>${c.l.cur!==to&&c.u!=null?`<small>≈ ${money(c.u,to)}</small>`:''}<small class="mut">${t('isup_total')}: ${money(linkTotal(c.l),c.l.cur)}</small>${c.l.sel?`<span class="pl-tag sel">★</span>`:''}${best?`<span class="pl-tag ok">${t('pf_cheapest')}</span>`:(pct>0?`<span class="xs cm-pct">+%${pct}</span>`:'')}</td>`}).join('')}</tr>`).join('');
+  if(c.l.incl)return`<td class="${best?'cm-best':''}${c.l.sel?' cm-sel':''}"><b>${t('cm_x_incl')}</b>${c.l.sel?`<span class="pl-tag sel">★</span>`:''}${E&&r.x&&!c.l.sel&&r.cs.filter(z=>z.l).length>1?`<button class="lnk xs" onclick="A.xSel('${x.id}','${c.l.id}')">☆ ${t('cm_x_sel')}</button>`:''}</td>`;
+  return`<td class="${best?'cm-best':''}${c.l.sel?' cm-sel':''}"><b>${money(c.l.price,c.l.cur)}</b>${c.l.cur!==to&&c.u!=null?`<small>≈ ${money(c.u,to)}</small>`:''}<small class="mut">${t('isup_total')}: ${money(linkTotal(c.l),c.l.cur)}</small>${c.l.sel?`<span class="pl-tag sel">★</span>`:''}${best?`<span class="pl-tag ok">${t('pf_cheapest')}</span>`:(pct>0?`<span class="xs cm-pct">+%${pct}</span>`:'')}${E&&r.x&&!c.l.sel&&r.cs.filter(z=>z.l).length>1?`<button class="lnk xs" onclick="A.xSel('${x.id}','${c.l.id}')">☆ ${t('cm_x_sel')}</button>`:''}</td>`}).join('')}</tr>`).join('');
  const q=D.sids.map(sid=>cmQuote(x,sid));
  const termRow=(k,f)=>`<tr class="cm-t"><th class="cm-sticky">${t(k)}</th>${q.map(f).join('')}</tr>`;
  const today=new Date().toISOString().slice(0,10);
  const foot=`<tr class="cm-tot"><th class="cm-sticky">${t('cm_total')}</th>${D.tot.map(z=>`<td><b>${z.sum==null?'—':money(z.sum,to)}</b>${D.full&&D.full.sid===z.sid?`<span class="pl-tag ok">${t('pf_cheapest')}</span>`:''}</td>`).join('')}</tr>
-  <tr class="cm-t"><th class="cm-sticky">${t('cm_cover')}</th>${D.tot.map(z=>`<td><span class="${z.n===D.items.length?'cm-full':'mut'}">${t('cm_cover_n',{a:z.n,b:D.items.length})}</span></td>`).join('')}</tr>
+  <tr class="cm-t"><th class="cm-sticky">${t('cm_cover')}</th>${D.tot.map(z=>`<td><span class="${z.n===D.N?'cm-full':'mut'}">${t('cm_cover_n',{a:z.n,b:D.N})}</span></td>`).join('')}</tr>
   ${termRow('cm_lead',z=>`<td>${esc(z.lead_time||'—')}</td>`)}${termRow('cm_pay',z=>`<td>${esc(z.payment||'—')}</td>`)}${termRow('cm_inco',z=>`<td>${esc(z.incoterms||'—')}</td>`)}
   ${termRow('cm_valid',z=>`<td>${z.valid_until?`${fd(z.valid_until)}${z.valid_until<today?` <span class="tag tsm bad">${t('cm_expired')}</span>`:''}`:'—'}</td>`)}
   ${termRow('cm_qno',z=>`<td>${esc([z.quote_no,z.quote_date?fd(z.quote_date):''].filter(Boolean).join(' · ')||'—')}</td>`)}${termRow('cm_note',z=>`<td class="cm-n">${esc(z.note||'—')}</td>`)}
   ${E?`<tr class="cm-t"><th class="cm-sticky"></th>${D.sids.map(sid=>`<td><button class="btn sm ghost" onclick="A.cmTerms('${x.id}','${sid}')">${ic('edit_note','s')} ${t('cm_terms_edit')}</button></td>`).join('')}</tr>`:''}`;
  const diff=D.full&&D.best!=null?D.full.sum-D.best:null;
- return`<section class="card" id="sec-cmp"><div class="ch pl-top"><h2>${ic('compare','s')} ${t('cm_title')}</h2><div class="pl-tb">${lockTag()}<button class="btn sm ghost" onclick="A.cmXl('${x.id}')">${ic('download','s')}<span class="hm"> ${t('cm_xl')}</span></button>${E&&D.cmpOk?`<button class="btn sm" onclick="A.cmApply('${x.id}')">${ic('star','s')} ${t('cm_apply')}</button>`:''}</div></div>
+ return`<section class="card" id="sec-cmp"><div class="ch pl-top"><h2>${ic('compare','s')} ${t('cm_title')}</h2><div class="pl-tb">${lockTag()}${(S.itemSups||[]).some(l=>l.tenderId===x.id&&!l.itemId)?`<label class="chk cm-xon"><input type="checkbox" ${D.XON?'checked':''} onchange="A.cmX(this.checked)"> ${t('cm_x_on')}</label>`:''}<button class="btn sm ghost" onclick="A.cmXl('${x.id}')">${ic('download','s')}<span class="hm"> ${t('cm_xl')}</span></button>${E&&D.cmpOk?`<button class="btn sm" onclick="A.cmApply('${x.id}')">${ic('star','s')} ${t('cm_apply')}</button>`:''}</div></div>
  <p class="xs mut" style="margin:0 16px 10px">${t('cm_sub')}</p>
  <div class="cm-sum"><div><small>${t('cm_best')}</small><b>${money(D.best,to)}</b></div><div><small>${t('cm_single')}</small><b>${D.full?money(D.full.sum,to)+' · '+esc((supById(D.full.sid)||{}).name||''):`<span class="mut">${t('cm_none_full')}</span>`}</b>${diff>0.005?`<span class="xs mut">${t('cm_saving',{v:money(diff,to)})}</span>`:''}</div></div>
+ ${D.XON&&D.G.length?`<p class="xs mut" style="margin:0 16px 10px">${ic('info','s')} ${t('cm_x_h')}</p>`:''}
  ${D.cmpOk?'':`<p class="note" style="margin:0 16px 10px">${ic('info','s')}<span>${t('cm_need')}</span></p>`}
  <div class="cm-wrap"><table class="cm"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div></section>`}
 const _supSectionCm=supSection;supSection=function(x){return _supSectionCm(x)+cmSection(x)};
@@ -5311,18 +5381,37 @@ Object.assign(A,{
   const ok=F.id?await saveX(SB.from('supplier_quotes').update(rec).eq('id',F.id)):await saveX(SB.from('supplier_quotes').insert({...rec,tender_id:F.tid,supplier_id:F.sid}));if(!ok)return;UI.cmt=null;closeModal();await reload();render()},
  async cmApply(tid){if(!spCanEdit())return;const x=tenderById(tid);const D=cmData(x);
   for(const r of D.rows){if(r.min==null||r.cs.filter(c=>c.l).length<2)continue;const j=r.cs.findIndex(c=>c.u===r.min);const best=r.cs[j].l;
-   for(const c of r.cs){if(c.l&&c.l.sel&&c.l.id!==best.id)await SB.from('item_suppliers').update({selected:false}).eq('id',c.l.id)}
+   for(const c of (r.x?r.g.links.map(l=>({l})):r.cs)){if(c.l&&c.l.sel&&c.l.id!==best.id)await SB.from('item_suppliers').update({selected:false}).eq('id',c.l.id)}
    if(!best.sel)await SB.from('item_suppliers').update({selected:true}).eq('id',best.id)}
   toast(t('cm_applied'),'ok');await reload();render()},
  async cmXl(tid){const x=tenderById(tid);const D=cmData(x);const to=D.to;const r2=v=>v==null?'':Math.round(v*100)/100;
   const names=D.sids.map(sid=>(supById(sid)||{}).name||'?');const head=[t('cm_item'),t('qty'),...names.flatMap(n=>[n,n+' ≈ '+to])];
-  const rows=D.rows.map(r=>[tx(r.it.name),r.it.qty+' '+unitShort(r.it.unit),...r.cs.flatMap(c=>c.l?[c.l.price+' '+c.l.cur,r2(c.u)]:['',''])]);
-  rows.push([]);rows.push([t('cm_total'),'',...D.tot.flatMap(z=>['',r2(z.sum)])]);rows.push([t('cm_cover'),'',...D.tot.flatMap(z=>[z.n+'/'+D.items.length,''])]);
+  const rows=D.rows.map(r=>[r.x?r.g.name+(r.g.spec?' – '+r.g.spec:'')+' ('+t('cm_x_tag')+')':tx(r.it.name),r.x?'':r.it.qty+' '+unitShort(r.it.unit),...r.cs.flatMap(c=>c.l?[c.l.price+' '+c.l.cur,r2(c.u)]:['',''])]);
+  rows.push([]);rows.push([t('cm_total'),'',...D.tot.flatMap(z=>['',r2(z.sum)])]);rows.push([t('cm_cover'),'',...D.tot.flatMap(z=>[z.n+'/'+D.N,''])]);
   [['cm_lead','lead_time'],['cm_pay','payment'],['cm_inco','incoterms'],['cm_valid','valid_until'],['cm_note','note']].forEach(([k,f])=>rows.push([t(k),'',...D.sids.flatMap(sid=>[cmQuote(x,sid)[f]||'',''])]));
   rows.push([]);rows.push([t('cm_best'),'',r2(D.best)]);
   try{await xlsxDownload((x.ref+'_karsilastirma').replace(/[^\p{L}\p{N}_-]+/gu,'_'),[{name:t('cm_title').slice(0,31),rows:[head,...rows],widths:[30,12,...names.flatMap(()=>[16,14])]}])}catch(_){toast(t('err_generic'),'bad')}},
 });
 ['cmTermsSave','cmApply'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
+
+function cmXHead(x,r,D,E){const g=r.g;const par=g.parentId?itemOf(g.parentId):null;const one=new Set(g.links.map(l=>l.supplierId)).size===1;const others=D.G.filter(z=>z.key!==g.key);
+ const q=g.links.map(l=>linkQty(l)).filter(v=>v);const qs=q.length?`${ldF?ldF(q[0],2):q[0]} ${esc(unitShort(g.unit))}`:'';
+ return`<th class="cm-sticky"><b>${esc(g.name)}</b>${g.spec?`<span class="xs">${esc(g.spec)}</span>`:''}<span class="xs mut">${qs}${qs?' · ':''}<span class="tag tsm">${t('cm_x_tag')}</span>${par?' · '+t('cm_x_for',{x:esc(tx(par.it.name))}):''}</span>
+  ${E&&one&&others.length?`<select class="in cm-xm" onchange="if(this.value)A.xMatch('${x.id}','${esc(g.key)}',this.value)"><option value="">${t('cm_x_match')}</option>${others.map(o=>`<option value="${esc(o.key)}">${esc(o.name)}${o.spec?' – '+esc(o.spec):''} · ${esc([...new Set(o.links.map(l=>(supById(l.supplierId)||{}).name||'?'))].join(', '))}</option>`).join('')}</select>`:''}
+  ${E&&g.links.some(l=>l.cmpKey)?`<button class="lnk xs" onclick="A.xUnmatch('${x.id}','${esc(g.key)}')">${t('cm_x_unmatch')}</button>`:''}</th>`}
+Object.assign(A,{
+ cmX(on){UI.cmX=!!on;render()},
+ async xMatch(tid,from,to){if(!spCanEdit())return;const x=tenderById(tid);const G=xGroups(x);const a=G.find(g=>g.key===from),b=G.find(g=>g.key===to);if(!a||!b)return;
+  const key=b.links.some(l=>l.cmpKey)?b.key:('m:'+b.key);for(const l of [...a.links,...b.links])if(l.cmpKey!==key){if(!await saveX(SB.from('item_suppliers').update({cmp_key:key}).eq('id',l.id)))return}
+  toast(t('saved'),'ok');await reload();render()},
+ async xUnmatch(tid,key){if(!spCanEdit())return;const x=tenderById(tid);const g=xGroups(x).find(z=>z.key===key);if(!g)return;for(const l of g.links)if(l.cmpKey){if(!await saveX(SB.from('item_suppliers').update({cmp_key:null}).eq('id',l.id)))return}await reload();render()},
+ async xSel(tid,lid){if(!spCanEdit())return;const x=tenderById(tid);const l=(S.itemSups||[]).find(z=>z.id===lid);if(!l)return;const g=xGroups(x).find(z=>z.links.some(q=>q.id===lid));if(!g)return;
+  for(const o of g.links)if(o.sel&&o.id!==lid){if(!await saveX(SB.from('item_suppliers').update({selected:false}).eq('id',o.id)))return}
+  if(!l.sel&&!await saveX(SB.from('item_suppliers').update({selected:true}).eq('id',lid)))return;await reload();render()},
+ xAddFor(tid,key,sid){const x=tenderById(tid);const g=xGroups(x).find(z=>z.key===key);if(!g)return;const f=g.links[0];A.pxModal(tid,'',g.parentId||'',sid);
+  if(UI.px){UI.px.rows=[{name:f.name,spec:f.spec||'',qty:f.qty,unit:f.unit||'adet',price:null,cur:f.cur||''}];UI.px.cmpKey=f.cmpKey||'';pxPaint()}},
+});
+['xMatch','xUnmatch','xSel'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
 
 // ================= P2 · Belge oluşturucu: antet/logo, düzenlenebilir satır ve bölümler, kaşe ve imza — kısıtlı alan: doc =================
 Object.assign(T,{
@@ -6550,8 +6639,8 @@ function ldPlan(P,V,G){G=G||LD_GAP0;const g=G.box,L=V.l-G.door,W=V.w-2*G.wall,H=
  return{V,G,vs,over,n:vs.length,vv,lim,volPct:vs.length?vs.reduce((a,v)=>a+v.vol,0)/(vv*vs.length)*100:0,kgPct:vs.length?vs.reduce((a,v)=>a+v.kg,0)/(V.kg*vs.length)*100:0}}
 function ldTot(P){const o={n:0,vol:0,kg:0};P.forEach(p=>{if(p.bulk){o.vol+=p.vol;o.kg+=p.kgTot;return}o.n+=p.n;o.vol+=p.n*p.l*p.w*p.h/1e6;o.kg+=p.n*p.kg});o.wm=Math.max(o.kg/1000,o.vol);return o}
 function ldBar(lbl,pct,txt){const c=pct>100?'var(--bad,#c53030)':pct>=85?'var(--warn,#b7791f)':'var(--ok,#2f855a)';return`<div class="ld-bar"><div class="row sb xs"><span>${lbl}</span><b>${txt} · %${ldF(pct,0)}</b></div><div class="prog"><i style="width:${Math.min(100,pct)}%;background:${c}"></i></div></div>`}
-function ldTenders(){return(S.tenders||[]).filter(x=>(x.items||[]).length).slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')))}
-function ldCur(){const id=UI.ld&&UI.ld.tid;return id?tenderById(id):null}
+function ldTenders(){return visTenders().filter(x=>(x.items||[]).length).slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')))}
+function ldCur(){const id=UI.ld&&UI.ld.tid;const x=id?tenderById(id):null;return x&&canSeeTender(x)?x:null}
 // ---------- 3B çizim (harici kütüphane yok: tuval üzerinde izdüşüm + ressam sıralaması) ----------
 function ldCam(){UI.ld=UI.ld||{};UI.ld.cam=UI.ld.cam||{yaw:-0.6,pitch:0.55,zoom:1};return UI.ld.cam}
 function ldShade(hex,f){const n=parseInt(hex.slice(1),16);const r=n>>16&255,g=n>>8&255,b=n&255;const k=v=>Math.max(0,Math.min(255,Math.round(v*f)));return`rgb(${k(r)},${k(g)},${k(b)})`}
@@ -6650,7 +6739,7 @@ function ldPkTable(x,ed){const pkRow=it=>{const p=(it.specs&&it.specs._pk)||{};c
   if(q&&q.bulk)return`<tr><td>${nm}</td><td data-l="${t('ld_np')}"><span class="tag tsm">${t('ld_bulk_tag')}</span></td><td class="nw" data-l="${t('ld_dim')}">${t('ld_bulk_row',{t:ldF(q.t,2),d:ldF(q.den,2)})}</td><td data-l="${t('ld_kg')}">—</td><td class="nw xs" data-l="${t('ld_vol')} · ${t('ld_wt')}">${ldF(q.vol,2)} m³ · ${ldF(q.t,2)} t</td></tr>`;
   return`<tr><td>${nm}</td>${q?`<td class="nw" data-l="${t('ld_np')}"><b>${q.n}</b>${q.per!==1?` <span class="xs mut">(${ldF(q.per,2)}/koli)</span>`:''}</td><td class="nw" data-l="${t('ld_dim')}">${ldF(q.l)} × ${ldF(q.w)} × ${ldF(q.h)}${q.st?'':` <span class="tag tsm">${t('ld_stx')}</span>`}${q.lay?` <span class="tag tsm">${t('ld_layx')}</span>`:''}</td><td class="nw" data-l="${t('ld_kg')}">${ldF(q.kg)}</td><td class="nw xs" data-l="${t('ld_vol')} · ${t('ld_wt')}">${ldF(q.n*q.l*q.w*q.h/1e6,2)} m³ · ${ldF(q.n*q.kg/1000,2)} t</td>`:`<td colspan="4" class="xs mut">—</td>`}</tr>`};
  return ed?`<div class="ld-es">${x.items.map(pkRow).join('')}</div>`:`<div class="ld-tw"><table class="tbl ld-t"><thead><tr><th>${t('ld_kal')}</th><th>${t('ld_np')}</th><th>${t('ld_dim')}</th><th>${t('ld_kg')}</th><th>${t('ld_vol')} · ${t('ld_wt')}</th></tr></thead><tbody>${x.items.map(pkRow).join('')}</tbody></table></div>`}
-function vLoad(){const L=ldTenders();const x=ldCur();const E=can('item_add');UI.ld=UI.ld||{};
+function vLoad(){if(isPartner())return shell(`<div class="card">${emptyBox('lock',t('no_access'))}</div>`);const L=ldTenders();const x=ldCur();const E=can('item_add');UI.ld=UI.ld||{};
  const pick=`<div class="card ld-pick"><div class="cp"><label class="f">${t('ld_pick')}<select class="in" id="ld_tid" onchange="A.ldPick(this.value)"><option value="">${t('ld_pick_ph')}</option>${L.map(z=>`<option value="${z.id}" ${x&&x.id===z.id?'selected':''}>${esc((z.ref?z.ref+' · ':'')+tx(z.title))}</option>`).join('')}</select></label>${x?`<button class="btn sm ghost" onclick="A.go('tender','${x.id}')">${ic('open_in_new','s')} ${t('ld_go_t')}</button>`:''}</div></div>`;
  if(!x){return shell(ph(t('ld_title'),t('ld_sub'),'')+pick+`<div class="ld-list">${L.map(z=>{const a=z.items.filter(it=>ldPk(it)).length;return`<button class="card ld-li" onclick="A.ldPick('${z.id}')"><span class="grow" style="min-width:0"><b class="sm">${esc(tx(z.title))}</b><span class="xs mut">${esc(z.ref||'')} · ${t('ld_dimst',{a,b:z.items.length})}</span></span>${stTag(z.status)}</button>`}).join('')||emptyBox('view_in_ar',t('none'))}</div>`)}
  const ed=!!UI.ld.ed;const P=ldPkgs(x);const nod=x.items.filter(it=>!ldPk(it)).length;const G=ldGap(x);const lp=x.loadPlan||{};const sel=UI.ld.veh||lp.veh||'tir';
@@ -6711,7 +6800,7 @@ Object.assign(A,{
 ['ldSave','ldCus','ldGapSave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
 const _renderLd=render;render=function(){const r=_renderLd.apply(this,arguments);if(UI.route==='load'){ldBind();ldDraw()}return r};
 // talep sayfasında: kısa özet kartı (planın kendisi ayrı sayfada)
-function loadCard(x){if(!(x.items||[]).length)return'';const P=ldPkgs(x);const lp=x.loadPlan||{};const V=ldVeh(x,lp.veh||'tir');const T0=ldTot(P);const R=P.length?ldPlan(P,V,ldGap(x)):null;
+function loadCard(x){if(isPartner()||!(x.items||[]).length)return'';const P=ldPkgs(x);const lp=x.loadPlan||{};const V=ldVeh(x,lp.veh||'tir');const T0=ldTot(P);const R=P.length?ldPlan(P,V,ldGap(x)):null;
  const st=!R?`<span class="xs mut">${t('ld_dimst',{a:0,b:x.items.length})}</span>`:R.over.length?`<span class="tag tsm bad">${t('ld_over')}</span>`:`<span class="tag tsm ${R.n===1?'ok':''}">${R.n===1?t('ld_fits1'):t('ld_nfit',{n:R.n})}</span>`;
  return`<section class="card" id="sec-load"><div class="ch"><h2>${ic('view_in_ar','s')} ${t('ld_card_t')}</h2><button class="btn sm pri" onclick="A.ldOpen('${x.id}')">${ic('open_in_new','s')} ${t('ld_open')}</button></div><div class="cp ld-sum">${R?`<span class="sm"><b>${ldF(T0.n,0)}</b> ${t('ld_sum_pk').toLowerCase()} · <b>${ldF(T0.vol,2)} m³</b> · <b>${ldF(T0.kg/1000,2)} t</b></span><span class="xs mut">${esc(ldVehName(V))}</span>`:''}${st}</div></section>`}
 const _shipSectionLd=shipSection;shipSection=function(x){return loadCard(x)+_shipSectionLd(x)};
@@ -6729,6 +6818,7 @@ const _readSpecsLd=readSpecs;readSpecs=function(catId,pre){const r=_readSpecsLd.
 
 // ================= P9 · Kurum/müşteri talepleri: İletişim & Görüşme Notları =================
 Object.assign(T,{
+ xl_done:['Tamamlandı','Done','Виконано'],
  cn_title:['İletişim & Görüşme Notları','Contact & meeting notes','Контакти та нотатки зустрічей'],
  cn_hint:['Bu taleple ilgili müşteriyle yapılan telefon, toplantı, e-posta ve ziyaretleri kaydedin.','Log calls, meetings, e-mails and visits with the customer for this request.','Фіксуйте дзвінки, зустрічі та листи.'],
  cn_hint_c:['Kuruma ait tüm görüşmeler. Bir talebe bağlamak için talep seçin ya da yukarıdaki listeden talebe tıklayın.','All conversations with this institution.','Усі розмови з установою.'],
@@ -6757,7 +6847,7 @@ function cnPanel(custId,tid,opts){opts=opts||{};const L=cnOf(n=>n.custId===custI
  return`<div class="cn-p">${opts.hint!==false?`<p class="xs mut" style="margin:0 0 10px">${ic('info','s')} ${tid==null?t('cn_hint_c'):t('cn_hint')}</p>`:''}${E?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${CN_KINDS.slice(0,5).map(k=>`<button class="btn sm" onclick="A.cnModal('${custId}','${tid||''}','','${k[0]}')">${ic(k[1],'s')} ${t('cn_k_'+k[0])}</button>`).join('')}<button class="btn sm pri" onclick="A.cnModal('${custId}','${tid||''}')">${ic('add','s')} ${t('cn_add')}</button></div>`:''}
   ${L.length?`<ul class="cn-l">${L.map(n=>cnItem(n,tid==null)).join('')}</ul>`:`<p class="sm mut" style="margin:0">${t('cn_none')}</p>`}</div>`}
 // ---- kurum detayı: talebe tıklayınca satırın altında notlar; ayrıca kurumun tüm notları ----
-const _vCustDetCn=vCustomerDetail;vCustomerDetail=function(c){let h=_vCustDetCn.apply(this,arguments);UI.cn=UI.cn||{};const op=UI.cn.cust===c.id?UI.cn.open:null;
+const _vCustDetCn=vCustomerDetail;vCustomerDetail=function(c){let h=_vCustDetCn.apply(this,arguments);if(isPartner())return h;UI.cn=UI.cn||{};const op=UI.cn.cust===c.id?UI.cn.open:null;
  h=h.replace(/<tr class="click([^"]*)" onclick="A\.open\('([^']+)'\)">([\s\S]*?)<\/tr>/g,(m,cls,id,inner)=>{const n=cnOf(z=>z.custId===c.id&&z.tenderId===id);const last=n[0];
   const badge=`<span class="cn-badge${n.length?' on':''}" title="${esc(t('cn_title'))}">${ic('forum','s')} ${n.length}${last?` · ${cnWhen(last.at).split(' ')[0]}`:''}</span>`;
   const inner2=inner.replace(/<\/td>$/,` ${badge}</td>`);const isO=op===id;
@@ -6766,7 +6856,7 @@ const _vCustDetCn=vCustomerDetail;vCustomerDetail=function(c){let h=_vCustDetCn.
  const card=`<section class="card cn-card" id="cn-cust"><div class="ch"><h2>${ic('forum','s')} ${t('cn_title')} (${all.length})</h2>${all[0]?`<span class="xs mut">${t('cn_last',{d:cnWhen(all[0].at)})}</span>`:''}</div><div class="cp">${cnPanel(c.id,null)}</div></section>`;
  const i=h.indexOf('class="grid pkgrid"');const j=i<0?-1:h.indexOf('</section></div>',i);if(j<0)return h+card;const e=j+'</section></div>'.length;return h.slice(0,e)+card+h.slice(e)};
 // ---- talep sayfası: aynı notlar ----
-function cnSection(x){if(!x.customerId)return'';const n=cnOf(z=>z.tenderId===x.id);
+function cnSection(x){if(!x.customerId||isPartner())return'';const n=cnOf(z=>z.tenderId===x.id);
  return`<section class="card" id="sec-cnotes"><div class="ch"><h2>${ic('forum','s')} ${t('cn_title')} (${n.length})</h2>${n[0]?`<span class="xs mut">${t('cn_last',{d:cnWhen(n[0].at)})}</span>`:''}</div><div class="cp">${cnPanel(x.customerId,x.id)}</div></section>`}
 const _shipSectionCn=shipSection;shipSection=function(x){return cnSection(x)+_shipSectionCn(x)};
 Object.assign(A,{
@@ -6789,6 +6879,18 @@ Object.assign(A,{
  cnDel(id){A.confirm(t('cn_del_q'),async()=>{if(!await saveX(SB.from('customer_notes').delete().eq('id',id)))return;await reload();render()})},
 });
 ['cnSave','cnDone'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
+
+// ================= P11 · Ek / talep dışı ürünler karşılaştırmada: maliyet ve alım yalnız seçilen (★ ya da en ucuz) satırdan =================
+// Aynı ek ürünü birden çok firma fiyatlandırdığında kâr ve alım temeli hepsini toplamasın: her grupta tek satır (xChosen).
+tenderQuoteBasis=function(x){const b=tenderCur(x);const out={};const add=(sid,cur,v)=>{if(!sid||v==null)return;out[sid]=out[sid]||{};out[sid][cur]=(out[sid][cur]||0)+v};
+ (x.items||[]).forEach(it=>{const l=itemCostLink(it,b);if(l&&!l.incl)add(l.supplierId,l.cur,linkTotal(l))});
+ const ch=xChosen(x);(S.itemSups||[]).filter(l=>l.tenderId===x.id&&!l.itemId&&!l.incl&&ch.has(l.id)).forEach(l=>add(l.supplierId,l.cur,linkTotal(l)));return out};
+const _profitOfX=profitOf;profitOf=function(x){const ch=xChosen(x);const all=S.itemSups;S.itemSups=(all||[]).filter(l=>l.itemId||l.tenderId!==x.id||ch.has(l.id));try{return _profitOfX.apply(this,arguments)}finally{S.itemSups=all}};
+const _purDefX=purDefaultLinks;purDefaultLinks=function(x,sid){const r=_purDefX.apply(this,arguments);if(purConfOf(x,sid)[0])return r;const ch=xChosen(x);
+ return r.filter(id=>{const l=(S.itemSups||[]).find(z=>z.id===id);return !l||l.itemId||ch.has(l.id)})};
+// karşılaştırmadan "bu firma için fiyat ekle": eşleştirilmiş gruba yeni satırı da bağla
+const _pxSaveX=A.pxSave;A.pxSave=async function(){const P=UI.px;const key=P&&P.cmpKey;const tid=P&&P.tid;const before=new Set((S.itemSups||[]).map(l=>l.id));const r=await _pxSaveX.apply(this,arguments);
+ if(key&&tid){const nw=(S.itemSups||[]).filter(l=>l.tenderId===tid&&!l.itemId&&!before.has(l.id));for(const l of nw)await SB.from('item_suppliers').update({cmp_key:key}).eq('id',l.id);if(nw.length){await reload();render()}}return r};
 
 
 // ---------- açılış ----------
