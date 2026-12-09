@@ -1442,6 +1442,7 @@ html{overflow-x:clip}
 .cp-tsw.off{border-color:var(--acc);color:var(--acc)}.cp-th{margin:0 0 12px;display:flex;align-items:center;gap:6px}
 .cp-sec>.ch{padding:12px 14px;border-bottom:1px solid var(--line)}.cp-sec>.cb{padding:12px 14px}
 @media(max-width:760px){.cp-sec>.ch,.cp-sec>.cb{padding:10px 12px}}
+.pb-note{margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pb-note .grow{min-width:200px}
 </style>
 </head>
 <body>
@@ -6805,6 +6806,41 @@ const _paySectionPc=paySection;paySection=function(x){let h=_paySectionPc(x);if(
  const k='<div class="py-cols">';const i=h.indexOf(k);return i<0?h:h.slice(0,i)+note+h.slice(i)};
 // sipariş: cari kaydı varsa varsayılan satırlar onaylanan alım satırları
 const _poDefPc=poDefaultLines;poDefaultLines=function(x,sid){const c=purConfOf(x,sid)[0];if(!c)return _poDefPc(x,sid);const ids=new Set(c.links||[]);return(S.itemSups||[]).filter(l=>ids.has(l.id)).map(l=>{const it=l.itemId?itemOf(l.itemId):null;return{ref:l.id,name:it?tx(it.it.name):l.name+(l.spec?' – '+l.spec:''),qty:linkQty(l),unit:l.unit||(it?it.it.unit:'')||'',price:l.incl?null:l.price,cur:l.cur}})};
+// ---- Toplu "Cari kayıt aç": eski kazanılmış taleplerde cari kaydı açılmamış alımlar (P7 öncesi borç otomatik hesaplanıyordu) ----
+Object.assign(T,{
+ pb_note:['{n} kazanılmış talepte cari kaydı açılmamış alım var ({m} firma). Bu alımlar firma carisinde borç olarak görünmüyor.','{n} won requests have purchases without a ledger record ({m} companies). They do not show as debt.','{n} виграних заявок мають закупівлі без запису ({m} компаній). Вони не відображаються як борг.'],
+ pb_btn:['Toplu cari kayıt aç','Bulk open ledger records','Масово відкрити записи'],
+ pb_title:['Kazanılmış talepler · toplu cari kayıt','Won requests · bulk ledger records','Виграні заявки · масові записи'],
+ pb_hint:['Her satır bir talep ve o talepte alım yapılan firmadır. Kalemler talepteki ★ seçili firmaya, ★ yoksa en uygun teklife göre belirlenir (tek tek açarken gelen varsayılanla aynı). Yalnız işaretlediğiniz satırlar cariye borç olarak yazılır; ★ seçimleri ve teklifler değişmez. Sonradan her kaydı talep sayfasından düzenleyebilir ya da kaldırabilirsiniz.','Each row is a request and the company bought from. Lines follow the ★ selection, or the best offer. Only ticked rows are posted as debt; selections and quotes do not change.','Кожен рядок — заявка та компанія. Проводяться лише позначені рядки.'],
+ pb_all:['Tümünü seç','Select all','Вибрати всі'],pb_sel:['{n} kayıt seçildi · {v}','{n} selected · {v}','Вибрано {n} · {v}'],
+ pb_note_def:['Toplu geçiş (eski kazanılmış talep)','Bulk migration (old won request)','Масове перенесення'],
+ pb_save:['Seçilenleri cariye işle','Post selected','Провести вибрані'],pb_done:['{n} cari kaydı açıldı.','{n} ledger records opened.','Відкрито {n} записів.'],
+ pb_none:['Cari kaydı açılmamış kazanılmış talep yok.','No won request without a ledger record.','Немає таких заявок.'],
+});
+function pbCan(){return areaOk('acc')&&(spCanEdit()||areaEdit('pay'))}
+function pbCands(){const out=[];for(const x of visTenders().filter(z=>z.status==='won')){const sids=[...new Set((S.itemSups||[]).filter(l=>l.tenderId===x.id).map(l=>l.supplierId))].filter(Boolean);
+ for(const sid of sids){if(purConfOf(x,sid).length||invOf(x,'sup',sid).length)continue;const links=purDefaultLinks(x,sid);if(!links.length)continue;const ids=new Set(links);const o={};
+  (S.itemSups||[]).filter(l=>ids.has(l.id)&&!l.incl).forEach(l=>{const v=linkTotal(l);if(v!=null)o[l.cur]=(o[l.cur]||0)+v});out.push({key:x.id+'|'+sid,x,sid,links,sum:o})}}return out}
+const _vLedgerPb=vLedger;vLedger=function(){let h=_vLedgerPb.apply(this,arguments);if((UI.lg||{}).tab!=='sup'||!pbCan())return h;const C=pbCands();if(!C.length)return h;
+ const note=`<div class="note pb-note">${ic('info')}<div class="grow">${t('pb_note',{n:new Set(C.map(c=>c.x.id)).size,m:new Set(C.map(c=>c.sid)).size})}</div><button class="btn sm pri" onclick="A.pbModal()">${ic('account_balance','s')} ${t('pb_btn')}</button></div>`;
+ for(const k of['<div class="lg-kpi">','<div class="seg lg-seg"','<div class="card lg-list">']){const i=h.indexOf(k);if(i>=0)return h.slice(0,i)+note+h.slice(i)}return h};
+function pbSum(){const el=document.getElementById('pbSum');if(!el)return;const on=new Set([...document.querySelectorAll('.pb-c:checked')].map(e=>e.value));const o={};
+ (UI.pbC||[]).filter(c=>on.has(c.key)).forEach(c=>{for(const k in c.sum)o[k]=(o[k]||0)+c.sum[k]});el.innerHTML=`<b>${t('pb_sel',{n:on.size,v:curSumTxt(o)||'—'})}</b>`;
+ const a=document.getElementById('pbAll');if(a)a.checked=on.size===(UI.pbC||[]).length}
+Object.assign(A,{
+ pbModal(){if(!pbCan())return;const C=pbCands();UI.pbC=C;if(!C.length)return toast(t('pb_none'),'ok');
+  const row=c=>{const s=supById(c.sid);return`<label class="pc-r"><input type="checkbox" class="pb-c" value="${c.key}" checked onchange="pbSum()"><span class="grow" style="min-width:0"><b class="sm">${esc(s?s.name:'?')}</b><span class="xs mut">${esc((c.x.ref?c.x.ref+' · ':'')+tx(c.x.title))} · ${t('pc_n',{n:c.links.length})}</span></span><b class="nw sm">${curSumTxt(c.sum)||'—'}</b></label>`};
+  openModal(mHead(t('pb_title'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${ic('info','s')} ${t('pb_hint')}</p>
+   <label class="chk sm" style="margin-bottom:6px"><input type="checkbox" id="pbAll" checked onchange="document.querySelectorAll('.pb-c').forEach(e=>e.checked=this.checked);pbSum()"> ${t('pb_all')}</label>
+   <div class="pc-ls">${C.map(row).join('')}</div><p class="sm" id="pbSum" style="margin:10px 0"></p>
+   <div class="fg"><label class="f">${t('pc_date')}<input class="in" type="date" id="pb_on" value="${new Date().toISOString().slice(0,10)}"></label><label class="f">${t('isup_note')}<input class="in" id="pb_note" value="${esc(t('pb_note_def'))}"></label></div></div>
+   <div class="mf"><span class="grow"></span><button class="btn" onclick="closeModal()">${t('cancel')}</button><button class="btn pri" onclick="A.pbSave()">${ic('account_balance','s')} ${t('pb_save')}</button></div>`);pbSum()},
+ async pbSave(){const on=new Set([...document.querySelectorAll('.pb-c:checked')].map(e=>e.value));const C=(UI.pbC||[]).filter(c=>on.has(c.key));if(!C.length)return toast(t('pc_need'),'bad');
+  const d=v('pb_on')||new Date().toISOString().slice(0,10),note=v('pb_note').trim();let n=0;
+  for(const c of C){if(purConfOf(c.x,c.sid).length)continue;if(!await saveX(SB.from('purchase_confirms').insert({tender_id:c.x.id,supplier_id:c.sid,link_ids:c.links,confirmed_on:d,note})))break;n++}
+  UI.pbC=null;closeModal();toast(t('pb_done',{n}),'ok');await reload();render()},
+});
+['pbSave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
 
 // ================= P8b · Yükleme planı sayfası: talep seç, ambalaj ölçüleri, boşluk payları, 3B yerleşim =================
 Object.assign(T,{
