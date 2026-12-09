@@ -1362,6 +1362,12 @@ html{overflow-x:clip}
 .tf-desc.clip{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
 .tf-qk{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd,#eee)}.tf-qk .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}.tf-qs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tf-qc{margin-top:6px;padding:8px;border-radius:8px;background:var(--bg2,#f6f6f6)}
 .tf-qk .chip.on .mut{color:inherit;opacity:.85}
+/* P18 · birincil düğme kart rengine ezilmesin; toplu seçim */
+.pv-act .btn.pri,.ct-ca .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.bs-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;background:var(--bg2,#f6f6f6);border-bottom:1px solid var(--line,#eee);min-height:40px}
+.bs-bar .chk{margin:0}.bs-del{color:#fff;background:var(--bad,#c62828);border-color:var(--bad,#c62828)}.bs-del:hover{filter:brightness(.95)}
+.bs-cb{width:17px;height:17px;margin:0 8px 0 0;vertical-align:-3px;accent-color:var(--acc);cursor:pointer;flex:0 0 auto}
+
 </style>
 </head>
 <body>
@@ -7750,6 +7756,87 @@ Object.assign(A,{
   UI.pkf=null;closeModal();toast(t('pk_added',{n}),'ok');await reload();render()},
 });
 ['ktSave','ktPickSave','pkFromTSave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
+
+// ================= P18 · Toplu seçim / silme (Ürün kalemleri, Alım yapılacak firma) + ek ürünleri Excel'den yükleme =================
+Object.assign(T,{
+ bs_all:['Tümünü seç','Select all','Вибрати всі'],bs_n:['{n} seçildi','{n} selected','Вибрано {n}'],bs_del:['Seçilenleri sil','Delete selected','Видалити вибрані'],bs_clear:['Seçimi temizle','Clear selection','Скинути'],
+ bs_items_h:['Kalem ve ek ürün seç','Select items and extras','Вибір позицій'],bs_sup_h:['Teklif satırı seç','Select offer lines','Вибір рядків'],
+ bs_del_q:['{n} kayıt silinsin mi? Bu işlem geri alınamaz.','Delete {n} records? This cannot be undone.','Видалити {n} записів?'],
+ bs_del_q_items:['{a} kalem (dosyalarıyla) ve {b} ek ürün silinecek. Kalemlere bağlı firma teklif satırları da silinir. Geri alınamaz.','{a} items (with files) and {b} extras will be deleted.','Буде видалено {a} позицій і {b} дод. товарів.'],
+ bs_del_q_sup:['{n} teklif satırı silinecek. Kalemler ve ek ürün kayıtları kalır. Geri alınamaz.','{n} offer lines will be deleted.','Буде видалено {n} рядків пропозицій.'],
+ bs_done:['{n} kayıt silindi.','{n} records deleted.','Видалено {n}.'],bs_part:['{n} kayıt silindi, {m} kayıt silinemedi.','{n} deleted, {m} failed.','Видалено {n}, не вдалося {m}.'],
+ te_xl:['Excel\'den yükle','Load from Excel','З Excel'],te_xl_tpl:['Şablon','Template','Шаблон'],te_xl_t:['Ek ürünleri Excel\'den ekle','Add extras from Excel','Додати з Excel'],
+ te_xl_h:['Dosyadaki satırlar aşağıda. Eklemek istemediklerinizin işaretini kaldırın. "Bağlı kalem" seçerseniz hepsi o kalemin ek ürünü olur; boş bırakırsanız talep dışı ürün olarak eklenir.','Rows from the file. Untick those you don\'t want.','Рядки з файлу.'],
+ te_xl_par:['Bağlı kalem (tümü için)','Related item (for all)','Пов\'язана позиція'],te_xl_none:['— Talep dışı ürün —','— Not in request —','— Поза запитом —'],
+ te_xl_save:['{n} ek ürünü ekle','Add {n} extras','Додати {n}'],te_xl_done:['{n} ek ürün eklendi.','{n} extras added.','Додано {n}.'],
+});
+UI.bsel=UI.bsel||{it:{},te:{},ln:{}};
+const bsN=o=>Object.keys(o).filter(k=>o[k]).length;
+function bsBar(kind,tid,ids,label){const S_=UI.bsel[kind==='sup'?'ln':'it'];const n=kind==='sup'?bsN(UI.bsel.ln):bsN(UI.bsel.it)+bsN(UI.bsel.te);const all=ids.length&&n===ids.length;
+ return`<div class="bs-bar" data-bs="${kind}"><label class="chk xs"><input type="checkbox" ${all?'checked':''} onchange="A.bsAll('${kind}','${tid}',this.checked)"> ${t('bs_all')}</label><span class="xs mut">${label}</span>
+ ${n?`<b class="xs">${t('bs_n',{n})}</b><button class="btn sm bs-del" onclick="A.bsDel('${kind}','${tid}')">${ic('delete','s')} ${t('bs_del')}</button><button class="lnk xs" onclick="A.bsClear('${kind}')">${t('bs_clear')}</button>`:''}</div>`}
+function bsCb(kind,id,on){const c=document.createElement('input');c.type='checkbox';c.className='bs-cb';c.checked=!!on;c.setAttribute('aria-label',t('bs_all'));c.onclick=e=>e.stopPropagation();c.onchange=()=>A.bsSel(kind,id,c.checked);return c}
+const _idOf=(el,re)=>{const m=(el.getAttribute('onclick')||'').match(re);return m?m[1]:''};
+function bsInject(){
+ // talep kimliği: sayfadaki delItem / isupDel düğmelerinden okunur
+ const sec=document.getElementById('sec-items');
+ if(sec&&!sec.querySelector('.bs-bar')){let tid='';const its=[],tes=[];
+  if(can('item_delete'))sec.querySelectorAll('button[onclick*="A.delItem("]').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/A\.delItem\('([^']+)','([^']+)'\)/);if(!m)return;tid=m[1];const row=b.closest('.li');if(!row)return;
+   const host=row.querySelector('.row.sb > div')||row;if(!host.querySelector('.bs-cb')){host.prepend(bsCb('it',m[2],UI.bsel.it[m[2]]))}its.push(m[2])});
+  if(isAdminUser())sec.querySelectorAll('button[onclick*="A.teDel("]').forEach(b=>{const id=_idOf(b,/A\.teDel\('([^']+)'\)/);const row=b.closest('.te-row');if(!id||!row)return;
+   const host=row.querySelector('.grow > div')||row;if(!host.querySelector('.bs-cb'))host.prepend(bsCb('te',id,UI.bsel.te[id]));tes.push(id)});
+  if(!tid){const tb=sec.querySelector('button[onclick*="A.teModal("]');if(tb){const m=(tb.getAttribute('onclick')||'').match(/A\.teModal\('([^']+)'/);if(m)tid=m[1]}}
+  UI.bsIds={it:its,te:tes};
+  if(its.length+tes.length>1){const ch=sec.querySelector(':scope > .ch');const w=document.createElement('div');w.innerHTML=bsBar('items',tid,[...its,...tes],t('bs_items_h'));(ch?ch.after(w.firstChild):sec.prepend(w.firstChild))}}
+ const ss=document.getElementById('sec-sup');
+ if(ss&&!ss.querySelector('.bs-bar')&&spCanEdit()){const lns=[];let tid='';
+  ss.querySelectorAll('button[onclick*="A.isupDel("]').forEach(b=>{const id=_idOf(b,/A\.isupDel\('([^']+)'\)/);const row=b.closest('.pl-ln');if(!id||!row)return;const host=row.querySelector('.pl-who')||row;
+   if(!host.querySelector('.bs-cb'))host.prepend(bsCb('ln',id,UI.bsel.ln[id]));lns.push(id)});
+  const any=ss.querySelector('[onclick*="A.isupModal(\'"],[onclick*="A.pxModal(\'"]');if(any){const m=(any.getAttribute('onclick')||'').match(/A\.(?:isupModal|pxModal)\('([^']+)'/);if(m)tid=m[1]}
+  UI.bsIds=Object.assign(UI.bsIds||{},{ln:lns});
+  if(lns.length>1){const anchor=ss.querySelector('.pl-stat')||ss.querySelector(':scope > .ch');const w=document.createElement('div');w.innerHTML=bsBar('sup',tid,lns,t('bs_sup_h'));anchor.after(w.firstChild)}}}
+const _renderBS=render;render=function(){const r=_renderBS.apply(this,arguments);try{bsInject()}catch(e){console.warn(e)}return r};
+Object.assign(A,{
+ bsSel(kind,id,on){UI.bsel[kind][id]=!!on;if(!on)delete UI.bsel[kind][id];render()},
+ bsAll(kind,tid,on){const I=UI.bsIds||{};if(kind==='sup'){UI.bsel.ln={};if(on)(I.ln||[]).forEach(id=>UI.bsel.ln[id]=true)}else{UI.bsel.it={};UI.bsel.te={};if(on){(I.it||[]).forEach(id=>UI.bsel.it[id]=true);(I.te||[]).forEach(id=>UI.bsel.te[id]=true)}}render()},
+ bsClear(kind){if(kind==='sup')UI.bsel.ln={};else{UI.bsel.it={};UI.bsel.te={}}render()},
+ bsDel(kind,tid){const x=tenderById(tid);if(!x)return;
+  if(kind==='sup'){if(!spCanEdit())return;const ids=Object.keys(UI.bsel.ln).filter(id=>(S.itemSups||[]).some(l=>l.id===id&&l.tenderId===tid));if(!ids.length)return;
+   return A.confirm(t('bs_del_q_sup',{n:ids.length}),async()=>{let ok=0,bad=0;for(const id of ids){const r=await SB.from('item_suppliers').delete().eq('id',id);if(r.error)bad++;else ok++}
+    UI.bsel.ln={};closeModal();toast(bad?t('bs_part',{n:ok,m:bad}):t('bs_done',{n:ok}),bad?'bad':'ok');await reload();render()})}
+  const its=can('item_delete')?Object.keys(UI.bsel.it).filter(id=>(x.items||[]).some(i=>i.id===id)):[];const tes=isAdminUser()?Object.keys(UI.bsel.te).filter(id=>(S.tExtras||[]).some(e=>e.id===id&&e.tenderId===tid)):[];
+  if(!its.length&&!tes.length)return;
+  A.confirm(t('bs_del_q_items',{a:its.length,b:tes.length}),async()=>{let ok=0,bad=0;
+   for(const iid of its){const it=x.items.find(i=>i.id===iid);try{for(const fid of(it.files||[])){const m=S.fileMeta[fid];if(m){await SB.storage.from('files').remove([m.path]);await SB.from('files').delete().eq('id',fid)}}
+     const r=await SB.from('items').delete().eq('id',iid);if(r.error){bad++;continue}ok++;await act(tid,'item_deleted',{x:it.name})}catch(_){bad++}}
+   for(const id of tes){const k='te:'+id;for(const l of(S.itemSups||[]).filter(z=>z.cmpKey===k))await SB.from('item_suppliers').update({cmp_key:null}).eq('id',l.id);const r=await SB.from('tender_extras').delete().eq('id',id);if(r.error)bad++;else ok++}
+   UI.bsel.it={};UI.bsel.te={};closeModal();toast(bad?t('bs_part',{n:ok,m:bad}):t('bs_done',{n:ok}),bad?'bad':'ok');await reload();render()})},
+ // ---- ek ürünler (tender_extras) Excel'den ----
+ teXlPick(tid){if(!isAdminUser())return;let i=document.getElementById('teXlIn');if(!i){i=document.createElement('input');i.type='file';i.id='teXlIn';i.accept='.xlsx,.xls,.csv';i.hidden=true;document.body.appendChild(i)}
+  i.onchange=()=>A.teXlLoad(tid,i);i.value='';i.click()},
+ async teXlLoad(tid,inp){const f=inp&&inp.files&&inp.files[0];if(!f)return;let res;try{res=await pxParse(f)}catch(e){return toast(t('err_generic'),'bad')}
+  const rows=(res.rows||[]).filter(r=>r.name);if(!rows.length)return toast(t('px_xl_none'),'bad');const x=tenderById(tid);UI.texl={tid,rows};
+  openModal(mHead(t('te_xl_t'))+`<div class="mb"><p class="xs mut" style="margin:0 0 8px">${ic('info','s')} ${t('te_xl_h')}</p>
+   <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:8px"><label class="chk sm"><input type="checkbox" id="texlAll" checked onchange="document.querySelectorAll('.texl-c').forEach(e=>e.checked=this.checked);A.texlCnt()"> ${t('bs_all')}</label>
+   <label class="f grow" style="min-width:200px">${t('te_xl_par')}<select class="in" id="texl_p"><option value="">${t('te_xl_none')}</option>${(x.items||[]).map(it=>`<option value="${it.id}">${esc(tx(it.name))}</option>`).join('')}</select></label></div>
+   <div class="pc-ls" style="max-height:320px">${rows.map((r,i)=>`<label class="pc-r ${r.bad?'bad':''}" ${r.bad?`title="${esc(r.bad)}"`:''}><input type="checkbox" class="texl-c" value="${i}" checked onchange="A.texlCnt()"><span class="grow" style="min-width:0"><b class="sm">${esc(r.name)}</b>${r.spec?`<span class="xs mut">${esc(r.spec)}</span>`:''}</span><span class="nw sm">${esc(r.qty==null?'':String(r.qty))} ${esc(unitShort(r.unit||'adet'))}</span></label>`).join('')}</div>
+   <div class="sect">${ic('visibility','s')} ${t('te_roles')}</div><div class="te-roles">${teRoleOpts().map(r=>`<label class="chk"><input type="checkbox" class="texl-r" value="${esc(r.id)}"> ${esc(roleName(r))}</label>`).join('')}</div>
+   <p class="xs faint" style="margin:6px 0 0">${rLk()} ${t('te_roles_h')}</p></div>
+   <div class="mf"><span class="grow"></span><button class="btn" onclick="closeModal()">${t('cancel')}</button><button class="btn pri" id="texlGo" onclick="A.texlSave()">${ic('save','s')} ${t('te_xl_save',{n:rows.length})}</button></div>`)},
+ texlCnt(){const n=document.querySelectorAll('.texl-c:checked').length;const b=document.getElementById('texlGo');if(b)b.innerHTML=`${ic('save','s')} ${t('te_xl_save',{n})}`;const a=document.getElementById('texlAll');if(a&&UI.texl)a.checked=n===UI.texl.rows.length},
+ async texlSave(){const F=UI.texl;if(!F||!isAdminUser())return;const on=[...document.querySelectorAll('.texl-c:checked')].map(e=>F.rows[+e.value]).filter(Boolean);if(!on.length)return toast(t('pc_need'),'bad');
+  const par=v('texl_p')||null;const roles=[...document.querySelectorAll('.texl-r:checked')].map(i=>i.value);
+  const recs=on.map(r=>({tender_id:F.tid,name:String(r.name).slice(0,300),spec:String(r.spec||'').slice(0,500),qty:r.qty==null||r.qty===''?null:String(r.qty).replace('.',','),unit:r.unit||'adet',parent_item_id:par,note:'',roles,created_by:UI.uid}));
+  let n=0;for(let i=0;i<recs.length;i+=50){const r=await SB.from('tender_extras').insert(recs.slice(i,i+50));if(r.error){toast(r.error.message||t('err'),'bad');break}n+=Math.min(50,recs.length-i)}
+  UI.texl=null;closeModal();if(n)toast(t('te_xl_done',{n}),'ok');await reload();render()},
+ async teXlTpl(){const head=[t('px_name'),t('px_spec'),t('qty'),t('unit')];const ex=[['Brülör','2 MW, doğalgaz',2,unitShort('adet')],['Genleşme tankı','1000 lt, 10 bar',1,unitShort('adet')],['Montaj seti','',1,unitShort('adet')]];
+  try{await xlsxDownload('ek_urun_listesi_sablonu',[{name:t('te_sec').slice(0,31),rows:[head,...ex],widths:[34,34,10,10]}])}catch(_){toast(t('err_generic'),'bad')}},
+});
+['bsDel','texlSave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
+// ek ürün bloğu başlığına Excel düğmeleri
+const _teBlockBS=teBlock;teBlock=function(x){let h=_teBlockBS.apply(this,arguments);if(!x||!isAdminUser())return h;
+ const btn=`<button class="btn sm ghost" title="${esc(t('te_xl_tpl'))}" onclick="A.teXlTpl()">${ic('download','s')}<span class="hm"> ${t('te_xl_tpl')}</span></button><button class="btn sm" onclick="A.teXlPick('${x.id}')">${ic('upload_file','s')} ${t('te_xl')}</button>`;
+ return h.replace(`<button class="btn sm" onclick="A.teModal('${x.id}','')">`,btn+`<button class="btn sm" onclick="A.teModal('${x.id}','')">`)};
 
 
 // ---------- açılış ----------
