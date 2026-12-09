@@ -6575,14 +6575,15 @@ const TF_ST={'active.enquiries':['Soru-cevap aşaması','Enquiries'],'active.ten
 const TF_CAT={goods:['Mal alımı','Goods'],services:['Hizmet alımı','Services'],works:['Yapım işi','Works']};
 const TF_M={belowThreshold:['Eşik altı alım','Below threshold'],aboveThreshold:['Açık ihale','Open tender'],aboveThresholdUA:['Açık ihale','Open tender'],aboveThresholdEU:['Açık ihale (AB ilanlı)','Open tender (EU)'],'aboveThresholdUA.defense':['Savunma alımı','Defense'],simple:['Basitleştirilmiş alım','Simplified'],reporting:['Doğrudan alım raporu','Report'],negotiation:['Pazarlık usulü','Negotiation'],'negotiation.quick':['Hızlı pazarlık','Quick negotiation'],priceQuotation:['Fiyat teklifi (e-katalog)','Price quotation'],competitiveDialogueUA:['Rekabetçi diyalog','Competitive dialogue'],competitiveDialogueEU:['Rekabetçi diyalog (AB)','Competitive dialogue (EU)'],closeFrameworkAgreementUA:['Çerçeve anlaşma','Framework agreement'],esco:['Enerji hizmeti (ESCO)','ESCO'],competitiveOrdering:['Rekabetçi sipariş','Competitive ordering'],requestForProposal:['Teklif çağrısı','Request for proposal']};
 const tfLbl=(M,k)=>{if(!k)return'';if(lang()==='uk')return k;const v=M[k];return v?(lang()==='tr'?v[0]:v[1]):k};
-UI.tfd.src='prozorro';if(UI.tfd.tr==null)UI.tfd.tr=true;UI.tfd.orig=UI.tfd.orig||{};
+UI.tfd.src='prozorro';if(UI.tfd.tr==null){let v=null;try{v=localStorage.getItem('tf_tr_all')}catch(_){}UI.tfd.tr=v==='1'}UI.tfd.orig=UI.tfd.orig||{};UI.tfd.trRow=UI.tfd.trRow||{};
 let TFC={};try{TFC=JSON.parse(localStorage.getItem('tf_tr_v1')||'{}')}catch(_){TFC={}}
-function tfTrOn(){return lang()!=='uk'&&UI.tfd.tr!==false}
+function tfTrOn(){return lang()!=='uk'&&UI.tfd.tr===true}
+function tfRowOn(id){return lang()!=='uk'&&!!id&&(UI.tfd.tr===true||!!UI.tfd.trRow[id])&&!UI.tfd.orig[id]}
 const tfK=s=>lang()+'|'+String(s||'').trim();
-function tfT(s,id){s=String(s||'');if(!s||!tfTrOn()||(id&&UI.tfd.orig[id]))return s;return TFC[tfK(s)]||s}
+function tfT(s,id){s=String(s||'');if(!s||!tfRowOn(id))return s;return TFC[tfK(s)]||s}
 function tfHas(s){return!!TFC[tfK(String(s||''))]}
 let tfQ=new Set(),tfTimer=null,tfBusy=false;
-function tfNeed(list){if(!tfTrOn())return;for(const s of list){const x=String(s||'').trim();if(x&&x.length<=5000&&!TFC[tfK(x)]&&/[Ѐ-ӿ]/.test(x))tfQ.add(x)}if(tfQ.size&&!tfTimer)tfTimer=setTimeout(tfRun,30)}
+function tfNeed(list){if(lang()==='uk')return;for(const s of list){const x=String(s||'').trim();if(x&&x.length<=5000&&!TFC[tfK(x)]&&/[Ѐ-ӿ]/.test(x))tfQ.add(x)}if(tfQ.size&&!tfTimer)tfTimer=setTimeout(tfRun,30)}
 async function tfRun(){tfTimer=null;if(tfBusy||!tfQ.size)return;tfBusy=true;const L=lang();const all=[...tfQ];tfQ=new Set();
  const chunks=[];let cur=[],n=0;for(const s of all){if(cur.length>=60||n+s.length>30000){chunks.push(cur);cur=[];n=0}cur.push(s);n+=s.length}if(cur.length)chunks.push(cur);
  let ok=false;for(const c of chunks){try{const r=await SB.functions.invoke('translate',{body:{texts:c,to:L,from:'uk'}});const d=r&&r.data;
@@ -6591,13 +6592,13 @@ async function tfRun(){tfTimer=null;if(tfBusy||!tfQ.size)return;tfBusy=true;cons
  tfBusy=false;if(tfQ.size)tfRun();if(UI.route==='tfind'&&!document.querySelector('.modal-bg,.modal.open'))render()}
 function tfRowTexts(r){return[r.title,r.authority]}
 function tfDetTexts(D){const o=[D.description,...(D.items||[]).flatMap(i=>[i.name,i.codeName,i.unit,i.place]),...(D.lots||[]).flatMap(l=>[l.title,l.description]),...(D.features||[]).flatMap(f=>[f.title,...(f.options||[]).map(x=>x.title)]),...(D.documents||[]).map(x=>x.title&&!/\.\w{2,4}$/.test(x.title)?x.title:'')];return o}
-const tfMt=(s,id)=>tfTrOn()&&!(id&&UI.tfd.orig[id])&&tfHas(s)?` <span class="tf-mt" title="${esc(String(s))}">${t('tf_mt')}</span>`:'';
-tfRow=function(r){const F=UI.tfd;const D=F.det[r.id];const imp=tfImported(r);const d=r.deadline?daysTo(r.deadline.slice(0,10)):null;const id=r.id;const anyTr=tfTrOn()&&(tfHas(r.title)||tfHas(r.authority));
+const tfMt=(s,id)=>tfRowOn(id)&&tfHas(s)?` <span class="tf-mt" title="${esc(String(s))}">${t('tf_mt')}</span>`:'';
+tfRow=function(r){const F=UI.tfd;const D=F.det[r.id];const imp=tfImported(r);const d=r.deadline?daysTo(r.deadline.slice(0,10)):null;const id=r.id;const on=tfRowOn(id);const anyTr=on&&(tfHas(r.title)||tfHas(r.authority));
  return`<article class="tf-r"><div class="tf-h"><div style="min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="mono xs">${esc(r.ref)}</span>${r.status?`<span class="tag tsm">${esc(tfLbl(TF_ST,r.status))}</span>`:''}${r.category?`<span class="tag tsm">${esc(tfLbl(TF_CAT,r.category))}</span>`:''}</div>
- <b class="tf-t">${esc(tfT(r.title,id))}</b>${anyTr&&!F.orig[id]?`<div class="xs faint tf-o">${esc(r.title)}</div>`:''}<div class="xs mut">${esc([tfT(r.authority,id),r.city||r.region].filter(Boolean).join(' · '))}</div></div>
+ <b class="tf-t">${esc(tfT(r.title,id))}</b>${anyTr?`<div class="xs faint tf-o">${esc(r.title)}</div>`:''}<div class="xs mut">${esc([tfT(r.authority,id),r.city||r.region].filter(Boolean).join(' · '))}</div></div>
  <div class="tf-m">${r.amount!=null?`<div><small>${t('tf_value')}</small><b>${money(r.amount,r.currency)}</b></div>`:''}${r.deadline?`<div><small>${t('tf_deadline')}</small><b>${fd(r.deadline.slice(0,10))}</b><span class="xs ${d!=null&&d<0?'mut':d!=null&&d<=7?'warn-t':'mut'}">${d==null?'':d<0?t('tf_past'):t('tf_left',{n:d})}</span></div>`:''}</div></div>
  <div class="tf-a"><button class="btn sm ghost" onclick="A.tfDetail('${id}')">${ic(D?'expand_less':'expand_more','s')} ${t('tf_detail')}</button>${r.url?`<a class="btn sm ghost" href="${esc(r.url)}" target="_blank" rel="noopener">${ic('open_in_new','s')} ${t('tf_src')}</a>`:''}
- ${anyTr?`<button class="btn sm ghost" onclick="UI.tfd.orig['${id}']=!UI.tfd.orig['${id}'];render()">${ic('translate','s')} ${F.orig[id]?t('tf_trd'):t('tf_orig')}</button>`:''}
+ ${lang()!=='uk'?`<button class="btn sm ghost" onclick="A.tfRowTr('${id}')">${ic('translate','s')} ${on?t('tf_orig'):t('tf_tr_row')}</button>`:''}
  ${imp?`<button class="btn sm" onclick="A.open('${imp.id}')">${ic('arrow_forward','s')} ${t('tf_added')}</button>`:(can('tender_create')?`<button class="btn sm pri" onclick="A.tfImport('${id}')">${ic('add','s')} ${t('tf_add')}</button>`:'')}</div>
  ${D?(D==='…'?`<p class="xs mut">${t('loading')}</p>`:tfDetHtml(D,id)):''}</article>`};
 tfDetHtml=function(D,id){if(D.err)return`<p class="xs" style="color:var(--bad)">${esc(D.err)}</p>`;const T_=s=>esc(tfT(s,id));const cur=D.currency||'UAH';
@@ -6618,20 +6619,23 @@ tfDetHtml=function(D,id){if(D.err)return`<p class="xs" style="color:var(--bad)">
  ${D.contact&&(D.contact.name||D.contact.email||D.contact.phone)?`<div class="subh" style="margin-top:10px">${t('tf_contact')}</div><p class="xs mut" style="margin:0">${esc([D.contact.name,D.contact.phone,D.contact.email,D.address||D.place].filter(Boolean).join(' · '))}</p>`:''}</div>`};
 const _vTFindP17=vTFind;vTFind=function(){const F=UI.tfd;F.src='prozorro';let h=_vTFindP17.apply(this,arguments);
  h=h.replace(/<div class="seg tf-seg" role="tablist">[\s\S]*?<\/div>\s*/,'');
- const tr=lang()!=='uk'?`<label class="chk xs"><input type="checkbox" ${F.tr!==false?'checked':''} onchange="UI.tfd.tr=this.checked;if(this.checked&&UI.tfd.res)tfNeedAll();render()"> ${ic('translate','s')} ${t('tf_tr_on')}</label>${tfBusy||tfQ.size?`<span class="xs mut">${t('tf_tr_busy')}</span>`:''}`:'';
+ const tr=lang()!=='uk'?`<label class="chk xs"><input type="checkbox" ${F.tr!==false?'checked':''} onchange="A.tfTrAll(this.checked)"> ${ic('translate','s')} ${t('tf_tr_all')}</label>${tfBusy||tfQ.size?`<span class="xs mut">${t('tf_tr_busy')}</span>`:''}`:'';
  h=h.replace('<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">','<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">'+tr);
  if(F.qFrom&&F.res)h=h.replace('<div class="tf-list">',`<div class="tf-list"><p class="xs mut" style="margin:0 0 6px">${ic('translate','s')} ${esc(t('tf_qfrom',{a:F.qFrom,b:F.q}))}</p>`);
  if(lang()!=='uk')h=h.replace(`placeholder="${esc(t('tf_q'))}"`,`placeholder="${esc(t('tf_q2'))}"`).replace(t('tf_tip'),'İpucu: Türkçe yazarsanız kelime Ukraynacaya çevrilip aranır; doğrudan Ukraynaca da yazabilirsiniz (котел, пальник, насос).');
- if(F.trErr&&tfTrOn())h=h.replace('<div class="tf-list">',`<div class="tf-list"><div class="note" style="margin-bottom:8px">${ic('translate')}<div class="sm">${t(F.trErr==='nokey'?'tf_tr_nokey':F.trErr==='limit'?'tf_tr_limit':'tf_tr_fail')}</div></div>`);
+ if(F.trErr&&(tfTrOn()||Object.keys(F.trRow||{}).length))h=h.replace('<div class="tf-list">',`<div class="tf-list"><div class="note" style="margin-bottom:8px">${ic('translate')}<div class="sm">${t(F.trErr==='nokey'?'tf_tr_nokey':F.trErr==='limit'?'tf_tr_limit':'tf_tr_fail')}</div></div>`);
  return h};
-function tfNeedAll(){const F=UI.tfd;if(F.res)tfNeed((F.res.items||[]).flatMap(tfRowTexts));for(const k in F.det){const D=F.det[k];if(D&&D!=='…'&&!D.err)tfNeed(tfDetTexts(D))}}
+function tfNeedAll(){const F=UI.tfd;if(lang()==='uk')return;if(F.res)tfNeed((F.res.items||[]).filter(r=>tfRowOn(r.id)).flatMap(tfRowTexts));for(const k in F.det){const D=F.det[k];if(D&&D!=='…'&&!D.err&&tfRowOn(k))tfNeed(tfDetTexts(D))}}
+A.tfRowTr=function(id){const F=UI.tfd;if(tfRowOn(id)){if(F.tr===true)F.orig[id]=true;else delete F.trRow[id]}else{delete F.orig[id];F.trRow[id]=true}tfNeedAll();render()};
+A.tfTrAll=function(on){const F=UI.tfd;F.tr=!!on;if(on){F.orig={}}else{F.trRow={}}try{localStorage.setItem('tf_tr_all',on?'1':'0')}catch(_){}tfNeedAll();render()};
 async function tfQueryUk(q){const k='uk|q|'+q.toLowerCase();if(TFC[k])return TFC[k];try{const r=await SB.functions.invoke('translate',{body:{texts:[q],to:'uk',from:lang()==='uk'?'':lang()}});const d=r&&r.data;if(d&&d.ok&&d.texts&&d.texts[0]){TFC[k]=String(d.texts[0]).replace(/[.!?]+$/,'');try{localStorage.setItem('tf_tr_v1',JSON.stringify(TFC))}catch(_){}return TFC[k]}}catch(_){}return''}
 const _tfSearchP17=A.tfSearch;A.tfSearch=async function(...a){const F=UI.tfd;F.src='prozorro';F.trErr='';const e=document.getElementById('tfq');const q=(e?e.value:F.q||'').trim();F.qFrom='';
  if(q&&!a[0]&&!/[\u0400-\u04FF]/.test(q)&&/[a-zçğıöşüA-ZÇĞİÖŞÜ]/.test(q)){const uk=await tfQueryUk(q);if(uk&&uk.toLowerCase()!==q.toLowerCase()){F.qFrom=q;if(e)e.value=uk;F.q=uk}}
  const r=await _tfSearchP17.apply(this,a);tfNeedAll();return r};
 const _tfDetailP17=A.tfDetail;A.tfDetail=async function(...a){const r=await _tfDetailP17.apply(this,a);tfNeedAll();return r};
 // ---- P17b · Hızlı arama: sektörler ve ürün kategorileri ----
-Object.assign(T,{tf_quick:['Hızlı arama · sektör ve ürün kategorileri','Quick search · sectors and product categories','Швидкий пошук · сектори та категорії'],tf_quick_h:['Bir sektör seçin, sonra ürün kategorisine tıklayın; kategori adı Ukraynaca aranır.','Pick a sector, then a category; it is searched in Ukrainian.','Оберіть сектор, потім категорію.'],tf_quick_sec:['Tüm sektörü ara','Search whole sector','Шукати весь сектор']});
+Object.assign(T,{tf_tr_all:['Tüm sonuçları Türkçe göster','Translate all results','Перекласти всі'],tf_tr_row:['Türkçesini göster','Translate','Перекласти'],tf_tr_hint:['Çeviri yalnız istediğiniz ihale için yapılır (DeepL karakterinden tasarruf).','Translation runs only for the tenders you choose.','Переклад лише за запитом.'],
+ tf_quick:['Hızlı arama · sektör ve ürün kategorileri','Quick search · sectors and product categories','Швидкий пошук · сектори та категорії'],tf_quick_h:['Bir sektör seçin, sonra ürün kategorisine tıklayın; kategori adı Ukraynaca aranır.','Pick a sector, then a category; it is searched in Ukrainian.','Оберіть сектор, потім категорію.'],tf_quick_sec:['Tüm sektörü ara','Search whole sector','Шукати весь сектор']});
 UI.tfd.qs=UI.tfd.qs||'';
 function tfUkName(o){if(!o)return'';if(o.uk&&String(o.uk).trim())return String(o.uk).trim();return tx(o)}
 function tfQuickHtml(){const secs=(S.sectors||[]).filter(s=>s&&s.name);if(!secs.length)return'';const F=UI.tfd;const cur=secs.find(s=>s.id===F.qs);
