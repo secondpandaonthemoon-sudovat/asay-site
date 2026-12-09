@@ -1356,6 +1356,10 @@ html{overflow-x:clip}
 .tc-i{display:flex;align-items:center;gap:2px;border:1px solid var(--bd,#e5e5e5);border-radius:8px;padding:2px 2px 2px 0;min-width:0}
 .tc-m{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:none;border:0;padding:6px 8px;text-align:left;cursor:pointer;font:inherit;color:inherit}.tc-m .grow{display:flex;flex-direction:column}
 @media(max-width:760px){.kt-grid{grid-template-columns:1fr}.kt-hero{flex-direction:column}.pk-tabs{display:flex}.pk-tabs button{flex:1}}
+/* P17 · İhale bul ayrıntı */
+.tf-kvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:4px 0}.tf-kv{background:var(--bg2,#f6f6f6);border-radius:8px;padding:6px 10px;min-width:0}.tf-kv small{display:block;font-size:11px;color:var(--mut,#666)}.tf-kv b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.tf-o{margin-top:2px;overflow-wrap:anywhere}.tf-mt{font-size:10px;font-weight:500;color:var(--mut,#777);border:1px solid var(--bd,#ddd);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+.tf-desc.clip{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
 </style>
 </head>
 <body>
@@ -6552,6 +6556,78 @@ const _vNotifsPu=typeof vNotifs==='function'?vNotifs:null;if(_vNotifsPu)vNotifs=
 const _paySavePu=A.paySave;A.paySave=async function(){const tid=UI.pay&&UI.pay.tid;const before=new Set((S.payments||[]).map(p=>p.id));await _paySavePu.apply(this,arguments);
  const nw=(S.payments||[]).filter(p=>!before.has(p.id)&&p.apr==='pending');if(nw.length){const adm=(S.users||[]).filter(u=>isAdminUser(u)).map(u=>u.id);const x=tenderById(tid);pushNotify(adm,{title:t('apr_list'),body:`${x?x.ref+' · ':''}${money(nw[0].amount,nw[0].cur)} · ${uName(UI.uid)}`,url:PU_BASE+'#cash',tag:'apr'})}};
 const _taskSavePu=A.saveTask;if(_taskSavePu)A.saveTask=async function(){const before=new Set((S.tasks||[]).map(k=>k.id));await _taskSavePu.apply(this,arguments);(S.tasks||[]).filter(k=>!before.has(k.id)&&k.assigneeId&&k.assigneeId!==UI.uid).forEach(k=>{const x=tenderById(k.tenderId);pushNotify([k.assigneeId],{title:t('nav_tasks'),body:(x?x.ref+' · ':'')+(typeof k.title==='object'?tx(k.title):(k.title||'')),url:PU_BASE+'#tasks',tag:'task'})})};
+// ================= P17 · İhale bul: yalnız Prozorro, Türkçe çeviri, ayrıntılı görünüm =================
+Object.assign(T,{
+ tf_sub:['Prozorro (Ukrayna) ihalelerinde arayın; başlıklar ve ayrıntılar Türkçeye çevrilir. Uygun olanı tek tıkla talep olarak ekleyin.','Search Prozorro (Ukraine) tenders; titles and details are translated. Add one as a request in one click.','Шукайте тендери Prozorro та додавайте як запит.'],
+ tf_tr_on:['Türkçe çeviriyi göster','Show translation','Показати переклад'],tf_tr_busy:['Çevriliyor…','Translating…','Переклад…'],tf_mt:['otomatik çeviri','machine translation','машинний переклад'],
+ tf_orig:['Orijinali göster','Show original','Оригінал'],tf_trd:['Çeviriyi göster','Show translation','Переклад'],
+ tf_tr_nokey:['Çeviri için DeepL anahtarı tanımlı değil (Admin paneli › Çeviri). Sonuçlar orijinal dilde gösteriliyor.','No DeepL key; showing originals.','Немає ключа DeepL.'],tf_tr_limit:['Aylık çeviri sınırına ulaşıldı; sonuçlar orijinal dilde.','Monthly translation limit reached.','Ліміт перекладу вичерпано.'],tf_tr_fail:['Çeviri şu an yapılamadı; sonuçlar orijinal dilde.','Translation failed; showing originals.','Переклад недоступний.'],
+ tf_sum:['Özet','Summary','Підсумок'],tf_status:['Durum','Status','Статус'],tf_method:['İhale usulü','Procedure','Процедура'],tf_cat:['Tür','Type','Тип'],tf_vat_in:['KDV dahil','VAT incl.','з ПДВ'],tf_vat_ex:['KDV hariç','VAT excl.','без ПДВ'],
+ tf_guar:['Teklif teminatı','Bid guarantee','Забезпечення'],tf_step:['Min. artırım adımı','Minimal step','Мін. крок'],tf_pub:['Yayın','Published','Опубліковано'],tf_enq:['Soru sorma sonu','Enquiries until','Уточнення до'],
+ tf_tper:['Teklif dönemi','Bidding period','Подання пропозицій'],tf_q_n:['Soru','Questions','Питання'],tf_c_n:['Şikâyet','Complaints','Скарги'],tf_bids:['Teklif sayısı','Bids','Пропозиції'],
+ tf_lots:['Lotlar','Lots','Лоти'],tf_feat:['Değerlendirme kriterleri','Evaluation criteria','Нецінові критерії'],tf_dlv:['Teslim','Delivery','Доставка'],tf_cpv:['CPV','CPV','CPV'],tf_lot:['Lot','Lot','Лот'],
+tf_qfrom:['“{a}” Ukraynacaya çevrilerek “{b}” olarak arandı.','Searched as “{b}” (translated from “{a}”).','Пошук: «{b}» (переклад «{a}»).'],tf_q2:['Anahtar kelime (Türkçe ya da Ukraynaca: kazan, котел, pompa)','Keyword (kazan, котел)','Ключове слово'],tf_award:['Kazanma ölçütü','Award criteria','Критерій оцінки'],
+ tf_award_lowest:['En düşük fiyat','Lowest price','Найнижча ціна'],tf_award_rate:['Fiyat + kriterler','Price + criteria','Ціна + критерії'],tf_more_txt:['Devamını göster','Show more','Більше'],
+});
+const TF_ST={'active.enquiries':['Soru-cevap aşaması','Enquiries'],'active.tendering':['Teklif aşaması','Tendering'],'active.pre-qualification':['Ön yeterlik','Pre-qualification'],'active.pre-qualification.stand-still':['Ön yeterlik (bekleme)','Pre-qualification stand-still'],'active.auction':['Açık artırma','Auction'],'active.qualification':['Değerlendirme','Qualification'],'active.awarded':['Kazanan belirlendi','Awarded'],'active.stage2.pending':['2. aşama bekleniyor','Stage 2 pending'],complete:['Tamamlandı','Complete'],cancelled:['İptal edildi','Cancelled'],unsuccessful:['Sonuçsuz','Unsuccessful'],active:['Aktif','Active']};
+const TF_CAT={goods:['Mal alımı','Goods'],services:['Hizmet alımı','Services'],works:['Yapım işi','Works']};
+const TF_M={belowThreshold:['Eşik altı alım','Below threshold'],aboveThreshold:['Açık ihale','Open tender'],aboveThresholdUA:['Açık ihale','Open tender'],aboveThresholdEU:['Açık ihale (AB ilanlı)','Open tender (EU)'],'aboveThresholdUA.defense':['Savunma alımı','Defense'],simple:['Basitleştirilmiş alım','Simplified'],reporting:['Doğrudan alım raporu','Report'],negotiation:['Pazarlık usulü','Negotiation'],'negotiation.quick':['Hızlı pazarlık','Quick negotiation'],priceQuotation:['Fiyat teklifi (e-katalog)','Price quotation'],competitiveDialogueUA:['Rekabetçi diyalog','Competitive dialogue'],competitiveDialogueEU:['Rekabetçi diyalog (AB)','Competitive dialogue (EU)'],closeFrameworkAgreementUA:['Çerçeve anlaşma','Framework agreement'],esco:['Enerji hizmeti (ESCO)','ESCO'],competitiveOrdering:['Rekabetçi sipariş','Competitive ordering'],requestForProposal:['Teklif çağrısı','Request for proposal']};
+const tfLbl=(M,k)=>{if(!k)return'';if(lang()==='uk')return k;const v=M[k];return v?(lang()==='tr'?v[0]:v[1]):k};
+UI.tfd.src='prozorro';if(UI.tfd.tr==null)UI.tfd.tr=true;UI.tfd.orig=UI.tfd.orig||{};
+let TFC={};try{TFC=JSON.parse(localStorage.getItem('tf_tr_v1')||'{}')}catch(_){TFC={}}
+function tfTrOn(){return lang()!=='uk'&&UI.tfd.tr!==false}
+const tfK=s=>lang()+'|'+String(s||'').trim();
+function tfT(s,id){s=String(s||'');if(!s||!tfTrOn()||(id&&UI.tfd.orig[id]))return s;return TFC[tfK(s)]||s}
+function tfHas(s){return!!TFC[tfK(String(s||''))]}
+let tfQ=new Set(),tfTimer=null,tfBusy=false;
+function tfNeed(list){if(!tfTrOn())return;for(const s of list){const x=String(s||'').trim();if(x&&x.length<=5000&&!TFC[tfK(x)]&&/[Ѐ-ӿ]/.test(x))tfQ.add(x)}if(tfQ.size&&!tfTimer)tfTimer=setTimeout(tfRun,30)}
+async function tfRun(){tfTimer=null;if(tfBusy||!tfQ.size)return;tfBusy=true;const L=lang();const all=[...tfQ];tfQ=new Set();
+ const chunks=[];let cur=[],n=0;for(const s of all){if(cur.length>=60||n+s.length>30000){chunks.push(cur);cur=[];n=0}cur.push(s);n+=s.length}if(cur.length)chunks.push(cur);
+ let ok=false;for(const c of chunks){try{const r=await SB.functions.invoke('translate',{body:{texts:c,to:L,from:'uk'}});const d=r&&r.data;
+   if(d&&d.ok&&Array.isArray(d.texts)){c.forEach((s,i)=>{if(d.texts[i])TFC[L+'|'+s.trim()]=d.texts[i]});ok=true}else{UI.tfd.trErr=d&&d.reason==='nokey'?'nokey':d&&d.reason==='limit'?'limit':'fail';break}}catch(_){UI.tfd.trErr='fail';break}}
+ try{const ks=Object.keys(TFC);if(ks.length>3000)ks.slice(0,ks.length-3000).forEach(k=>delete TFC[k]);localStorage.setItem('tf_tr_v1',JSON.stringify(TFC))}catch(_){}
+ tfBusy=false;if(tfQ.size)tfRun();if(UI.route==='tfind'&&!document.querySelector('.modal-bg,.modal.open'))render()}
+function tfRowTexts(r){return[r.title,r.authority]}
+function tfDetTexts(D){const o=[D.description,...(D.items||[]).flatMap(i=>[i.name,i.codeName,i.unit,i.place]),...(D.lots||[]).flatMap(l=>[l.title,l.description]),...(D.features||[]).flatMap(f=>[f.title,...(f.options||[]).map(x=>x.title)]),...(D.documents||[]).map(x=>x.title&&!/\.\w{2,4}$/.test(x.title)?x.title:'')];return o}
+const tfMt=(s,id)=>tfTrOn()&&!(id&&UI.tfd.orig[id])&&tfHas(s)?` <span class="tf-mt" title="${esc(String(s))}">${t('tf_mt')}</span>`:'';
+tfRow=function(r){const F=UI.tfd;const D=F.det[r.id];const imp=tfImported(r);const d=r.deadline?daysTo(r.deadline.slice(0,10)):null;const id=r.id;const anyTr=tfTrOn()&&(tfHas(r.title)||tfHas(r.authority));
+ return`<article class="tf-r"><div class="tf-h"><div style="min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="mono xs">${esc(r.ref)}</span>${r.status?`<span class="tag tsm">${esc(tfLbl(TF_ST,r.status))}</span>`:''}${r.category?`<span class="tag tsm">${esc(tfLbl(TF_CAT,r.category))}</span>`:''}</div>
+ <b class="tf-t">${esc(tfT(r.title,id))}</b>${anyTr&&!F.orig[id]?`<div class="xs faint tf-o">${esc(r.title)}</div>`:''}<div class="xs mut">${esc([tfT(r.authority,id),r.city||r.region].filter(Boolean).join(' · '))}</div></div>
+ <div class="tf-m">${r.amount!=null?`<div><small>${t('tf_value')}</small><b>${money(r.amount,r.currency)}</b></div>`:''}${r.deadline?`<div><small>${t('tf_deadline')}</small><b>${fd(r.deadline.slice(0,10))}</b><span class="xs ${d!=null&&d<0?'mut':d!=null&&d<=7?'warn-t':'mut'}">${d==null?'':d<0?t('tf_past'):t('tf_left',{n:d})}</span></div>`:''}</div></div>
+ <div class="tf-a"><button class="btn sm ghost" onclick="A.tfDetail('${id}')">${ic(D?'expand_less':'expand_more','s')} ${t('tf_detail')}</button>${r.url?`<a class="btn sm ghost" href="${esc(r.url)}" target="_blank" rel="noopener">${ic('open_in_new','s')} ${t('tf_src')}</a>`:''}
+ ${anyTr?`<button class="btn sm ghost" onclick="UI.tfd.orig['${id}']=!UI.tfd.orig['${id}'];render()">${ic('translate','s')} ${F.orig[id]?t('tf_trd'):t('tf_orig')}</button>`:''}
+ ${imp?`<button class="btn sm" onclick="A.open('${imp.id}')">${ic('arrow_forward','s')} ${t('tf_added')}</button>`:(can('tender_create')?`<button class="btn sm pri" onclick="A.tfImport('${id}')">${ic('add','s')} ${t('tf_add')}</button>`:'')}</div>
+ ${D?(D==='…'?`<p class="xs mut">${t('loading')}</p>`:tfDetHtml(D,id)):''}</article>`};
+tfDetHtml=function(D,id){if(D.err)return`<p class="xs" style="color:var(--bad)">${esc(D.err)}</p>`;const T_=s=>esc(tfT(s,id));const cur=D.currency||'UAH';
+ const dt=s=>s?fd(String(s).slice(0,10)):'';const kv=[];const add=(k,v)=>{if(v)kv.push(`<div class="tf-kv"><small>${k}</small><b>${v}</b></div>`)};
+ add(t('tf_status'),esc(tfLbl(TF_ST,D.status)));add(t('tf_method'),esc(tfLbl(TF_M,D.method)));add(t('tf_cat'),esc(tfLbl(TF_CAT,D.category)));
+ if(D.amount!=null)add(t('tf_value'),money(D.amount,cur)+(D.vat===true?` <span class="xs mut">${t('tf_vat_in')}</span>`:D.vat===false?` <span class="xs mut">${t('tf_vat_ex')}</span>`:''));
+ if(D.guarantee)add(t('tf_guar'),money(D.guarantee.amount,D.guarantee.currency||cur));if(D.minStep)add(t('tf_step'),money(D.minStep.amount,D.minStep.currency||cur));
+ add(t('tf_pub'),dt(D.published));add(t('tf_enq'),dt(D.enquiryEnd));if(D.tenderStart||D.deadline)add(t('tf_tper'),[dt(D.tenderStart),dt(D.deadline)].filter(Boolean).join(' – '));
+ if(D.awardCriteria)add(t('tf_award'),esc(D.awardCriteria==='lowestCost'?t('tf_award_lowest'):D.awardCriteria==='rateOfReturnOnInvestment'?D.awardCriteria:t('tf_award_rate')));
+ if(D.bids!=null)add(t('tf_bids'),String(D.bids));if(D.questions)add(t('tf_q_n'),String(D.questions));if(D.complaints)add(t('tf_c_n'),String(D.complaints));
+ const desc=tfT(D.description,id);const long=desc.length>900;const lotName=lid=>{const l=(D.lots||[]).find(z=>z.id===lid);return l?tfT(l.title,id):''};
+ return`<div class="tf-d">${kv.length?`<div class="tf-kvs">${kv.join('')}</div>`:''}
+ ${desc?`<div class="subh" style="margin-top:10px">${t('description')}${tfMt(D.description,id)}</div><p class="sm tf-desc ${long?'clip':''}" style="margin:0 0 4px;white-space:pre-line">${esc(desc.slice(0,6000))}</p>${long?`<button class="lnk xs" onclick="this.previousElementSibling.classList.remove('clip');this.remove()">${t('tf_more_txt')}</button>`:''}`:''}
+ ${(D.lots||[]).length>1||((D.lots||[]).length===1&&D.lots[0].title)?`<div class="subh" style="margin-top:10px">${t('tf_lots')} · ${D.lots.length}</div><div class="due-ls">${D.lots.map((l,i)=>`<div class="due-r"><span class="grow sm"><b>${t('tf_lot')} ${i+1}</b> · ${T_(l.title)}${l.status?` <span class="xs mut">· ${esc(tfLbl(TF_ST,l.status))}</span>`:''}</span><b class="nw sm">${l.amount!=null?money(l.amount,l.currency||cur):''}</b></div>`).join('')}</div>`:''}
+ ${(D.items||[]).length?`<div class="subh" style="margin-top:10px">${t('tf_items')} · ${D.items.length}</div><div class="due-ls">${D.items.slice(0,60).map(i=>`<div class="due-r tf-i"><span class="grow sm" style="min-width:0">${T_(i.name)}${tfMt(i.name,id)}<span class="xs mut" style="display:block">${[i.code?esc(t('tf_cpv')+' '+i.code)+(i.codeName?' · '+T_(i.codeName):''):'',i.place?esc(t('tf_dlv'))+': '+T_(i.place):'',i.deliveryTo?dt(i.deliveryTo):'',(D.lots||[]).length>1&&i.lot?esc(lotName(i.lot)):''].filter(Boolean).join(' · ')}</span></span><b class="nw sm">${i.qty!=null?esc(String(i.qty))+' '+T_(i.unit||''):''}</b></div>`).join('')}</div>`:''}
+ ${(D.features||[]).length?`<div class="subh" style="margin-top:10px">${t('tf_feat')}</div><div class="due-ls">${D.features.map(f=>`<div class="due-r"><span class="grow sm">${T_(f.title)}<span class="xs mut" style="display:block">${(f.options||[]).map(o=>T_(o.title)+(o.value!=null?' ('+Math.round(o.value*100)+'%)':'')).join(' · ')}</span></span></div>`).join('')}</div>`:''}
+ ${(D.documents||[]).length?`<div class="subh" style="margin-top:10px">${t('tf_docs')} · ${D.documents.length}</div><div class="tf-docs">${D.documents.slice(0,40).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" class="xs">${ic('description','s')} ${T_(x.title||x.url)}${x.date?` <span class="faint">· ${dt(x.date)}</span>`:''}</a>`).join('')}</div>`:''}
+ ${D.contact&&(D.contact.name||D.contact.email||D.contact.phone)?`<div class="subh" style="margin-top:10px">${t('tf_contact')}</div><p class="xs mut" style="margin:0">${esc([D.contact.name,D.contact.phone,D.contact.email,D.address||D.place].filter(Boolean).join(' · '))}</p>`:''}</div>`};
+const _vTFindP17=vTFind;vTFind=function(){const F=UI.tfd;F.src='prozorro';let h=_vTFindP17.apply(this,arguments);
+ h=h.replace(/<div class="seg tf-seg" role="tablist">[\s\S]*?<\/div>\s*/,'');
+ const tr=lang()!=='uk'?`<label class="chk xs"><input type="checkbox" ${F.tr!==false?'checked':''} onchange="UI.tfd.tr=this.checked;if(this.checked&&UI.tfd.res)tfNeedAll();render()"> ${ic('translate','s')} ${t('tf_tr_on')}</label>${tfBusy||tfQ.size?`<span class="xs mut">${t('tf_tr_busy')}</span>`:''}`:'';
+ h=h.replace('<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">','<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">'+tr);
+ if(F.qFrom&&F.res)h=h.replace('<div class="tf-list">',`<div class="tf-list"><p class="xs mut" style="margin:0 0 6px">${ic('translate','s')} ${esc(t('tf_qfrom',{a:F.qFrom,b:F.q}))}</p>`);
+ if(lang()!=='uk')h=h.replace(`placeholder="${esc(t('tf_q'))}"`,`placeholder="${esc(t('tf_q2'))}"`).replace(t('tf_tip'),'İpucu: Türkçe yazarsanız kelime Ukraynacaya çevrilip aranır; doğrudan Ukraynaca da yazabilirsiniz (котел, пальник, насос).');
+ if(F.trErr&&tfTrOn())h=h.replace('<div class="tf-list">',`<div class="tf-list"><div class="note" style="margin-bottom:8px">${ic('translate')}<div class="sm">${t(F.trErr==='nokey'?'tf_tr_nokey':F.trErr==='limit'?'tf_tr_limit':'tf_tr_fail')}</div></div>`);
+ return h};
+function tfNeedAll(){const F=UI.tfd;if(F.res)tfNeed((F.res.items||[]).flatMap(tfRowTexts));for(const k in F.det){const D=F.det[k];if(D&&D!=='…'&&!D.err)tfNeed(tfDetTexts(D))}}
+async function tfQueryUk(q){const k='uk|q|'+q.toLowerCase();if(TFC[k])return TFC[k];try{const r=await SB.functions.invoke('translate',{body:{texts:[q],to:'uk',from:lang()==='uk'?'':lang()}});const d=r&&r.data;if(d&&d.ok&&d.texts&&d.texts[0]){TFC[k]=String(d.texts[0]).replace(/[.!?]+$/,'');try{localStorage.setItem('tf_tr_v1',JSON.stringify(TFC))}catch(_){}return TFC[k]}}catch(_){}return''}
+const _tfSearchP17=A.tfSearch;A.tfSearch=async function(...a){const F=UI.tfd;F.src='prozorro';F.trErr='';const e=document.getElementById('tfq');const q=(e?e.value:F.q||'').trim();F.qFrom='';
+ if(q&&!a[0]&&!/[\u0400-\u04FF]/.test(q)&&/[a-zçğıöşüA-ZÇĞİÖŞÜ]/.test(q)){const uk=await tfQueryUk(q);if(uk&&uk.toLowerCase()!==q.toLowerCase()){F.qFrom=q;if(e)e.value=uk;F.q=uk}}
+ const r=await _tfSearchP17.apply(this,a);tfNeedAll();return r};
+const _tfDetailP17=A.tfDetail;A.tfDetail=async function(...a){const r=await _tfDetailP17.apply(this,a);tfNeedAll();return r};
 
 // ================= P6 · Talep oluştururken ekstra ürün (kategorisiz) ve serbest ürün detayları =================
 Object.assign(T,{
