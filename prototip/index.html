@@ -1462,7 +1462,7 @@ html{overflow-x:clip}
 .tf-kvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:4px 0}.tf-kv{background:var(--bg2,#f6f6f6);border-radius:8px;padding:6px 10px;min-width:0}.tf-kv small{display:block;font-size:11px;color:var(--mut,#666)}.tf-kv b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
 .tf-o{margin-top:2px;overflow-wrap:anywhere}.tf-mt{font-size:10px;font-weight:500;color:var(--mut,#777);border:1px solid var(--bd,#ddd);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px;white-space:nowrap}
 .tf-desc.clip{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
-.tf-qk{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd,#eee)}.tf-qk .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}.tf-qc{margin-top:6px;padding:8px;border-radius:8px;background:var(--bg2,#f6f6f6)}
+.tf-qk{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd,#eee)}.tf-qk .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}.tf-qs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tf-qc{margin-top:6px;padding:8px;border-radius:8px;background:var(--bg2,#f6f6f6)}
 .tf-qk .chip.on .mut{color:inherit;opacity:.85}
 </style>
 </head>
@@ -6823,8 +6823,8 @@ UI.tfd.qs=UI.tfd.qs||'';
 function tfUkName(o){if(!o)return'';if(o.uk&&String(o.uk).trim())return String(o.uk).trim();return tx(o)}
 function tfQuickHtml(){const secs=(S.sectors||[]).filter(s=>s&&s.name);if(!secs.length)return'';const F=UI.tfd;const cur=secs.find(s=>s.id===F.qs);
  return`<div class="tf-qk"><div class="row sb" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="xs mut">${ic('bolt','s')} ${t('tf_quick')}</span></div>
- <div class="tf-sv" style="margin-top:6px">${secs.map(s=>`<button class="chip ${F.qs===s.id?'on':''}" aria-pressed="${F.qs===s.id}" onclick="UI.tfd.qs=UI.tfd.qs==='${s.id}'?'':'${s.id}';render()">${ic(s.icon||'category','s')} ${esc(tx(s.name))} <span class="xs mut">${(s.cats||[]).length}</span></button>`).join('')}</div>
- ${cur?`<div class="tf-sv tf-qc">${(cur.cats||[]).map(c=>`<button class="chip" onclick="A.tfQuick('${cur.id}','${c.id}')">${esc(tx(c.name))}</button>`).join('')}<button class="chip ghost" onclick="A.tfQuick('${cur.id}','')">${ic('search','s')} ${t('tf_quick_sec')}</button></div>`:`<p class="xs faint" style="margin:4px 0 0">${t('tf_quick_h')}</p>`}</div>`}
+ <div class="tf-qs" style="margin-top:6px">${secs.map(s=>`<button class="chip ${F.qs===s.id?'on':''}" aria-pressed="${F.qs===s.id}" onclick="UI.tfd.qs=UI.tfd.qs==='${s.id}'?'':'${s.id}';render()">${ic(s.icon||'category','s')} ${esc(tx(s.name))} <span class="xs mut">${(s.cats||[]).length}</span></button>`).join('')}</div>
+ ${cur?`<div class="tf-qs tf-qc">${(cur.cats||[]).map(c=>`<button class="chip" onclick="A.tfQuick('${cur.id}','${c.id}')">${esc(tx(c.name))}</button>`).join('')}<button class="chip ghost" onclick="A.tfQuick('${cur.id}','')">${ic('search','s')} ${t('tf_quick_sec')}</button></div>`:`<p class="xs faint" style="margin:4px 0 0">${t('tf_quick_h')}</p>`}</div>`}
 const _vTFindQK=vTFind;vTFind=function(){let h=_vTFindQK.apply(this,arguments);const qk=tfQuickHtml();if(!qk)return h;
  const i0=h.indexOf('<div class="card tf-box">');if(i0<0)return h;let end=h.indexOf('<div class="tf-list">',i0);if(end<0)end=h.length;const j=h.lastIndexOf('</div></div>',end);if(j<i0)return h;
  return h.slice(0,j)+qk+h.slice(j)};
