@@ -4690,7 +4690,7 @@ function ovwSection(x){const tasks=S.tasks.filter(k=>k.tenderId===x.id&&(!isPart
  B.push(box('sec-check','checklist',t('ov_tasks'),tasks.length?tasks.filter(k=>k.done).length+'/'+tasks.length:'—',''));
  const showPrice=can('price_view')&&!isPartner();B.push(box('sec-docs','folder',t('ov_docs'),x.docs.filter(d=>d.kind!=='price'||showPrice).length||'—',''));
  const anyOpen=Object.values(UI.accOpen).some(Boolean);
- return`<section class="card" id="sec-ovw"><div class="ch"><h2>${ic('dashboard','s')} ${t('ov_title')}</h2><button class="btn sm ghost" onclick="A.accAll(${anyOpen?'false':'true'})">${ic(anyOpen?'unfold_less':'unfold_more','s')} ${t(anyOpen?'acc_all_close':'acc_all_open')}</button></div>${fxStrip(x)}${ovMoneyTbl(x)}<div class="ovg">${B.join('')}</div></section>`}
+ return`<section class="card" id="sec-ovw"><div class="ch"><h2>${ic('dashboard','s')} ${t('ov_title')}</h2><button class="btn sm ghost" onclick="A.accAll(${anyOpen?'false':'true'})">${ic(anyOpen?'unfold_less':'unfold_more','s')} ${t(anyOpen?'acc_all_close':'acc_all_open')}</button></div>${ovMoneyTbl(x)}<div class="ovg">${B.join('')}</div></section>`}
 const _vTenderAcc=vTender;
 vTender=function(){let h=_vTenderAcc.apply(this,arguments);const x=tenderById(UI.param);if(!x||!canSeeTender(x))return h;
  h=h.replace(/<section class="([^"]*)" id="(sec-[\w-]+)"([^>]*)>(\s*)<div class="([^"]*)"/g,(m,cls,id,rest,sp,hcls)=>{if(id==='sec-ovw')return m;const open=!!UI.accOpen[id];
