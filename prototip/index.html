@@ -1419,6 +1419,29 @@ html{overflow-x:clip}
  table.mcard td::before{display:block;margin-bottom:2px}
  table.mcard td .xs{display:inline}
 }
+/* P14: PDF kataloglar */
+.cp-sec{margin-bottom:12px}.cp-sec>.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.cp-card{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 0;background:var(--card);min-width:0}
+.cp-main{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:0;padding:6px 0 6px 10px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.cp-ic{flex:none;width:40px;height:48px;border-radius:8px;display:grid;place-items:center;background:#fee2e2;color:#dc2626}.cp-ic .ic{font-size:24px}
+.cp-t{display:flex;flex-direction:column;min-width:0}.cp-t b,.cp-fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-card:hover{border-color:var(--acc)}
+.cp-badge{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:600;padding:2px 6px;border-radius:999px;background:#dc2626;color:#fff}
+.cp-badge .ic{font-size:14px}.ct-card{position:relative}
+.cp-det{margin-bottom:12px}
+@media(max-width:760px){.cp-grid{grid-template-columns:1fr}}
+/* P14b: katalog kart işlemleri, teknik bilgi anahtarı */
+.ct-cw{position:relative;display:flex;flex-direction:column;min-width:0}.ct-cw>.ct-card{flex:1}
+.ct-cw.row-w{flex-direction:row;align-items:center}.ct-cw.row-w>.ct-row{flex:1;min-width:0}
+.ct-ca{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.ct-cw.row-w .ct-ca{position:static;opacity:1;padding-right:8px}
+.ct-cw:hover .ct-ca,.ct-cw:focus-within .ct-ca{opacity:1}
+.ct-ca .btn{background:var(--card);border:1px solid var(--line);min-height:32px;min-width:32px}
+@media(hover:none){.ct-ca{opacity:1}}
+.cp-tsw.off{border-color:var(--acc);color:var(--acc)}.cp-th{margin:0 0 12px;display:flex;align-items:center;gap:6px}
+.cp-sec>.ch{padding:12px 14px;border-bottom:1px solid var(--line)}.cp-sec>.cb{padding:12px 14px}
+@media(max-width:760px){.cp-sec>.ch,.cp-sec>.cb{padding:10px 12px}}
 </style>
 </head>
 <body>
@@ -5100,6 +5123,7 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
+ ['menu_book','YENİ · Ürün kataloğu: PDF kataloglar, ekle / düzenle / sil, teknik bilgileri aç-kapat','Katalog sayfasında en üstte "Kataloglar" (PDF): Katalog yükle ile mevcut ya da yeni ürüne PDF ekleyin; Ürün ekle penceresinde de PDF seçilebilir. Her kartta düzenle / sil (talepten gelen ürünler önce kataloğa kaydedilir; silinince taleplere dokunulmaz). "Teknik bilgileri gizle" genel paylaşım görünümü verir. Otomatik teknik özet dosyası kaldırılabilir.','catalog'],
  ['local_shipping','DÜZELTME · Telefonda sevkiyat tabloları','Sevkiyat takibi, parti içeriği ve yeni sevkiyat penceresindeki tablolar telefonda kart düzeninde: kalem adı tam genişlikte, altında etiketli Sipariş / Sevk edilen / Teslim edilen / Kalan.','tenders'],
  ['delete','YENİ · Kurum / müşteri silme','Kurum ve müşteriler listesindeki her kartta ve kayıt sayfasında "Sil" düğmesi. Talebi, cari hareketi, faturası veya vade planı olan kayıt silinmez; neyin kullandığı ve bağlı talepler listelenir. Görüşme notları kayıtla birlikte silinir (onayda yazar).','customers'],
  ['groups','YENİ · Kurum ve müşteriler yenilendi','Üstte özet kutuları (kayıt, açık talebi olan, takip bekleyen, kazanılan; tıklayınca süzer). Ülke ve sıralama seçimi, hızlı filtreler. Telefona uygun kartlar: etiketli talep sayıları, gecikmiş/bugünkü takip, tek dokunuşla Ara / E-posta / Not ekle, cari bakiye (Kısıtlı alan). Detayda özet şeridi ve hızlı işlemler.','customers'],
@@ -7447,6 +7471,142 @@ function mobLabelTables(root){(root||document).querySelectorAll('table.shtbl,tab
 const _renderMob=render;render=function(){const r=_renderMob.apply(this,arguments);try{mobLabelTables()}catch(e){}return r};
 // pencerelerde (sevkiyat ekle/düzenle) de
 if(typeof openModal==='function'){const _omMob=openModal;openModal=function(){const r=_omMob.apply(this,arguments);try{mobLabelTables(document.getElementById('modal'))}catch(e){}return r}}
+
+// ================= P14 · Ürün kataloğu: PDF kataloglar önce, katalog yükleme, ürün eklerken PDF =================
+// Dosyalar mevcut `files` tablosunda (owner_type 'product', kind 'cat'); veritabanı değişikliği yok.
+Object.assign(T,{
+ cp_sec:['Kataloglar','Catalogs','Каталоги'],cp_sub:['Ürünlerin PDF katalogları','PDF catalogs of products','PDF-каталоги товарів'],
+ cp_up:['Katalog yükle','Upload catalog','Завантажити каталог'],cp_up_t:['PDF katalog yükle','Upload PDF catalog','Завантажити PDF-каталог'],
+ cp_none:['Henüz katalog yüklenmedi.','No catalogs uploaded yet.','Каталогів ще немає.'],cp_all:['Tümünü göster ({n})','Show all ({n})','Показати всі ({n})'],cp_less:['Daha az göster','Show less','Менше'],
+ cp_prod:['Ürün','Product','Товар'],cp_new:['+ Yeni ürün','+ New product','+ Новий товар'],cp_pick:['Ürün seçin','Choose a product','Оберіть товар'],
+ cp_files:['PDF dosyaları','PDF files','PDF-файли'],cp_files_h:['Birden çok PDF seçebilirsiniz (en fazla {n} MB).','You can select several PDFs (max {n} MB each).','Можна обрати кілька PDF.'],
+ cp_need_file:['PDF dosyası seçin.','Choose a PDF file.','Оберіть PDF-файл.'],cp_need_prod:['Ürün seçin ya da yeni ürün adı yazın.','Choose a product or type a new name.','Оберіть товар.'],
+ cp_only_pdf:['Yalnız PDF dosyası yüklenebilir: {x}','Only PDF files can be uploaded: {x}','Лише PDF: {x}'],cp_done:['{n} katalog yüklendi.','{n} catalogs uploaded.','Завантажено {n}.'],
+ cp_open:['Aç','Open','Відкрити'],cp_pdf:['PDF katalog','PDF catalog','PDF-каталог'],cp_has:['Kataloğu olan','With catalog','З каталогом'],
+ cp_ctm:['Katalog (PDF)','Catalog (PDF)','Каталог (PDF)'],cp_ctm_h:['Ürünü kaydedince seçtiğiniz PDF kataloglar ürüne eklenir.','Selected PDFs are attached when the product is saved.','PDF буде додано після збереження.'],
+ cp_docs_other:['Diğer belgeler','Other documents','Інші документи'],
+});
+function cpDocs(p){return(p.docs||[]).filter(d=>d.kind==='cat'&&fileMeta(d.fileId))}
+function cpAll(){const out=[];ctAll().forEach(p=>{if(p.src!=='p'&&p.src!=='x')return;cpDocs(p).forEach(d=>out.push({p,d,m:fileMeta(d.fileId)}))});
+ return out.sort((a,b)=>String(b.m.at||'').localeCompare(String(a.m.at||''))||a.p.name.localeCompare(b.p.name,'tr'))}
+function cpCanUp(){return!isPartner()&&(can('catalog_upload')||can('catalog_manage'))}
+function cpCard(o){return`<div class="cp-card"><button class="cp-main" onclick="A.cpOpen('${o.p.pid}','${o.d.fileId}')"><span class="cp-ic">${ic('picture_as_pdf')}</span><span class="cp-t"><b class="sm">${esc(o.p.name)}</b><span class="xs mut cp-fn">${esc(o.m.name)}</span><span class="xs faint">${fsize(o.m.size||0)}${o.m.at?' · '+fd(iso(o.m.at)):''}</span></span></button>
+ <button class="btn ico ghost" title="${t('download')}" aria-label="${t('download')}" onclick="A.dl('${o.d.fileId}')">${ic('download','s')}</button></div>`}
+function cpSection(){const f=UI.ct;let L=cpAll();if(f.sec)L=L.filter(o=>f.sec==='_none'?!o.p.sectorId:o.p.sectorId===f.sec);if(f.cat)L=L.filter(o=>o.p.catId===f.cat);
+ if(f.q){const q=_in(f.q);L=L.filter(o=>_in(o.p.name+' '+o.m.name).includes(q))}
+ const N=6;const show=UI.cpAll?L:L.slice(0,N);
+ return`<section class="card cp-sec" id="cpSec"><div class="ch"><h2 class="ct-h2" style="margin:0">${ic('menu_book','s')} ${t('cp_sec')} <span class="xs mut">(${L.length})</span></h2>${cpCanUp()?`<button class="btn sm pri" onclick="A.cpUpModal('')">${ic('upload_file','s')} ${t('cp_up')}</button>`:''}</div>
+  <div class="cb">${L.length?`<div class="cp-grid">${show.map(cpCard).join('')}</div>${L.length>N?`<button class="lnk sm" style="margin-top:8px" onclick="UI.cpAll=!UI.cpAll;render()">${UI.cpAll?t('cp_less'):t('cp_all',{n:L.length})}</button>`:''}`:`<p class="sm mut" style="margin:0">${t('cp_none')}</p>`}</div></section>`}
+// katalog listesi: kataloglar en üstte
+const _vCatalogCP=vCatalog;
+vCatalog=function(){let h=_vCatalogCP.apply(this,arguments);if(UI.ct.sel)return h;
+ const sec=cpSection();const i=h.indexOf('<div class="ct-main">');if(i<0)return h;const j=i+'<div class="ct-main">'.length;h=h.slice(0,j)+sec+h.slice(j);
+ return h};
+// arama yazarken katalog bölümü de süzülsün
+const _ctQCP=A.ctQ;A.ctQ=function(q){_ctQCP.apply(this,arguments);const s=document.getElementById('cpSec');if(s)s.outerHTML=cpSection()};
+// kart: PDF rozeti
+const _ctCardCP=ctCard;ctCard=function(p){let h=_ctCardCP(p);const n=cpDocs(p).length;if(n)h=h.replace('<span class="ct-body">',`<span class="cp-badge" title="${t('cp_pdf')}">${ic('picture_as_pdf','s')}${n>1?' '+n:''}</span><span class="ct-body">`);return h};
+// detay: kataloglar ürün bilgisinin hemen altında, ilk sırada
+const _ctDetailCP=ctDetail;
+ctDetail=function(p){const real=p.src==='p'||p.src==='x';if(!real)return _ctDetailCP(p);const cats=cpDocs(p);const up=cpCanUp();
+ let h=_ctDetailCP({...p,docs:(p.docs||[]).filter(d=>d.kind!=='cat')});
+ h=h.replace(`${t('prod_docs')}</h2>`,`${t('cp_docs_other')}</h2>`);
+ const sec=`<section class="card cp cp-det"><div class="row sb" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 class="ct-h2" style="margin:0">${ic('menu_book','s')} ${t('cp_sec')}</h2>${up?`<button class="btn sm pri" onclick="A.cpUpModal('${p.pid}')">${ic('upload_file','s')} ${t('cp_up')}</button>`:''}</div>
+  ${cats.length?filePanel('cat:'+p.pid,cats,{del:up}):`<p class="sm mut" style="margin:0">${t('cp_none')}</p>`}</section>`;
+ const k=h.indexOf('<div class="ct-cols">');return k<0?h+sec:h.slice(0,k)+sec+h.slice(k)};
+// ürün ekle / düzenle penceresine PDF katalog alanı
+const _ctModalCP=A.ctModal;
+A.ctModal=function(pid){_ctModalCP.apply(this,arguments);if(!UI.ctm||!cpCanUp())return;const chk=document.getElementById('ctm_v');if(!chk)return;const lab=chk.closest('label');
+ const box=document.createElement('div');box.innerHTML=`<div class="sect">${ic('picture_as_pdf','s')} ${t('cp_ctm')}</div><input class="in" type="file" id="ctm_pdf" accept="application/pdf,.pdf" multiple><p class="xs faint" style="margin:4px 0 0">${t('cp_ctm_h')}</p>`;lab.parentNode.insertBefore(box,lab)};
+const _ctmSaveCP=A.ctmSave;
+A.ctmSave=async function(){const inp=document.getElementById('ctm_pdf');const files=inp?[...inp.files]:[];const bad=files.filter(f=>!cpIsPdf(f));if(bad.length)return toast(t('cp_only_pdf',{x:bad.map(f=>f.name).join(', ')}),'bad');
+ await _ctmSaveCP.apply(this,arguments);if(!files.length||UI.ctm)return;const pid=String(UI.ct.sel||'').replace(/^p:/,'');if(!pid)return;await cpUpload(pid,files)};
+function cpIsPdf(f){return/\.pdf$/i.test(f.name)||f.type==='application/pdf'}
+async function cpUpload(pid,files){let n=0;toast(t('loading'));for(const f of files){if(!checkFile(f))continue;const id=await uploadFile(f,'product',pid,null,'cat');if(id){n++;UI.pv['cat:'+pid]=id}}
+ if(n)toast(t('cp_done',{n}),'ok');await reload();render();return n}
+// "cat:" bağlamı: dosya paneli silme / önizleme mevcut işlevlerle çalışır (yükleme bu modülden)
+Object.assign(A,{
+ cpOpen(pid,fid){UI.pv=UI.pv||{};UI.pv['cat:'+pid]=fid;UI.ct.sel='p:'+pid;render();window.scrollTo(0,0);setTimeout(()=>{const e=document.querySelector('.cp-det');if(e)e.scrollIntoView({block:'start'})},60)},
+ cpUpModal(pid){if(!cpCanUp())return;const P=ctAll().filter(p=>p.src==='p'||p.src==='x').sort((a,b)=>a.name.localeCompare(b.name,'tr'));UI.cpu={pid:pid||''};
+  const canNew=can('catalog_manage');const s0=UI.ct.sec&&UI.ct.sec!=='_none'?UI.ct.sec:'';
+  openModal(mHead(t('cp_up_t'))+`<div class="mb"><div class="fg">
+   <label class="f w"><span class="req">${t('cp_prod')}</span><select class="in" id="cpu_p" onchange="document.getElementById('cpu_new').hidden=this.value!=='_new'"><option value="">${t('cp_pick')}</option>${canNew?`<option value="_new">${t('cp_new')}</option>`:''}${P.map(p=>`<option value="${p.pid}" ${p.pid===pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label></div>
+   ${canNew?`<div id="cpu_new" hidden><div class="fg"><label class="f w"><span class="req">${t('ct_name')}</span><input class="in" id="cpu_n"></label>
+    <label class="f">${t('sector')}<select class="in" id="cpu_s" onchange="document.getElementById('cpu_c').innerHTML=ctCatOpts(this.value,'')"><option value="">${t('ct_none_sec')}</option>${S.sectors.map(s=>`<option value="${s.id}" ${s.id===s0?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select></label>
+    <label class="f">${t('n_cats')}<select class="in" id="cpu_c">${ctCatOpts(s0,'')}</select></label></div></div>`:''}
+   <div class="sect">${ic('picture_as_pdf','s')} ${t('cp_files')}</div><input class="in" type="file" id="cpu_f" accept="application/pdf,.pdf" multiple><p class="xs faint" style="margin:4px 0 0">${t('cp_files_h',{n:S.settings.maxMB})}</p></div>`+mFoot('A.cpUpSave()'))},
+ async cpUpSave(){const sel=v('cpu_p');const files=[...(document.getElementById('cpu_f').files||[])];
+  if(!sel)return toast(t('cp_need_prod'),'bad');if(!files.length)return toast(t('cp_need_file'),'bad');const bad=files.filter(f=>!cpIsPdf(f));if(bad.length)return toast(t('cp_only_pdf',{x:bad.map(f=>f.name).join(', ')}),'bad');
+  let pid=sel;if(sel==='_new'){const n=v('cpu_n').trim();if(!n){markReq(['cpu_n']);return toast(t('ct_need_name'),'bad')}
+   const r=await SB.from('products').insert({name:{tr:n},sector_id:v('cpu_s')||null,cat_id:v('cpu_c')||null,descr:{},specs:{},extra:true,extra_specs:[],partner_visible:false}).select('id').single();if(r.error)return toast(errText(r.error),'bad');pid=r.data.id}
+  closeModal();UI.cpu=null;const n=await cpUpload(pid,files);if(n){UI.ct.sel='p:'+pid;render();window.scrollTo(0,0)}},
+});
+const _delFileCP=A.delFile;A.delFile=function(ctx,fid){if(String(ctx).startsWith('cat:')){const pid=ctx.slice(4);const r=_delFileCP.call(this,'prod:'+pid,fid);if(UI.pv&&UI.pv[ctx]===fid)UI.pv[ctx]=null;return r}return _delFileCP.apply(this,arguments)};
+
+// ===== P14b · Teknik bilgileri aç/kapat (genel katalog paylaşımı için) + kartlarda düzenle / sil =====
+Object.assign(T,{
+ cp_tech:['Teknik bilgiler','Technical info','Технічні дані'],cp_tech_on:['Teknik bilgileri gizle','Hide technical info','Сховати технічні дані'],cp_tech_off:['Teknik bilgileri göster','Show technical info','Показати технічні дані'],
+ cp_tech_hidden:['Teknik bilgiler gizli (genel paylaşım görünümü).','Technical info hidden (general sharing view).','Технічні дані приховано.'],
+ cp_del_q:['"{x}" silinsin mi? Ürün, görseli ve belgeleri kalıcı olarak silinir.','Delete "{x}"? The product, its image and documents are removed permanently.','Видалити «{x}»?'],
+ cp_hide_q:['"{x}" katalogdan kaldırılsın mı? Taleplerdeki kalemler ve ürün grupları etkilenmez; yalnız katalog listesinde görünmez.','Remove "{x}" from the catalog? Request items and product groups are not affected.','Прибрати «{x}» з каталогу?'],
+ cp_removed:['Katalogdan kaldırıldı.','Removed from catalog.','Прибрано з каталогу.'],
+});
+UI.ct=UI.ct||{};try{if(UI.ct.tech===undefined)UI.ct.tech=localStorage.getItem('ct_tech')!=='0'}catch(_){UI.ct.tech=true}
+function cpHiddenMarks(){return(S.products||[]).filter(p=>p.specs&&p.specs._hidden)}
+const _visProductsCP=visProducts;visProducts=function(){return _visProductsCP.apply(this,arguments).filter(p=>!(p.specs&&p.specs._hidden))};
+const _ctAllCP=ctAll;ctAll=function(){const hid=new Set(cpHiddenMarks().map(p=>_in(tx(p.name))));const L=_ctAllCP.apply(this,arguments);return hid.size?L.filter(p=>!(p.src!=='p'&&p.src!=='x'&&hid.has(_in(p.name)))):L};
+// kart ve satırlar: teknik özellik satırları ayara göre; yönetici için düzenle / sil
+const _ctCard2=ctCard;ctCard=function(p){const h=_ctCard2(UI.ct.tech?p:{...p,specs:{},xspecs:[]});return cpWrap(p,h)};
+const _ctRowCP=ctRow;ctRow=function(p){return cpWrap(p,_ctRowCP(p),1)};
+function cpWrap(p,h,row){if(!can('catalog_manage')||isPartner())return h;const real=p.src==='p'||p.src==='x';
+ const ed=real?`A.ctEditAny('${esc(p.key)}')`:`A.ctEditAny('${esc(p.key)}')`;
+ return`<div class="ct-cw${row?' row-w':''}">${h}<span class="ct-ca"><button class="btn ico sm" title="${t('edit')}" aria-label="${t('edit')}" onclick="event.stopPropagation();${ed}">${ic('edit','s')}</button><button class="btn ico sm dan" title="${t('del')}" aria-label="${t('del')}" onclick="event.stopPropagation();A.ctDelAny('${esc(p.key)}')">${ic('delete','s')}</button></span></div>`}
+// detay: teknik bilgiler kapalıyken özellik kartı gizli
+const _ctDetail2=ctDetail;ctDetail=function(p){let h=_ctDetail2(p);if(UI.ct.tech)return h;
+ const s=h.indexOf(`<section class="card cp"><h2 class="ct-h2">${ic('tune','s')} ${t('ct_specs')}</h2>`);if(s<0)return h;const e=h.indexOf('</section>',s);if(e<0)return h;return h.slice(0,s)+`<p class="xs mut cp-th">${ic('visibility_off','s')} ${t('cp_tech_hidden')}</p>`+h.slice(e+10)};
+// araç çubuğuna anahtar (liste ve detay)
+const _vCatalog2=vCatalog;vCatalog=function(){let h=_vCatalog2.apply(this,arguments);const on=UI.ct.tech;
+ const sw=`<button class="btn sm cp-tsw ${on?'':'off'}" aria-pressed="${on}" onclick="A.ctTech()">${ic(on?'visibility_off':'visibility','s')} ${on?t('cp_tech_on'):t('cp_tech_off')}</button>`;
+ if(UI.ct.sel)return h.replace(`${t('ct_back')}</button>`,`${t('ct_back')}</button>${sw}`);
+ return h.replace('<span class="xs mut" id="ctCnt">',sw+'<span class="xs mut" id="ctCnt">')};
+Object.assign(A,{
+ ctTech(){UI.ct.tech=!UI.ct.tech;try{localStorage.setItem('ct_tech',UI.ct.tech?'1':'0')}catch(_){}render()},
+ async ctEditAny(key){const p=ctAll().find(z=>z.key===key);if(!p||!can('catalog_manage'))return;
+  if(p.src==='p'||p.src==='x'){return p.src==='x'?A.ctModal(p.pid):A.prodModal(p.pid)}
+  // talepten / ürün grubundan gelen: önce kataloğa kaydet, sonra düzenle
+  const row={name:typeof p.nameObj==='object'&&p.nameObj?p.nameObj:{tr:p.name},sector_id:p.sectorId||null,cat_id:p.catId||null,descr:{},specs:p.specs||{},extra:true,extra_specs:[],partner_visible:false};
+  const r=await SB.from('products').insert(row).select('id').single();if(r.error)return toast(errText(r.error),'bad');await reload();render();A.ctModal(r.data.id)},
+ ctDelAny(key){const p=ctAll().find(z=>z.key===key);if(!p||!can('catalog_manage'))return;
+  if(p.src==='p'||p.src==='x'){return A.confirm(t('cp_del_q',{x:p.name}),async()=>{const P=S.products.find(z=>z.id===p.pid);if(!P)return;
+    for(const d of P.docs||[]){const m=S.fileMeta[d.fileId];if(m){await SB.storage.from('files').remove([m.path]);await SB.from('files').delete().eq('id',d.fileId)}}
+    if(!await saveX(SB.from('products').delete().eq('id',p.pid)))return;
+    // aynı adlı talep kalemi / ürün grubu varsa katalogda yeniden çıkmasın
+    if(cpDerivedNames().has(_in(p.name)))await SB.from('products').insert({name:{tr:p.name},sector_id:p.sectorId||null,cat_id:null,descr:{},specs:{_hidden:true},extra:true,extra_specs:[],partner_visible:false});
+    if(UI.ct.sel===p.key)UI.ct.sel='';toast(t('deleted'),'ok');await reload();render()})}
+  A.confirm(t('cp_hide_q',{x:p.name}),async()=>{const r=await SB.from('products').insert({name:{tr:p.name},sector_id:p.sectorId||null,cat_id:null,descr:{},specs:{_hidden:true},extra:true,extra_specs:[],partner_visible:false});
+   if(r.error)return toast(errText(r.error),'bad');if(UI.ct.sel===p.key)UI.ct.sel='';toast(t('cp_removed'),'ok');await reload();render()})},
+});
+// silinen gerçek ürün sonrası türetilmiş karşılığını görmek için ham liste (gizli işaretler hariç tutulmadan)
+function cpDerivedNames(){const n=new Set();(S.tenders||[]).forEach(x=>(x.items||[]).forEach(i=>{const v=tx(i.name);if(v)n.add(_in(v))}));(S.sectors||[]).forEach(s=>s.cats.forEach(c=>{const v=tx(c.name);if(v)n.add(_in(v))}));return n}
+// detaydaki eski Sil düğmesi de aynı kuralı kullansın
+A.delProd=function(id){const p=ctAll().find(z=>z.pid===id);if(p)return A.ctDelAny(p.key);return A.confirm(t('del_confirm'),async()=>{if(!await saveX(SB.from('products').delete().eq('id',id)))return;await reload();render()})};
+
+// ===== P14c · Otomatik teknik özet dosyası kaldırılabilir (ürün başına; teknik özellikler silinmez) =====
+Object.assign(T,{
+ cp_auto_del:['Teknik özeti kaldır','Remove technical summary','Прибрати технічний підсумок'],
+ cp_auto_q:['"{x}" ürününün otomatik teknik özet dosyası belgelerden kaldırılsın mı? Teknik özellikler silinmez; "Teknik özeti geri ekle" ile yeniden gösterebilirsiniz.','Remove the automatic technical summary of "{x}"? Specifications stay; you can add it back.','Прибрати автоматичний підсумок?'],
+ cp_auto_back:['Teknik özeti geri ekle','Add technical summary back','Повернути технічний підсумок'],cp_auto_off:['Otomatik teknik özet kaldırıldı.','Automatic technical summary removed.','Підсумок прибрано.'],
+});
+const _filePanelCP=filePanel;
+filePanel=function(ctx,refs,o){o=o||{};const m=/^prod:(.+)$/.exec(ctx||'');if(!m)return _filePanelCP.apply(this,arguments);const pid=m[1];const P=(S.products||[]).find(z=>z.id===pid);
+ const off=!!(P&&P.specs&&P.specs._noauto);const R=off?(refs||[]).filter(r=>!String(r.fileId).startsWith('auto:')):refs;let h=_filePanelCP.call(this,ctx,R,o);
+ const man=can('catalog_manage')||can('catalog_upload');if(!man||isPartner())return h;
+ if(!off){const k=`onclick="A.dl('auto:${pid}')">${ic('download','s')}</button>`;h=h.replace(k,k+`<button class="btn ico ghost dan" title="${t('cp_auto_del')}" aria-label="${t('cp_auto_del')}" onclick="A.cpAutoOff('${pid}',1)">${ic('delete','s')}</button>`)}
+ else h=h.replace('<div class="col" style="gap:12px">',`<div class="col" style="gap:12px"><button class="lnk xs" style="align-self:flex-start" onclick="A.cpAutoOff('${pid}',0)">${ic('add','s')} ${t('cp_auto_back')}</button>`);
+ return h};
+A.cpAutoOff=function(pid,off){const P=(S.products||[]).find(z=>z.id===pid);if(!P)return;const go=async()=>{const sp={...(P.specs||{})};if(off)sp._noauto=true;else delete sp._noauto;
+  if(!await saveX(SB.from('products').update({specs:sp}).eq('id',pid)))return;if(UI.pv&&String(UI.pv['prod:'+pid]||'').startsWith('auto:'))UI.pv['prod:'+pid]=null;if(off)toast(t('cp_auto_off'),'ok');await reload();render()};
+ if(off)return A.confirm(t('cp_auto_q',{x:tx(P.name)}),go);go()};
 
 
 // ---------- açılış ----------
