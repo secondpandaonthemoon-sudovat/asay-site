@@ -6537,7 +6537,8 @@ const FIN_T=['tender_payments','ledger_entries','cash_accounts','cash_moves','ca
 let FIN_SNAP=null;
 async function finFetch(){const o={};for(const tb of FIN_T){try{const r=await SB.from(tb).select('*');o[tb]={};(r.data||[]).forEach(x=>{o[tb][x.id]=x})}catch(_){o[tb]={}}}return o}
 function finSlim(r){if(!r)return r;const c={...r};if(c.file_data&&String(c.file_data).length>400000)c.file_data=null;return c}
-const _reloadFin=reload;reload=async function(){const res=await _reloadFin.apply(this,arguments);try{if(!UI.uid)return res;const now=await finFetch();
+const _reloadFin=reload;reload=async function(){const res=await _reloadFin.apply(this,arguments);try{if(!UI.uid||window.__FINLOG_DB)return res;// canlıda finans geçmişini veritabanı tetikleyicisi yazar (DB 035)
+const now=await finFetch();
  if(FIN_SNAP){const logs=[];for(const tb of FIN_T){const a=FIN_SNAP[tb]||{},b=now[tb]||{};
   for(const id in b){if(!a[id])logs.push({tbl:tb,op:'ins',rec_id:id,before:null,after:finSlim(b[id])});else if(JSON.stringify(a[id])!==JSON.stringify(b[id]))logs.push({tbl:tb,op:'upd',rec_id:id,before:finSlim(a[id]),after:finSlim(b[id])})}
   for(const id in a)if(!b[id])logs.push({tbl:tb,op:'del',rec_id:id,before:finSlim(a[id]),after:null})}
@@ -6668,8 +6669,9 @@ const _vDocbMl=typeof vDocb==='function'?vDocb:null;if(_vDocbMl)vDocb=function()
 UI.pu=UI.pu||{st:'',key:null};
 function puSupported(){return'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window}
 function b64uToU8(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
-async function puReg(){return navigator.serviceWorker.register('/prototip/sw.js',{scope:'/prototip/'})}
-async function puMine(){if(!puSupported())return null;try{const r=await navigator.serviceWorker.getRegistration('/prototip/');return r?await r.pushManager.getSubscription():null}catch(_){return null}}
+const PU_BASE=location.pathname.startsWith('/prototip')?'/prototip/':'/';
+async function puReg(){return navigator.serviceWorker.register(PU_BASE+'sw.js',{scope:PU_BASE})}
+async function puMine(){if(!puSupported())return null;try{const r=await navigator.serviceWorker.getRegistration(PU_BASE);return r?await r.pushManager.getSubscription():null}catch(_){return null}}
 function puSubsOf(uids){return(S.pushSubs||[]).filter(s=>uids.includes(s.user_id)).map(s=>({endpoint:s.endpoint,keys:s.keys}))}
 // başka modüllerin kullanacağı: kullanıcılara bildirim gönder
 async function pushNotify(uids,msg){const subs=puSubsOf(uids);if(!subs.length)return;try{const j=await api('/api/push',{method:'POST',body:JSON.stringify({subs,...msg})});(j.results||[]).filter(r=>r.gone).forEach(r=>{const s=(S.pushSubs||[]).find(z=>z.endpoint===r.endpoint);if(s)SB.from('push_subs').delete().eq('id',s.id).then(()=>{},()=>{})})}catch(_){}}
@@ -6686,7 +6688,7 @@ Object.assign(A,{
   const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToU8(UI.pu.key)});const j=sub.toJSON();
   const old=(S.pushSubs||[]).find(s=>s.endpoint===j.endpoint);if(!old)await SB.from('push_subs').insert({user_id:UI.uid,endpoint:j.endpoint,keys:j.keys,ua:navigator.userAgent.slice(0,160)});await reload();toast(t('saved'),'ok');puState()}catch(e){toast(t('err_generic')+' '+(e.message||''),'bad');puState()}},
  async puOff(){const sub=await puMine();if(sub){const ep=sub.endpoint;try{await sub.unsubscribe()}catch(_){}const s=(S.pushSubs||[]).find(z=>z.endpoint===ep);if(s)await SB.from('push_subs').delete().eq('id',s.id);await reload()}puState()},
- async puTest(){const sub=await puMine();if(!sub)return puState();const j=await api('/api/push',{method:'POST',body:JSON.stringify({subs:[sub.toJSON()],title:'ASAY Global Connect',body:t('pu_test_body'),url:'/prototip/#notifs',tag:'test'})});toast(j.ok?t('pu_sent'):t('err_generic')+' '+(j.code||''),j.ok?'ok':'bad')},
+ async puTest(){const sub=await puMine();if(!sub)return puState();const j=await api('/api/push',{method:'POST',body:JSON.stringify({subs:[sub.toJSON()],title:'ASAY Global Connect',body:t('pu_test_body'),url:PU_BASE+'#notifs',tag:'test'})});toast(j.ok?t('pu_sent'):t('err_generic')+' '+(j.code||''),j.ok?'ok':'bad')},
  async puGen(){if(!isAdminUser(me()))return;const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);const jw=await crypto.subtle.exportKey('jwk',k.privateKey);
   const u8=s=>b64uToU8(s);const pub=new Uint8Array(65);pub[0]=4;pub.set(u8(jw.x),1);pub.set(u8(jw.y),33);const b64u=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   const P=b64u(pub),D=jw.d;const row=(lbl,val,id)=>`<label class="f w">${lbl}<span class="row" style="gap:6px"><input class="in mono" id="${id}" value="${esc(val)}" readonly style="flex:1;min-width:0"><button class="btn sm" onclick="navigator.clipboard.writeText(document.getElementById('${id}').value).then(()=>toast(t('pu_copied'),'ok'))">${t('pu_copy')}</button></span></label>`;
@@ -6695,8 +6697,8 @@ Object.assign(A,{
 const _vNotifsPu=typeof vNotifs==='function'?vNotifs:null;if(_vNotifsPu)vNotifs=function(){const o=shell;shell=function(inner){const k='<div class="card';const i=inner.indexOf(k);const box=`<div class="card pu-card"><div class="cp" id="puBox"><p class="xs mut">…</p></div></div>`;return o(i<0?box+inner:inner.slice(0,i)+box+inner.slice(i))};try{return _vNotifsPu.apply(this,arguments)}finally{shell=o;setTimeout(puState,0)}};
 // tetikleyiciler: onay bekleyen ödeme → adminler; görev ataması → atanan kişi
 const _paySavePu=A.paySave;A.paySave=async function(){const tid=UI.pay&&UI.pay.tid;const before=new Set((S.payments||[]).map(p=>p.id));await _paySavePu.apply(this,arguments);
- const nw=(S.payments||[]).filter(p=>!before.has(p.id)&&p.apr==='pending');if(nw.length){const adm=(S.users||[]).filter(u=>isAdminUser(u)).map(u=>u.id);const x=tenderById(tid);pushNotify(adm,{title:t('apr_list'),body:`${x?x.ref+' · ':''}${money(nw[0].amount,nw[0].cur)} · ${uName(UI.uid)}`,url:'/prototip/#cash',tag:'apr'})}};
-const _taskSavePu=A.saveTask;if(_taskSavePu)A.saveTask=async function(){const before=new Set((S.tasks||[]).map(k=>k.id));await _taskSavePu.apply(this,arguments);(S.tasks||[]).filter(k=>!before.has(k.id)&&k.assigneeId&&k.assigneeId!==UI.uid).forEach(k=>{const x=tenderById(k.tenderId);pushNotify([k.assigneeId],{title:t('nav_tasks'),body:(x?x.ref+' · ':'')+(typeof k.title==='object'?tx(k.title):(k.title||'')),url:'/prototip/#tasks',tag:'task'})})};
+ const nw=(S.payments||[]).filter(p=>!before.has(p.id)&&p.apr==='pending');if(nw.length){const adm=(S.users||[]).filter(u=>isAdminUser(u)).map(u=>u.id);const x=tenderById(tid);pushNotify(adm,{title:t('apr_list'),body:`${x?x.ref+' · ':''}${money(nw[0].amount,nw[0].cur)} · ${uName(UI.uid)}`,url:PU_BASE+'#cash',tag:'apr'})}};
+const _taskSavePu=A.saveTask;if(_taskSavePu)A.saveTask=async function(){const before=new Set((S.tasks||[]).map(k=>k.id));await _taskSavePu.apply(this,arguments);(S.tasks||[]).filter(k=>!before.has(k.id)&&k.assigneeId&&k.assigneeId!==UI.uid).forEach(k=>{const x=tenderById(k.tenderId);pushNotify([k.assigneeId],{title:t('nav_tasks'),body:(x?x.ref+' · ':'')+(typeof k.title==='object'?tx(k.title):(k.title||'')),url:PU_BASE+'#tasks',tag:'task'})})};
 
 // ================= P6 · Talep oluştururken ekstra ürün (kategorisiz) ve serbest ürün detayları =================
 Object.assign(T,{
