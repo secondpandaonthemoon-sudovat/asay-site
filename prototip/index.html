@@ -18,7 +18,7 @@
 // Kaydet / sil / düzenle işlemlerinin TAMAMI bu yerel kopyaya gider; canlı siteye hiçbir şey yazılmaz.
 (function(){
 const REAL=window.supabase;if(!REAL||!REAL.createClient)return;
-const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','bonds','purchase_orders','fin_log','push_subs','purchase_confirms','customer_notes','tender_extras','catalogs'];
+const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','pay_docs','bonds','purchase_orders','fin_log','push_subs','purchase_confirms','customer_notes','tender_extras','catalogs'];
 const ANON=['settings','geo_countries','geo_cities'];
 const KEY=u=>'proto_db_v2_'+u;
 let DB={},UID=null,real=null,READY=Promise.resolve();
@@ -32,7 +32,7 @@ const defaults={catalogs:()=>({id:uuid(),title:{},kind:'general',product_ids:[],
 // ---- ORTAK PROTOTİP KAYDI (proto_ops): her değişiklik sıralı kayda yazılır, herkes canlı kopyanın üstüne aynı sırayla uygular ----
 const PK={geo_countries:['code'],item_sales:['item_id'],message_reads:['message_id','user_id'],shipment_items:['shipment_id','item_id'],tender_tags:['tender_id','tag_id'],translation_usage:['month'],user_perms:['user_id','perm']};
 const keyOf=(t,r)=>{const k=PK[t];return k?k.map(c=>String(r[c])).join('|'):String(r.id)};
-const AREA={item_suppliers:'sup',tender_suppliers:'sup',suppliers:'sup',supplier_quotes:'sup',purchase_confirms:'sup',purchase_orders:'sup',ledger_entries:'acc',cash_accounts:'cash',cash_moves:'cash',cash_transfers:'cash',invoices:'pay',pay_plans:'pay',tender_payments:'pay',fin_log:'pay',bonds:'bond',tender_freight:'frt',doc_drafts:'doc',item_sales:'prf',audit_log:'admin',push_subs:'admin',user_perms:'admin'};
+const AREA={item_suppliers:'sup',tender_suppliers:'sup',suppliers:'sup',supplier_quotes:'sup',purchase_confirms:'sup',purchase_orders:'sup',ledger_entries:'acc',cash_accounts:'cash',cash_moves:'cash',cash_transfers:'cash',invoices:'pay',pay_plans:'pay',pay_docs:'pay',tender_payments:'pay',fin_log:'pay',bonds:'bond',tender_freight:'frt',doc_drafts:'doc',item_sales:'prf',audit_log:'admin',push_subs:'admin',user_perms:'admin'};
 const areaOf=(t,r)=>{if(t==='tender_extras'){const ro=r&&Array.isArray(r.roles)?r.roles:[];return ro.length?'r:'+ro.join(','):'admin'}return AREA[t]||null};
 let OPQ=[],SHARED=true,LAST=0,FLUSH=null,POLL=null;const MINE=new Set();
 function rec(t,op,r){if(!UID||!SHARED||t==='proto_ops')return;OPQ.push({tbl:t,op,k:keyOf(t,r),row:op==='put'?JSON.parse(JSON.stringify(r)):null,area:areaOf(t,r)});if(!FLUSH)FLUSH=setTimeout(flush,60)}
@@ -46,6 +46,7 @@ async function pull(){if(!real||!SHARED)return 0;let n=0,foreign=0;
   if(r.error){if(/proto_ops|relation|schema cache/i.test(r.error.message||''))SHARED=false;return foreign}
   const d=r.data||[];d.forEach(o=>{applyOp(o);LAST=Math.max(LAST,o.id);if(o.uid!==UID&&!MINE.has(o.id))foreign++});n+=d.length;if(d.length<1000)break}
  if(n)save();return foreign}
+window.__protoPullNow=async function(){if(!UID)return 0;const f=await pull();if(f&&typeof window.__protoChanged==='function')window.__protoChanged(f);return f};
 function startPoll(){if(POLL)clearInterval(POLL);POLL=setInterval(async()=>{if(document.hidden||!UID)return;const f=await pull();if(f&&typeof window.__protoChanged==='function')window.__protoChanged(f)},15000)}
 function B(table){this.t=table;this.f=[];this.op='select';this.ord=null;this.lim=null;this.one=0;this.ret=false}
 B.prototype={select(){if(this.op!=='select')this.ret=true;return this},eq(c,v){this.f.push(r=>r[c]===v);return this},in(c,vs){this.f.push(r=>vs.includes(r[c]));return this},or(){return this},order(c,o){this.ord=[c,!(o&&o.ascending===false)];return this},limit(n){this.lim=n;return this},maybeSingle(){this.one=1;return this},single(){this.one=2;return this},
@@ -88,7 +89,7 @@ window.__PROTO={
  async resetShared(){if(!real)return{error:{message:'no client'}};const r=await real.from('proto_ops').delete().gt('id',0);if(r.error)return r;READY=openUser(UID,true);await READY;location.reload();return r},
  reset(){if(UID)localStorage.removeItem(KEY(UID));location.reload()},
  db:()=>DB};
-window.supabase=Object.assign({},REAL,{createClient(url,key,opts){real=REAL.createClient(url,key,opts);
+window.supabase=Object.assign({},REAL,{createClient(url,key,opts){real=REAL.createClient(url,key,opts);window.__protoReal=real;
  READY=(async()=>{try{const{data}=await real.auth.getSession();const s=data&&data.session;if(s)await openUser(s.user.id);else DB=await snapshot(ANON)}catch(e){console.warn(e)}})();
  return{
   from:t=>new B(t),
@@ -1470,6 +1471,45 @@ html{overflow-x:clip}
 .bs-bar .chk{margin:0}.bs-del{color:#fff;background:var(--bad,#c62828);border-color:var(--bad,#c62828)}.bs-del:hover{filter:brightness(.95)}
 .bs-cb{width:17px;height:17px;margin:0 8px 0 0;vertical-align:-3px;accent-color:var(--acc);cursor:pointer;flex:0 0 auto}
 
+/* P20 · mobil bölüm ızgarası ve Bölümler düğmesi */
+.tgrid,.tg-fab,.tg-sheet,.tg-bg{display:none}
+@media(max-width:900px){
+ .tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+ .tg-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:6px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:11.5px;line-height:1.2;text-align:center;cursor:pointer}
+ .tg-t .ic{font-size:21px;color:var(--acc)}.tg-t:active{background:var(--acc-soft)}.tg-l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+ .tg-fab{display:inline-flex;align-items:center;gap:6px;position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:40;height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--acc);color:var(--acc-ink,#fff);font:inherit;font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer}
+ .tg-bg{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:90}
+ .tg-sheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:91;background:var(--card);border-radius:16px 16px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom));max-height:75vh;overflow:auto;box-shadow:0 -8px 24px rgba(0,0,0,.15)}
+ .tg-sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.tg-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tg-g .tg-t{min-height:72px;font-size:12.5px}
+ .tjump-m{display:none!important}
+}
+@media(min-width:600px) and (max-width:900px){.tgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+body.tg-open{overflow:hidden}
+.qp-b{padding:10px 12px;margin:0 0 12px;border:1px dashed var(--line);border-radius:10px;background:var(--bg2,#f6f6f6)}
+.qp-host{position:fixed;left:-10000px;top:0;width:210mm;background:#fff;z-index:-1}
+/* P19 · ödeme planı */
+.pd-kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}.pd-k{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.pd-k small{font-size:12px;color:var(--mut)}.pd-k b{font-size:17px;font-variant-numeric:tabular-nums}.pd-k .xs{color:var(--mut)}.pd-k.red{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--card))}.pd-k.red b,.pd-k.red small{color:var(--bad)}.pd-k.amb{border-color:var(--warn)}
+.pd-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.pd-bar .in.pd-sel{width:auto;flex:0 0 auto;min-width:170px}.pd-bar .ct-q{flex:1 1 240px;min-width:0;margin:0}
+.pd-g{margin-bottom:12px;padding:0;overflow:hidden}.pd-gh{display:flex;align-items:center;gap:6px;padding:10px 16px;font-weight:600;font-size:14px;border-bottom:1px solid var(--line);background:var(--bg2,#f6f6f6)}.pd-g.over .pd-gh{color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.pd-r{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}.pd-r:last-child{border-bottom:0}
+.pd-r.over{background:color-mix(in srgb,var(--bad) 6%,var(--card));box-shadow:inset 3px 0 0 var(--bad)}.pd-r.closed{opacity:.72}
+.pd-due{display:flex;flex-direction:column;gap:2px}.pd-m{display:flex;flex-direction:column;gap:3px;min-width:0}.pd-m .xs{overflow-wrap:anywhere}.pd-a{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pd-red{color:var(--bad);font-weight:600}.pd-alert{width:100%;display:flex;align-items:center;gap:8px;margin:0 0 12px;border:1px solid var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--card));color:var(--bad);border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer;text-align:left}
+.pd-nb{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;display:inline-grid;place-items:center}
+.pd-tb{margin:12px 16px 14px;padding-top:12px;border-top:1px solid var(--line)}.pd-tb .pd-r{padding:8px 0}
+@media(max-width:900px){.pd-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.pd-kpi .pd-k:first-child{grid-column:1/-1}}
+@media(max-width:640px){.pd-r{grid-template-columns:1fr;gap:6px}.pd-a{flex-direction:row;justify-content:space-between;align-items:center}.pd-due{flex-direction:row;gap:8px;align-items:baseline}}
+/* P23 · canlı */
+.lv-wrap{display:flex;align-items:center;margin-left:8px}.lv-on{display:inline-flex;align-items:center;gap:0;height:32px;padding:0 10px 0 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.lv-dot{width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:6px}.lv-on.ok .lv-dot{background:#22a06b;box-shadow:0 0 0 3px color-mix(in srgb,#22a06b 25%,transparent)}
+.lv-av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font-size:10px;font-weight:700;border:2px solid var(--card);margin-left:-6px}.lv-on .lv-av:first-of-type{margin-left:0}
+.lv-av.more{background:var(--bg2);color:var(--mut)}.lv-av.sm{width:20px;height:20px;margin:0 2px 0 0;font-size:9px}.lv-av.lg{width:34px;height:34px;margin:0;font-size:12px}.lv-n{margin-left:6px;font-weight:600}
+.lv-on.ping{animation:lvping 1.2s ease}@keyframes lvping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 50%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.lv-here{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:0 0 10px;padding:6px 10px;border-radius:8px;background:var(--acc-soft)}
+.lv-ban{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;padding:8px 10px 8px 14px;border-radius:999px;background:var(--ink,#1c2430);color:#fff;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+@media(max-width:640px){.lv-on .lv-av{display:none}.lv-on{padding:0 8px;height:30px}.lv-wrap{margin-left:4px}.lv-on.zero .lv-n{display:none}.lv-on.zero .lv-dot{margin-right:0}}
+@media(prefers-reduced-motion:reduce){.lv-on.ping{animation:none}}
 </style>
 </head>
 <body>
@@ -7417,7 +7457,7 @@ Object.assign(T,{rt_tip:['Kısıtlı alan: yalnız admin ve adminin izin verdiğ
 const RLOCK='<svg class="rsv" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>';
 function rTag(){return`<span class="tag tsm rtag" title="${esc(t('rt_tip'))}">${RLOCK} ${t('sup_admin_only')}</span>`}
 const RSEC={'sec-sup':1,'sec-cmp':1,'sec-profit':1,'sec-pay':1,'sec-bond':1,'sec-docgen':1};
-const RROUTE={ledger:1,cash:1,reports:1,finlog:1,admin:1};
+const RROUTE={ledger:1,cash:1,reports:1,finlog:1,admin:1,paydocs:1};
 function rLk(){return`<span class="rlk" title="${esc(t('rt_tip'))}" aria-label="${esc(t('rt_tip'))}">${RLOCK}</span>`}
 function rMark(){try{
  const has=el=>el.querySelector('.rtag,.rlk,[title="'+t('sup_admin_only')+'"]');
@@ -8024,6 +8064,249 @@ Object.assign(A,{
 const _teBlockBS=teBlock;teBlock=function(x){let h=_teBlockBS.apply(this,arguments);if(!x||!isAdminUser())return h;
  const btn=`<button class="btn sm ghost" title="${esc(t('te_xl_tpl'))}" onclick="A.teXlTpl()">${ic('download','s')}<span class="hm"> ${t('te_xl_tpl')}</span></button><button class="btn sm" onclick="A.teXlPick('${x.id}')">${ic('upload_file','s')} ${t('te_xl')}</button>`;
  return h.replace(`<button class="btn sm" onclick="A.teModal('${x.id}','')">`,btn+`<button class="btn sm" onclick="A.teModal('${x.id}','')">`)};
+
+// ================= P23 · Çoklu kullanıcı: canlı senkronizasyon ve çevrimiçi kullanıcılar =================
+// Supabase Realtime kanalı: presence (kim çevrimiçi, hangi sayfada) + broadcast (bir kullanıcı kaydedince diğerleri anında yeniler).
+// Yazmalar fetch düzeyinde yakalanır (REST insert/update/delete); veritabanı değişikliği gerekmez.
+Object.assign(T,{lv_on:['{n} çevrimiçi','{n} online','{n} онлайн'],lv_title:['Çevrimiçi kullanıcılar','Online users','Користувачі онлайн'],lv_here:['Şu an bu talepte:','Also viewing:','Зараз тут:'],
+ lv_upd:['{n} bir değişiklik yaptı','{n} made a change','{n} вніс зміни'],lv_pend:['Diğer kullanıcılardan yeni değişiklikler var.','New changes from other users.','Є нові зміни.'],lv_apply:['Yenile','Refresh','Оновити'],
+ lv_you:['siz','you','ви'],lv_r_dashboard:['Kontrol paneli','Dashboard','Панель'],lv_r_tender:['Talep {r}','Request {r}','Запит {r}'],lv_alone:['Şu an başka çevrimiçi kullanıcı yok.','No one else is online.','Більше нікого немає.'],lv_live:['Canlı','Live','Наживо']});
+const LV={ch:null,ok:false,users:{},last:'',bt:null,applying:false,pending:false,who:''};
+const lvClient=()=>window.__protoReal||(typeof SB!=='undefined'?SB:null);
+function lvMeta(){const u=me();const x=UI.route==='tender'?tenderById(UI.param):null;return{uid:UI.uid,name:u?u.name:'?',route:UI.route||'dashboard',tid:x?x.id:'',ref:x?x.ref:'',at:Date.now()}}
+function lvStart(){if(LV.ch||!UI.uid)return;const c=lvClient();if(!c||typeof c.channel!=='function')return;
+ try{const ch=c.channel('tb-live'+(window.__PROTO?'-proto':''),{config:{presence:{key:UI.uid},broadcast:{self:false}}});
+  ch.on('presence',{event:'sync'},()=>{LV.users=ch.presenceState()||{};lvPaint()});
+  ch.on('broadcast',{event:'chg'},m=>lvRemote(m&&m.payload||{}));
+  ch.subscribe(st=>{if(st==='SUBSCRIBED'){LV.ok=true;LV.last='';lvTrack()}});LV.ch=ch}catch(e){console.warn('live',e)}}
+function lvTrack(){if(!LV.ch||!LV.ok)return;const m=lvMeta();const k=m.route+'|'+m.tid;if(k===LV.last)return;LV.last=k;try{LV.ch.track(m)}catch(_){}}
+function lvOthers(){const out=[];const seen=new Set();for(const k in LV.users){const a=LV.users[k]||[];const m=a[a.length-1];if(!m||m.uid===UI.uid||seen.has(m.uid))continue;seen.add(m.uid);out.push(m)}return out}
+const lvIni=n=>String(n||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+function lvWhere(m){return m.route==='tender'&&m.ref?t('lv_r_tender',{r:m.ref}):(t('nav_'+m.route)!=='nav_'+m.route?t('nav_'+m.route):t('lv_r_dashboard'))}
+function lvChip(){const O=lvOthers();return`<button class="lv-on ${LV.ok?'ok':''} ${O.length?'':'zero'}" id="lvOn" onclick="A.lvList()" title="${esc(t('lv_title'))}" aria-label="${esc(t('lv_on',{n:O.length}))}"><span class="lv-dot" aria-hidden="true"></span>${O.slice(0,3).map(m=>`<span class="lv-av" title="${esc(m.name+' · '+lvWhere(m))}">${esc(lvIni(m.name))}</span>`).join('')}${O.length>3?`<span class="lv-av more">+${O.length-3}</span>`:''}<span class="lv-n">${O.length?O.length:t('lv_live')}</span></button>`}
+function lvHere(){const x=UI.route==='tender'?tenderById(UI.param):null;if(!x)return'';const O=lvOthers().filter(m=>m.tid===x.id);return O.length?`${t('lv_here')} ${O.map(m=>`<span class="lv-av sm">${esc(lvIni(m.name))}</span> ${esc(m.name)}`).join(', ')}`:''}
+function lvPaint(){const a=document.getElementById('lvOn');if(a)a.outerHTML=lvChip();const h=document.getElementById('lvHere');if(h){const s=lvHere();h.innerHTML=s;h.hidden=!s}}
+// yazmaları yakala → yayınla
+let _lvLastPend=0;
+const _fetchLV=window.fetch;window.fetch=async function(u,o){const r=await _fetchLV.apply(this,arguments);try{const m=String((o&&o.method)||(u&&u.method)||'GET').toUpperCase();const s=String(u&&u.url||u);
+ if(m!=='GET'&&m!=='HEAD'&&r.ok&&/\/rest\/v1\//.test(s)&&!/\/rest\/v1\/(rpc\/|profiles|notifications|message_reads|translation_usage|push_subs)/.test(s)&&!LV.applying)lvBump()}catch(_){}return r};
+function lvBump(){clearTimeout(LV.bt);LV.bt=setTimeout(()=>{if(!LV.ch||!LV.ok)return;const m=lvMeta();try{LV.ch.send({type:'broadcast',event:'chg',payload:{uid:m.uid,name:m.name,tid:m.tid,at:Date.now()}})}catch(_){}},window.__PROTO?900:400)}
+function lvBusy(){return!!document.querySelector('#modal .ov')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))}
+async function lvRemote(p){if(!p||p.uid===UI.uid)return;LV.who=p.name||'';const a=document.getElementById('lvOn');if(a){a.classList.add('ping');setTimeout(()=>a&&a.classList.remove('ping'),1500)}
+ if(typeof window.__protoPullNow==='function'){setTimeout(()=>window.__protoPullNow(),300);return}
+ if(lvBusy()){LV.pending=true;lvBanner();return}await lvApply()}
+async function lvApply(){if(LV.applying)return;LV.applying=true;LV.pending=false;try{await reload();render()}catch(_){}finally{LV.applying=false}const b=document.getElementById('lvBan');if(b)b.remove()}
+function lvBanner(){if(document.getElementById('lvBan'))return;const d=document.createElement('div');d.id='lvBan';d.className='lv-ban';d.innerHTML=`<span>${esc(t('lv_pend'))}</span><button class="btn sm pri" onclick="lvApply()">${esc(t('lv_apply'))}</button>`;document.body.appendChild(d)}
+setInterval(()=>{if(LV.pending&&!lvBusy())lvApply()},3000);
+Object.assign(A,{lvList(){const O=lvOthers();openModal(mHead(t('lv_title'))+`<div class="mb">${O.length?`<div class="col" style="gap:8px">${O.map(m=>`<div class="row" style="gap:10px;align-items:center"><span class="lv-av lg">${esc(lvIni(m.name))}</span><span class="grow"><b class="sm">${esc(m.name)}</b><span class="xs mut" style="display:block">${esc(lvWhere(m))}</span></span>${m.tid?`<button class="btn sm ghost" onclick="closeModal();A.open('${m.tid}')">${ic('open_in_new','s')}</button>`:''}</div>`).join('')}</div>`:`<p class="sm mut" style="margin:0">${t('lv_alone')}</p>`}</div>`,'nar')}});
+// üst çubuğa çip, talep sayfasına "şu an burada"
+const _shellLV=shell;shell=function(inner){let h=_shellLV.apply(this,arguments);if(!UI.uid)return h;const k='<div class="seg" role="group" aria-label="dil">';let i=h.indexOf(k);if(i<0){i=h.indexOf('</header>');if(i<0)return h}
+ return h.slice(0,i)+`<div class="lv-wrap">${lvChip()}</div>`+h.slice(i)};
+const _vTenderLV=vTender;vTender=function(){let h=_vTenderLV.apply(this,arguments);const s=lvHere();const k='<section class="card" id="sec-ovw"';const i=h.indexOf(k);if(i<0)return h;return h.slice(0,i)+`<div class="lv-here" id="lvHere" ${s?'':'hidden'}>${s}</div>`+h.slice(i)};
+const _renderLV=render;render=function(){const r=_renderLV.apply(this,arguments);try{if(UI.uid){lvStart();lvTrack()}}catch(_){}return r};
+
+// ================= P20 · Talep sayfası mobil bölüm gezinme: kaydırmasız döşeme ızgarası + her yerden açılan "Bölümler" düğmesi =================
+Object.assign(T,{tg_title:['Talep bölümleri','Request sections','Розділи запиту'],tg_fab:['Bölümler','Sections','Розділи'],tg_top:['Başa dön','Back to top','Нагору']});
+const TG_IC={'sec-info':'info','sec-items':'inventory_2','sec-sup':'storefront','sec-cmp':'compare_arrows','sec-profit':'trending_up','sec-pay':'payments','sec-bond':'verified_user','sec-cnotes':'forum','sec-load':'local_shipping','sec-ship':'conveyor_belt','sec-docgen':'description','sec-docs':'folder','sec-check':'checklist','sec-log':'history'};
+function tgTiles(L){return L.map(([id,l])=>`<button class="tg-t" onclick="const o=UI.tsheet;UI.tsheet=false;document.body.classList.remove('tg-open');if(o)render();A.accGo('${id}')"><span class="ic" aria-hidden="true">${TG_IC[id]||'segment'}</span><span class="tg-l">${l}</span></button>`).join('')}
+const _vTenderTG=vTender;vTender=function(){let h=_vTenderTG.apply(this,arguments);const i=h.indexOf('<div class="tjump-m">');if(i<0)return h;
+ const j=h.indexOf('</select></div>',i);if(j<0)return h;const L=[];const re=/<option value="(sec-[a-z]+)">([^<]*)<\/option>/g;const seg=h.slice(i,j);let m;while((m=re.exec(seg)))L.push([m[1],m[2]]);
+ const grid=`<nav class="tgrid" aria-label="${esc(t('tg_title'))}">${tgTiles(L)}</nav>`;
+ const fab=`<button class="tg-fab" aria-haspopup="dialog" aria-expanded="${!!UI.tsheet}" onclick="UI.tsheet=!UI.tsheet;document.body.classList.toggle('tg-open',UI.tsheet);render()"><span class="ic" aria-hidden="true">${UI.tsheet?'close':'toc'}</span><span>${t('tg_fab')}</span></button>`;
+ const sheet=UI.tsheet?`<div class="tg-bg" onclick="UI.tsheet=false;document.body.classList.remove('tg-open');render()"></div><div class="tg-sheet" role="dialog" aria-label="${esc(t('tg_title'))}"><div class="tg-sh"><b>${t('tg_title')}</b><button class="btn sm ghost" onclick="UI.tsheet=false;document.body.classList.remove('tg-open');window.scrollTo({top:0,behavior:'smooth'});render()"><span class="ic s" aria-hidden="true">vertical_align_top</span> ${t('tg_top')}</button></div><div class="tg-g">${tgTiles(L)}</div></div>`:'';
+ return h.slice(0,i)+grid+fab+sheet+h.slice(j+'</select></div>'.length)};
+
+// ================= P21 · Kullanıcı içeriğinin otomatik çevirisi =================
+// Talep başlık/açıklama/notları, kalemler, görevler, mesajlar, işlem notları, kurumlar, görüşme notları, ürünler ve kataloglar:
+// hangi dilde girildiyse girilsin, eksik dil(ler) arka planda tamamlanır; dil değiştirilince ekrandakiler o dilde görünür.
+// Orijinalde kayıt modu (translate edge function, {table,id}); prototipte serbest metin modu + ortak kayda yazma.
+const ATR_MAX=30;let ATR_BUSY=false,ATR_T=null;const ATR_DONE=new Set();
+function atrCands(){const C=[];const add=(table,id,map,pri)=>{const f={};let need=false;for(const[col,o]of Object.entries(map)){if(o&&typeof o==='object'&&needsTr(o)){f[col]=o;need=true}}if(!need)return;const key=table+':'+id+':'+Object.entries(f).map(([c,o])=>c+'='+String(o[o._src]||o.tr||o.uk||o.en||'').length+'/'+Object.keys(o).length).join(',');if(!ATR_DONE.has(key))C.push({table,id,f,pri,key})};
+ const cur=UI.route==='tender'?UI.param:'';
+ for(const x of(S.tenders||[])){const p=x.id===cur?0:2;add('tenders',x.id,{title:x.title,descr:x.desc,tech_note:x.techNote,notes:x.notes},p);
+  (x.items||[]).forEach(it=>add('items',it.id,{name:it.name},p+1));(x.messages||[]).forEach(m=>add('messages',m.id,{text:m.text},p+1));(x.log||[]).forEach(a=>{if(a.note&&Object.keys(a.note).some(k=>k!=='_src'&&k!=='_mt'&&String(a.note[k]||'').trim()))add('activity',a.id,{note:a.note},p+3)})}
+ (S.tasks||[]).forEach(k=>add('tasks',k.id,{title:k.title,descr:k.desc},1));(S.custNotes||[]).forEach(n=>add('customer_notes',n.id,{text_i18n:n.textI18n,next_i18n:n.nextI18n},n.tenderId===cur?0:2));
+ (S.customers||[]).forEach(c=>add('customers',c.id,{name:c.name},3));(S.products||[]).forEach(p=>add('products',p.id,{name:p.name,descr:p.desc},4));(S.catalogs||[]).forEach(c=>add('catalogs',c.id,{title:c.title,descr:c.desc},4));
+ return C.sort((a,b)=>a.pri-b.pri).slice(0,ATR_MAX)}
+function atrSchedule(ms){clearTimeout(ATR_T);ATR_T=setTimeout(atrRun,ms==null?1500:ms)}
+async function atrRun(){if(ATR_BUSY||trWarned||!me()||!S.settings||!S.settings.deepl||!S.settings.deepl.last4)return;
+ if(document.querySelector('#modal .ov')||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){atrSchedule(4000);return}const C=atrCands();if(!C.length)return;ATR_BUSY=true;C.forEach(c=>ATR_DONE.add(c.key));
+ try{if(!window.__PROTO){for(let i=0;i<C.length;i+=3){await Promise.all(C.slice(i,i+3).map(c=>trn(c.table,c.id)))}}
+  else{const langs=S.settings.deepl.langs||['tr','uk'];const jobs=[];
+   for(const c of C)for(const[col,o]of Object.entries(c.f)){const src=o._src&&String(o[o._src]||'').trim()?o._src:LANGS.find(l=>String(o[l]||'').trim());if(!src)continue;for(const to of langs)if(to!==src&&!String(o[to]||'').trim())jobs.push({c,col,src,to,text:String(o[src]).trim()})}
+   const groups={};jobs.forEach(j=>{(groups[j.src+'>'+j.to]=groups[j.src+'>'+j.to]||[]).push(j)});const res=new Map();
+   for(const k in groups){const G=groups[k];for(let i=0;i<G.length;i+=40){const part=G.slice(i,i+40);try{const r=await SB.functions.invoke('translate',{body:{texts:part.map(j=>j.text),to:part[0].to,from:part[0].src}});const d=r&&r.data;
+     if(d&&d.ok&&Array.isArray(d.texts))part.forEach((j,n)=>{if(d.texts[n])res.set(j,d.texts[n])});else{if(d&&d.reason&&!trWarned&&ERRK[d.reason]){trWarned=true;toast(t(ERRK[d.reason]),'bad')}break}}catch(_){break}}}
+   const upd=new Map();for(const[j,txt]of res){const key=j.c.table+':'+j.c.id;const u=upd.get(key)||{c:j.c,row:{}};const o=u.row[j.col]||{...j.c.f[j.col]};o[j.to]=txt;o._src=j.src;const mt=new Set(Array.isArray(o._mt)?o._mt:[]);mt.add(j.to);o._mt=[...mt];u.row[j.col]=o;upd.set(key,u)}
+   for(const u of upd.values()){try{await SB.from(u.c.table).update(u.row).eq('id',u.c.id)}catch(_){}}
+   if(upd.size){await reload();render()}}}
+ finally{ATR_BUSY=false}}
+const _reloadATR=reload;reload=async function(){const r=await _reloadATR.apply(this,arguments);atrSchedule();return r};
+const _langATR=A.lang;A.lang=function(i){const r=_langATR.apply(this,arguments);ATR_DONE.clear();atrSchedule(300);return r};
+
+// ================= P19 · Ödeme planı ve vadeli çek / senet takibi =================
+// Tablo pay_docs (prototipte ortak kayıtta): yön (in tahsilat / out ödeme), araç (çek, senet, havale/EFT, akreditif, nakit),
+// vade, durum. "Tahsil et / Öde" → talebe bağlıysa tender_payments, değilse ledger_entries (credit) yazar; seçilen Banka/Kasa ve cari bakiyesi kendiliğinden güncellenir.
+// Mevcut vade planı (pay_plans) satırları da listede görünür; ödenince pay_docs kaydıyla kapanır (ayrı bir plan sistemi yok).
+Object.assign(T,{
+ nav_pd:['Ödeme planı','Payment plan','План платежів'],pd_title:['Ödeme planı ve vadeli çek / senet','Payment plan and post-dated cheques','План платежів і чеки'],
+ pd_sub:['Müşteriden tahsilatlar ve tedarikçiye ödemeler: çek, senet, havale/EFT, akreditif ve nakit; vadesi geçenler kırmızı.','Collections and payments by cheque, note, transfer, LC and cash; overdue in red.','Надходження і платежі; прострочені — червоним.'],
+ pd_new_in:['Yeni tahsilat','New collection','Нове надходження'],pd_new_out:['Yeni ödeme','New payment','Новий платіж'],pd_edit:['Kaydı düzenle','Edit record','Редагувати'],
+ pd_in:['Tahsilat','Collection','Надходження'],pd_out:['Ödeme','Payment','Платіж'],pd_all:['Tümü','All','Усі'],
+ pd_i_cheque:['Çek','Cheque','Чек'],pd_i_note:['Senet','Promissory note','Вексель'],pd_i_transfer:['Havale / EFT','Bank transfer','Переказ'],pd_i_lc:['Akreditif (LC)','Letter of credit','Акредитив'],pd_i_cash:['Nakit','Cash','Готівка'],pd_i_plan:['Vade planı','Payment schedule','Графік'],
+ pd_s_open:['Bekliyor','Open','Очікує'],pd_s_paid:['Kapandı','Settled','Сплачено'],pd_s_bounced:['Karşılıksız','Bounced','Повернено'],pd_s_cancelled:['İptal','Cancelled','Скасовано'],pd_s_endorsed:['Ciro edildi','Endorsed','Передано'],
+ pd_f_open:['Açık','Open','Відкриті'],pd_f_closed:['Kapananlar','Closed','Закриті'],
+ pd_k_over:['Geciken','Overdue','Прострочено'],pd_k_week:['7 gün içinde','Due in 7 days','Протягом 7 днів'],pd_k_in:['Bu ay tahsil edilecek','To collect this month','Отримати цього місяця'],pd_k_out:['Bu ay ödenecek','To pay this month','Сплатити цього місяця'],pd_k_port:['Portföydeki çek/senet','Cheques/notes in portfolio','Чеки в портфелі'],
+ pd_g_over:['Vadesi geçenler','Overdue','Прострочені'],pd_g_week:['Bu hafta','This week','Цього тижня'],pd_g_month:['30 gün içinde','Next 30 days','30 днів'],pd_g_later:['Daha sonra','Later','Пізніше'],pd_g_closed:['Kapananlar','Closed','Закриті'],
+ pd_late:['{n} gün gecikti','{n} days overdue','Прострочено {n} дн.'],pd_today:['Bugün','Today','Сьогодні'],pd_left:['{n} gün kaldı','{n} days left','Залишилось {n} дн.'],
+ pd_collect:['Tahsil et','Collect','Отримати'],pd_pay:['Öde','Pay','Сплатити'],pd_link:['Çek/senet bağla','Attach cheque/note','Додати чек'],
+ pd_party:['Cari','Account','Контрагент'],pd_cust:['Müşteri','Customer','Клієнт'],pd_sup:['Tedarikçi / nakliyeci','Supplier / carrier','Постачальник'],pd_tender:['Talep (isteğe bağlı)','Request (optional)','Запит (необов’язково)'],
+ pd_instr:['Ödeme aracı','Instrument','Інструмент'],pd_due:['Vade','Due date','Дата платежу'],pd_issue:['Düzenleme tarihi','Issue date','Дата видачі'],pd_no:['Çek / senet / referans no','Cheque / note / ref. no','№'],pd_bank:['Banka / şube','Bank / branch','Банк'],pd_drawer:['Keşideci / borçlu','Drawer / debtor','Боржник'],
+ pd_need:['Cari, tutar ve vade zorunlu.','Account, amount and due date are required.','Обов’язкові поля.'],pd_saved:['Kaydedildi','Saved','Збережено'],
+ pd_pay_t:['{a} · {p}','{a} · {p}','{a} · {p}'],pd_acc:['Banka / kasa hesabı','Bank / cash account','Рахунок'],pd_acc_none:['— Hesap seçme (yalnız cari) —','— No account (ledger only) —','— Без рахунку —'],pd_acc_h:['Seçilen hesabın bakiyesi ve carinin bakiyesi birlikte güncellenir.','Both the account and the ledger balance are updated.','Оновлюються рахунок і баланс контрагента.'],
+ pd_conv:['Hesaba geçecek: {v}','Posted to account: {v}','На рахунок: {v}'],pd_paid_on:['İşlem tarihi','Transaction date','Дата операції'],pd_done_in:['Tahsil edildi; banka/kasa ve cari güncellendi.','Collected; account and ledger updated.','Отримано.'],pd_done_out:['Ödendi; banka/kasa ve cari güncellendi.','Paid; account and ledger updated.','Сплачено.'],
+ pd_bounce:['Karşılıksız işaretle','Mark as bounced','Позначити поверненим'],pd_cancel:['İptal et','Cancel','Скасувати'],pd_reopen:['Yeniden aç','Reopen','Відкрити знову'],pd_del_q:['Bu kayıt silinsin mi? (Yapılmış ödeme kaydı silinmez.)','Delete this record? (Posted payments stay.)','Видалити запис?'],
+ pd_none:['Bu görünümde kayıt yok.','Nothing here.','Записів немає.'],pd_t_block:['Vadeli çek / senet ve ödeme planı','Cheques, notes and payment plan','Чеки та план платежів'],pd_t_add:['Çek / senet ekle','Add cheque / note','Додати'],
+ pd_over_note:['{n} ödeme/tahsilatın vadesi geçti ({v}).','{n} items are overdue ({v}).','{n} прострочено ({v}).'],pd_search:['Cari, talep, çek no ara…','Search…','Пошук…'],pd_paid_ref:['Ödeme kaydı','Payment record','Запис платежу'],
+});
+const PD_INSTR=[['cheque','receipt_long'],['note','description'],['transfer','sync_alt'],['lc','account_balance'],['cash','payments']];
+const pdIc=k=>(PD_INSTR.find(z=>z[0]===k)||['','event_note'])[1];
+UI.pd=UI.pd||{dir:'',st:'open',ins:'',q:''};
+function pdCan(){return areaOk('pay')||areaOk('acc')}
+function pdEdit(){return areaEdit('pay')||areaEdit('acc')}
+const pdToday=()=>new Date().toISOString().slice(0,10);
+function pdDays(d){if(!d)return null;return Math.round((new Date(d+'T00:00:00')-new Date(pdToday()+'T00:00:00'))/86400000)}
+function pdPartyName(pt,pid){return typeof csPartyName==='function'?csPartyName(pt,pid):'—'}
+// birleşik liste: pay_docs + kapanmamış vade planı satırları
+function pdRows(){const D=(S.payDocs||[]).map(d=>({...d,src:'doc'}));const linked=new Set(D.filter(d=>d.planId).map(d=>d.planId));
+ const P=(S.plans||[]).filter(p=>!linked.has(p.id)&&tenderById(p.tenderId)).map(p=>({src:'plan',id:'plan:'+p.id,planId:p.id,dir:p.pt==='sup'?'out':'in',instr:'plan',pt:p.pt==='sup'?'sup':'cust',pid:p.pid,tenderId:p.tenderId,amount:p.amount,cur:p.cur,due:p.due,status:'open',note:p.note,no:'',bank:'',drawer:''}));
+ return[...D,...P]}
+function pdFiltered(){const F=UI.pd;let L=pdRows();if(F.dir)L=L.filter(r=>r.dir===F.dir);if(F.ins)L=L.filter(r=>r.instr===F.ins);
+ if(F.st==='open')L=L.filter(r=>r.status==='open');else if(F.st==='closed')L=L.filter(r=>r.status!=='open');
+ if(F.q){const q=_in(F.q);L=L.filter(r=>{const x=tenderById(r.tenderId);return _in([pdPartyName(r.pt,r.pid),x?x.ref:'',x?tx(x.title):'',r.no,r.bank,r.drawer,r.note].join(' ')).includes(q)})}
+ return L.sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')))}
+function pdSum(L,to){return L.reduce((s,r)=>{const v=fxConv(r.amount,r.cur,to);return v==null?s:s+v},0)}
+function pdStats(){const to=fxBase();const O=pdRows().filter(r=>r.status==='open');const over=O.filter(r=>r.due&&pdDays(r.due)<0);const week=O.filter(r=>{const d=pdDays(r.due);return d!=null&&d>=0&&d<=7});
+ const mEnd=new Date();mEnd.setMonth(mEnd.getMonth()+1,0);const me=mEnd.toISOString().slice(0,10);const inM=O.filter(r=>r.due&&r.due<=me);
+ return{to,over,week,inM:inM.filter(r=>r.dir==='in'),outM:inM.filter(r=>r.dir==='out'),port:O.filter(r=>r.dir==='in'&&(r.instr==='cheque'||r.instr==='note'))}}
+function pdDueTag(r){if(r.status!=='open')return`<span class="xs mut">${fd(r.paidOn||r.due)}</span>`;const d=pdDays(r.due);if(d==null)return'—';
+ return`<b class="nw">${fd(r.due)}</b><span class="xs ${d<0?'pd-red':d<=7?'warn-t':'mut'}">${d<0?t('pd_late',{n:-d}):d===0?t('pd_today'):t('pd_left',{n:d})}</span>`}
+function pdRow(r,compact){const x=tenderById(r.tenderId);const E=pdEdit();const over=r.status==='open'&&r.due&&pdDays(r.due)<0;const id=r.id;
+ const st=r.status==='open'?'':`<span class="tag tsm ${r.status==='paid'?'ok':r.status==='bounced'?'bad':''}">${t('pd_s_'+r.status)}</span>`;
+ return`<div class="pd-r ${over?'over':''} ${r.status!=='open'?'closed':''}"><div class="pd-due">${pdDueTag(r)}</div>
+  <div class="pd-m"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="tag tsm ${r.dir==='in'?'ok':'warn'}">${ic(r.dir==='in'?'south_west':'north_east','s')} ${t(r.dir==='in'?'pd_in':'pd_out')}</span><span class="tag tsm">${ic(r.instr==='plan'?'event_repeat':pdIc(r.instr),'s')} ${t('pd_i_'+r.instr)}</span>${st}</div>
+   <b class="sm">${esc(pdPartyName(r.pt,r.pid))}</b><span class="xs mut">${[!compact&&x?`<a href="#" onclick="event.preventDefault();A.open('${x.id}')">${esc(x.ref)}</a>`:'',r.no?esc(r.no):'',r.bank?esc(r.bank):'',r.drawer?esc(r.drawer):'',r.note?esc(r.note):''].filter(Boolean).join(' · ')}</span></div>
+  <div class="pd-a"><b class="nw">${money(r.amount,r.cur)}</b>${E?`<div class="row" style="gap:4px;justify-content:flex-end;flex-wrap:wrap">${r.status==='open'?`<button class="btn sm pri" onclick="A.pdPay('${id}')">${ic(r.dir==='in'?'south_west':'north_east','s')} ${t(r.dir==='in'?'pd_collect':'pd_pay')}</button>`:''}
+   ${r.src==='plan'?`<button class="btn sm ghost" onclick="A.pdModal('',{plan:'${r.planId}'})">${ic('receipt_long','s')}<span class="hm"> ${t('pd_link')}</span></button>`:`<button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.pdMenu('${id}')">${ic('more_horiz','s')}</button>`}</div>`:''}</div></div>`}
+function vPayDocs(){if(!pdCan())return shell(`<div class="card">${emptyBox('lock',t('no_access'))}</div>`);const F=UI.pd;const E=pdEdit();const st=pdStats();const to=st.to;
+ const acts=E?`<button class="btn" onclick="A.pdModal('',{dir:'out'})">${ic('north_east','s')} ${t('pd_new_out')}</button><button class="btn pri" onclick="A.pdModal('',{dir:'in'})">${ic('south_west','s')} ${t('pd_new_in')}</button>`:'';
+ const k=(lbl,v,n,cls,on)=>`<button class="pd-k ${cls||''}" onclick="${on}"><small>${lbl}</small><b>${money(v,to)}</b><span class="xs">${n}</span></button>`;
+ const kpi=`<div class="pd-kpi">${k(t('pd_k_over'),pdSum(st.over,to),st.over.length,st.over.length?'red':'',"UI.pd.st='open';UI.pd.dir='';render()")}${k(t('pd_k_week'),pdSum(st.week,to),st.week.length,st.week.length?'amb':'',"UI.pd.st='open';render()")}${k(t('pd_k_in'),pdSum(st.inM,to),st.inM.length,'',"UI.pd.dir='in';UI.pd.st='open';render()")}${k(t('pd_k_out'),pdSum(st.outM,to),st.outM.length,'',"UI.pd.dir='out';UI.pd.st='open';render()")}${k(t('pd_k_port'),pdSum(st.port,to),st.port.length,'',"UI.pd.dir='in';UI.pd.st='open';render()")}</div>`;
+ const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${F[key]===v?'on':''}" aria-pressed="${F[key]===v}" onclick="UI.pd.${key}='${v}';render()">${l}</button>`).join('')}</div>`;
+ const bar=`<div class="pd-bar">${seg('dir',[['',t('pd_all')],['in',t('pd_in')],['out',t('pd_out')]])}${seg('st',[['open',t('pd_f_open')],['closed',t('pd_f_closed')],['all',t('pd_all')]])}
+  <select class="in pd-sel" onchange="UI.pd.ins=this.value;render()"><option value="">${t('pd_instr')}: ${t('pd_all')}</option>${[...PD_INSTR.map(z=>z[0]),'plan'].map(z=>`<option value="${z}" ${F.ins===z?'selected':''}>${t('pd_i_'+z)}</option>`).join('')}</select>
+  <label class="ct-q grow">${ic('search')}<input class="in" value="${esc(F.q)}" placeholder="${esc(t('pd_search'))}" oninput="UI.pd.q=this.value;clearTimeout(window.__pdq);window.__pdq=setTimeout(()=>{const b=document.getElementById('pdBody');if(b)b.innerHTML=pdBody()},150)"></label></div>`;
+ return shell(ph(t('pd_title'),t('pd_sub'),acts)+kpi+bar+`<div id="pdBody">${pdBody()}</div>`)}
+function pdBody(){const L=pdFiltered();if(!L.length)return`<div class="card">${emptyBox('event_note',t('pd_none'))}</div>`;
+ const G=[['over',r=>r.status==='open'&&r.due&&pdDays(r.due)<0],['week',r=>r.status==='open'&&pdDays(r.due)!=null&&pdDays(r.due)<=7],['month',r=>r.status==='open'&&pdDays(r.due)!=null&&pdDays(r.due)<=30],['later',r=>r.status==='open'],['closed',()=>true]];
+ const used=new Set();let h='';for(const[g,f]of G){const rs=L.filter(r=>!used.has(r.id)&&f(r));rs.forEach(r=>used.add(r.id));if(!rs.length)continue;
+  h+=`<section class="card pd-g ${g==='over'?'over':''}"><div class="pd-gh">${g==='over'?ic('warning','s'):''} ${t('pd_g_'+g)} <span class="xs mut">${rs.length} · ${money(pdSum(rs.filter(r=>r.dir==='in'),fxBase()),fxBase())} ↓ · ${money(pdSum(rs.filter(r=>r.dir==='out'),fxBase()),fxBase())} ↑</span></div>${rs.map(r=>pdRow(r)).join('')}</section>`}
+ return h}
+// ---- kayıt penceresi ----
+function pdPartyOpts(pt,sel){const L=pt==='sup'?(S.suppliers||[]).map(s=>[s.id,s.name]):(S.customers||[]).map(c=>[c.id,tx(c.name)]);return`<option value="">—</option>`+L.sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'tr')).map(([id,n])=>`<option value="${id}" ${id===sel?'selected':''}>${esc(n)}</option>`).join('')}
+function pdTenderOpts(sel){return`<option value="">—</option>`+visTenders().slice(0,400).map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.ref)} · ${esc(tx(x.title)).slice(0,60)}</option>`).join('')}
+Object.assign(A,{
+ pdModal(id,pre){if(!pdEdit())return;pre=pre||{};const d=id?(S.payDocs||[]).find(z=>z.id===id):null;let base=d||{};
+  if(!d&&pre.plan){const p=(S.plans||[]).find(z=>z.id===pre.plan);if(p)base={dir:p.pt==='sup'?'out':'in',pt:p.pt==='sup'?'sup':'cust',pid:p.pid,tenderId:p.tenderId,amount:p.amount,cur:p.cur,due:p.due,instr:'cheque',planId:p.id,note:p.note}}
+  if(!d&&pre.tid){const x=tenderById(pre.tid);base={...base,tenderId:pre.tid,dir:pre.dir||'in',pt:(pre.dir||'in')==='in'?'cust':'sup',pid:(pre.dir||'in')==='in'&&x?x.customerId||'':'',cur:x?tenderCur(x):fxBase()}}
+  const dir=base.dir||pre.dir||'in';const pt=base.pt||(dir==='in'?'cust':'sup');UI.pdm={id:id||'',planId:base.planId||null};
+  openModal(mHead(d?t('pd_edit'):t(dir==='in'?'pd_new_in':'pd_new_out'))+`<div class="mb"><div class="fg">
+   <label class="f">${t('pd_party')}<select class="in" id="pd_dir" onchange="const pt=this.value==='in'?'cust':'sup';document.getElementById('pd_pt').value=pt;document.getElementById('pd_pid').innerHTML=pdPartyOpts(pt,'')"><option value="in" ${dir==='in'?'selected':''}>${t('pd_in')} · ${t('pd_cust')}</option><option value="out" ${dir==='out'?'selected':''}>${t('pd_out')} · ${t('pd_sup')}</option></select></label>
+   <input type="hidden" id="pd_pt" value="${pt}"><label class="f"><span class="req">${t(pt==='sup'?'pd_sup':'pd_cust')}</span><select class="in" id="pd_pid">${pdPartyOpts(pt,base.pid||'')}</select></label>
+   <label class="f w">${t('pd_tender')}<select class="in" id="pd_tid">${pdTenderOpts(base.tenderId||'')}</select></label>
+   <label class="f">${t('pd_instr')}<select class="in" id="pd_ins">${PD_INSTR.map(([k])=>`<option value="${k}" ${(base.instr||'cheque')===k?'selected':''}>${t('pd_i_'+k)}</option>`).join('')}</select></label>
+   <label class="f"><span class="req">${t('pd_due')}</span><input class="in" type="date" id="pd_due" value="${esc(base.due||'')}"></label>
+   <label class="f"><span class="req">${t('isup_total')||'Tutar'}</span><input class="in" id="pd_amt" inputmode="decimal" value="${base.amount!=null?esc(String(base.amount).replace('.',',')):''}"></label>
+   <label class="f">${t('set_cur')}<select class="in" id="pd_cur">${FX_CUR.map(c=>`<option ${c===(base.cur||fxBase())?'selected':''}>${c}</option>`).join('')}</select></label>
+   <label class="f">${t('pd_issue')}<input class="in" type="date" id="pd_iss" value="${esc(base.issue||'')}"></label>
+   <label class="f">${t('pd_no')}<input class="in" id="pd_no" value="${esc(base.no||'')}"></label>
+   <label class="f">${t('pd_bank')}<input class="in" id="pd_bank" value="${esc(base.bank||'')}"></label>
+   <label class="f">${t('pd_drawer')}<input class="in" id="pd_drw" value="${esc(base.drawer||'')}"></label>
+   <label class="f w">${t('notes')}<input class="in" id="pd_note" value="${esc(base.note||'')}"></label></div></div>`+mFoot('A.pdSave()'))},
+ async pdSave(){const M=UI.pdm;if(!M)return;const amt=decNum(v('pd_amt'));const pid=v('pd_pid'),due=v('pd_due');if(!pid||!due||!(amt>0)){markReq(['pd_pid','pd_due','pd_amt'].filter(k=>!v(k)));return toast(t('pd_need'),'bad')}
+  const rec={dir:v('pd_dir'),party_type:v('pd_pt'),party_id:pid,tender_id:v('pd_tid')||null,instr:v('pd_ins'),due_on:due,amount:amt,currency:v('pd_cur'),issue_on:v('pd_iss')||null,doc_no:v('pd_no').trim(),bank:v('pd_bank').trim(),drawer:v('pd_drw').trim(),note:v('pd_note').trim()};
+  if(M.id){if(!await saveX(SB.from('pay_docs').update(rec).eq('id',M.id)))return}else{if(!await saveX(SB.from('pay_docs').insert({...rec,id:crypto.randomUUID(),status:'open',plan_id:M.planId||null,created_by:UI.uid})))return}
+  UI.pdm=null;closeModal();toast(t('pd_saved'),'ok');await reload();render()},
+ pdMenu(id){const d=(S.payDocs||[]).find(z=>z.id===id);if(!d)return;const ref=d.paidRef?d.paidRef.split(':'):null;
+  openModal(mHead(`${t('pd_i_'+d.instr)} · ${money(d.amount,d.cur)}`)+`<div class="mb"><div class="col" style="gap:8px">
+   <button class="btn" onclick="closeModal();A.pdModal('${id}')">${ic('edit','s')} ${t('edit')}</button>
+   ${d.status==='open'?`<button class="btn" onclick="A.pdSt('${id}','bounced')">${ic('report','s')} ${t('pd_bounce')}</button><button class="btn" onclick="A.pdSt('${id}','cancelled')">${ic('block','s')} ${t('pd_cancel')}</button>`:(d.status!=='paid'?`<button class="btn" onclick="A.pdSt('${id}','open')">${ic('undo','s')} ${t('pd_reopen')}</button>`:'')}
+   ${ref&&d.tenderId?`<button class="btn ghost" onclick="closeModal();A.open('${d.tenderId}')">${ic('open_in_new','s')} ${t('pd_paid_ref')}</button>`:''}
+   <button class="btn ghost dan" onclick="A.pdDel('${id}')">${ic('delete','s')} ${t('del')}</button></div></div>`,'nar')},
+ async pdSt(id,st){if(!await saveX(SB.from('pay_docs').update({status:st}).eq('id',id)))return;closeModal();await reload();render()},
+ pdDel(id){A.confirm(t('pd_del_q'),async()=>{if(!await saveX(SB.from('pay_docs').delete().eq('id',id)))return;closeModal();toast(t('deleted'),'ok');await reload();render()})},
+ pdPay(id){if(!pdEdit())return;const r=pdRows().find(z=>z.id===id);if(!r)return;UI.pdp={id,r};const accs=typeof csAccs==='function'&&areaOk('cash')?csAccs(false):[];const def=accs.find(a=>a.cur===r.cur)||accs[0];
+  openModal(mHead(`${t(r.dir==='in'?'pd_collect':'pd_pay')} · ${esc(pdPartyName(r.pt,r.pid))}`)+`<div class="mb"><p class="sm" style="margin:0 0 10px">${ic(r.instr==='plan'?'event_repeat':pdIc(r.instr),'s')} ${t('pd_i_'+r.instr)}${r.no?' · '+esc(r.no):''} · ${t('pd_due')}: <b>${fd(r.due)}</b></p><div class="fg">
+   <label class="f">${t('isup_total')||'Tutar'}<input class="in" id="pp_amt" inputmode="decimal" value="${esc(String(r.amount).replace('.',','))}" oninput="pdConv()"></label>
+   <label class="f">${t('set_cur')}<input class="in" id="pp_cur" value="${esc(r.cur)}" readonly></label>
+   <label class="f">${t('pd_paid_on')}<input class="in" type="date" id="pp_on" value="${pdToday()}"></label>
+   <label class="f w">${t('pd_acc')}<select class="in" id="pp_acc" onchange="pdConv()"><option value="">${t('pd_acc_none')}</option>${accs.map(a=>`<option value="${a.id}" ${def&&def.id===a.id?'selected':''}>${esc(a.name)} · ${a.cur}</option>`).join('')}</select></label></div>
+   <p class="xs mut" id="pp_conv" style="margin:6px 0 0"></p><p class="xs faint" style="margin:4px 0 0">${ic('info','s')} ${t('pd_acc_h')}</p></div>
+   <div class="mf"><span class="grow"></span><button class="btn" onclick="closeModal()">${t('cancel')}</button><button class="btn pri" onclick="A.pdPaySave()">${ic('check','s')} ${t(r.dir==='in'?'pd_collect':'pd_pay')}</button></div>`);pdConv()},
+ async pdPaySave(){const P=UI.pdp;if(!P)return;const r=P.r;const amt=decNum(v('pp_amt'));if(!(amt>0))return toast(t('pd_need'),'bad');const on=v('pp_on')||pdToday();const accId=v('pp_acc')||null;const acc=accId?csAcc(accId):null;
+  const accAmt=acc?(acc.cur===r.cur?amt:(v2=>v2==null?null:Math.round(v2*100)/100)(fxConv(amt,r.cur,acc.cur))):null;if(acc&&accAmt==null)return toast(t('err_generic'),'bad');
+  const note=[t('pd_i_'+r.instr),r.no,r.bank,r.note].filter(Boolean).join(' · ');let ref='';
+  const fx=typeof fxLive==='function'?{fx_rates:{...fxLive()}}:{};
+  if(r.tenderId){const rec={tender_id:r.tenderId,direction:r.dir,amount:amt,currency:r.cur,paid_on:on,method:r.instr==='plan'?'transfer':r.instr,note,account_id:accId,account_amount:accAmt,...fx};if(r.dir==='out')rec.supplier_id=r.pid;
+   if(r.dir==='out'&&typeof aprNeeded==='function'&&aprNeeded(amt,r.cur))rec.approval='pending';
+   const id=crypto.randomUUID();if(!await saveX(SB.from('tender_payments').insert({...rec,id})))return;ref='tp:'+id}
+  else{const id=crypto.randomUUID();const rec={id,party_type:r.pt,party_id:r.pid,dir:'credit',kind:r.pt==='sup'?'payment':'collection',amount:amt,currency:r.cur,on_date:on,doc_no:r.no||'',tender_id:null,note,account_id:accId,account_amount:accAmt,...fx};
+   if(!await saveX(SB.from('ledger_entries').insert(rec)))return;ref='le:'+id}
+  const upd={status:'paid',paid_on:on,account_id:accId,paid_ref:ref};
+  if(r.src==='plan'){if(!await saveX(SB.from('pay_docs').insert({id:crypto.randomUUID(),dir:r.dir,party_type:r.pt,party_id:r.pid,tender_id:r.tenderId,instr:'transfer',due_on:r.due,amount:amt,currency:r.cur,doc_no:'',bank:'',drawer:'',note:r.note||'',plan_id:r.planId,created_by:UI.uid,...upd})))return}
+  else if(!await saveX(SB.from('pay_docs').update({...upd,amount:amt}).eq('id',r.id)))return;
+  UI.pdp=null;closeModal();toast(t(r.dir==='in'?'pd_done_in':'pd_done_out'),'ok');await reload();render()},
+});
+function pdConv(){const P=UI.pdp;const el=document.getElementById('pp_conv');if(!P||!el)return;const acc=csAcc(v('pp_acc'));const amt=decNum(v('pp_amt'));
+ if(!acc||!(amt>0)||acc.cur===P.r.cur){el.textContent='';return}const c=fxConv(amt,P.r.cur,acc.cur);el.textContent=c==null?'':t('pd_conv',{v:money(c,acc.cur)})}
+['pdSave','pdPaySave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
+// ---- veri: pay_docs ----
+const _reloadPD=reload;reload=async function(){const r=await _reloadPD.apply(this,arguments);try{const q=await SB.from('pay_docs').select('*');
+ S.payDocs=(q&&!q.error&&Array.isArray(q.data)?q.data:[]).map(d=>({id:d.id,dir:d.dir==='out'?'out':'in',pt:d.party_type==='sup'?'sup':'cust',pid:d.party_id||'',tenderId:d.tender_id||'',instr:d.instr||'cheque',due:d.due_on||'',amount:Number(d.amount||0),cur:d.currency||'TRY',issue:d.issue_on||'',no:d.doc_no||'',bank:d.bank||'',drawer:d.drawer||'',status:d.status||'open',paidOn:d.paid_on||'',accId:d.account_id||'',paidRef:d.paid_ref||'',planId:d.plan_id||'',note:d.note||''}))}catch(_){S.payDocs=S.payDocs||[]}return r};
+// ---- yönlendirme ve menü ----
+const _vDashPD=vDash;vDash=function(){if(UI.route==='paydocs')return vPayDocs();let h=_vDashPD.apply(this,arguments);if(!pdCan())return h;const st=pdStats();if(!st.over.length)return h;
+ const n=`<button class="note pd-alert" onclick="UI.pd.st='open';UI.pd.dir='';A.go('paydocs')">${ic('warning')}<span class="grow sm">${t('pd_over_note',{n:st.over.length,v:money(pdSum(st.over,st.to),st.to)})}</span>${ic('chevron_right','s')}</button>`;
+ const i=h.indexOf('<main');const j=i<0?-1:h.indexOf('>',i);return j<0?h:h.slice(0,j+1)+n+h.slice(j+1)};
+const _shellPD=shell;shell=function(inner){let h=_shellPD.apply(this,arguments);if(!pdCan())return h;const k="A.go('cash')";let i=h.indexOf(k);if(i<0)i=h.indexOf("A.go('ledger')");if(i<0)return h;const j=h.indexOf('</button>',i);if(j<0)return h;
+ const o=pdStats().over.length;const btn=navBtn('paydocs','event_note',t('nav_pd'),o?`<span class="pd-nb">${o}</span>`:'');return h.slice(0,j+9)+btn+h.slice(j+9)};
+// ---- talep sayfası: Ödemeler bölümüne çek/senet listesi ----
+const _vTenderPD=vTender;vTender=function(){let h=_vTenderPD.apply(this,arguments);if(!pdCan())return h;const x=UI.route==='tender'?tenderById(UI.param):null;if(!x)return h;
+ const L=pdRows().filter(r=>r.tenderId===x.id).sort((a,b)=>String(a.due).localeCompare(String(b.due)));const E=pdEdit();if(!L.length&&!E)return h;
+ const blk=`<div class="pd-tb"><div class="row sb" style="gap:8px;flex-wrap:wrap"><b class="sm">${ic('event_note','s')} ${t('pd_t_block')} (${L.length})</b>${E?`<div class="row" style="gap:6px"><button class="btn sm" onclick="A.pdModal('',{tid:'${x.id}',dir:'out'})">${ic('north_east','s')} ${t('pd_out')}</button><button class="btn sm" onclick="A.pdModal('',{tid:'${x.id}',dir:'in'})">${ic('south_west','s')} ${t('pd_in')}</button></div>`:''}</div>${L.map(r=>pdRow(r,true)).join('')}</div>`;
+ const k='id="sec-pay"';const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</section>',i);return j<0?h:h.slice(0,j)+blk+h.slice(j)};
+
+// ================= P22 · Tek tıkla teklif / proforma PDF (antetli, Türkçe veya Ukraynaca) =================
+// Mevcut belge oluşturucunun (p9f) şablonunu kullanır; belge açmadan doğrudan PDF dosyası indirir.
+Object.assign(T,{qp_title:['Hızlı PDF','Quick PDF','Швидкий PDF'],qp_quote:['Teklif PDF','Quotation PDF','Пропозиція PDF'],qp_pro:['Proforma PDF','Proforma PDF','Проформа PDF'],qp_busy:['PDF hazırlanıyor…','Preparing PDF…','Готуємо PDF…'],
+ qp_done:['PDF indirildi.','PDF downloaded.','PDF завантажено.'],qp_fail:['PDF oluşturulamadı; yazdırma penceresi açılıyor (PDF olarak kaydet seçin).','Could not build PDF; opening print dialog.','Не вдалося; відкриваємо друк.'],
+ qp_hint:['Antet, banka bilgileri, kaşe ve imza belge oluşturucudaki varsayılan antetten gelir; fiyatlar talepteki satış fiyatlarıdır.','Letterhead, bank details, stamp and signature come from the default letterhead; prices are the request sale prices.','Бланк і ціни беруться з налаштувань.']});
+const QP_LIB='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js';
+function qpDoc(tid,kind,L){const x=tenderById(tid);const D=dbNew(tid,kind);D.lang=L;D.lines=dbLines(x,L,D.cur);if(!D.lh.company)D.lh.company='ASAY Trade Bridge';
+ if(kind==='quote')D.terms.validity=L==='uk'?'30 днів':'30 gün';D.title='';return D}
+Object.assign(A,{
+ async qpPdf(tid,kind,L){const x=tenderById(tid);if(!x)return;const D=qpDoc(tid,kind,L);const html=dbPreview(D);const name=`${D.no}-${L.toUpperCase()}.pdf`.replace(/[^\w.\-]+/g,'_');toast(t('qp_busy'));
+  const host=document.createElement('div');host.className='qp-host';host.innerHTML=html;document.body.appendChild(host);
+  try{await loadLib(QP_LIB);if(typeof window.html2pdf!=='function')throw 0;
+   await window.html2pdf().set({margin:0,filename:name,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(host.firstElementChild||host).save();
+   toast(t('qp_done'),'ok')}
+  catch(_){toast(t('qp_fail'),'warn');const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');const w=window.open('','_blank');
+   if(w){w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(name)}</title><style>${css}</style><style>@page{size:A4;margin:0}body{margin:0;background:#fff}</style></head><body>${html}</body></html>`);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(_){}},400)}}
+  finally{host.remove()}},
+});
+const _vTenderQP=vTender;vTender=function(){let h=_vTenderQP.apply(this,arguments);const k='id="sec-docgen"';const i=h.indexOf(k);if(i<0||!areaOk('doc'))return h;const x=UI.route==='tender'?tenderById(UI.param):null;if(!x)return h;
+ const b=(kind,L,lbl)=>`<button class="btn sm ${kind==='quote'&&L===(lang()==='uk'?'uk':'tr')?'pri':''}" onclick="A.qpPdf('${x.id}','${kind}','${L}')">${ic('picture_as_pdf','s')} ${lbl} · ${L.toUpperCase()}</button>`;
+ const blk=`<div class="qp-b"><div class="xs mut" style="margin-bottom:6px">${ic('bolt','s')} ${t('qp_title')}</div><div class="row" style="gap:6px;flex-wrap:wrap">${b('quote','tr',t('qp_quote'))}${b('quote','uk',t('qp_quote'))}${b('proforma','tr',t('qp_pro'))}${b('proforma','uk',t('qp_pro'))}</div><p class="xs faint" style="margin:6px 0 0">${t('qp_hint')}</p></div>`;
+ const p=h.indexOf('<p class="sm mut"',i);if(p<0)return h;return h.slice(0,p)+blk+h.slice(p)};
 
 
 // ---------- açılış ----------
