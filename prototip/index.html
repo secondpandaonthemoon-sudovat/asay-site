@@ -1533,6 +1533,23 @@ body.tg-open{overflow:hidden}
 .qt-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .qt-q{min-width:180px}
 @media(max-width:640px){.qt-h .qt-amt{width:100%}.qt-b{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+/* P26 · Kapı teslim maliyet hesabı */
+.lnd-w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.lnd-h{display:flex;align-items:center;gap:6px;margin:16px 0 10px;font-size:14px}
+.lnd-f .cp>.lnd-h:first-child{margin-top:0}
+.lnd-f .chk{margin:10px 0 0}
+.lnd-r{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px}
+.lnd-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lnd-t th,.lnd-t td{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;text-align:left;vertical-align:top}
+.lnd-t th{font-weight:400;color:var(--mut);padding-right:10px}
+.lnd-t td{text-align:right;white-space:nowrap;font-weight:600}
+.lnd-t tr.sum th,.lnd-t tr.sum td{color:var(--ink);font-weight:600;background:var(--bg2,#f6f6f6)}
+.lnd-t tr.tot th,.lnd-t tr.tot td{font-size:15px;color:var(--acc);border-top:2px solid var(--acc);border-bottom:0;padding-top:10px}
+.lnd-t tr.net th,.lnd-t tr.net td{color:var(--ok)}
+.lnd-src summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px}
+.lnd-ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;line-height:1.45}
+.lnd-ul a{color:var(--acc)}
+@media(max-width:900px){.lnd-w{grid-template-columns:1fr}.lnd-r{position:static}.lnd-f .fg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -8551,8 +8568,8 @@ Object.assign(T,{
 });
 function lvcCfg(){return(S.settings&&S.settings.live)||{}}
 function lvcAdminVisible(){return lvcCfg().adminVisible!==false}
-async function lvcLoad(){try{const q=await SB.from('settings').select('live_cfg').eq('id',1).maybeSingle();
- if(q&&!q.error&&q.data&&S.settings)S.settings.live=q.data.live_cfg||{}}catch(_){}}
+async function lvcLoad(){try{const q=await SB.from('settings').select('live_cfg,mod_cfg').eq('id',1).maybeSingle();
+ if(q&&!q.error&&q.data&&S.settings){S.settings.live=q.data.live_cfg||{};S.settings.mods=q.data.mod_cfg||{}}}catch(_){}}
 const _lsLVC=loadSettings;loadSettings=async function(){const r=await _lsLVC.apply(this,arguments);await lvcLoad();return r};
 const _reloadLVC=reload;reload=async function(){const r=await _reloadLVC.apply(this,arguments);await lvcLoad();return r};
 // p9zc_live.js kancaları
@@ -8571,6 +8588,237 @@ Object.assign(A,{
   try{if(typeof LV!=='undefined'){LV.last='';if(typeof lvTrack==='function')lvTrack()}}catch(_){}
   render()},
 });
+
+// ================= P26 · Kapı teslim (DDP) maliyet hesabı · Ukrayna =================
+// Satış rakamından yola çıkıp Ukrayna'ya kapıda teslim maliyetini hesaplar:
+// gümrük kıymeti → ithalat (gümrük) vergisi → akciz → KDV → gümrük müşaviri ve diğer masraflar.
+// Herkese açıktır; yönetici yönetim panelinden kapatabilir (settings.mod_cfg.landed=false).
+// Resmi dayanaklar (kullanıcıya sayfada da gösterilir):
+//  · KDV oranı %20 (tarım ürünlerinde %14, bazı ürünlerde %7): Ukrayna Vergi Kanunu md. 193.1.
+//  · KDV matrahı = sözleşme değeri (gümrük kıymetinden az olamaz) + gümrük vergisi + akciz: md. 190.1.
+//  · Gümrük kıymeti (CIF esası): Ukrayna Gümrük Kanunu No. 4495-VI, Bölüm III (md. 49-57).
+//  · İthalat vergisi oranları: "Про Митний тариф України" Kanun No. 2697-IX (01.01.2023'ten yürürlükte).
+//  · Türkiye-Ukrayna STA: 1 Ekim 2026'da yürürlüğe girdi; Türk menşeli malların Ukrayna'ya ithalatında
+//    tarife tercihleri 1 Ocak 2027'den itibaren (tercih kodu 429/430; EUR.1 veya menşe beyanı ile).
+Object.assign(T,{
+ nav_lnd:['Kapı teslim maliyet','Landed cost','Кінцева вартість'],
+ lnd_title:['Kapı teslim maliyet hesabı · Ukrayna','Landed cost calculator · Ukraine','Розрахунок кінцевої вартості · Україна'],
+ lnd_sub:['Satış rakamından başlayarak gümrük vergisi, KDV, gümrük müşaviri ve nakliye ile kapıda teslim maliyetini hesaplar.','From the sale figure to duty, VAT, broker and delivery — the cost at the customer’s door.','Від суми продажу до мита, ПДВ, брокера та доставки.'],
+ lnd_off:['Bu bölüm yönetici tarafından kapatıldı.','This section has been turned off by an administrator.','Розділ вимкнено адміністратором.'],
+ lnd_g_sale:['Satış ve taşıma','Sale and transport','Продаж і перевезення'],
+ lnd_g_tax:['Gümrük ve vergiler','Customs and taxes','Митниця та податки'],
+ lnd_g_cost:['Gümrükleme ve teslim masrafları','Clearance and delivery costs','Витрати на оформлення та доставку'],
+ lnd_amt:['Satış rakamı','Sale figure','Сума продажу'],
+ lnd_cur:['Para birimi','Currency','Валюта'],
+ lnd_qty:['Adet / miktar','Quantity','Кількість'],
+ lnd_inco:['Satışın teslim şekli','Incoterms of the sale','Умови поставки'],
+ lnd_inco_h:['EXW/FCA/FOB seçilirse navlun ve sigorta gümrük kıymetine eklenir; CIF/CIP/DAP/DDP seçilirse fiyatın içinde sayılır.','With EXW/FCA/FOB freight and insurance are added to the customs value; with CIF/CIP/DAP/DDP they are treated as included.','За EXW/FCA/FOB фрахт і страхування додаються до митної вартості.'],
+ lnd_frt:['Navlun (Ukrayna sınırına kadar)','Freight to the Ukrainian border','Фрахт до кордону'],
+ lnd_ins:['Sigorta','Insurance','Страхування'],
+ lnd_duty:['Gümrük vergisi oranı','Import duty rate','Ставка ввізного мита'],
+ lnd_group:['Ürün grubu (UKTZED)','Product group (UKTZED)','Товарна група (УКТЗЕД)'],
+ lnd_group_o:['Diğer / elle gir','Other / enter manually','Інше / вручну'],
+ lnd_fta:['Türk menşeli — STA tercihi uygulanıyor (EUR.1 / menşe beyanı)','Turkish origin — FTA preference applies (EUR.1 / origin declaration)','Турецьке походження — преференція УВТ'],
+ lnd_fta_h:['Türkiye-Ukrayna STA 1 Ekim 2026’da yürürlüğe girdi; Türk menşeli malların Ukrayna’ya ithalatında tarife tercihleri 1 Ocak 2027’de başlıyor. İşaretlenirse gümrük vergisi 0 kabul edilir — gerçek oran için tarife cetvelini ve menşe belgenizi doğrulayın.','The Türkiye-Ukraine FTA entered into force on 1 Oct 2026; preferences for Turkish-origin imports into Ukraine start on 1 Jan 2027.','УВТ Україна-Туреччина чинна з 01.10.2026; преференції для імпорту з Туреччини — з 01.01.2027.'],
+ lnd_fta_soon:['Dikkat: tercihler 1 Ocak 2027’de başlıyor, bugün için henüz geçerli değil.','Note: preferences start on 1 Jan 2027.','Увага: преференції з 01.01.2027.'],
+ lnd_exc:['Akciz (ÖTV) oranı','Excise rate','Акцизна ставка'],
+ lnd_vat:['KDV (ПДВ) oranı','VAT rate','Ставка ПДВ'],
+ lnd_vat_ret:['KDV indirilebilir (ithalatçı KDV mükellefi)','Import VAT is recoverable (VAT-registered importer)','ПДВ підлягає відшкодуванню'],
+ lnd_brk:['Gümrük müşaviri (broker)','Customs broker','Митний брокер'],
+ lnd_trm:['Terminal / ardiye / boşaltma','Terminal, storage, unloading','Термінал, зберігання'],
+ lnd_cert:['Belgelendirme / sertifika / laboratuvar','Certification, lab tests','Сертифікація'],
+ lnd_dlv:['Gümrükten müşteri kapısına nakliye','Inland delivery to the door','Доставка до дверей'],
+ lnd_oth:['Diğer masraflar (banka, çeviri, vb.)','Other costs (bank, translation…)','Інші витрати'],
+ lnd_r_cv:['Gümrük kıymeti','Customs value','Митна вартість'],
+ lnd_r_duty:['Gümrük vergisi','Import duty','Ввізне мито'],
+ lnd_r_exc:['Akciz','Excise','Акциз'],
+ lnd_r_base:['KDV matrahı','VAT base','База ПДВ'],
+ lnd_r_vat:['KDV','VAT','ПДВ'],
+ lnd_r_cust:['Gümrükte ödenecek toplam','Total payable at customs','Разом на митниці'],
+ lnd_r_log:['Gümrükleme ve teslim masrafları','Clearance and delivery costs','Витрати на оформлення'],
+ lnd_r_tot:['Kapı teslim toplam maliyet','Total landed (door) cost','Кінцева вартість до дверей'],
+ lnd_r_net:['İndirilebilir KDV hariç net maliyet','Net cost excluding recoverable VAT','Без ПДВ, що відшкодовується'],
+ lnd_r_unit:['Birim başına','Per unit','За одиницю'],
+ lnd_r_over:['Satış rakamına ek yük','On top of the sale figure','Понад суму продажу'],
+ lnd_uah:['≈ UAH karşılığı','≈ in UAH','≈ у гривні'],
+ lnd_uah_h:['Gümrük vergileri Ukrayna’da UAH cinsinden, beyan günündeki NBU kuru ile hesaplanır. Buradaki UAH karşılığı sistemdeki kurla verilir.','Customs payments are assessed in UAH at the NBU rate of the declaration date.','Митні платежі нараховуються у гривні за курсом НБУ.'],
+ lnd_src:['Resmi dayanaklar','Official sources','Офіційні джерела'],
+ lnd_src_h:['Oranlar bilgi amaçlıdır; nihai tutar ürünün 10 haneli UKTZED koduna ve beyan günündeki mevzuata göre belirlenir.','Rates are for guidance; the final amount depends on the 10-digit UKTZED code.','Ставки — довідкові; остаточна сума залежить від коду УКТЗЕД.'],
+ lnd_copy:['Hesabı kopyala','Copy the calculation','Скопіювати розрахунок'],
+ lnd_xls:['Excel indir','Download Excel','Завантажити Excel'],
+ lnd_reset:['Temizle','Clear','Очистити'],
+ lnd_copied:['Hesap kopyalandı.','Calculation copied.','Розрахунок скопійовано.'],
+ lnd_mod_title:['Modüller','Modules','Модулі'],
+ lnd_mod_sub:['Herkese açık bölümleri burada açıp kapatabilirsiniz.','Turn open-to-everyone sections on or off.','Увімкнення та вимкнення розділів.'],
+ lnd_mod_on:['“Kapı teslim maliyet” bölümü herkese açık','“Landed cost” section is open to everyone','Розділ «Кінцева вартість» відкритий для всіх'],
+ lnd_mod_h:['Kapatıldığında bu bölüm yalnızca yöneticilerde görünür.','When off, the section is visible only to administrators.','Якщо вимкнено, розділ бачать лише адміністратори.'],
+ lnd_mod_off_tag:['kapalı','off','вимкнено'],
+ lnd_saved:['Ayar kaydedildi.','Setting saved.','Налаштування збережено.'],
+});
+// ---- resmi tarife cetvelinden (Kanun 2697-IX) örnek oranlar; yönetici düzenleyebilir ----
+const LND_DUTY0=[
+ {code:'8403 10 10 00',label:['Dökme demir kazan','Cast-iron boiler','Котел із чавуну'],rate:0},
+ {code:'8403 10 90 10',label:['Kazan 100 kW – 10 MW','Boiler 100 kW – 10 MW','Котел 100 кВт – 10 МВт'],rate:10},
+ {code:'8403 10 90 20',label:['Kazan ≤ 100 kW','Boiler ≤ 100 kW','Котел ≤ 100 кВт'],rate:8},
+ {code:'8403 10 90 90',label:['Diğer kazanlar','Other boilers','Інші котли'],rate:5},
+ {code:'8403 90',label:['Kazan parçaları','Boiler parts','Частини котлів'],rate:0},
+ {code:'8402 19 / 8402 20',label:['Buhar / kızgın su kazanı','Steam / superheated water boiler','Паровий котел'],rate:5},
+ {code:'8402 90 00 00',label:['Buhar kazanı parçaları','Steam boiler parts','Частини парових котлів'],rate:2},
+ {code:'8404 10 00 10',label:['Kazan yardımcı donanımı','Boiler auxiliary equipment','Допоміжне обладнання'],rate:8},
+ {code:'7322 11 00 00',label:['Dökme demir radyatör','Cast-iron radiator','Радіатор із чавуну'],rate:10},
+ {code:'7322 19 00 00',label:['Diğer radyatörler','Other radiators','Інші радіатори'],rate:5},
+ {code:'8413',label:['Pompalar','Pumps','Насоси'],rate:0},
+ {code:'8481',label:['Vana, klapa, armatür','Valves and fittings','Крани, клапани'],rate:0},
+ {code:'7304 / 7306',label:['Çelik borular','Steel pipes','Стальні труби'],rate:0},
+];
+const LND_INCO_IN={CIF:1,CIP:1,DAP:1,DPU:1,DDP:1,CFR:1,CPT:1};
+const LND_VATS=[20,14,7,0];
+const lndCfg=()=>(S.settings&&S.settings.mods)||{};
+const lndOn=()=>lndCfg().landed!==false;
+const lndCan=()=>lndOn()||isAdminUser();
+function lndDuty(){const c=lndCfg().duty;return(Array.isArray(c)&&c.length?c:LND_DUTY0)}
+function lndLbl(r){const L=qtLx?qtLx(lang()):0;return Array.isArray(r.label)?(r.label[L]||r.label[0]):String(r.label||'')}
+const LND_D={amt:0,cur:'EUR',qty:1,inco:'FOB',frt:0,ins:0,duty:0,grp:'',fta:false,exc:0,vat:20,ret:true,brk:0,trm:0,cert:0,dlv:0,oth:0};
+function lndLoad(){try{const r=JSON.parse(localStorage.getItem('lnd_v1')||'{}');return Object.assign({},LND_D,r&&typeof r==='object'?r:{})}catch(_){return Object.assign({},LND_D)}}
+UI.lnd=UI.lnd||lndLoad();
+function lndSaveLocal(){try{localStorage.setItem('lnd_v1',JSON.stringify(UI.lnd))}catch(_){}}
+function lndCalc(D){const n=v=>{const x=Number(v);return isFinite(x)?x:0};
+ const amt=n(D.amt),frt=LND_INCO_IN[D.inco]?0:n(D.frt),ins=LND_INCO_IN[D.inco]?0:n(D.ins);
+ const cv=amt+frt+ins;                       // gümrük kıymeti (CIF esası)
+ const dr=D.fta?0:n(D.duty);
+ const duty=cv*dr/100;                        // ithalat vergisi
+ const exc=(cv+duty)*n(D.exc)/100;            // akciz
+ const base=cv+duty+exc;                      // KDV matrahı (md. 190.1)
+ const vat=base*n(D.vat)/100;
+ const cust=duty+exc+vat;
+ const log=n(D.brk)+n(D.trm)+n(D.cert)+n(D.dlv)+n(D.oth); // navlun/sigorta üstte ayrı satırda gösterilir
+ const tot=amt+ (LND_INCO_IN[D.inco]?0:n(D.frt)+n(D.ins)) + cust + n(D.brk)+n(D.trm)+n(D.cert)+n(D.dlv)+n(D.oth);
+ const net=tot-(D.ret?vat:0);
+ const q=Math.max(1,n(D.qty)||1);
+ return{amt,frt,ins,cv,dr,duty,exc,base,vat,cust,log,tot,net,unit:tot/q,over:amt?(tot-amt)/amt*100:0}}
+function lndUah(x,cur){try{const v=fxConv(x,cur,'UAH');return v==null?null:v}catch(_){return null}}
+function lndIn(k,lbl,opt){const D=UI.lnd;const o=opt||{};
+ return`<label class="f"><span>${lbl}${o.sfx?` <small class="mut">${o.sfx}</small>`:''}</span><input class="in" id="lnd_${k}" type="${o.t||'number'}" inputmode="decimal" step="${o.step||'0.01'}" min="0" value="${esc(String(D[k]==null?'':D[k]))}" oninput="A.lndSet('${k}',this.value)"></label>`}
+function lndRow(lbl,val,cls,sub){return`<tr class="${cls||''}"><th>${lbl}${sub?`<br><small class="mut">${sub}</small>`:''}</th><td>${val}</td></tr>`}
+function vLanded(){if(!lndCan())return shell(`<div class="card">${emptyBox('lock',t('lnd_off'))}</div>`);
+ const D=UI.lnd;const R=lndCalc(D);const m=x=>money(x,D.cur);const u=x=>{const z=lndUah(x,D.cur);return z==null?'':`<small class="mut"> · ${money(z,'UAH')}</small>`};
+ const dl=lndDuty();
+ const cur=['USD','EUR','TRY','UAH'];
+ return shell(`${ph(t('lnd_title'),t('lnd_sub'),`${lndOn()?'':`<span class="tag bad">${t('lnd_mod_off_tag')}</span>`}<button class="btn sm ghost" onclick="A.lndXls()">${ic('download','s')} ${t('lnd_xls')}</button><button class="btn sm ghost" onclick="A.lndCopy()">${ic('content_copy','s')} ${t('lnd_copy')}</button><button class="btn sm ghost" onclick="A.lndReset()">${ic('restart_alt','s')} ${t('lnd_reset')}</button>`)}
+ <div class="lnd-w">
+  <div class="card lnd-f"><div class="cp">
+   <h3 class="lnd-h">${ic('sell','s')} ${t('lnd_g_sale')}</h3>
+   <div class="fg">
+    ${lndIn('amt',t('lnd_amt'))}
+    <label class="f"><span>${t('lnd_cur')}</span><select class="in" onchange="A.lndSet('cur',this.value)">${cur.map(c=>`<option value="${c}" ${D.cur===c?'selected':''}>${c}</option>`).join('')}</select></label>
+    ${lndIn('qty',t('lnd_qty'),{step:'1'})}
+    <label class="f"><span>${t('lnd_inco')}</span><select class="in" onchange="A.lndSet('inco',this.value)">${QT_INCO.map(z=>`<option value="${z[0]}" ${D.inco===z[0]?'selected':''}>${z[0]} · ${esc(qtIncoD(z[0],lang()))}</option>`).join('')}</select></label>
+    ${lndIn('frt',t('lnd_frt'))}
+    ${lndIn('ins',t('lnd_ins'))}
+   </div>
+   <p class="xs mut">${ic('info','s')} ${t('lnd_inco_h')}${LND_INCO_IN[D.inco]?` <b>${esc(D.inco)}</b>`:''}</p>
+   <h3 class="lnd-h">${ic('gavel','s')} ${t('lnd_g_tax')}</h3>
+   <div class="fg">
+    <label class="f"><span>${t('lnd_group')}</span><select class="in" onchange="A.lndGrp(this.value)"><option value="">${t('lnd_group_o')}</option>${dl.map((r,i)=>`<option value="${i}" ${String(D.grp)===String(i)?'selected':''}>${esc(r.code)} · ${esc(lndLbl(r))} — ${r.rate}%</option>`).join('')}</select></label>
+    ${lndIn('duty',t('lnd_duty'),{sfx:'%',step:'0.1'})}
+    ${lndIn('exc',t('lnd_exc'),{sfx:'%',step:'0.1'})}
+    <label class="f"><span>${t('lnd_vat')}</span><select class="in" onchange="A.lndSet('vat',this.value)">${LND_VATS.map(x=>`<option value="${x}" ${Number(D.vat)===x?'selected':''}>${x}%</option>`).join('')}</select></label>
+   </div>
+   <label class="chk"><input type="checkbox" id="lnd_fta" ${D.fta?'checked':''} onchange="A.lndSet('fta',this.checked)"> ${t('lnd_fta')}</label>
+   <p class="xs mut">${t('lnd_fta_h')}</p>${D.fta&&new Date()<new Date('2027-01-01')?`<p class="xs" style="color:var(--warn);margin:4px 0 0">${ic('schedule','s')} ${t('lnd_fta_soon')}</p>`:''}
+   <label class="chk"><input type="checkbox" id="lnd_ret" ${D.ret?'checked':''} onchange="A.lndSet('ret',this.checked)"> ${t('lnd_vat_ret')}</label>
+   <h3 class="lnd-h">${ic('local_shipping','s')} ${t('lnd_g_cost')}</h3>
+   <div class="fg">${lndIn('brk',t('lnd_brk'))}${lndIn('trm',t('lnd_trm'))}${lndIn('cert',t('lnd_cert'))}${lndIn('dlv',t('lnd_dlv'))}${lndIn('oth',t('lnd_oth'))}</div>
+  </div></div>
+  <div class="lnd-r">
+   <div class="card"><div class="cp">
+    <table class="lnd-t" id="lndOut"><tbody>
+     ${lndRow(t('lnd_amt'),m(R.amt))}
+     ${R.frt||R.ins?lndRow(t('lnd_frt')+' + '+t('lnd_ins'),m(R.frt+R.ins)):''}
+     ${lndRow(t('lnd_r_cv'),m(R.cv)+u(R.cv),'sum','Митний кодекс · розд. III')}
+     ${lndRow(t('lnd_r_duty')+` <small class="mut">${R.dr}%</small>`,m(R.duty)+u(R.duty))}
+     ${R.exc?lndRow(t('lnd_r_exc'),m(R.exc)+u(R.exc)):''}
+     ${lndRow(t('lnd_r_base'),m(R.base),'','ПКУ п. 190.1')}
+     ${lndRow(t('lnd_r_vat')+` <small class="mut">${Number(D.vat)}%</small>`,m(R.vat)+u(R.vat))}
+     ${lndRow(t('lnd_r_cust'),m(R.cust)+u(R.cust),'sum')}
+     ${lndRow(t('lnd_r_log'),m(R.log))}
+     ${lndRow(t('lnd_r_tot'),m(R.tot)+u(R.tot),'tot')}
+     ${D.ret?lndRow(t('lnd_r_net'),m(R.net),'net'):''}
+     ${lndRow(t('lnd_r_unit'),m(R.unit))}
+     ${lndRow(t('lnd_r_over'),(R.over>0?'+':'')+R.over.toFixed(1)+'%')}
+    </tbody></table>
+    <p class="xs mut">${ic('currency_exchange','s')} ${t('lnd_uah_h')}</p>
+   </div></div>
+   <details class="card lnd-src"><summary>${ic('verified','s')} ${t('lnd_src')}</summary><div class="cp">
+    <ul class="xs lnd-ul">
+     <li>KDV %20 / %14 / %7 / %0 — <b>Ukrayna Vergi Kanunu md. 193.1</b>; KDV matrahı = sözleşme değeri (gümrük kıymetinden az olamaz) + gümrük vergisi + akciz — <b>md. 190.1</b>.</li>
+     <li>Gümrük kıymeti — <b>Ukrayna Gümrük Kanunu No. 4495-VI, Bölüm III (md. 49-57)</b>.</li>
+     <li>İthalat vergisi oranları — <b>“Про Митний тариф України”, Kanun No. 2697-IX</b> (01.01.2023’ten yürürlükte): <a href="https://zakon.rada.gov.ua/laws/show/2697-IX" target="_blank" rel="noopener">zakon.rada.gov.ua</a>.</li>
+     <li>Ürünün 10 haneli UKTZED kodu ve güncel oran — <b>Devlet Gümrük Servisi</b>: <a href="https://customs.gov.ua" target="_blank" rel="noopener">customs.gov.ua</a>.</li>
+     <li>Türkiye-Ukrayna STA: 1 Ekim 2026’da yürürlüğe girdi; Türk menşeli malların Ukrayna’ya ithalatında tercihler <b>1 Ocak 2027</b>’den itibaren, EUR.1 (belge kodu 0954) veya menşe beyanı ile (tercih kodu 429 / 430) — Devlet Gümrük Servisi duyurusu.</li>
+     <li>Akciz — <b>Vergi Kanunu md. 215</b> (yalnızca akcize tabi ürünlerde: yakıt, alkol, tütün, bazı araçlar).</li>
+    </ul>
+    <p class="xs mut">${t('lnd_src_h')}</p>
+   </div></details>
+  </div>
+ </div>`)}
+// ---- yönetim paneli: modül anahtarı ----
+function lndModCard(){if(!isAdminUser())return'';const on=lndOn();
+ return`<section class="card" id="lnd-card"><div class="ch"><div><h3>${ic('tune','s')} ${t('lnd_mod_title')}</h3><div class="xs mut" style="margin-top:2px">${t('lnd_mod_sub')}</div></div></div>
+ <div class="cp" style="padding-top:0"><label class="chk"><input type="checkbox" id="lnd_mod" ${on?'checked':''} onchange="A.lndMod(this.checked)"> ${t('lnd_mod_on')}</label>
+ <p class="xs mut" style="margin:8px 0 0">${t('lnd_mod_h')}</p></div></section>`}
+const _areaCardLND=areaCard;areaCard=function(){const h=_areaCardLND.apply(this,arguments);if(!h)return h;return lndModCard()+h};
+const _vDashLND=vDash;vDash=function(){if(UI.route==='landed')return vLanded();return _vDashLND.apply(this,arguments)};
+const _shellLND=shell;shell=function(){let h=_shellLND.apply(this,arguments);if(!lndCan())return h;
+ const k="A.go('tfind')";const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</button>',i);if(j<0)return h;
+ return h.slice(0,j+9)+navBtn('landed','calculate',t('nav_lnd'))+h.slice(j+9)};
+function lndTxt(){const D=UI.lnd,R=lndCalc(D),m=x=>money(x,D.cur);
+ return[t('lnd_title'),
+  `${t('lnd_amt')}: ${m(R.amt)} (${D.inco})`,
+  R.frt||R.ins?`${t('lnd_frt')} + ${t('lnd_ins')}: ${m(R.frt+R.ins)}`:'',
+  `${t('lnd_r_cv')}: ${m(R.cv)}`,
+  `${t('lnd_r_duty')} (${R.dr}%): ${m(R.duty)}`,
+  R.exc?`${t('lnd_r_exc')}: ${m(R.exc)}`:'',
+  `${t('lnd_r_base')}: ${m(R.base)}`,
+  `${t('lnd_r_vat')} (${Number(D.vat)}%): ${m(R.vat)}`,
+  `${t('lnd_r_cust')}: ${m(R.cust)}`,
+  `${t('lnd_r_log')}: ${m(R.log)}`,
+  `${t('lnd_r_tot')}: ${m(R.tot)}`,
+  D.ret?`${t('lnd_r_net')}: ${m(R.net)}`:'',
+  `${t('lnd_r_unit')}: ${m(R.unit)}`].filter(Boolean).join('\n')}
+Object.assign(A,{
+ lndSet(k,v){UI.lnd[k]=(k==='cur'||k==='inco')?v:(k==='fta'||k==='ret')?!!v:(k==='vat'?Number(v):v);
+  lndSaveLocal();
+  if(k==='fta'||k==='inco'||k==='ret')return render();
+  lndPaint()},
+ lndGrp(i){const dl=lndDuty();UI.lnd.grp=i;if(i!==''&&dl[+i])UI.lnd.duty=dl[+i].rate;lndSaveLocal();render()},
+ lndReset(){UI.lnd=Object.assign({},LND_D);lndSaveLocal();render()},
+ lndCopy(){const s=lndTxt();try{navigator.clipboard.writeText(s);toast(t('lnd_copied'),'ok')}catch(_){toast(s,'ok')}},
+ async lndXls(){const D=UI.lnd,R=lndCalc(D);
+  const rows=[[t('lnd_title'),''],[t('lnd_amt'),R.amt],[t('lnd_inco'),D.inco],[t('lnd_frt'),R.frt],[t('lnd_ins'),R.ins],
+   [t('lnd_r_cv'),R.cv],[t('lnd_duty')+' %',R.dr],[t('lnd_r_duty'),R.duty],[t('lnd_exc')+' %',Number(D.exc)||0],[t('lnd_r_exc'),R.exc],
+   [t('lnd_r_base'),R.base],[t('lnd_vat')+' %',Number(D.vat)],[t('lnd_r_vat'),R.vat],[t('lnd_r_cust'),R.cust],
+   [t('lnd_brk'),Number(D.brk)||0],[t('lnd_trm'),Number(D.trm)||0],[t('lnd_cert'),Number(D.cert)||0],[t('lnd_dlv'),Number(D.dlv)||0],[t('lnd_oth'),Number(D.oth)||0],
+   [t('lnd_r_tot'),R.tot],[t('lnd_r_net'),R.net],[t('lnd_qty'),Number(D.qty)||1],[t('lnd_r_unit'),R.unit],[t('lnd_cur'),D.cur]];
+  try{await xlsxDownload('kapi-teslim-maliyet',[{name:t('nav_lnd').slice(0,31),rows}])}catch(_){toast(t('err_generic'),'bad')}},
+ async lndMod(v){if(!isAdminUser())return;const cfg=Object.assign({},lndCfg(),{landed:!!v});
+  const r=await SB.from('settings').update({mod_cfg:cfg}).eq('id',1);if(r&&r.error)return toast(errText(r.error),'bad');
+  if(S.settings)S.settings.mods=cfg;toast(t('lnd_saved'),'ok');render()},
+});
+function lndPaint(){const el=document.getElementById('lndOut');if(!el)return;const D=UI.lnd,R=lndCalc(D);
+ const m=x=>money(x,D.cur);const u=x=>{const z=lndUah(x,D.cur);return z==null?'':`<small class="mut"> · ${money(z,'UAH')}</small>`};
+ el.innerHTML=`<tbody>${lndRow(t('lnd_amt'),m(R.amt))}${R.frt||R.ins?lndRow(t('lnd_frt')+' + '+t('lnd_ins'),m(R.frt+R.ins)):''}
+  ${lndRow(t('lnd_r_cv'),m(R.cv)+u(R.cv),'sum','Митний кодекс · розд. III')}
+  ${lndRow(t('lnd_r_duty')+` <small class="mut">${R.dr}%</small>`,m(R.duty)+u(R.duty))}
+  ${R.exc?lndRow(t('lnd_r_exc'),m(R.exc)+u(R.exc)):''}
+  ${lndRow(t('lnd_r_base'),m(R.base),'','ПКУ п. 190.1')}
+  ${lndRow(t('lnd_r_vat')+` <small class="mut">${Number(D.vat)}%</small>`,m(R.vat)+u(R.vat))}
+  ${lndRow(t('lnd_r_cust'),m(R.cust)+u(R.cust),'sum')}
+  ${lndRow(t('lnd_r_log'),m(R.log))}
+  ${lndRow(t('lnd_r_tot'),m(R.tot)+u(R.tot),'tot')}
+  ${D.ret?lndRow(t('lnd_r_net'),m(R.net),'net'):''}
+  ${lndRow(t('lnd_r_unit'),m(R.unit))}
+  ${lndRow(t('lnd_r_over'),(R.over>0?'+':'')+R.over.toFixed(1)+'%')}</tbody>`}
 
 
 // ---------- açılış ----------
