@@ -1454,6 +1454,37 @@ html{overflow-x:clip}
 .hs-pi{margin:0;padding:4px 6px;border-radius:6px}
 .hs-pi:hover{background:var(--acc-soft)}
 @media(max-width:640px){.hs-ib{grid-template-columns:1fr auto;gap:2px 8px}.hs-ib .hs-c{grid-column:1}.hs-ib .hs-r{grid-column:2;grid-row:1}.hs-ib .hs-n{grid-column:1/-1}.hs-t .hs-d{max-width:200px}}
+/* P28 · İhale izleme */
+.wt-l{display:flex;flex-direction:column;gap:12px}
+.wt-c{scroll-margin-top:70px}
+.wt-c.hl{outline:2px solid var(--acc);outline-offset:2px}
+.wt-h{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.wt-t{display:block;margin:4px 0 2px;font-size:15px;line-height:1.35}
+.wt-m{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
+.wt-m small{display:block;font-size:11px;color:var(--mut)}
+.wt-m b{white-space:nowrap}
+.wt-d{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;border-radius:999px;padding:1px 7px;margin-left:6px;background:var(--ok-soft);color:var(--ok)}
+.wt-d.warn{background:var(--warn-soft);color:var(--warn)}
+.wt-d.bad{background:var(--bad-soft);color:var(--bad)}
+.wt-st.watch{background:var(--acc-soft);color:var(--acc)}
+.wt-st.prep{background:var(--warn-soft);color:var(--warn)}
+.wt-st.bid{background:var(--acc-soft);color:var(--acc)}
+.wt-st.won{background:var(--ok-soft);color:var(--ok)}
+.wt-st.lost,.wt-st.drop{background:var(--bad-soft);color:var(--bad)}
+.wt-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.wt-f .f{margin:0}
+.wt-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.wt-tl{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.wt-ti{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:8px}
+.wt-ti.done{opacity:.55}
+.wt-ti.done .sm{text-decoration:line-through}
+.wt-det{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.wt-desc{white-space:pre-line;margin:0 0 10px;color:var(--mut)}
+.wt-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px;margin-bottom:10px}
+.wt-kv small{display:block;font-size:11px;color:var(--mut)}
+.wt-sec{margin-top:10px}
+.wt-n{font-size:22px;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:700px){.wt-m{margin-left:0}.wt-f{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1738,7 +1769,7 @@ async function reload(){
   docs:fi.data.filter(f=>f.owner_type==='tender'&&f.owner_id===x.id).map(f=>({fileId:f.id,kind:f.kind})),
   log:ac.data.filter(a=>a.tender_id===x.id).map(a=>({id:a.id,at:ts(a.at),uid:a.user_id,k:a.k,p:a.p,note:a.note||{}})),
   messages:ms.data.filter(m=>m.tender_id===x.id).map(m=>({id:m.id,uid:m.user_id,at:ts(m.created_at),lang:m.lang,text:m.text||{},fileId:m.file_id,readBy:reads[m.id]||[]}))}));
- N.tasks=ta.data.map(k=>({id:k.id,tenderId:k.tender_id||'',title:k.title||{},desc:k.descr||{},assigneeId:k.assignee_id,assignerId:k.assigner_id,due:k.due||'',priority:k.priority,done:k.done,doneAt:ts(k.done_at),createdAt:ts(k.created_at)}));
+ N.tasks=ta.data.map(k=>({id:k.id,tenderId:k.tender_id||'',watchId:k.watch_id||'',title:k.title||{},desc:k.descr||{},assigneeId:k.assignee_id,assignerId:k.assigner_id,due:k.due||'',priority:k.priority,done:k.done,doneAt:ts(k.done_at),createdAt:ts(k.created_at)}));
  N.notifs=no.data.map(n=>({id:n.id,to:n.to_user,at:ts(n.created_at),k:n.k,p:n.p,link:n.link,read:n.read}));
  N.products=pd.data.map(p=>({id:p.id,name:p.name||{},sectorId:p.sector_id,catId:p.cat_id,desc:p.descr||{},specs:p.specs||{},partnerVisible:p.partner_visible,image:p.image||'',extra:!!p.extra,xspecs:Array.isArray(p.extra_specs)?p.extra_specs:[],docs:fi.data.filter(f=>f.owner_type==='product'&&f.owner_id===p.id).map(f=>({fileId:f.id,kind:f.kind}))}));
  const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at'),g('user_perms').order('created_at'),g('item_sales'),g('tender_freight').order('created_at'),g('tender_payments').order('paid_on'),g('ledger_entries'),g('supplier_quotes'),g('doc_drafts'),g('cash_accounts'),g('cash_moves'),g('cash_transfers'),g('invoices'),g('pay_plans'),g('bonds'),g('purchase_orders'),g('fin_log'),g('purchase_confirms'),g('customer_notes'),g('tender_extras').order('created_at'),g('catalogs').order('created_at')]);
@@ -8706,6 +8737,257 @@ Object.assign(A,{
   await hsPull();A.close();toast(t('saved'),'ok');render()},
  hsXls(){const sh=hsSheet();if(!sh)return toast(t('hs_l_none'),'bad');
   return xlsxDownload('gtip-listesi',[sh]).catch(()=>toast(t('err_generic'),'bad'))},
+});
+
+// ================= P28 · İhale izleme =================
+// "İhale bul" sonuçlarından işaretlenen ihaleler burada toplanır (tablo: watch_tenders).
+// Prozorro'dan çekilen bilgilerin özeti, aşama takibi, not, sorumlu ve görev ataması;
+// görevler normal görev listesinde de görünür (tasks.watch_id).
+Object.assign(T,{
+ nav_wt:['İhale izleme','Tender watch','Моніторинг тендерів'],
+ wt_title:['İhale izleme','Tender watch','Моніторинг тендерів'],
+ wt_sub:['“İhale bul” sayfasında izlemeye aldığınız ihaleler. Prozorro bilgileri, aşama, sorumlu ve görevler tek yerde.','Tenders you marked in “Find tenders”.','Тендери, позначені в розділі «Пошук тендерів».'],
+ wt_add:['İzlemeye al','Watch','Стежити'],
+ wt_added:['İzlemeye alındı.','Added to the watch list.','Додано до моніторингу.'],
+ wt_already:['Zaten izleniyor','Already watched','Вже у моніторингу'],
+ wt_open:['İzlemede aç','Open in the watch list','Відкрити в моніторингу'],
+ wt_none:['Bu görünümde izlenen ihale yok. “İhale bul”da bir ihaleyi “İzlemeye al” ile ekleyin.','No watched tenders here.','Немає тендерів у моніторингу.'],
+ wt_k_all:['Tümü','All','Усі'],
+ wt_s_watch:['İzleniyor','Watching','Стежимо'],
+ wt_s_prep:['Hazırlık','Preparing','Підготовка'],
+ wt_s_bid:['Teklif verildi','Bid submitted','Пропозицію подано'],
+ wt_s_won:['Kazanıldı','Won','Виграно'],
+ wt_s_lost:['Kaybedildi','Lost','Програно'],
+ wt_s_drop:['Vazgeçildi','Dropped','Відмовились'],
+ wt_stage:['Aşama','Stage','Етап'],
+ wt_owner:['Sorumlu','Owner','Відповідальний'],
+ wt_owner_no:['Atanmadı','Unassigned','Не призначено'],
+ wt_note:['Not','Note','Примітка'],
+ wt_note_ph:['Bu ihaleyle ilgili kısa not…','Short note…','Коротка примітка…'],
+ wt_search:['İhale no, başlık, kurum ara…','Search…','Пошук…'],
+ wt_k_cnt:['İzlenen ihale','Watched tenders','У моніторингу'],
+ wt_k_soon:['7 gün içinde kapanıyor','Closing in 7 days','Закриваються за 7 днів'],
+ wt_k_task:['Açık görev','Open tasks','Відкриті завдання'],
+ wt_k_val:['Toplam yaklaşık bedel','Total estimated value','Загальна очікувана вартість'],
+ wt_dead:['Son teklif','Bid deadline','Кінець подання'],
+ wt_enq:['Soru sonu','Questions end','Кінець запитань'],
+ wt_val:['Yaklaşık bedel','Estimated value','Очікувана вартість'],
+ wt_meth:['Usul','Procedure','Процедура'],
+ wt_items:['Kalemler','Items','Позиції'],
+ wt_docs:['Belgeler','Documents','Документи'],
+ wt_contact:['İletişim','Contact','Контакти'],
+ wt_guar:['Teminat','Guarantee','Забезпечення'],
+ wt_lots:['Lotlar','Lots','Лоти'],
+ wt_qc:['Soru / şikâyet','Questions / complaints','Запити / скарги'],
+ wt_sync:['Prozorro’dan güncelle','Refresh from Prozorro','Оновити з Prozorro'],
+ wt_synced:['Güncellendi · {d}','Updated · {d}','Оновлено · {d}'],
+ wt_sync_err:['Güncellenemedi.','Could not refresh.','Не вдалося оновити.'],
+ wt_task_add:['Görev ata','Assign a task','Призначити завдання'],
+ wt_task_t:['{r} · görev ata','{r} · assign a task','{r} · завдання'],
+ wt_tasks:['Görevler','Tasks','Завдання'],
+ wt_task_none:['Henüz görev yok.','No tasks yet.','Завдань немає.'],
+ wt_del:['İzlemeden çıkar','Remove from the watch list','Прибрати з моніторингу'],
+ wt_del_q:['“{r}” izleme listesinden çıkarılsın mı? Bağlı görevler silinmez.','Remove “{r}” from the watch list?','Прибрати «{r}»?'],
+ wt_toT:['Talebe dönüştür','Create a request','Створити запит'],
+ wt_src:['Prozorro’da aç','Open on Prozorro','Відкрити на Prozorro'],
+ wt_tr:['Türkçeye çevir','Translate','Перекласти'],
+ wt_past:['Süresi doldu','Closed','Завершено'],
+ wt_left:['{n} gün kaldı','{n} days left','Залишилось {n} дн.'],
+ wt_today:['Bugün kapanıyor','Closes today','Закривається сьогодні'],
+ wt_chip:['İzlenen ihale','Watched tender','Тендер у моніторингу'],
+});
+const WT_STAGES=['watch','prep','bid','won','lost','drop'];
+const wtStageLbl=s=>t('wt_s_'+(WT_STAGES.indexOf(s)<0?'watch':s));
+function wtAll(){return(S.watch||[]).slice().sort((a,b)=>{
+ const da=a.deadline||'9999',db=b.deadline||'9999';return String(da).localeCompare(String(db))})}
+function wtById(id){return(S.watch||[]).find(x=>x.id===id)}
+function wtTasks(id){return(S.tasks||[]).filter(k=>k.watchId===id)}
+function wtCan(){const u=me();return !!u&&!isPartner()}
+async function wtPull(){try{const q=await SB.from('watch_tenders').select('*');if(q&&!q.error)S.watch=q.data||[]}catch(_){}}
+const _reloadWT=reload;reload=async function(){const r=await _reloadWT.apply(this,arguments);await wtPull();return r};
+const wtDays=d=>d?daysTo(String(d).slice(0,10)):null;
+function wtDeadTag(d){const n=wtDays(d);if(n==null)return'';
+ const cls=n<0?'bad':n<=7?'warn':'ok';
+ return`<span class="wt-d ${cls}">${ic(n<0?'event_busy':'schedule','s')} ${n<0?t('wt_past'):n===0?t('wt_today'):t('wt_left',{n})}</span>`}
+// --- "İhale bul" satırına izleme düğmesi ---
+if(typeof tfRow==='function'){const _tfRow=tfRow;tfRow=function(r){let h=_tfRow.apply(this,arguments);
+ if(!wtCan())return h;
+ const w=(S.watch||[]).find(x=>x.ext_id===String(r.id));
+ const btn=w?`<button class="btn sm" onclick="A.go('watch');setTimeout(()=>A.wtFocus('${w.id}'),50)">${ic('bookmark_added','s')} ${t('wt_open')}</button>`
+  :`<button class="btn sm ghost" onclick="A.wtAdd('${esc(String(r.id))}')">${ic('bookmark_add','s')} ${t('wt_add')}</button>`;
+ return h.replace('<div class="tf-a">','<div class="tf-a">'+btn)}}
+// --- görev satırında izlenen ihale rozeti ---
+if(typeof taskRow==='function'){const _taskRow=taskRow;taskRow=function(k,o){let h=_taskRow.apply(this,arguments);
+ if(k&&k.watchId){const w=wtById(k.watchId);
+  if(w&&!(o&&o.check))h=h.replace('<div class="row xs" style="gap:6px;margin-top:5px">',
+   `<div class="row xs" style="gap:6px;margin-top:5px"><button class="tag acc" style="border:0;cursor:pointer" title="${esc(t('wt_chip'))}" onclick="A.go('watch');setTimeout(()=>A.wtFocus('${w.id}'),50)">${ic('gavel','s')} ${esc(w.ref||w.ext_id)}</button>`)}
+ return h}}
+// --- kart ---
+function wtItemsHtml(d){const it=(d.items||[]).slice(0,8);if(!it.length)return'';
+ return`<div class="wt-sec"><div class="subh">${t('wt_items')} · ${(d.items||[]).length}</div><div class="due-ls">
+ ${it.map(i=>`<div class="due-r"><span class="grow sm">${esc(i.name||'')}${i.code?` <span class="xs mut">· ${esc(i.code)}</span>`:''}</span><b class="nw sm">${i.qty!=null?esc(String(i.qty))+' '+esc(i.unit||''):''}</b></div>`).join('')}
+ </div></div>`}
+function wtDocsHtml(d){const dc=(d.documents||[]).slice(0,10);if(!dc.length)return'';
+ return`<div class="wt-sec"><div class="subh">${t('wt_docs')} · ${(d.documents||[]).length}</div><div class="tf-docs">
+ ${dc.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" class="xs">${ic('description','s')} ${esc(x.title||x.url)}</a>`).join('')}</div></div>`}
+function wtDetHtml(w){const d=w.data||{};const C=d.contact||{};
+ const rows=[];
+ if(d.guarantee&&d.guarantee.amount!=null)rows.push([t('wt_guar'),money(d.guarantee.amount,d.guarantee.currency||w.currency)]);
+ if((d.lots||[]).length)rows.push([t('wt_lots'),String(d.lots.length)]);
+ if(d.questions!=null||d.complaints!=null)rows.push([t('wt_qc'),`${d.questions||0} / ${d.complaints||0}`]);
+ if(C.name||C.email||C.phone)rows.push([t('wt_contact'),[C.name,C.phone,C.email].filter(Boolean).join(' · ')]);
+ if(d.address||d.place)rows.push([t('tf_place')!=='tf_place'?t('tf_place'):'Yer',d.address||d.place]);
+ return`${d.description?`<p class="sm wt-desc">${esc(String(d.description).slice(0,1200))}</p>`:''}
+ ${rows.length?`<div class="wt-kv">${rows.map(([a,b])=>`<div><small>${a}</small><span>${esc(b)}</span></div>`).join('')}</div>`:''}
+ ${wtItemsHtml(d)}${wtDocsHtml(d)}`}
+function wtTaskList(w){const ks=wtTasks(w.id);if(!ks.length)return`<p class="xs mut" style="margin:6px 0 0">${t('wt_task_none')}</p>`;
+ return`<div class="wt-tl">${ks.map(k=>`<div class="wt-ti ${k.done?'done':''}">
+  <input type="checkbox" ${k.done?'checked':''} ${canToggle(k)?'':'disabled'} aria-label="${t('mark_done')}" onchange="A.toggleTask('${k.id}')">
+  <span class="grow sm">${txm(k.title)}</span>
+  <span class="xs mut nw">${esc(k.assigneeId?uName(k.assigneeId):'')}${k.due?' · '+fd(k.due):''}</span>${k.due&&!k.done?dueTag(k.due):''}</div>`).join('')}</div>`}
+function wtCard(w){const D=UI.wt.open[w.id];const ks=wtTasks(w.id).filter(k=>!k.done).length;
+ const ttl=(lang()==='tr'&&w.title_tr?w.title_tr:w.title)||'';
+ return`<article class="card wt-c" id="wt-${esc(w.id)}">
+ <div class="cp">
+  <div class="wt-h">
+   <div style="min-width:0">
+    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+     <span class="mono xs">${esc(w.ref||w.ext_id)}</span>
+     ${w.status?`<span class="tag tsm">${esc(w.status)}</span>`:''}
+     ${w.method?`<span class="tag tsm">${esc(w.method)}</span>`:''}
+     <span class="tag tsm wt-st ${esc(w.stage)}">${wtStageLbl(w.stage)}</span>
+     ${ks?`<span class="tag tsm acc">${ic('task_alt','s')} ${ks}</span>`:''}
+    </div>
+    <b class="wt-t">${esc(ttl)}</b>
+    <div class="xs mut">${esc(w.authority||'')}</div>
+   </div>
+   <div class="wt-m">
+    ${w.amount!=null?`<div><small>${t('wt_val')}</small><b>${money(Number(w.amount),w.currency||'UAH')}</b></div>`:''}
+    ${w.deadline?`<div><small>${t('wt_dead')}</small><b>${fd(String(w.deadline).slice(0,10))}</b>${wtDeadTag(w.deadline)}</div>`:''}
+    ${w.enquiry_end?`<div><small>${t('wt_enq')}</small><b>${fd(String(w.enquiry_end).slice(0,10))}</b></div>`:''}
+   </div>
+  </div>
+  <div class="wt-f">
+   <label class="f"><span>${t('wt_stage')}</span><select class="in" onchange="A.wtSet('${w.id}','stage',this.value)">${WT_STAGES.map(s=>`<option value="${s}" ${w.stage===s?'selected':''}>${wtStageLbl(s)}</option>`).join('')}</select></label>
+   <label class="f"><span>${t('wt_owner')}</span><select class="in" onchange="A.wtSet('${w.id}','owner_id',this.value)"><option value="">${t('wt_owner_no')}</option>${(S.users||[]).filter(u=>u.active!==false).map(u=>`<option value="${u.id}" ${w.owner_id===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
+   <label class="f grow"><span>${t('wt_note')}</span><input class="in" value="${esc(w.note||'')}" placeholder="${esc(t('wt_note_ph'))}" onchange="A.wtSet('${w.id}','note',this.value)"></label>
+  </div>
+  <div class="wt-a">
+   <button class="btn sm pri" onclick="A.wtTask('${w.id}')">${ic('add_task','s')} ${t('wt_task_add')}</button>
+   <button class="btn sm ghost" onclick="A.wtToggle('${w.id}')">${ic(D?'expand_less':'expand_more','s')} ${t('tf_detail')}</button>
+   <button class="btn sm ghost" onclick="A.wtSync('${w.id}')">${ic('sync','s')} ${t('wt_sync')}</button>
+   ${lang()==='tr'&&!w.title_tr?`<button class="btn sm ghost" onclick="A.wtTr('${w.id}')">${ic('translate','s')} ${t('wt_tr')}</button>`:''}
+   ${w.url?`<a class="btn sm ghost" href="${esc(w.url)}" target="_blank" rel="noopener">${ic('open_in_new','s')} ${t('wt_src')}</a>`:''}
+   ${can('tender_create')&&!w.tender_id?`<button class="btn sm ghost" onclick="A.wtToTender('${w.id}')">${ic('arrow_forward','s')} ${t('wt_toT')}</button>`:''}
+   ${w.tender_id?`<button class="btn sm" onclick="A.open('${esc(w.tender_id)}')">${ic('link','s')} ${esc((tenderById(w.tender_id)||{}).ref||t('wt_toT'))}</button>`:''}
+   <span class="grow"></span>
+   ${w.synced_at?`<span class="xs mut">${t('wt_synced',{d:fd(String(w.synced_at).slice(0,10))})}</span>`:''}
+   <button class="btn sm ghost dan" onclick="A.wtDel('${w.id}')">${ic('bookmark_remove','s')} ${t('wt_del')}</button>
+  </div>
+  <div class="subh" style="margin-top:10px">${t('wt_tasks')}</div>${wtTaskList(w)}
+  ${D?`<div class="wt-det">${wtDetHtml(w)}</div>`:''}
+ </div></article>`}
+function vWatch(){if(!wtCan())return shell(`<div class="card">${emptyBox('lock',t('no_access'))}</div>`);
+ const F=UI.wt;let L=wtAll();
+ if(F.st)L=L.filter(w=>w.stage===F.st);
+ if(F.q){const q=_in(F.q);L=L.filter(w=>_in([w.ref,w.ext_id,w.title,w.title_tr,w.authority,w.note].join(' ')).includes(q))}
+ const all=wtAll();const open=all.filter(w=>['watch','prep','bid'].indexOf(w.stage)>=0);
+ const soon=open.filter(w=>{const n=wtDays(w.deadline);return n!=null&&n>=0&&n<=7}).length;
+ const tsk=(S.tasks||[]).filter(k=>k.watchId&&!k.done).length;
+ const b=fxBase();const val=open.reduce((a,w)=>{const v=w.amount==null?null:fxConv(Number(w.amount),w.currency||'UAH',b);return a+(v==null?0:v)},0);
+ const kp=(n,label,icon,bg,fg,st)=>`<button class="kpi" onclick="UI.wt.st='${st}';render()"><span class="row sb"><span class="mut sm">${label}</span><span class="ki" style="background:${bg};color:${fg}">${ic(icon,'f')}</span></span><span class="n wt-n">${n}</span></button>`;
+ return shell(`${ph(t('wt_title'),t('wt_sub'),`<button class="btn sm ghost" onclick="A.go('tfind')">${ic('search','s')} ${t('nav_tfind')}</button><button class="btn sm ghost" onclick="A.wtXls()">${ic('download','s')} ${t('qt_xls')}</button>`)}
+ <div class="grid g4" style="margin-bottom:16px">
+  ${kp(all.length,t('wt_k_cnt'),'gavel','var(--acc-soft)','var(--acc)','')}
+  ${kp(money(val,b),t('wt_k_val'),'payments','var(--ok-soft)','var(--ok)','')}
+  ${kp(soon,t('wt_k_soon'),'schedule','var(--warn-soft)','var(--warn)','watch')}
+  ${kp(tsk,t('wt_k_task'),'task_alt','var(--bad-soft)','var(--bad)','')}
+ </div>
+ <div class="card"><div class="cp"><div class="row" style="gap:8px;flex-wrap:wrap">
+  <span class="rm-sw" role="group">${[['','wt_k_all'],['watch','wt_s_watch'],['prep','wt_s_prep'],['bid','wt_s_bid'],['won','wt_s_won'],['lost','wt_s_lost'],['drop','wt_s_drop']].map(([k,l])=>`<button aria-pressed="${F.st===k}" onclick="UI.wt.st='${k}';render()">${t(l)}</button>`).join('')}</span>
+  <input class="in grow" style="min-width:180px" placeholder="${esc(t('wt_search'))}" aria-label="${esc(t('wt_search'))}" value="${esc(F.q)}" oninput="UI.wt.q=this.value;clearTimeout(window.__wtT);window.__wtT=setTimeout(render,250)">
+ </div></div></div>
+ ${L.length?`<div class="wt-l">${L.map(wtCard).join('')}</div>`:`<div class="card"><div class="cp">${emptyBox('bookmark',t('wt_none'))}</div></div>`}`)}
+UI.wt=UI.wt||{st:'',q:'',open:{}};
+const _vDashWT=vDash;vDash=function(){if(UI.route==='watch')return vWatch();return _vDashWT.apply(this,arguments)};
+const _shellWT=shell;shell=function(){let h=_shellWT.apply(this,arguments);if(!wtCan())return h;
+ const k="A.go('tfind')";const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</button>',i);if(j<0)return h;
+ const n=(S.watch||[]).filter(w=>{const d=wtDays(w.deadline);return ['watch','prep','bid'].indexOf(w.stage)>=0&&d!=null&&d>=0&&d<=7}).length;
+ return h.slice(0,j+9)+navBtn('watch','bookmark',t('nav_wt'),n||'')+h.slice(j+9)};
+Object.assign(A,{
+ async wtAdd(id){const F=UI.tfd;const r=(F.res&&F.res.items||[]).find(z=>String(z.id)===String(id));if(!r)return;
+  if((S.watch||[]).some(x=>x.ext_id===String(id)))return toast(t('wt_already'),'bad');
+  let D=F.det[id];if(!D||D==='…'||D.err){try{const j=await api(`/api/tenders?src=${F.src}&id=${encodeURIComponent(id)}`);if(j.ok)D=j.item}catch(_){}}
+  D=D&&!D.err&&D!=='…'?D:{};
+  const tr=(typeof tfT==='function'&&tfRowOn&&tfRowOn(r.id))?tfT(r.id,'title',r.title):'';
+  const row={src:F.src||'prozorro',ext_id:String(id),ref:r.ref||'',title:D.title||r.title||'',title_tr:tr&&tr!==r.title?tr:'',
+   authority:D.authority||r.authority||'',amount:(D.amount!=null?D.amount:r.amount),currency:D.currency||r.currency||'UAH',
+   status:D.status||r.status||'',method:D.method||r.method||'',category:D.category||r.category||'',
+   deadline:(D.deadline||r.deadline||null)||null,enquiry_end:D.enquiryEnd||null,url:r.url||D.url||'',
+   data:{description:D.description||'',items:D.items||[],documents:D.documents||[],contact:D.contact||null,address:D.address||'',place:D.place||'',
+    guarantee:D.guarantee||null,minStep:D.minStep||null,lots:D.lots||[],questions:D.questions||0,complaints:D.complaints||0,vat:D.vat,published:D.published||'',tenderStart:D.tenderStart||''},
+   synced_at:new Date().toISOString()};
+  const q=await SB.from('watch_tenders').insert(row).select();if(q.error)return toast(errText(q.error),'bad');
+  S.watch=(S.watch||[]).concat(q.data||[]);toast(t('wt_added'),'ok');render()},
+ wtFocus(id){const el=document.getElementById('wt-'+id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1600)}},
+ wtToggle(id){UI.wt.open[id]=!UI.wt.open[id];render()},
+ async wtSet(id,k,v){const w=wtById(id);if(!w)return;const val=(k==='owner_id'&&!v)?null:v;
+  const q=await SB.from('watch_tenders').update({[k]:val}).eq('id',id);if(q.error)return toast(errText(q.error),'bad');
+  w[k]=val;if(k!=='note')render();else toast(t('saved'),'ok')},
+ async wtSync(id){const w=wtById(id);if(!w)return;toast(t('ml_sending')!=='ml_sending'?'…':'…','ok');
+  try{const j=await api(`/api/tenders?src=${w.src}&id=${encodeURIComponent(w.ext_id)}`);
+   if(!j||!j.ok)throw new Error('x');const D=j.item;
+   const up={status:D.status||w.status,method:D.method||w.method,amount:D.amount!=null?D.amount:w.amount,currency:D.currency||w.currency,
+    deadline:D.deadline||w.deadline,enquiry_end:D.enquiryEnd||w.enquiry_end,title:D.title||w.title,authority:D.authority||w.authority,
+    data:Object.assign({},w.data,{description:D.description||'',items:D.items||[],documents:D.documents||[],contact:D.contact||null,address:D.address||'',
+     guarantee:D.guarantee||null,minStep:D.minStep||null,lots:D.lots||[],questions:D.questions||0,complaints:D.complaints||0}),
+    synced_at:new Date().toISOString()};
+   const q=await SB.from('watch_tenders').update(up).eq('id',id);if(q.error)throw q.error;
+   Object.assign(w,up);toast(t('saved'),'ok');render()}
+  catch(_){toast(t('wt_sync_err'),'bad')}},
+ async wtTr(id){const w=wtById(id);if(!w||!w.title)return;
+  try{const r=await SB.functions.invoke('translate',{body:{texts:[w.title],to:'tr',from:'uk'}});
+   const out=r&&r.data&&(r.data.texts||r.data.translations);const v=out&&out[0];const txt=typeof v==='string'?v:(v&&v.text)||'';
+   if(!txt)return toast(t('wt_sync_err'),'bad');
+   const q=await SB.from('watch_tenders').update({title_tr:txt}).eq('id',id);if(q.error)return toast(errText(q.error),'bad');
+   w.title_tr=txt;render()}catch(_){toast(t('wt_sync_err'),'bad')}},
+ wtDel(id){const w=wtById(id);if(!w)return;
+  A.confirm(t('wt_del_q',{r:w.ref||w.ext_id}),async()=>{const q=await SB.from('watch_tenders').delete().eq('id',id);
+   if(q.error)return toast(errText(q.error),'bad');S.watch=(S.watch||[]).filter(x=>x.id!==id);A.close();toast(t('deleted'),'ok');render()})},
+ wtTask(id){const w=wtById(id);if(!w)return;if(!can('task_manage'))return toast(t('no_access'),'bad');
+  const us=(S.users||[]).filter(u=>u.active!==false);
+  openModal(mHead(t('wt_task_t',{r:w.ref||w.ext_id}))+`<div class="mb">
+   <label class="f"><span>${t('task_title')!=='task_title'?t('task_title'):'Başlık'}</span><input class="in" id="wtk_t" value="${esc((lang()==='tr'&&w.title_tr?w.title_tr:w.title||'').slice(0,80))}"></label>
+   <div class="fg">
+    <label class="f"><span>${t('assignee')}</span><select class="in" id="wtk_a">${us.map(u=>`<option value="${u.id}" ${u.id===UI.uid?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
+    <label class="f"><span>${t('due')}</span><input class="in" id="wtk_d" type="date" value="${esc(w.deadline?String(w.deadline).slice(0,10):'')}"></label>
+   </div>
+   <label class="f"><span>${t('note')!=='note'?t('note'):'Açıklama'}</span><textarea class="in" id="wtk_n" rows="3"></textarea></label>
+  </div>`+mFoot(`A.wtTaskSave('${id}')`,t('save')))},
+ async wtTaskSave(id){const w=wtById(id);if(!w)return;
+  const ttl=(document.getElementById('wtk_t')||{}).value||'';if(!ttl.trim())return toast(t('req_field')!=='req_field'?t('req_field'):'…','bad');
+  const row={title:{[lang()]:ttl},descr:{[lang()]:(document.getElementById('wtk_n')||{}).value||''},
+   assignee_id:(document.getElementById('wtk_a')||{}).value||null,assigner_id:UI.uid,
+   due:((document.getElementById('wtk_d')||{}).value||null)||null,watch_id:id};
+  const q=await SB.from('tasks').insert(row).select();if(q.error)return toast(errText(q.error),'bad');
+  await reload();A.close();toast(t('saved'),'ok');render()},
+ async wtToTender(id){const w=wtById(id);if(!w)return;
+  A.newTender();await new Promise(z=>setTimeout(z,60));
+  const set=(i,v)=>{const e=document.getElementById(i);if(e&&v!=null&&v!=='')e.value=v};
+  const d=w.data||{};
+  set('nt_title_main',((lang()==='tr'&&w.title_tr?w.title_tr:w.title)||'').slice(0,240));
+  const dl=w.deadline?String(w.deadline).slice(0,10):'';set('nt_offer',dl);set('nt_dead',dl);
+  set('nt_link',w.url);set('nt_oref',w.ref);set('nt_src','portal');set('nt_lang',w.src==='prozorro'?'uk':'tr');
+  set('nt_desc',[w.authority,d.address||d.place||'',d.description?String(d.description).slice(0,1500):''].filter(Boolean).join('\n'));
+  if(w.currency)set('nt_cur',w.currency);
+  UI.wtLink=id},
+ async wtXls(){const L=wtAll();if(!L.length)return toast(t('wt_none'),'bad');
+  const head=[t('tf_ref')!=='tf_ref'?t('tf_ref'):'İhale no',t('wt_stage'),t('qt_title')!=='qt_title'?'Başlık':'Başlık',t('tf_authority')!=='tf_authority'?t('tf_authority'):'Kurum',
+   t('wt_val'),t('set_cur'),t('wt_dead'),t('wt_enq'),t('wt_meth'),t('tf_status')!=='tf_status'?t('tf_status'):'Durum',t('wt_owner'),t('wt_k_task'),t('wt_note'),'URL'];
+  const rows=L.map(w=>[w.ref||w.ext_id,wtStageLbl(w.stage),(lang()==='tr'&&w.title_tr?w.title_tr:w.title)||'',w.authority||'',
+   w.amount==null?'':Number(w.amount),w.currency||'',w.deadline?String(w.deadline).slice(0,10):'',w.enquiry_end?String(w.enquiry_end).slice(0,10):'',
+   w.method||'',w.status||'',w.owner_id?uName(w.owner_id):'',wtTasks(w.id).filter(k=>!k.done).length,w.note||'',w.url||'']);
+  try{await xlsxDownload('ihale-izleme',[{name:t('nav_wt').slice(0,31),rows:[head,...rows]}])}catch(_){toast(t('err_generic'),'bad')}},
 });
 
 
