@@ -8903,7 +8903,7 @@ function hsScore(row,groups){const K=' '+row.k+' ';const N=' '+hsNorm(row.n)+' '
  if(row.r==='')s-=4;
  return s}
 function hsFind(q,all){const toks=hsTokens(q);if(!toks.length)return{n:0,list:[]};
- const sc=[];for(const row of all){const s=hsScore(row,toks);if(s>0)sc.push([s,row])}
+ const sc=[];for(const row of all){if(row.r==='')continue;const s=hsScore(row,toks);if(s>0)sc.push([s,row])}
  sc.sort((a,b)=>b[0]-a[0]||a[1].c.localeCompare(b[1].c));
  return{n:sc.length,list:sc.slice(0,12).map(x=>x[1])}}
 const hsNum=r=>{const m=/^\s*(\d+(?:[.,]\d+)?)\s*$/.exec(String(r||''));return m?parseFloat(m[1].replace(',','.')):null};
