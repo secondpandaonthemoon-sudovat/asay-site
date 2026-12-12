@@ -7852,7 +7852,7 @@ const _teBlockBS=teBlock;teBlock=function(x){let h=_teBlockBS.apply(this,argumen
 // Yazmalar fetch düzeyinde yakalanır (REST insert/update/delete); veritabanı değişikliği gerekmez.
 Object.assign(T,{lv_on:['{n} çevrimiçi','{n} online','{n} онлайн'],lv_title:['Çevrimiçi kullanıcılar','Online users','Користувачі онлайн'],lv_here:['Şu an bu talepte:','Also viewing:','Зараз тут:'],
  lv_upd:['{n} bir değişiklik yaptı','{n} made a change','{n} вніс зміни'],lv_pend:['Diğer kullanıcılardan yeni değişiklikler var.','New changes from other users.','Є нові зміни.'],lv_apply:['Yenile','Refresh','Оновити'],
- lv_you:['siz','you','ви'],lv_r_dashboard:['Kontrol paneli','Dashboard','Панель'],lv_r_tender:['Talep {r}','Request {r}','Запит {r}'],lv_alone:['Şu an başka çevrimiçi kullanıcı yok.','No one else is online.','Більше нікого немає.'],lv_live:['Canlı','Live','Наживо']});
+ lv_you:['siz','you','ви'],lv_r_dashboard:['Kontrol paneli','Dashboard','Панель'],lv_r_tender:['Talep {r}','Request {r}','Запит {r}'],lv_alone:['Şu an başka çevrimiçi kullanıcı yok.','No one else is online.','Більше нікого немає.'],lv_live:['Canlı','Live','Наживо'],lv_priv:['Kısıtlı alan','Restricted area','Обмежений розділ']});
 const LV={ch:null,ok:false,users:{},last:'',bt:null,applying:false,pending:false,who:''};
 const lvClient=()=>window.__protoReal||(typeof SB!=='undefined'?SB:null);
 function lvMeta(){const u=me();const x=UI.route==='tender'?tenderById(UI.param):null;return{uid:UI.uid,name:u?u.name:'?',route:UI.route||'dashboard',tid:x?x.id:'',ref:x?x.ref:'',at:Date.now()}}
@@ -7861,12 +7861,23 @@ function lvStart(){if(LV.ch||!UI.uid)return;const c=lvClient();if(!c||typeof c.c
   ch.on('presence',{event:'sync'},()=>{LV.users=ch.presenceState()||{};lvPaint()});
   ch.on('broadcast',{event:'chg'},m=>lvRemote(m&&m.payload||{}));
   ch.subscribe(st=>{if(st==='SUBSCRIBED'){LV.ok=true;LV.last='';lvTrack()}});LV.ch=ch}catch(e){console.warn('live',e)}}
-function lvTrack(){if(!LV.ch||!LV.ok)return;const m=lvMeta();const k=m.route+'|'+m.tid;if(k===LV.last)return;LV.last=k;try{LV.ch.track(m)}catch(_){}}
-function lvOthers(){const out=[];const seen=new Set();for(const k in LV.users){const a=LV.users[k]||[];const m=a[a.length-1];if(!m||m.uid===UI.uid||seen.has(m.uid))continue;seen.add(m.uid);out.push(m)}return out}
+function lvTrack(){if(!LV.ch||!LV.ok)return;if(window.__lvHide&&window.__lvHide()){if(LV.last!=='-'){LV.last='-';try{LV.ch.untrack()}catch(_){}}return}const m=lvMeta();const k=m.route+'|'+m.tid+'|'+m.name;if(k===LV.last)return;LV.last=k;try{LV.ch.track(m)}catch(_){}}
+// ad henüz yüklenmemişse (profil gelmeden önce) '?' gönderilir; profil gelince yeniden bildirilir
+setInterval(()=>{if(LV.ok&&me())lvTrack()},4000);
+function lvNm(m){const n=String(m&&m.name||'').trim();if(n&&n!=='?')return n;const u=m&&m.uid&&typeof userById==='function'?userById(m.uid):null;return u&&u.name?u.name:'?'}
+function lvOthers(){const out=[];const seen=new Set();for(const k in LV.users){const a=LV.users[k]||[];const m=a[a.length-1];if(!m||m.uid===UI.uid||seen.has(m.uid))continue;seen.add(m.uid);if(window.__lvDrop&&window.__lvDrop(m))continue;out.push(m)}return out}
 const lvIni=n=>String(n||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
-function lvWhere(m){return m.route==='tender'&&m.ref?t('lv_r_tender',{r:m.ref}):(t('nav_'+m.route)!=='nav_'+m.route?t('nav_'+m.route):t('lv_r_dashboard'))}
-function lvChip(){const O=lvOthers();return`<button class="lv-on ${LV.ok?'ok':''} ${O.length?'':'zero'}" id="lvOn" onclick="A.lvList()" title="${esc(t('lv_title'))}" aria-label="${esc(t('lv_on',{n:O.length}))}"><span class="lv-dot" aria-hidden="true"></span>${O.slice(0,3).map(m=>`<span class="lv-av" title="${esc(m.name+' · '+lvWhere(m))}">${esc(lvIni(m.name))}</span>`).join('')}${O.length>3?`<span class="lv-av more">+${O.length-3}</span>`:''}<span class="lv-n">${O.length?O.length:t('lv_live')}</span></button>`}
-function lvHere(){const x=UI.route==='tender'?tenderById(UI.param):null;if(!x)return'';const O=lvOthers().filter(m=>m.tid===x.id);return O.length?`${t('lv_here')} ${O.map(m=>`<span class="lv-av sm">${esc(lvIni(m.name))}</span> ${esc(m.name)}`).join(', ')}`:''}
+// hangi sayfanın hangi kısıtlı alana ait olduğu: karşıdaki kullanıcının bulunduğu sayfa
+// bakan kişinin yetkisi dışındaysa sayfa adı ve talep referansı gösterilmez ("Kısıtlı alan").
+const LV_RA={reports:'rpt',cash:'cash',paydocs:'pay',quotes:'doc',docb:'doc',ledger:'acc',finlog:'@a',admin:'@a'};
+function lvSee(m){const a=LV_RA[m&&m.route];
+ if(a){if(a==='@a'){if(!(typeof isAdminUser==='function'&&isAdminUser()))return false}else if(typeof areaOk==='function'&&!areaOk(a))return false}
+ if(m&&m.tid){const x=typeof tenderById==='function'?tenderById(m.tid):null;if(!x)return false;
+  try{if(typeof visTenders==='function'&&!visTenders().some(z=>z.id===m.tid))return false}catch(_){}}
+ return true}
+function lvWhere(m){if(!lvSee(m))return t('lv_priv');return m.route==='tender'&&m.ref?t('lv_r_tender',{r:m.ref}):(t('nav_'+m.route)!=='nav_'+m.route?t('nav_'+m.route):t('lv_r_dashboard'))}
+function lvChip(){const O=lvOthers();return`<button class="lv-on ${LV.ok?'ok':''} ${O.length?'':'zero'}" id="lvOn" onclick="A.lvList()" title="${esc(t('lv_title'))}" aria-label="${esc(t('lv_on',{n:O.length}))}"><span class="lv-dot" aria-hidden="true"></span>${O.slice(0,3).map(m=>`<span class="lv-av" title="${esc(lvNm(m)+' · '+lvWhere(m))}">${esc(lvIni(lvNm(m)))}</span>`).join('')}${O.length>3?`<span class="lv-av more">+${O.length-3}</span>`:''}<span class="lv-n">${O.length?O.length:t('lv_live')}</span></button>`}
+function lvHere(){const x=UI.route==='tender'?tenderById(UI.param):null;if(!x)return'';const O=lvOthers().filter(m=>m.tid===x.id);return O.length?`${t('lv_here')} ${O.map(m=>`<span class="lv-av sm">${esc(lvIni(lvNm(m)))}</span> ${esc(lvNm(m))}`).join(', ')}`:''}
 function lvPaint(){const a=document.getElementById('lvOn');if(a)a.outerHTML=lvChip();const h=document.getElementById('lvHere');if(h){const s=lvHere();h.innerHTML=s;h.hidden=!s}}
 // yazmaları yakala → yayınla
 let _lvLastPend=0;
@@ -7880,7 +7891,7 @@ async function lvRemote(p){if(!p||p.uid===UI.uid)return;LV.who=p.name||'';const 
 async function lvApply(){if(LV.applying)return;LV.applying=true;LV.pending=false;try{await reload();render()}catch(_){}finally{LV.applying=false}const b=document.getElementById('lvBan');if(b)b.remove()}
 function lvBanner(){if(document.getElementById('lvBan'))return;const d=document.createElement('div');d.id='lvBan';d.className='lv-ban';d.innerHTML=`<span>${esc(t('lv_pend'))}</span><button class="btn sm pri" onclick="lvApply()">${esc(t('lv_apply'))}</button>`;document.body.appendChild(d)}
 setInterval(()=>{if(LV.pending&&!lvBusy())lvApply()},3000);
-Object.assign(A,{lvList(){const O=lvOthers();openModal(mHead(t('lv_title'))+`<div class="mb">${O.length?`<div class="col" style="gap:8px">${O.map(m=>`<div class="row" style="gap:10px;align-items:center"><span class="lv-av lg">${esc(lvIni(m.name))}</span><span class="grow"><b class="sm">${esc(m.name)}</b><span class="xs mut" style="display:block">${esc(lvWhere(m))}</span></span>${m.tid?`<button class="btn sm ghost" onclick="closeModal();A.open('${m.tid}')">${ic('open_in_new','s')}</button>`:''}</div>`).join('')}</div>`:`<p class="sm mut" style="margin:0">${t('lv_alone')}</p>`}</div>`,'nar')}});
+Object.assign(A,{lvList(){const O=lvOthers();openModal(mHead(t('lv_title'))+`<div class="mb">${O.length?`<div class="col" style="gap:8px">${O.map(m=>`<div class="row" style="gap:10px;align-items:center"><span class="lv-av lg">${esc(lvIni(lvNm(m)))}</span><span class="grow"><b class="sm">${esc(lvNm(m))}</b><span class="xs mut" style="display:block">${esc(lvWhere(m))}</span></span>${m.tid?`<button class="btn sm ghost" onclick="closeModal();A.open('${m.tid}')">${ic('open_in_new','s')}</button>`:''}</div>`).join('')}</div>`:`<p class="sm mut" style="margin:0">${t('lv_alone')}</p>`}</div>`,'nar')}});
 // üst çubuğa çip, talep sayfasına "şu an burada"
 const _shellLV=shell;shell=function(inner){let h=_shellLV.apply(this,arguments);if(!UI.uid)return h;const k='<div class="seg" role="group" aria-label="dil">';let i=h.indexOf(k);if(i<0){i=h.indexOf('</header>');if(i<0)return h}
  return h.slice(0,i)+`<div class="lv-wrap">${lvChip()}</div>`+h.slice(i)};

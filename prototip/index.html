@@ -1510,6 +1510,28 @@ body.tg-open{overflow:hidden}
 .lv-ban{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;padding:8px 10px 8px 14px;border-radius:999px;background:var(--ink,#1c2430);color:#fff;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 @media(max-width:640px){.lv-on .lv-av{display:none}.lv-on{padding:0 8px;height:30px}.lv-wrap{margin-left:4px}.lv-on.zero .lv-n{display:none}.lv-on.zero .lv-dot{margin-right:0}}
 @media(prefers-reduced-motion:reduce){.lv-on.ping{animation:none}}
+/* P24 · Verilen teklifler + seçilebilir terimler */
+.qt-tw{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 220px;min-width:0}
+.qt-tw>select,.qt-tw>.f{flex:1 1 180px;min-width:0}
+.qt-tw>.f{margin:0}
+.qt-sel{margin-bottom:6px}
+.qt-n{font-size:22px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.qt-l{display:flex;flex-direction:column;gap:10px}
+.qt-c{border:1px solid var(--line);border-radius:var(--r2);background:var(--card);padding:12px}
+.qt-c.exp{border-color:var(--bad);background:color-mix(in srgb,var(--bad-soft) 35%,var(--card))}
+.qt-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qt-no{font-weight:600}
+.qt-lg{font-size:10px;letter-spacing:.04em}
+.qt-amt{white-space:nowrap}
+.qt-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;margin-top:10px}
+.qt-f{display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.qt-f small{color:var(--mut);font-size:11px}
+.qt-v{display:inline-flex;align-items:center;gap:4px;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--ok-soft);color:var(--ok)}
+.qt-v.warn{background:var(--warn-soft);color:var(--warn)}
+.qt-v.bad{background:var(--bad-soft);color:var(--bad)}
+.qt-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.qt-q{min-width:180px}
+@media(max-width:640px){.qt-h .qt-amt{width:100%}.qt-b{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
 </style>
 </head>
 <body>
@@ -8070,7 +8092,7 @@ const _teBlockBS=teBlock;teBlock=function(x){let h=_teBlockBS.apply(this,argumen
 // Yazmalar fetch düzeyinde yakalanır (REST insert/update/delete); veritabanı değişikliği gerekmez.
 Object.assign(T,{lv_on:['{n} çevrimiçi','{n} online','{n} онлайн'],lv_title:['Çevrimiçi kullanıcılar','Online users','Користувачі онлайн'],lv_here:['Şu an bu talepte:','Also viewing:','Зараз тут:'],
  lv_upd:['{n} bir değişiklik yaptı','{n} made a change','{n} вніс зміни'],lv_pend:['Diğer kullanıcılardan yeni değişiklikler var.','New changes from other users.','Є нові зміни.'],lv_apply:['Yenile','Refresh','Оновити'],
- lv_you:['siz','you','ви'],lv_r_dashboard:['Kontrol paneli','Dashboard','Панель'],lv_r_tender:['Talep {r}','Request {r}','Запит {r}'],lv_alone:['Şu an başka çevrimiçi kullanıcı yok.','No one else is online.','Більше нікого немає.'],lv_live:['Canlı','Live','Наживо']});
+ lv_you:['siz','you','ви'],lv_r_dashboard:['Kontrol paneli','Dashboard','Панель'],lv_r_tender:['Talep {r}','Request {r}','Запит {r}'],lv_alone:['Şu an başka çevrimiçi kullanıcı yok.','No one else is online.','Більше нікого немає.'],lv_live:['Canlı','Live','Наживо'],lv_priv:['Kısıtlı alan','Restricted area','Обмежений розділ']});
 const LV={ch:null,ok:false,users:{},last:'',bt:null,applying:false,pending:false,who:''};
 const lvClient=()=>window.__protoReal||(typeof SB!=='undefined'?SB:null);
 function lvMeta(){const u=me();const x=UI.route==='tender'?tenderById(UI.param):null;return{uid:UI.uid,name:u?u.name:'?',route:UI.route||'dashboard',tid:x?x.id:'',ref:x?x.ref:'',at:Date.now()}}
@@ -8079,12 +8101,23 @@ function lvStart(){if(LV.ch||!UI.uid)return;const c=lvClient();if(!c||typeof c.c
   ch.on('presence',{event:'sync'},()=>{LV.users=ch.presenceState()||{};lvPaint()});
   ch.on('broadcast',{event:'chg'},m=>lvRemote(m&&m.payload||{}));
   ch.subscribe(st=>{if(st==='SUBSCRIBED'){LV.ok=true;LV.last='';lvTrack()}});LV.ch=ch}catch(e){console.warn('live',e)}}
-function lvTrack(){if(!LV.ch||!LV.ok)return;const m=lvMeta();const k=m.route+'|'+m.tid;if(k===LV.last)return;LV.last=k;try{LV.ch.track(m)}catch(_){}}
-function lvOthers(){const out=[];const seen=new Set();for(const k in LV.users){const a=LV.users[k]||[];const m=a[a.length-1];if(!m||m.uid===UI.uid||seen.has(m.uid))continue;seen.add(m.uid);out.push(m)}return out}
+function lvTrack(){if(!LV.ch||!LV.ok)return;if(window.__lvHide&&window.__lvHide()){if(LV.last!=='-'){LV.last='-';try{LV.ch.untrack()}catch(_){}}return}const m=lvMeta();const k=m.route+'|'+m.tid+'|'+m.name;if(k===LV.last)return;LV.last=k;try{LV.ch.track(m)}catch(_){}}
+// ad henüz yüklenmemişse (profil gelmeden önce) '?' gönderilir; profil gelince yeniden bildirilir
+setInterval(()=>{if(LV.ok&&me())lvTrack()},4000);
+function lvNm(m){const n=String(m&&m.name||'').trim();if(n&&n!=='?')return n;const u=m&&m.uid&&typeof userById==='function'?userById(m.uid):null;return u&&u.name?u.name:'?'}
+function lvOthers(){const out=[];const seen=new Set();for(const k in LV.users){const a=LV.users[k]||[];const m=a[a.length-1];if(!m||m.uid===UI.uid||seen.has(m.uid))continue;seen.add(m.uid);if(window.__lvDrop&&window.__lvDrop(m))continue;out.push(m)}return out}
 const lvIni=n=>String(n||'?').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
-function lvWhere(m){return m.route==='tender'&&m.ref?t('lv_r_tender',{r:m.ref}):(t('nav_'+m.route)!=='nav_'+m.route?t('nav_'+m.route):t('lv_r_dashboard'))}
-function lvChip(){const O=lvOthers();return`<button class="lv-on ${LV.ok?'ok':''} ${O.length?'':'zero'}" id="lvOn" onclick="A.lvList()" title="${esc(t('lv_title'))}" aria-label="${esc(t('lv_on',{n:O.length}))}"><span class="lv-dot" aria-hidden="true"></span>${O.slice(0,3).map(m=>`<span class="lv-av" title="${esc(m.name+' · '+lvWhere(m))}">${esc(lvIni(m.name))}</span>`).join('')}${O.length>3?`<span class="lv-av more">+${O.length-3}</span>`:''}<span class="lv-n">${O.length?O.length:t('lv_live')}</span></button>`}
-function lvHere(){const x=UI.route==='tender'?tenderById(UI.param):null;if(!x)return'';const O=lvOthers().filter(m=>m.tid===x.id);return O.length?`${t('lv_here')} ${O.map(m=>`<span class="lv-av sm">${esc(lvIni(m.name))}</span> ${esc(m.name)}`).join(', ')}`:''}
+// hangi sayfanın hangi kısıtlı alana ait olduğu: karşıdaki kullanıcının bulunduğu sayfa
+// bakan kişinin yetkisi dışındaysa sayfa adı ve talep referansı gösterilmez ("Kısıtlı alan").
+const LV_RA={reports:'rpt',cash:'cash',paydocs:'pay',quotes:'doc',docb:'doc',ledger:'acc',finlog:'@a',admin:'@a'};
+function lvSee(m){const a=LV_RA[m&&m.route];
+ if(a){if(a==='@a'){if(!(typeof isAdminUser==='function'&&isAdminUser()))return false}else if(typeof areaOk==='function'&&!areaOk(a))return false}
+ if(m&&m.tid){const x=typeof tenderById==='function'?tenderById(m.tid):null;if(!x)return false;
+  try{if(typeof visTenders==='function'&&!visTenders().some(z=>z.id===m.tid))return false}catch(_){}}
+ return true}
+function lvWhere(m){if(!lvSee(m))return t('lv_priv');return m.route==='tender'&&m.ref?t('lv_r_tender',{r:m.ref}):(t('nav_'+m.route)!=='nav_'+m.route?t('nav_'+m.route):t('lv_r_dashboard'))}
+function lvChip(){const O=lvOthers();return`<button class="lv-on ${LV.ok?'ok':''} ${O.length?'':'zero'}" id="lvOn" onclick="A.lvList()" title="${esc(t('lv_title'))}" aria-label="${esc(t('lv_on',{n:O.length}))}"><span class="lv-dot" aria-hidden="true"></span>${O.slice(0,3).map(m=>`<span class="lv-av" title="${esc(lvNm(m)+' · '+lvWhere(m))}">${esc(lvIni(lvNm(m)))}</span>`).join('')}${O.length>3?`<span class="lv-av more">+${O.length-3}</span>`:''}<span class="lv-n">${O.length?O.length:t('lv_live')}</span></button>`}
+function lvHere(){const x=UI.route==='tender'?tenderById(UI.param):null;if(!x)return'';const O=lvOthers().filter(m=>m.tid===x.id);return O.length?`${t('lv_here')} ${O.map(m=>`<span class="lv-av sm">${esc(lvIni(lvNm(m)))}</span> ${esc(lvNm(m))}`).join(', ')}`:''}
 function lvPaint(){const a=document.getElementById('lvOn');if(a)a.outerHTML=lvChip();const h=document.getElementById('lvHere');if(h){const s=lvHere();h.innerHTML=s;h.hidden=!s}}
 // yazmaları yakala → yayınla
 let _lvLastPend=0;
@@ -8098,7 +8131,7 @@ async function lvRemote(p){if(!p||p.uid===UI.uid)return;LV.who=p.name||'';const 
 async function lvApply(){if(LV.applying)return;LV.applying=true;LV.pending=false;try{await reload();render()}catch(_){}finally{LV.applying=false}const b=document.getElementById('lvBan');if(b)b.remove()}
 function lvBanner(){if(document.getElementById('lvBan'))return;const d=document.createElement('div');d.id='lvBan';d.className='lv-ban';d.innerHTML=`<span>${esc(t('lv_pend'))}</span><button class="btn sm pri" onclick="lvApply()">${esc(t('lv_apply'))}</button>`;document.body.appendChild(d)}
 setInterval(()=>{if(LV.pending&&!lvBusy())lvApply()},3000);
-Object.assign(A,{lvList(){const O=lvOthers();openModal(mHead(t('lv_title'))+`<div class="mb">${O.length?`<div class="col" style="gap:8px">${O.map(m=>`<div class="row" style="gap:10px;align-items:center"><span class="lv-av lg">${esc(lvIni(m.name))}</span><span class="grow"><b class="sm">${esc(m.name)}</b><span class="xs mut" style="display:block">${esc(lvWhere(m))}</span></span>${m.tid?`<button class="btn sm ghost" onclick="closeModal();A.open('${m.tid}')">${ic('open_in_new','s')}</button>`:''}</div>`).join('')}</div>`:`<p class="sm mut" style="margin:0">${t('lv_alone')}</p>`}</div>`,'nar')}});
+Object.assign(A,{lvList(){const O=lvOthers();openModal(mHead(t('lv_title'))+`<div class="mb">${O.length?`<div class="col" style="gap:8px">${O.map(m=>`<div class="row" style="gap:10px;align-items:center"><span class="lv-av lg">${esc(lvIni(lvNm(m)))}</span><span class="grow"><b class="sm">${esc(lvNm(m))}</b><span class="xs mut" style="display:block">${esc(lvWhere(m))}</span></span>${m.tid?`<button class="btn sm ghost" onclick="closeModal();A.open('${m.tid}')">${ic('open_in_new','s')}</button>`:''}</div>`).join('')}</div>`:`<p class="sm mut" style="margin:0">${t('lv_alone')}</p>`}</div>`,'nar')}});
 // üst çubuğa çip, talep sayfasına "şu an burada"
 const _shellLV=shell;shell=function(inner){let h=_shellLV.apply(this,arguments);if(!UI.uid)return h;const k='<div class="seg" role="group" aria-label="dil">';let i=h.indexOf(k);if(i<0){i=h.indexOf('</header>');if(i<0)return h}
  return h.slice(0,i)+`<div class="lv-wrap">${lvChip()}</div>`+h.slice(i)};
@@ -8307,6 +8340,236 @@ const _vTenderQP=vTender;vTender=function(){let h=_vTenderQP.apply(this,argument
  const b=(kind,L,lbl)=>`<button class="btn sm ${kind==='quote'&&L===(lang()==='uk'?'uk':'tr')?'pri':''}" onclick="A.qpPdf('${x.id}','${kind}','${L}')">${ic('picture_as_pdf','s')} ${lbl} · ${L.toUpperCase()}</button>`;
  const blk=`<div class="qp-b"><div class="xs mut" style="margin-bottom:6px">${ic('bolt','s')} ${t('qp_title')}</div><div class="row" style="gap:6px;flex-wrap:wrap">${b('quote','tr',t('qp_quote'))}${b('quote','uk',t('qp_quote'))}${b('proforma','tr',t('qp_pro'))}${b('proforma','uk',t('qp_pro'))}</div><p class="xs faint" style="margin:6px 0 0">${t('qp_hint')}</p></div>`;
  const p=h.indexOf('<p class="sm mut"',i);if(p<0)return h;return h.slice(0,p)+blk+h.slice(p)};
+
+// ================= P24 · Verilen teklifler + seçilebilir teslim / ödeme şekli =================
+// Belge oluştur (doc_drafts) ile kaydedilen teklif/proforma belgeleri ayrı bir bölümde listelenir.
+// Teslim şekli (Incoterms), ödeme şekli, teslim süresi ve geçerlilik artık serbest metin değil kod:
+// kod dil bağımsızdır ("@p30"), ekranda ve belgede o anki dile göre yazıya çevrilir. Eski serbest
+// metinler aynen korunur (kod değilse ham metin gösterilir).
+Object.assign(T,{
+ nav_qt:['Verilen teklifler','Quotes given','Надані пропозиції'],
+ qt_title:['Verilen teklifler','Quotes given','Надані пропозиції'],
+ qt_sub:['Talep sayfasındaki “Belge oluştur” ile kaydedilen teklif, proforma ve sipariş belgeleri. Geçerliliği dolmak üzere olanlar turuncu, dolmuş olanlar kırmızı.','Quotes, proformas and orders saved from “Create document”.','Пропозиції та проформи, збережені через «Створити документ».'],
+ qt_k_all:['Tümü','All','Усі'],
+ qt_f_live:['Geçerli','Valid','Дійсні'],qt_f_exp:['Süresi dolmuş','Expired','Протерміновані'],qt_f_won:['Kazanılan','Won','Виграні'],
+ qt_k_cnt:['Belge','Documents','Документи'],qt_k_sum:['Toplam teklif tutarı','Total quoted value','Загальна сума'],
+ qt_k_soon:['7 gün içinde doluyor','Expiring in 7 days','Спливає за 7 днів'],qt_k_exp:['Süresi dolmuş','Expired','Протерміновані'],
+ qt_search:['Belge no, müşteri, talep ara…','Search document, customer, request…','Пошук…'],
+ qt_no:['Belge no','Document no','№ документа'],qt_date:['Tarih','Date','Дата'],qt_cust:['Müşteri','Customer','Клієнт'],
+ qt_tender:['Talep','Request','Запит'],qt_amt:['Tutar','Amount','Сума'],qt_valid:['Geçerlilik','Validity','Термін дії'],
+ qt_until:['Son geçerlilik: {d}','Valid until {d}','Дійсно до {d}'],qt_left:['{n} gün kaldı','{n} days left','Залишилось {n} дн.'],
+ qt_over:['{n} gün önce doldu','Expired {n} days ago','Сплив {n} дн. тому'],qt_today:['Bugün doluyor','Expires today','Спливає сьогодні'],
+ qt_inco:['Teslim şekli','Delivery terms','Умови поставки'],qt_pay:['Ödeme şekli','Payment terms','Умови оплати'],
+ qt_lead:['Teslim süresi','Delivery time','Термін постачання'],qt_by:['Hazırlayan','Prepared by','Підготував'],
+ qt_upd:['Son güncelleme','Last update','Оновлено'],qt_open:['Belgeyi aç','Open document','Відкрити'],
+ qt_none:['Bu görünümde kayıt yok.','Nothing here.','Записів немає.'],
+ qt_free:['Diğer (serbest metin)','Other (free text)','Інше (текст)'],
+ qt_place_ph:['Teslim yeri (ör. Odesa limanı)','Named place (e.g. Port of Odesa)','Місце поставки'],
+ qt_xls:['Excel indir','Download Excel','Завантажити Excel'],
+ qt_lang:['Belge dili','Document language','Мова документа'],
+ qt_grp_q:['Teklifler','Quotes','Пропозиції'],qt_grp_o:['Diğer belgeler','Other documents','Інші документи'],
+ qt_sum_note:['Tutarlar {c} cinsinden, güncel kurla çevrilmiştir.','Converted to {c} at current rates.','Переведено в {c}.'],
+});
+// ---- dil bağımsız terim kodları ----
+const QT_INCO=[['EXW','İşyerinde teslim','Ex works','Із заводу'],['FCA','Taşıyıcıya masrafsız','Free carrier','Франко-перевізник'],
+ ['FAS','Gemi doğrultusunda masrafsız','Free alongside ship','Франко вздовж борта'],['FOB','Gemide masrafsız','Free on board','Франко-борт'],
+ ['CFR','Masraflar ve navlun','Cost and freight','Вартість і фрахт'],['CIF','Masraflar, sigorta ve navlun','Cost, insurance and freight','Вартість, страхування, фрахт'],
+ ['CPT','Taşıma ödenmiş','Carriage paid to','Перевезення оплачено'],['CIP','Taşıma ve sigorta ödenmiş','Carriage and insurance paid','Перевезення і страхування оплачено'],
+ ['DAP','Belirlenen yerde teslim','Delivered at place','Поставка в місці призначення'],['DPU','Belirlenen yerde boşaltılarak teslim','Delivered at place unloaded','Поставка з розвантаженням'],
+ ['DDP','Gümrük vergileri ödenmiş teslim','Delivered duty paid','Поставка зі сплатою мит']];
+const QT_L={
+ '@p100':['Peşin (%100 ön ödeme)','100% advance payment','100% передоплата'],
+ '@p50':['%50 peşin, %50 yüklemeden önce','50% advance, 50% before shipment','50% аванс, 50% перед відвантаженням'],
+ '@p30':['%30 peşin, %70 yüklemeden önce','30% advance, 70% before shipment','30% аванс, 70% перед відвантаженням'],
+ '@p30d':['%30 peşin, %70 teslimde','30% advance, 70% on delivery','30% аванс, 70% при постачанні'],
+ '@p20':['%20 peşin, %80 akreditif ile','20% advance, 80% by letter of credit','20% аванс, 80% акредитивом'],
+ '@plc':['Görüldüğünde ödemeli gayri kabili rücu akreditif','Irrevocable letter of credit at sight','Безвідкличний акредитив за пред’явленням'],
+ '@plc30':['30 gün vadeli akreditif','Letter of credit 30 days','Акредитив 30 днів'],
+ '@plc60':['60 gün vadeli akreditif','Letter of credit 60 days','Акредитив 60 днів'],
+ '@pcad':['Vesaik mukabili ödeme','Cash against documents','Документи проти платежу'],
+ '@pcod':['Teslimde ödeme','Payment on delivery','Оплата при постачанні'],
+ '@pn30':['Fatura tarihinden 30 gün vadeli','Net 30 days from invoice date','30 днів від дати рахунка'],
+ '@pn45':['Fatura tarihinden 45 gün vadeli','Net 45 days from invoice date','45 днів від дати рахунка'],
+ '@pn60':['Fatura tarihinden 60 gün vadeli','Net 60 days from invoice date','60 днів від дати рахунка'],
+ '@pn90':['Fatura tarihinden 90 gün vadeli','Net 90 days from invoice date','90 днів від дати рахунка'],
+ '@lstock':['Stoktan teslim (3-5 iş günü)','Ex stock (3-5 business days)','Зі складу (3-5 робочих днів)'],
+ '@l7':['Sipariş onayından sonra 7 gün','7 days after order confirmation','7 днів після підтвердження'],
+ '@l15':['Sipariş onayından sonra 15 gün','15 days after order confirmation','15 днів після підтвердження'],
+ '@l30':['Sipariş onayından sonra 30 gün','30 days after order confirmation','30 днів після підтвердження'],
+ '@l45':['Sipariş onayından sonra 45 gün','45 days after order confirmation','45 днів після підтвердження'],
+ '@l60':['Sipariş onayından sonra 60 gün','60 days after order confirmation','60 днів після підтвердження'],
+ '@l90':['Sipariş onayından sonra 90 gün','90 days after order confirmation','90 днів після підтвердження'],
+ '@ltbd':['Sipariş sırasında teyit edilecek','To be confirmed at order','Буде підтверджено при замовленні'],
+ '@v7':['7 gün','7 days','7 днів'],'@v15':['15 gün','15 days','15 днів'],'@v30':['30 gün','30 days','30 днів'],
+ '@v45':['45 gün','45 days','45 днів'],'@v60':['60 gün','60 days','60 днів'],'@v90':['90 gün','90 days','90 днів'],
+ '@vconf':['Teyide bağlı','Subject to confirmation','За підтвердженням'],
+};
+const QT_PAY=['@p100','@p50','@p30','@p30d','@p20','@plc','@plc30','@plc60','@pcad','@pcod','@pn30','@pn45','@pn60','@pn90'];
+const QT_LEAD=['@lstock','@l7','@l15','@l30','@l45','@l60','@l90','@ltbd'];
+const QT_VAL=['@v7','@v15','@v30','@v45','@v60','@v90','@vconf'];
+const QT_LIX={tr:0,en:1,uk:2};
+const qtLx=L=>QT_LIX[L]!==undefined?QT_LIX[L]:0;
+function qtLbl(code,L){const v=QT_L[code];if(!v)return'';return v[qtLx(L)]||v[0]}
+function qtIncoD(c,L){const r=QT_INCO.find(z=>z[0]===c);return r?(r[1+qtLx(L)]||r[1]):''}
+// kod ise dile göre yazı, değilse ham metin (eski kayıtlar bozulmaz)
+function qtTxt(val,L){const s=String(val==null?'':val).trim();if(!s)return'';if(s[0]==='@')return qtLbl(s,L||lang())||s;return s}
+function qtList(k){return k==='payment'?QT_PAY:k==='delivery'?QT_LEAD:k==='validity'?QT_VAL:null}
+const qtDays=v=>{const m=/^@v(\d+)$/.exec(String(v||''));return m?+m[1]:null};
+// ---- ekranda kalan @kodları o anki dile çevir (patch'lenmeyen yerler için) ----
+function qtPaintDom(){const L=lang();const rx=/@[a-z][a-z0-9_]{1,9}/g;const skip={SCRIPT:1,STYLE:1,TEXTAREA:1,OPTION:1,INPUT:1};
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false);const hits=[];
+ while(w.nextNode()){const n=w.currentNode;if(!n.nodeValue||n.nodeValue.indexOf('@')<0)continue;const p=n.parentNode;if(p&&skip[p.tagName])continue;if(!rx.test(n.nodeValue)){rx.lastIndex=0;continue}rx.lastIndex=0;hits.push(n)}
+ hits.forEach(n=>{const v=n.nodeValue.replace(rx,m=>qtLbl(m,L)||m);if(v!==n.nodeValue)n.nodeValue=v})}
+// ================= Belge oluştur: terimler artık seçilebilir =================
+function qtTermRow(k){const D=UI.db;const cur=String(D.terms[k]||'');const L=lang();
+ if(k==='inco')return`<div class="db-term">${dbChk('show.inco',t('db_t_inco'))}<div class="qt-tw"><select class="in" aria-label="${esc(t('qt_inco'))}" onchange="A.qtTrm('inco',this.value)"><option value="">—</option>${QT_INCO.map(z=>`<option value="${z[0]}" ${cur===z[0]?'selected':''}>${z[0]} · ${esc(qtIncoD(z[0],L))}</option>`).join('')}${cur&&!QT_INCO.some(z=>z[0]===cur)?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:''}</select>${dbIn('terms.incoPlace','',{ph:t('qt_place_ph')})}</div></div>`;
+ const list=qtList(k);
+ if(!list)return`<div class="db-term">${dbChk('show.'+k,t('db_t_'+k))}${dbIn('terms.'+k,'',{area:k==='notes',w:1})}</div>`;
+ const isCode=cur[0]==='@';const free=!isCode&&(cur.trim()!==''||!!(UI.dbFree&&UI.dbFree[k]));
+ return`<div class="db-term">${dbChk('show.'+k,t('db_t_'+k))}<div class="qt-tw"><select class="in" aria-label="${esc(t('db_t_'+k))}" onchange="A.qtTrm('${k}',this.value)"><option value="" ${!cur&&!free?'selected':''}>—</option>${list.map(c=>`<option value="${c}" ${cur===c?'selected':''}>${esc(qtLbl(c,L))}</option>`).join('')}<option value="__free" ${free?'selected':''}>${t('qt_free')}</option></select>${free?dbIn('terms.'+k,'',{w:1}):''}</div></div>`}
+// editördeki serbest metin satırlarını seçim satırlarıyla değiştir
+const _dbEditorQT=dbEditor;dbEditor=function(){let h=_dbEditorQT.apply(this,arguments);
+ const i=h.indexOf('<div class="db-term">');if(i<0)return h;const j=h.indexOf('</div></details>',i);if(j<0)return h;
+ return h.slice(0,i)+DB_TERMS.map(qtTermRow).join('')+h.slice(j)};
+// önizleme ve PDF: kodları belge diline göre yaz
+const _dbPreviewQT=dbPreview;dbPreview=function(D){const L=D.lang||'tr';const T2=Object.assign({},D.terms);
+ ['validity','payment','delivery'].forEach(k=>{T2[k]=qtTxt(T2[k],L)});
+ T2.inco=[qtTxt(T2.inco,L),String(T2.incoPlace||'').trim()].filter(Boolean).join(' ');
+ return _dbPreviewQT(Object.assign({},D,{terms:T2}))};
+// yeni belge: geçerlilik artık kod
+const _dbNewQT=dbNew;dbNew=function(){const D=_dbNewQT.apply(this,arguments);
+ if(D&&D.terms){const v0=String(D.terms.validity||'').trim();if(!D.id&&(!v0||v0==='30 gün'))D.terms.validity=D.kind==='delivery'?'':'@v30';if(D.terms.incoPlace===undefined)D.terms.incoPlace=''}
+ if(UI.dbFree)UI.dbFree={};return D};
+// ================= Tedarikçi teklif terimleri de seçilebilir =================
+function qtSelHtml(id,list,cur,lbl){const L=lang();const isCode=String(cur||'')[0]==='@'||list===QT_INCO;
+ const opts=list===QT_INCO?QT_INCO.map(z=>`<option value="${z[0]}" ${cur===z[0]?'selected':''}>${z[0]} · ${esc(qtIncoD(z[0],L))}</option>`).join('')
+  :list.map(c=>`<option value="${c}" ${cur===c?'selected':''}>${esc(qtLbl(c,L))}</option>`).join('');
+ const free=!!cur&&!(list===QT_INCO?QT_INCO.some(z=>z[0]===cur):QT_L[cur]);
+ return`<select class="in qt-sel" aria-label="${esc(lbl||'')}" onchange="A.qtFill('${id}',this.value)"><option value="" ${cur?'':'selected'}>—</option>${opts}<option value="__free" ${free?'selected':''}>${t('qt_free')}</option></select>`}
+function qtWrapInput(h,id,list,lbl){const rx=new RegExp('<input([^>]*?)id="'+id+'"([^>]*?)>');const m=rx.exec(h);if(!m)return h;
+ const tag=m[0];const vm=/value="([^"]*)"/.exec(tag);const cur=vm?vm[1].replace(/&amp;/g,'&').replace(/&quot;/g,'"'):'';
+ const known=list===QT_INCO?QT_INCO.some(z=>z[0]===cur):!!QT_L[cur];
+ const inp=tag.replace('<input','<input data-qt="1" '+(known?'style="display:none"':''));
+ return h.replace(tag,qtSelHtml(id,list,cur,lbl)+inp)}
+const _cmTermsQT=A.cmTerms;if(_cmTermsQT)A.cmTerms=function(){const o=openModal;openModal=function(h,c){
+  h=qtWrapInput(h,'cmt_lead',QT_LEAD,t('qt_lead'));h=qtWrapInput(h,'cmt_pay',QT_PAY,t('qt_pay'));h=qtWrapInput(h,'cmt_inco',QT_INCO,t('qt_inco'));return o(h,c)};
+ try{return _cmTermsQT.apply(this,arguments)}finally{openModal=o}};
+// ================= Verilen teklifler bölümü =================
+UI.qt=UI.qt||{kind:'quote',st:'',q:''};
+function qtCan(){return areaOk('doc')}
+const qtToday=()=>new Date().toISOString().slice(0,10);
+function qtRow(d){const D=d.data||{};const x=tenderById(d.tender_id);const C=(()=>{try{return dbCalc(D)}catch(_){return{grand:0}}})();
+ const days=qtDays(D.terms&&D.terms.validity);const until=days&&D.date?new Date(new Date(D.date+'T00:00:00').getTime()+days*86400000).toISOString().slice(0,10):'';
+ const left=until?Math.round((new Date(until+'T00:00:00')-new Date(qtToday()+'T00:00:00'))/86400000):null;
+ return{id:d.id,kind:d.kind,no:D.no||'',date:D.date||'',lang:D.lang||'tr',cur:D.cur||'TRY',total:C.grand||0,
+  cust:(D.cust&&D.cust.name)||(x?custName(x.customerId):'')||'',x,until,left,
+  inco:[qtTxt(D.terms&&D.terms.inco),String((D.terms&&D.terms.incoPlace)||'').trim()].filter(Boolean).join(' '),
+  pay:qtTxt(D.terms&&D.terms.payment),lead:qtTxt(D.terms&&D.terms.delivery),val:qtTxt(D.terms&&D.terms.validity),
+  by:d.created_by||'',upd:String(d.updated_at||d.created_at||'').slice(0,10),
+  won:!!(x&&x.status==='won'),lost:!!(x&&x.status==='lost')}}
+function qtRows(){return(S.docDrafts||[]).map(qtRow).sort((a,b)=>String(b.date||b.upd).localeCompare(String(a.date||a.upd)))}
+function qtFiltered(){const F=UI.qt;let L=qtRows();
+ if(F.kind)L=L.filter(r=>F.kind==='quote'?(r.kind==='quote'||r.kind==='proforma'):r.kind===F.kind);
+ if(F.st==='soon')L=L.filter(r=>!r.won&&r.left!==null&&r.left>=0&&r.left<=7);
+ else if(F.st==='live')L=L.filter(r=>!r.won&&(r.left===null||r.left>=0));
+ else if(F.st==='exp')L=L.filter(r=>r.left!==null&&r.left<0);
+ else if(F.st==='won')L=L.filter(r=>r.won);
+ if(F.q){const q=_in(F.q);L=L.filter(r=>_in([r.no,r.cust,r.x?r.x.ref:'',r.x?tx(r.x.title):'',r.pay,r.inco].join(' ')).includes(q))}
+ return L}
+function qtSum(L){const b=fxBase();return L.reduce((a,r)=>{const v=fxConv(r.total,r.cur,b);return a+(v==null?0:v)},0)}
+function qtValTag(r){if(r.left===null)return r.val?`<span class="xs mut">${esc(r.val)}</span>`:'';
+ const cls=r.left<0?'bad':r.left<=7?'warn':'ok';
+ const txt=r.left<0?t('qt_over',{n:-r.left}):r.left===0?t('qt_today'):t('qt_left',{n:r.left});
+ return`<span class="qt-v ${cls}" title="${esc(t('qt_until',{d:fd(r.until)}))}">${ic(r.left<0?'event_busy':'schedule','s')} ${txt}</span>`}
+function qtCard(r){const E=areaEdit('doc');
+ return`<div class="qt-c ${r.left!==null&&r.left<0?'exp':''}">
+ <div class="qt-h"><button class="lnk qt-no" onclick="A.dbOpen('${r.id}')">${ic('description','s')} ${esc(r.no||'—')}</button>
+  <span class="tag">${t('db_k_'+r.kind)}</span><span class="tag qt-lg">${esc(String(r.lang).toUpperCase())}</span>${r.won?stTag('won'):r.lost?stTag('lost'):''}<span class="grow"></span>
+  <b class="qt-amt">${money(r.total,r.cur)}</b></div>
+ <div class="qt-b">
+  <span class="qt-f"><small>${t('qt_date')}</small>${r.date?fd(r.date):'—'}</span>
+  <span class="qt-f"><small>${t('qt_cust')}</small>${esc(r.cust||'—')}</span>
+  <span class="qt-f"><small>${t('qt_tender')}</small>${r.x?`<button class="lnk" onclick="A.open('${r.x.id}')">${esc(r.x.ref)} · ${esc(tx(r.x.title))}</button>`:'—'}</span>
+  <span class="qt-f"><small>${t('qt_valid')}</small>${qtValTag(r)||(r.val?esc(r.val):'—')}</span>
+  <span class="qt-f"><small>${t('qt_inco')}</small>${esc(r.inco||'—')}</span>
+  <span class="qt-f"><small>${t('qt_pay')}</small>${esc(r.pay||'—')}</span>
+  <span class="qt-f"><small>${t('qt_lead')}</small>${esc(r.lead||'—')}</span>
+  <span class="qt-f"><small>${t('qt_by')}</small>${esc(r.by?uName(r.by):'—')}</span>
+  <span class="qt-f"><small>${t('qt_upd')}</small>${r.upd?fd(r.upd):'—'}</span>
+ </div>
+ <div class="qt-a"><button class="btn sm" onclick="A.dbOpen('${r.id}')">${ic('open_in_new','s')} ${t('qt_open')}</button>${E?`<button class="btn sm ghost dan" onclick="A.dbDel('${r.id}')">${ic('delete','s')} ${t('remove')}</button>`:''}</div></div>`}
+function vQuotes(){if(!qtCan())return shell(`<div class="card">${emptyBox('lock',t('no_access'))}</div>`);
+ const F=UI.qt;const L=qtFiltered();const all=qtRows().filter(r=>r.kind==='quote'||r.kind==='proforma');
+ const b=fxBase();const soon=all.filter(r=>r.left!==null&&r.left>=0&&r.left<=7&&!r.won).length;const exp=all.filter(r=>r.left!==null&&r.left<0&&!r.won).length;
+  const kp=(n,label,icon,bg,fg,st)=>`<button class="kpi" onclick="UI.qt.st='${st}';UI.qt.kind='quote';render()"><span class="row sb"><span class="mut sm">${label}</span><span class="ki" style="background:${bg};color:${fg}">${ic(icon,'f')}</span></span><span class="n qt-n">${n}</span></button>`;
+ return shell(`${ph(t('qt_title'),t('qt_sub'),`<button class="btn sm ghost" onclick="A.qtXls()">${ic('download','s')} ${t('qt_xls')}</button>`)}
+ <div class="grid g4" style="margin-bottom:16px">${kp(all.length,t('qt_k_cnt'),'description','var(--acc-soft)','var(--acc)','')}${kp(money(qtSum(all.filter(r=>!r.lost)),b),t('qt_k_sum'),'payments','var(--ok-soft)','var(--ok)','')}${kp(soon,t('qt_k_soon'),'schedule','var(--warn-soft)','var(--warn)','soon')}${kp(exp,t('qt_k_exp'),'event_busy','var(--bad-soft)','var(--bad)','exp')}</div>
+ <p class="xs mut" style="margin:-8px 0 12px">${t('qt_sum_note',{c:b})}</p>
+ <div class="card"><div class="cp">
+  <div class="row qt-fl" style="gap:8px;flex-wrap:wrap">
+   <span class="rm-sw" role="group" aria-label="${esc(t('db_kind'))}">${[['quote','qt_grp_q'],['order','db_k_order'],['delivery','db_k_delivery'],['','qt_k_all']].map(([k,l])=>`<button aria-pressed="${F.kind===k}" onclick="UI.qt.kind='${k}';render()">${t(l)}</button>`).join('')}</span>
+   <span class="rm-sw" role="group">${[['','qt_k_all'],['live','qt_f_live'],['soon','qt_k_soon'],['exp','qt_f_exp'],['won','qt_f_won']].map(([k,l])=>`<button aria-pressed="${F.st===k}" onclick="UI.qt.st='${k}';render()">${t(l)}</button>`).join('')}</span>
+   <input class="in grow qt-q" placeholder="${esc(t('qt_search'))}" aria-label="${esc(t('qt_search'))}" value="${esc(F.q)}" oninput="UI.qt.q=this.value;qtPaintList()">
+  </div>
+  <div id="qtList" class="qt-l">${L.length?L.map(qtCard).join(''):emptyBox('description',t('qt_none'))}</div>
+ </div></div>`)}
+function qtPaintList(){const el=document.getElementById('qtList');if(!el)return;const L=qtFiltered();el.innerHTML=L.length?L.map(qtCard).join(''):emptyBox('description',t('qt_none'));qtPaintDom()}
+// ---- yönlendirme ve menü ----
+const _vDashQT=vDash;vDash=function(){if(UI.route==='quotes')return vQuotes();return _vDashQT.apply(this,arguments)};
+const _shellQT=shell;shell=function(){let h=_shellQT.apply(this,arguments);if(!qtCan())return h;
+ const k="A.go('customers')";const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</button>',i);if(j<0)return h;
+ return h.slice(0,j+9)+navBtn('quotes','request_quote',t('nav_qt'))+h.slice(j+9)};
+const _renderQT=render;render=function(){const r=_renderQT.apply(this,arguments);try{qtPaintDom()}catch(_){}return r};
+const _openModalQT=openModal;openModal=function(){const r=_openModalQT.apply(this,arguments);try{qtPaintDom()}catch(_){}return r};
+Object.assign(A,{
+ qtTrm(k,v){const D=UI.db;UI.dbFree=UI.dbFree||{};
+  if(v==='__free'){UI.dbFree[k]=1;if(String(D.terms[k]||'')[0]==='@')D.terms[k]=''}
+  else{UI.dbFree[k]=0;D.terms[k]=v;if(v)D.show[k]=1}
+  dbEdPaint()},
+ qtFill(id,v){const el=document.getElementById(id);if(!el)return;
+  if(v==='__free'){el.value='';el.style.display='';el.focus()}else{el.value=v;el.style.display=v?'none':''}},
+ async qtXls(){const L=qtFiltered();if(!L.length)return toast(t('qt_none'),'bad');
+  const head=[t('qt_no'),t('db_kind'),t('qt_date'),t('qt_cust'),t('qt_tender'),t('qt_amt'),t('set_cur'),t('qt_valid'),t('qt_inco'),t('qt_pay'),t('qt_lead'),t('qt_by'),t('qt_upd')];
+  const rows=L.map(r=>[r.no,t('db_k_'+r.kind),r.date,r.cust,r.x?r.x.ref:'',r.total,r.cur,r.until?fd(r.until):r.val,r.inco,r.pay,r.lead,r.by?uName(r.by):'',r.upd]);
+  try{await xlsxDownload('teklifler',[{name:t('qt_title').slice(0,31),rows:[head,...rows]}])}catch(_){toast(t('err_generic'),'bad')}},
+});
+
+// ================= P25 · Çevrim içi listesi: gizlilik ayarları =================
+// 1) Kısıtlı alanlar artık çevrim içi listesinde gösterilmiyor (p9zc_live.js · lvSee/lvWhere):
+//    bakan kişinin yetkisi yoksa sayfa adı ve talep referansı yerine "Kısıtlı alan" yazar.
+// 2) Yöneticinin çevrim içi listesinde görünüp görünmeyeceği yönetim panelinden seçilir
+//    (settings.live_cfg.adminVisible). Kapatılınca yönetici hesapları kimseye görünmez.
+Object.assign(T,{
+ lvc_title:['Çevrim içi görünürlük','Online visibility','Видимість онлайн'],
+ lvc_sub:['Çevrim içi kullanıcılar listesinde kimin, nerede göründüğünü belirler.','Controls who is shown in the online users list.','Визначає, хто показується у списку онлайн.'],
+ lvc_adm:['Yöneticiler çevrim içi listesinde görünsün','Show administrators in the online list','Показувати адміністраторів у списку онлайн'],
+ lvc_adm_h:['Kapatıldığında yönetici hesapları hiç kimsenin çevrim içi listesinde görünmez; yönetici diğer kullanıcıları görmeye devam eder.','When off, administrator accounts are not shown to anyone; admins still see other users.','Якщо вимкнено, адміністратори не показуються нікому.'],
+ lvc_priv_h:['Kısıtlı alanlar (ödeme planı, kasa, cari, raporlar, belge oluşturma, yönetim paneli) ve kullanıcının göremediği talepler listede “Kısıtlı alan” olarak yazılır.','Restricted areas and requests the viewer cannot access are shown as “Restricted area”.','Обмежені розділи показуються як «Обмежений розділ».'],
+ lvc_saved:['Görünürlük ayarı kaydedildi.','Visibility setting saved.','Налаштування збережено.'],
+ lvc_hidden:['Çevrim içi listesinde gizlisiniz.','You are hidden from the online list.','Вас не видно у списку онлайн.'],
+});
+function lvcCfg(){return(S.settings&&S.settings.live)||{}}
+function lvcAdminVisible(){return lvcCfg().adminVisible!==false}
+async function lvcLoad(){try{const q=await SB.from('settings').select('live_cfg').eq('id',1).maybeSingle();
+ if(q&&!q.error&&q.data&&S.settings)S.settings.live=q.data.live_cfg||{}}catch(_){}}
+const _lsLVC=loadSettings;loadSettings=async function(){const r=await _lsLVC.apply(this,arguments);await lvcLoad();return r};
+const _reloadLVC=reload;reload=async function(){const r=await _reloadLVC.apply(this,arguments);await lvcLoad();return r};
+// p9zc_live.js kancaları
+window.__lvHide=function(){try{return isAdminUser()&&!lvcAdminVisible()}catch(_){return false}};
+window.__lvDrop=function(m){try{if(lvcAdminVisible())return false;const u=userById(m&&m.uid);return!!(u&&can('admin_panel',u))}catch(_){return false}};
+function lvcCard(){if(!isAdminUser())return'';const on=lvcAdminVisible();
+ return`<section class="card" id="lvc-card"><div class="ch"><div><h3>${ic('visibility','s')} ${t('lvc_title')}</h3><div class="xs mut" style="margin-top:2px">${t('lvc_sub')}</div></div><span class="tag tsm">${t('lv_live')}</span></div>
+ <div class="cp" style="padding-top:0"><label class="chk"><input type="checkbox" id="lvc_adm" ${on?'checked':''} onchange="A.lvcAdm(this.checked)"> ${t('lvc_adm')}</label>
+ <p class="xs mut" style="margin:8px 0 0">${t('lvc_adm_h')}</p>
+ <p class="xs mut" style="margin:6px 0 0">${ic('lock','s')} ${t('lvc_priv_h')}</p>${on?'':`<p class="xs" style="margin:6px 0 0;color:var(--warn)">${ic('visibility_off','s')} ${t('lvc_hidden')}</p>`}</div></section>`}
+const _areaCardLVC=areaCard;areaCard=function(){const h=_areaCardLVC.apply(this,arguments);if(!h)return h;return lvcCard()+h};
+Object.assign(A,{
+ async lvcAdm(v){if(!isAdminUser())return;const cfg=Object.assign({},lvcCfg(),{adminVisible:!!v});
+  const r=await SB.from('settings').update({live_cfg:cfg}).eq('id',1);if(r&&r.error)return toast(errText(r.error),'bad');
+  if(S.settings)S.settings.live=cfg;toast(t('lvc_saved'),'ok');
+  try{if(typeof LV!=='undefined'){LV.last='';if(typeof lvTrack==='function')lvTrack()}}catch(_){}
+  render()},
+});
 
 
 // ---------- açılış ----------
