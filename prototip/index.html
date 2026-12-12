@@ -1565,6 +1565,28 @@ body.tg-open{overflow:hidden}
 .hs-sel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border:1px solid var(--acc);border-radius:10px;background:var(--acc-soft)}
 .hs-sel .xs{flex:1 1 220px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:640px){.hs-i{grid-template-columns:1fr auto;gap:2px 8px}.hs-c{grid-column:1}.hs-r{grid-column:2;grid-row:1}.hs-n{grid-column:1/-1}}
+/* P27b · GTİP listesi */
+.lnd-tabs{margin-right:6px}
+.hs-i{display:flex;align-items:stretch;gap:0;border-radius:8px}
+.hs-i:hover{background:var(--acc-soft)}
+.hs-ib{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:10px;align-items:baseline;flex:1 1 auto;min-width:0;padding:7px 8px;border:0;border-radius:8px;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.hs-plus{flex:0 0 auto;border:0;background:transparent;color:var(--mut);cursor:pointer;padding:0 8px;border-radius:8px}
+.hs-plus:hover{color:var(--acc);background:var(--card)}
+.hs-plus.on{color:var(--ok)}
+.hs-tw{overflow:auto}
+.hs-t{width:100%;border-collapse:collapse;font-size:13px}
+.hs-t th,.hs-t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.hs-t th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);white-space:nowrap}
+.hs-t td.r,.hs-t th.r{text-align:right}
+.hs-t td.hs-a{white-space:nowrap;text-align:right;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.hs-t .hs-c{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hs-t .hs-d{max-width:380px;color:var(--mut);line-height:1.4}
+.hs-t .hs-d>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hs-t .hs-n2{max-width:200px;color:var(--mut)}
+.hs-pl{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px;margin:8px 0;display:flex;flex-direction:column;gap:2px}
+.hs-pi{margin:0;padding:4px 6px;border-radius:6px}
+.hs-pi:hover{background:var(--acc-soft)}
+@media(max-width:640px){.hs-ib{grid-template-columns:1fr auto;gap:2px 8px}.hs-ib .hs-c{grid-column:1}.hs-ib .hs-r{grid-column:2;grid-row:1}.hs-ib .hs-n{grid-column:1/-1}.hs-t .hs-d{max-width:200px}}
 </style>
 </head>
 <body>
@@ -8719,7 +8741,10 @@ function vLanded(){if(!lndCan())return shell(`<div class="card">${emptyBox('lock
  const D=UI.lnd;const R=lndCalc(D);const m=x=>money(x,D.cur);const u=x=>{const z=lndUah(x,D.cur);return z==null?'':`<small class="mut"> · ${money(z,'UAH')}</small>`};
  const dl=lndDuty();
  const cur=['USD','EUR','TRY','UAH'];
- return shell(`${ph(t('lnd_title'),t('lnd_sub'),`${lndOn()?'':`<span class="tag bad">${t('lnd_mod_off_tag')}</span>`}<button class="btn sm ghost" onclick="A.lndXls()">${ic('download','s')} ${t('lnd_xls')}</button><button class="btn sm ghost" onclick="A.lndCopy()">${ic('content_copy','s')} ${t('lnd_copy')}</button><button class="btn sm ghost" onclick="A.lndReset()">${ic('restart_alt','s')} ${t('lnd_reset')}</button>`)}
+ const TAB=(UI.lnd.tab==='list'&&typeof vHsList==='function')?'list':'calc';
+ const tabs=typeof vHsList==='function'?`<span class="rm-sw lnd-tabs" role="group">${[['calc','hs_tab_calc'],['list','hs_tab_list']].map(([k,l])=>`<button aria-pressed="${TAB===k}" onclick="A.lndTab('${k}')">${t(l)}</button>`).join('')}</span>`:'';
+ if(TAB==='list')return shell(`${ph(t('lnd_title'),t('lnd_sub'),tabs)}${vHsList()}`);
+ return shell(`${ph(t('lnd_title'),t('lnd_sub'),tabs+`${lndOn()?'':`<span class="tag bad">${t('lnd_mod_off_tag')}</span>`}<button class="btn sm ghost" onclick="A.lndXls()">${ic('download','s')} ${t('lnd_xls')}</button><button class="btn sm ghost" onclick="A.lndCopy()">${ic('content_copy','s')} ${t('lnd_copy')}</button><button class="btn sm ghost" onclick="A.lndReset()">${ic('restart_alt','s')} ${t('lnd_reset')}</button>`)}
  <div class="lnd-w">
   <div class="card lnd-f"><div class="cp">
    <h3 class="lnd-h">${ic('sell','s')} ${t('lnd_g_sale')}</h3>
@@ -8802,21 +8827,66 @@ function lndTxt(){const D=UI.lnd,R=lndCalc(D),m=x=>money(x,D.cur);
   `${t('lnd_r_tot')}: ${m(R.tot)}`,
   D.ret?`${t('lnd_r_net')}: ${m(R.net)}`:'',
   `${t('lnd_r_unit')}: ${m(R.unit)}`].filter(Boolean).join('\n')}
+function lndSheets(){const D=UI.lnd,R=lndCalc(D);const c=D.cur;const uah=x=>{const v=lndUah(x,c);return v==null?'':Math.round(v*100)/100};
+  const S1=[];const add=(a,b,d,e)=>S1.push([a,b===undefined?'':b,d===undefined?'':d,e===undefined?'':e]);
+  add(t('lnd_title'),'','','');
+  add(t('qt_date'),new Date().toISOString().slice(0,10),t('qt_by'),(me()&&me().name)||'');
+  add('','','','');
+  add(t('lnd_g_sale'),t('lnd_cur'),c,'');
+  add(t('lnd_amt'),R.amt,uah(R.amt),'UAH');
+  add(t('lnd_inco'),D.inco,LND_INCO_IN[D.inco]?t('lnd_inco_h'):'','');
+  add(t('lnd_qty'),Number(D.qty)||1,'','');
+  add(t('lnd_frt'),R.frt,uah(R.frt),'UAH');
+  add(t('lnd_ins'),R.ins,uah(R.ins),'UAH');
+  add('','','','');
+  add(t('lnd_g_tax'),'','','');
+  if(D.hs){add(t('hs_gtip'),D.hs.c,D.hs.p||'','')}
+  add(t('lnd_duty')+' %',R.dr,D.fta?t('lnd_fta'):'','');
+  add(t('lnd_exc')+' %',Number(D.exc)||0,'','');
+  add(t('lnd_vat')+' %',Number(D.vat),D.ret?t('lnd_vat_ret'):'','');
+  add('','','','');
+  add(t('lnd_r_cv'),R.cv,uah(R.cv),'Митний кодекс № 4495-VI, розд. III');
+  add(t('lnd_r_duty'),R.duty,uah(R.duty),'Митний тариф № 2697-IX');
+  add(t('lnd_r_exc'),R.exc,uah(R.exc),'ПКУ ст. 215');
+  add(t('lnd_r_base'),R.base,uah(R.base),'ПКУ п. 190.1');
+  add(t('lnd_r_vat'),R.vat,uah(R.vat),'ПКУ п. 193.1');
+  add(t('lnd_r_cust'),R.cust,uah(R.cust),'');
+  add('','','','');
+  add(t('lnd_g_cost'),'','','');
+  add(t('lnd_brk'),Number(D.brk)||0,'','');
+  add(t('lnd_trm'),Number(D.trm)||0,'','');
+  add(t('lnd_cert'),Number(D.cert)||0,'','');
+  add(t('lnd_dlv'),Number(D.dlv)||0,'','');
+  add(t('lnd_oth'),Number(D.oth)||0,'','');
+  add(t('lnd_r_log'),R.log,uah(R.log),'');
+  add('','','','');
+  add(t('lnd_r_tot'),R.tot,uah(R.tot),'');
+  if(D.ret)add(t('lnd_r_net'),R.net,uah(R.net),'');
+  add(t('lnd_r_unit'),R.unit,uah(R.unit),'');
+  add(t('lnd_r_over'),Math.round(R.over*10)/10+'%','','');
+  add('','','','');
+  add(t('lnd_src'),t('lnd_src_h'),'','');
+  add('','Закон України «Про Митний тариф України» № 2697-IX','https://zakon.rada.gov.ua/laws/show/2697-IX','');
+  add('','Державна митна служба України','https://customs.gov.ua','');
+  add('',t('lnd_fta_h'),'','');
+  const sheets=[{name:t('hs_tab_calc').slice(0,31),rows:[[t('lnd_title'),c,'UAH',t('lnd_src')],...S1.slice(1)]}];
+  try{if(typeof hsByCode==='function'){const g=hsByCode();const codes=Object.keys(g).sort();
+   if(codes.length){const head=[t('hs_c_code'),t('hs_c_descr')+' (TR)',t('hs_c_descr')+' (UA)',t('hs_c_rate'),t('hs_c_prod'),t('hs_c_note')];
+    const rows=codes.map(k=>{const rs=g[k],m=rs[0];
+     const prods=rs.filter(x=>x.product_id).map(x=>{const p=(S.products||[]).find(z=>z.id===x.product_id);return p?tx(p.name):''}).filter(Boolean).join(', ');
+     return[k,m.descr_tr||'',m.descr||'',m.rate||'',prods,m.note||'']});
+    sheets.push({name:t('hs_tab_list').slice(0,31),rows:[head,...rows]})}}}catch(_){}
+  return sheets}
 Object.assign(A,{
  lndSet(k,v){UI.lnd[k]=(k==='cur'||k==='inco')?v:(k==='fta'||k==='ret')?!!v:(k==='vat'?Number(v):v);
   lndSaveLocal();
   if(k==='fta'||k==='inco'||k==='ret')return render();
   lndPaint()},
+ lndTab(k){UI.lnd.tab=k;lndSaveLocal();render()},
  lndGrp(i){const dl=lndDuty();UI.lnd.grp=i;if(i!==''&&dl[+i])UI.lnd.duty=dl[+i].rate;lndSaveLocal();render()},
  lndReset(){UI.lnd=Object.assign({},LND_D);lndSaveLocal();render()},
  lndCopy(){const s=lndTxt();try{navigator.clipboard.writeText(s);toast(t('lnd_copied'),'ok')}catch(_){toast(s,'ok')}},
- async lndXls(){const D=UI.lnd,R=lndCalc(D);
-  const rows=[[t('lnd_title'),''],[t('lnd_amt'),R.amt],[t('lnd_inco'),D.inco],[t('lnd_frt'),R.frt],[t('lnd_ins'),R.ins],
-   [t('lnd_r_cv'),R.cv],[t('lnd_duty')+' %',R.dr],[t('lnd_r_duty'),R.duty],[t('lnd_exc')+' %',Number(D.exc)||0],[t('lnd_r_exc'),R.exc],
-   [t('lnd_r_base'),R.base],[t('lnd_vat')+' %',Number(D.vat)],[t('lnd_r_vat'),R.vat],[t('lnd_r_cust'),R.cust],
-   [t('lnd_brk'),Number(D.brk)||0],[t('lnd_trm'),Number(D.trm)||0],[t('lnd_cert'),Number(D.cert)||0],[t('lnd_dlv'),Number(D.dlv)||0],[t('lnd_oth'),Number(D.oth)||0],
-   [t('lnd_r_tot'),R.tot],[t('lnd_r_net'),R.net],[t('lnd_qty'),Number(D.qty)||1],[t('lnd_r_unit'),R.unit],[t('lnd_cur'),D.cur]];
-  try{await xlsxDownload('kapi-teslim-maliyet',[{name:t('nav_lnd').slice(0,31),rows}])}catch(_){toast(t('err_generic'),'bad')}},
+ async lndXls(){try{await xlsxDownload('kapi-teslim-maliyet',lndSheets())}catch(_){toast(t('err_generic'),'bad')}},
  async lndMod(v){if(!isAdminUser())return;const cfg=Object.assign({},lndCfg(),{landed:!!v});
   const r=await SB.from('settings').update({mod_cfg:cfg}).eq('id',1);if(r&&r.error)return toast(errText(r.error),'bad');
   if(S.settings)S.settings.mods=cfg;toast(t('lnd_saved'),'ok');render()},
@@ -8915,7 +8985,8 @@ async function hsTrans(list){if(lang()!=='tr')return;
   need.forEach((x,i)=>{const v=out[i];if(v)HS.tr[x.c]=typeof v==='string'?v:(v.text||'')});
   try{localStorage.setItem('hs_tr_v1',JSON.stringify(HS.tr))}catch(_){}}catch(_){}}
 function hsRowHtml(r){const num=hsNum(r.r);const txt=lang()==='tr'&&HS.tr[r.c]?HS.tr[r.c]:r.p;
- return`<button class="hs-i" onclick="A.hsPick('${esc(r.c)}')"><span class="hs-c">${esc(r.c)}</span><span class="hs-n">${esc(txt)}</span><span class="hs-r ${num===null?'spec':''}">${r.r===''?'—':esc(r.r)+(num===null?'':'%')}</span></button>`}
+ const saved=(S.hs||[]).some(x=>x.code===r.c&&!x.product_id);
+ return`<div class="hs-i"><button class="hs-ib" onclick="A.hsPick('${esc(r.c)}')"><span class="hs-c">${esc(r.c)}</span><span class="hs-n">${esc(txt)}</span><span class="hs-r ${num===null?'spec':''}">${r.r===''?'—':esc(r.r)+(num===null?'':'%')}</span></button><button class="hs-plus ${saved?'on':''}" title="${esc(t('hs_add'))}" aria-label="${esc(t('hs_add'))}" onclick="A.hsSave('${esc(r.c)}')">${ic(saved?'bookmark_added':'bookmark_add','s')}</button></div>`}
 function hsResHtml(){if(HS.busy)return`<div class="hs-m">${t('hs_load')}</div>`;
  if(!HS.q)return'';if(!HS.res||!HS.res.list||!HS.res.list.length)return`<div class="hs-m">${t('hs_none')}</div>`;
  return`${HS.err?`<div class="hs-m warn">${t('hs_err')}</div>`:''}<div class="hs-l">${HS.res.list.map(hsRowHtml).join('')}</div>
@@ -8924,7 +8995,7 @@ function hsPaint(){const el=document.getElementById('hsRes');if(el)el.innerHTML=
 function hsBlock(){const D=UI.lnd;const sel=D.hs;const num=sel?hsNum(sel.r):null;
  return`<div class="hs-w">
   <label class="f"><span>${t('hs_lbl')}</span><input class="in" id="hs_q" type="search" autocomplete="off" placeholder="${esc(t('hs_ph'))}" value="${esc(HS.q)}" oninput="A.hsQ(this.value)"></label>
-  ${sel?`<div class="hs-sel"><span class="tag">${t('hs_sel')}</span><b>${esc(sel.c)}</b><span class="xs mut">${esc(lang()==='tr'&&HS.tr[sel.c]?HS.tr[sel.c]:sel.p)}</span><span class="grow"></span><span class="hs-r">${esc(sel.r)}${num===null?'':'%'}</span><button class="btn xs ghost" onclick="A.hsClear()">${t('hs_clear')}</button></div>${num===null?`<p class="xs" style="color:var(--warn);margin:4px 0 0">${ic('warning','s')} ${t('hs_spec')}</p>`:''}`:''}
+  ${sel?`<div class="hs-sel"><span class="tag">${t('hs_sel')}</span><b>${esc(sel.c)}</b><span class="xs mut">${esc(lang()==='tr'&&HS.tr[sel.c]?HS.tr[sel.c]:sel.p)}</span><span class="grow"></span><span class="hs-r">${esc(sel.r)}${num===null?'':'%'}</span><button class="btn xs" onclick="A.hsSave('${esc(sel.c)}')">${ic('bookmark_add','s')} ${t('hs_add')}</button><button class="btn xs ghost" onclick="A.hsClear()">${t('hs_clear')}</button></div>${num===null?`<p class="xs" style="color:var(--warn);margin:4px 0 0">${ic('warning','s')} ${t('hs_spec')}</p>`:''}`:''}
   <div id="hsRes">${hsResHtml()}</div>
  </div>`}
 Object.assign(A,{
@@ -8937,6 +9008,97 @@ Object.assign(A,{
   UI.lnd.hs={c:r.c,p:r.p,r:r.r};const n=hsNum(r.r);if(n!==null)UI.lnd.duty=n;UI.lnd.grp='';
   HS.q='';HS.res=null;lndSaveLocal();render()},
  hsClear(){UI.lnd.hs=null;lndSaveLocal();render()},
+});
+
+// ================= P27b · Kayıtlı GTİP listesi (tablo: hs_codes) =================
+Object.assign(T,{
+ hs_tab_calc:['Maliyet hesabı','Cost calculation','Розрахунок'],
+ hs_tab_list:['GTİP listesi','UKTZED list','Список УКТЗЕД'],
+ hs_add:['Listeye ekle','Add to the list','Додати до списку'],
+ hs_added:['GTİP listesine eklendi.','Added to the list.','Додано до списку.'],
+ hs_dup:['Bu kod zaten listede.','This code is already in the list.','Код уже у списку.'],
+ hs_l_title:['Kayıtlı GTİP kodları','Saved UKTZED codes','Збережені коди УКТЗЕД'],
+ hs_l_sub:['Aramadan eklediğiniz kodlar burada durur; hesapta tek tıkla kullanabilir, ürünlere bağlayabilir, Excel’e aktarabilirsiniz.','Codes you add from the search are kept here.','Коди, додані з пошуку, зберігаються тут.'],
+ hs_l_none:['Henüz kayıtlı kod yok. “Maliyet hesabı” sekmesinde ürün arayıp “Listeye ekle” deyin.','No saved codes yet.','Збережених кодів ще немає.'],
+ hs_c_code:['GTİP (УКТЗЕД)','UKTZED','УКТЗЕД'],
+ hs_c_descr:['Tanım','Description','Опис'],
+ hs_c_rate:['Vergi','Duty','Мито'],
+ hs_c_prod:['Bağlı ürünler','Linked products','Пов’язані товари'],
+ hs_c_note:['Not','Note','Примітка'],
+ hs_c_by:['Ekleyen','Added by','Додав'],
+ hs_use:['Hesapta kullan','Use in the calculation','Використати в розрахунку'],
+ hs_link:['Ürünlere bağla','Link to products','Прив’язати до товарів'],
+ hs_link_t:['{c} — ürünlere bağla','{c} — link to products','{c} — прив’язати'],
+ hs_link_s:['İşaretlediğiniz ürünlerin kartında bu GTİP kodu görünür.','The code appears on the cards of the selected products.','Код з’явиться в картках обраних товарів.'],
+ hs_link_ph:['Ürün ara…','Search products…','Пошук товарів…'],
+ hs_del_q:['“{c}” kodu listeden ve bağlı olduğu ürünlerden silinsin mi?','Delete “{c}” from the list and from its products?','Видалити «{c}»?'],
+ hs_note_ph:['Kısa not (ör. hangi ürün, hangi müşteri)','Short note','Коротка примітка'],
+ hs_xls_l:['GTİP listesini indir','Download the list','Завантажити список'],
+ hs_gtip:['GTİP','HS code','Код УКТЗЕД'],
+ hs_cnt:['{n} kod','{n} codes','{n} кодів'],
+});
+function hsSaved(){return(S.hs||[]).slice().sort((a,b)=>String(a.code).localeCompare(String(b.code)))}
+function hsByCode(){const m={};hsSaved().forEach(r=>{(m[r.code]=m[r.code]||[]).push(r)});return m}
+function hsProdCode(pid){const r=(S.hs||[]).find(x=>x.product_id===pid);return r?r:null}
+async function hsPull(){try{const q=await SB.from('hs_codes').select('*');if(q&&!q.error)S.hs=q.data||[]}catch(_){}}
+const _reloadHS=reload;reload=async function(){const r=await _reloadHS.apply(this,arguments);await hsPull();return r};
+// ürün kartlarında ve ürün Excel'inde GTİP satırı
+if(typeof cgSpecRows==='function'){const _cg=cgSpecRows;cgSpecRows=function(p){const rows=_cg.apply(this,arguments);
+ const h=p&&hsProdCode(p.id);if(h)rows.push([t('hs_gtip'),h.code+(h.rate?` · ${h.rate}${/^\d+([.,]\d+)?$/.test(h.rate)?'%':''}`:'')]);return rows}}
+function hsSheet(){const g=hsByCode();const codes=Object.keys(g).sort();if(!codes.length)return null;
+ const head=[t('hs_c_code'),t('hs_c_descr')+' (TR)',t('hs_c_descr')+' (UA)',t('hs_c_rate'),t('hs_c_prod'),t('hs_c_note'),t('hs_c_by'),t('qt_date')];
+ const rows=codes.map(c=>{const rs=g[c],m=rs[0];
+  const prods=rs.filter(x=>x.product_id).map(x=>{const p=(S.products||[]).find(z=>z.id===x.product_id);return p?tx(p.name):''}).filter(Boolean).join(', ');
+  return[c,m.descr_tr||'',m.descr||'',m.rate||'',prods,m.note||'',m.created_by?uName(m.created_by):'',String(m.created_at||'').slice(0,10)]});
+ return{name:t('hs_tab_list').slice(0,31),rows:[head,...rows]}}
+function hsListHtml(){const g=hsByCode();const codes=Object.keys(g).sort();
+ if(!codes.length)return emptyBox('inventory_2',t('hs_l_none'));
+ return`<div class="hs-tw"><table class="hs-t"><thead><tr><th>${t('hs_c_code')}</th><th>${t('hs_c_descr')}</th><th class="r">${t('hs_c_rate')}</th><th>${t('hs_c_prod')}</th><th>${t('hs_c_note')}</th><th>${t('hs_c_by')}</th><th></th></tr></thead><tbody>
+ ${codes.map(c=>{const rs=g[c];const m=rs[0];const prods=rs.filter(x=>x.product_id).map(x=>{const p=(S.products||[]).find(z=>z.id===x.product_id);return p?tx(p.name):''}).filter(Boolean);
+  const num=/^\d+([.,]\d+)?$/.test(m.rate||'');
+  return`<tr><td class="hs-c">${esc(c)}</td><td class="hs-d"><span>${esc((lang()==='tr'&&m.descr_tr?m.descr_tr:m.descr)||'')}</span></td>
+   <td class="r hs-r ${num?'':'spec'}">${esc(m.rate||'—')}${num?'%':''}</td>
+   <td>${prods.length?prods.map(n=>`<span class="tag tsm">${esc(n)}</span>`).join(' '):'<span class="mut">—</span>'}</td>
+   <td class="hs-n2">${esc((rs.find(x=>x.note)||{}).note||'')}</td>
+   <td class="xs mut">${esc(m.created_by?uName(m.created_by):'')}<br>${esc(String(m.created_at||'').slice(0,10))}</td>
+   <td class="hs-a"><button class="btn xs" onclick="A.hsUse('${esc(c)}')">${t('hs_use')}</button><button class="btn xs ghost" title="${esc(t('hs_link'))}" aria-label="${esc(t('hs_link'))}" onclick="A.hsLink('${esc(c)}')">${ic('link','s')}</button><button class="btn xs ghost dan" title="${esc(t('remove'))}" aria-label="${esc(t('remove'))}" onclick="A.hsDel('${esc(c)}')">${ic('delete','s')}</button></td></tr>`}).join('')}
+ </tbody></table></div>`}
+function vHsList(){return`<div class="card"><div class="ch"><div><h3>${ic('inventory_2','s')} ${t('hs_l_title')}</h3><div class="xs mut" style="margin-top:2px">${t('hs_l_sub')}</div></div>
+ <span class="tag">${t('hs_cnt',{n:Object.keys(hsByCode()).length})}</span><button class="btn sm ghost" onclick="A.hsXls()">${ic('download','s')} ${t('hs_xls_l')}</button></div>
+ <div class="cp" style="padding-top:0">${hsListHtml()}</div></div>`}
+Object.assign(A,{
+ async hsSave(code){const all=HS.d||[];const r=all.find(x=>x.c===code)||(UI.lnd.hs&&UI.lnd.hs.c===code?{c:code,p:UI.lnd.hs.p,r:UI.lnd.hs.r}:null);if(!r)return;
+  if((S.hs||[]).some(x=>x.code===code&&!x.product_id))return toast(t('hs_dup'),'bad');
+  const row={code:r.c,descr:r.p||'',descr_tr:HS.tr[r.c]||'',rate:r.r||'',note:''};
+  const q=await SB.from('hs_codes').insert(row).select();if(q.error)return toast(errText(q.error),'bad');
+  S.hs=(S.hs||[]).concat(q.data||[]);toast(t('hs_added'),'ok');render()},
+ hsUse(code){const r=(S.hs||[]).find(x=>x.code===code);if(!r)return;
+  UI.lnd.hs={c:r.code,p:(lang()==='tr'&&r.descr_tr?r.descr_tr:r.descr)||'',r:r.rate||''};
+  const n=hsNum(r.rate);if(n!==null)UI.lnd.duty=n;UI.lnd.tab='calc';lndSaveLocal();render()},
+ hsDel(code){A.confirm(t('hs_del_q',{c:code}),async()=>{const q=await SB.from('hs_codes').delete().eq('code',code);
+  if(q.error)return toast(errText(q.error),'bad');S.hs=(S.hs||[]).filter(x=>x.code!==code);A.close();toast(t('saved'),'ok');render()})},
+ hsLink(code){const g=hsByCode()[code];if(!g)return;const sel=new Set(g.filter(x=>x.product_id).map(x=>x.product_id));
+  const ps=(S.products||[]).slice().sort((a,b)=>tx(a.name).localeCompare(tx(b.name)));
+  openModal(`<div class="mh"><h3>${t('hs_link_t',{c:code})}</h3></div><div class="mb">
+   <p class="xs mut">${t('hs_link_s')}</p>
+   <input class="in" id="hsLq" placeholder="${esc(t('hs_link_ph'))}" oninput="A.hsLf(this.value)">
+   <div class="hs-pl" id="hsPl">${ps.map(p=>`<label class="chk hs-pi" data-n="${esc(_in(tx(p.name)))}"><input type="checkbox" value="${esc(p.id)}" ${sel.has(p.id)?'checked':''}> ${esc(tx(p.name))}</label>`).join('')||`<div class="mut xs">—</div>`}</div>
+   <label class="f"><span>${t('hs_c_note')}</span><input class="in" id="hsNote" value="${esc(g[0].note||'')}" placeholder="${esc(t('hs_note_ph'))}"></label>
+  </div>`+mFoot(`A.hsLinkSave('${esc(code)}')`,t('save')))},
+ hsLf(q){const s=_in(q||'');document.querySelectorAll('#hsPl .hs-pi').forEach(el=>{el.style.display=!s||el.dataset.n.includes(s)?'':'none'})},
+ async hsLinkSave(code){const g=hsByCode()[code]||[];const base=g[0];
+  const want=[...document.querySelectorAll('#hsPl input:checked')].map(x=>x.value);
+  const note=(document.getElementById('hsNote')||{}).value||'';
+  const have=g.filter(x=>x.product_id).map(x=>x.product_id);
+  const add=want.filter(p=>have.indexOf(p)<0),del=have.filter(p=>want.indexOf(p)<0);
+  let err=null;
+  if(add.length){const q=await SB.from('hs_codes').insert(add.map(pid=>({code,descr:base.descr,descr_tr:base.descr_tr,rate:base.rate,note,product_id:pid})));if(q.error)err=q.error}
+  if(del.length&&!err){const q=await SB.from('hs_codes').delete().eq('code',code).in('product_id',del);if(q.error)err=q.error}
+  if(!err&&note!==(base.note||'')){const q=await SB.from('hs_codes').update({note}).eq('code',code);if(q.error)err=q.error}
+  if(err)return toast(errText(err),'bad');
+  await hsPull();A.close();toast(t('saved'),'ok');render()},
+ hsXls(){const sh=hsSheet();if(!sh)return toast(t('hs_l_none'),'bad');
+  return xlsxDownload('gtip-listesi',[sh]).catch(()=>toast(t('err_generic'),'bad'))},
 });
 
 
