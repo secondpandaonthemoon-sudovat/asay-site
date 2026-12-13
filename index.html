@@ -1513,6 +1513,49 @@ html{overflow-x:clip}
  .wt-mm{right:auto;left:0;min-width:200px}
 }
 @media(max-width:420px){.wt-kv{grid-template-columns:1fr}}
+
+/* P29 — görevler takvimi */
+.tk-bar{flex-wrap:wrap;gap:8px;justify-content:space-between}
+.tk-sw{margin-left:auto}
+.kc{padding:12px 14px}
+.kc-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.kc-tt{flex:1;text-align:center;font-size:16px;text-transform:capitalize}
+.kc-wd,.kc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.kc-wd span{font-size:11px;color:var(--mut);text-align:center;text-transform:uppercase;letter-spacing:.04em;padding:4px 0}
+.kc-c{position:relative;min-width:0;min-height:88px;border:1px solid var(--line);border-radius:var(--ri);background:var(--card);padding:4px 5px;display:flex;flex-direction:column;gap:3px;align-items:stretch;text-align:left;cursor:pointer;font:inherit;color:var(--ink);overflow:hidden}
+.kc-c:hover{border-color:var(--acc)}
+.kc-c:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.kc-c.out{opacity:.45}
+.kc-c.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.kc-n{font-size:12px;font-weight:600;align-self:flex-start;min-width:22px;text-align:center;padding:1px 4px;border-radius:999px}
+.kc-c.today .kc-n{background:var(--acc);color:var(--acc-ink)}
+.kc-ev{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kc-t{font-size:11px;line-height:1.3;border-radius:4px;padding:1px 4px;background:var(--acc-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;border-left:3px solid var(--acc)}
+.kc-m{font-size:11px;color:var(--mut);padding-left:4px}
+.kc-dots{display:none;gap:3px;flex-wrap:wrap;margin-top:2px}
+.kc-t.open,.kc-dots i.open,.kc-lg i.open{background:var(--acc-soft);border-color:var(--acc)}
+.kc-t.today,.kc-dots i.today,.kc-lg i.today{background:var(--warn-soft);border-color:var(--warn)}
+.kc-t.late,.kc-dots i.late,.kc-lg i.late{background:var(--bad-soft);border-color:var(--bad)}
+.kc-t.dn,.kc-dots i.dn,.kc-lg i.dn{background:var(--ok-soft);border-color:var(--ok)}
+.kc-t.dn{text-decoration:line-through;color:var(--mut)}
+.kc-t.late{color:var(--bad)}
+.kc-dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.kc-dots i.today{background:var(--warn)}.kc-dots i.late{background:var(--bad)}.kc-dots i.dn{background:var(--ok)}
+.kc-lg{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.kc-lg span{display:inline-flex;align-items:center;gap:5px}
+.kc-lg i{display:inline-block;width:9px;height:9px;border-radius:3px;border:1px solid}
+.kc-day{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.kc-dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.kc-un{margin:8px 0 0}
+@media(max-width:640px){
+ .kc{padding:10px 8px}
+ .kc-g,.kc-wd{gap:3px}
+ .kc-c{min-height:50px;padding:3px}
+ .kc-ev{display:none}
+ .kc-dots{display:flex}
+ .kc-tt{font-size:14px}
+ .tk-sw{margin-left:0;width:100%}
+}
 </style>
 </head>
 <body>
@@ -1633,6 +1676,11 @@ desc_tr:['Açıklama (Türkçe)','Description (Turkish)','Опис (турець
 remove:['Kaldır','Remove','Прибрати'],
 // görevler
 tasks_sub:['Kontrol listesi maddeleri ve görevler tek kayıttır','Checklist items and tasks are one record','Пункти списку та завдання — це один запис'],
+kv_cal:['Takvim','Calendar','Календар'],kv_list:['Liste','List','Список'],kv_view:['Görünüm','View','Вигляд'],
+kc_prev:['Önceki ay','Previous month','Попередній місяць'],kc_next:['Sonraki ay','Next month','Наступний місяць'],kc_today:['Bugün','Today','Сьогодні'],
+kc_n:['{n} görev','{n} tasks','{n} завдань'],kc_none:['Bu gün için görev yok','No tasks for this day','На цей день завдань немає'],
+kc_undated:['Tarihi olmayan {n} görev liste görünümünde','{n} tasks without a date are in list view','{n} завдань без дати є у списку'],
+kc_lg_open:['Açık','Open','Відкрито'],kc_lg_today:['Bugün','Today','Сьогодні'],kc_lg_late:['Gecikmiş','Overdue','Прострочено'],kc_lg_done:['Tamamlandı','Done','Виконано'],
 new_task:['Yeni görev','New task','Нове завдання'],edit_task:['Görevi düzenle','Edit task','Редагувати завдання'],
 f_mine:['Benim görevlerim','My tasks','Мої завдання'],f_assigned:['Atadıklarım','Assigned by me','Призначені мною'],f_late:['Gecikmiş','Overdue','Прострочені'],f_done:['Tamamlananlar','Completed','Виконані'],
 assigner:['Atayan','Assigned by','Призначив'],assignee:['Atanan','Assignee','Виконавець'],due:['Son tarih','Due date','Термін'],tender:['Talep','Request','Запит'],
@@ -2045,6 +2093,27 @@ function taskRow(k,o={}){
  ${ed&&!o.compact?`<div class="row" style="gap:2px;flex-wrap:nowrap"><button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.taskModal('${k.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delTask('${k.id}')">${ic('delete','s')}</button></div>`:''}</div>`}
 
 // ---------- görevler ----------
+function kcBase(){const m=UI.kf.m;if(m){const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1)}const d=new Date(TODAY0);return new Date(d.getFullYear(),d.getMonth(),1)}
+function kcCls(k){if(k.done)return'dn';const n=k.due?daysTo(k.due):null;if(n!==null&&n<0)return'late';if(n===0)return'today';return'open'}
+function kcCal(a){
+ const f=UI.kf,b=kcBase(),y=b.getFullYear(),m=b.getMonth(),todayIso=iso(TODAY0),sel=f.d||todayIso;
+ const off=(b.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),rows=Math.ceil((off+days)/7);
+ const byDay={};let undated=0;
+ a.forEach(k=>{if(!k.due){undated++;return}(byDay[k.due]=byDay[k.due]||[]).push(k)});
+ let cells='';
+ for(let i=0;i<rows*7;i++){
+  const d=new Date(y,m,1-off+i),key=iso(d),L=byDay[key]||[];
+  const cls=['kc-c',d.getMonth()===m?'':'out',key===todayIso?'today':'',key===sel?'sel':''].filter(Boolean).join(' ');
+  cells+=`<button class="${cls}" aria-pressed="${key===sel}" aria-label="${esc(fd(key))}${L.length?' ('+L.length+')':''}" onclick="A.kDay('${key}')"><span class="kc-n">${d.getDate()}</span>${L.length?`<span class="kc-ev">${L.slice(0,2).map(k=>`<span class="kc-t ${kcCls(k)}">${esc(tx(k.title))}</span>`).join('')}${L.length>2?`<span class="kc-m">+${L.length-2}</span>`:''}</span><span class="kc-dots">${L.slice(0,4).map(k=>`<i class="${kcCls(k)}"></i>`).join('')}</span>`:''}</button>`;
+ }
+ const wd=[0,1,2,3,4,5,6].map(i=>`<span>${esc(new Date(2024,0,1+i).toLocaleDateString(LOC[lang()],{weekday:'short'}))}</span>`).join('');
+ const tt=new Date(y,m,1).toLocaleDateString(LOC[lang()],{month:'long',year:'numeric'});
+ const nav=`<div class="kc-h"><button class="btn ico ghost" onclick="A.kMon(-1)" aria-label="${esc(t('kc_prev'))}">${ic('chevron_left','s')}</button><b class="kc-tt">${esc(tt)}</b><button class="btn ico ghost" onclick="A.kMon(1)" aria-label="${esc(t('kc_next'))}">${ic('chevron_right','s')}</button><button class="btn sm ghost" onclick="A.kMon(0)">${t('kc_today')}</button></div>`;
+ const lg=`<div class="kc-lg xs mut"><span><i class="open"></i>${t('kc_lg_open')}</span><span><i class="today"></i>${t('kc_lg_today')}</span><span><i class="late"></i>${t('kc_lg_late')}</span><span><i class="dn"></i>${t('kc_lg_done')}</span></div>`;
+ const DL=byDay[sel]||[];
+ const day=`<div class="kc-day"><div class="kc-dh"><b>${esc(fd(sel))}</b><span class="xs mut">${t('kc_n',{n:DL.length})}</span></div>${DL.length?DL.map(k=>taskRow(k)).join(''):emptyBox('event_available',t('kc_none'))}</div>`;
+ return nav+lg+`<div class="kc-wd">${wd}</div><div class="kc-g">${cells}</div>`+day+(undated?`<p class="xs mut kc-un">${t('kc_undated',{n:undated})}</p>`:'');
+}
 function vTasks(){
  const u=me(),f=UI.kf;let a=S.tasks.filter(k=>canSeeTask(k));
  if(f.f==='mine')a=a.filter(k=>k.assigneeId===u.id&&!k.done);
@@ -2053,12 +2122,19 @@ function vTasks(){
  if(f.f==='done')a=a.filter(k=>k.done);
  if(f.f==='all')a=a.filter(k=>!k.done);
  a.sort((x,y)=>(x.due||'9').localeCompare(y.due||'9'));
- const pages=Math.max(1,Math.ceil(a.length/10));if(f.page>pages)f.page=pages;
+ const view=f.v||'cal';
  const flt=['mine',...(isPartner()?[]:['assigned','all']),'late','done'];
  const lbl={mine:'f_mine',assigned:'f_assigned',all:'all',late:'f_late',done:'f_done'};
+ const chips=`<div class="chips">${flt.map(x=>`<button class="chip ${f.f===x?'on':''}" onclick="A.kFilter('${x}')">${t(lbl[x])}</button>`).join('')}</div>`;
+ const vsw=`<div class="chips tk-sw" role="group" aria-label="${esc(t('kv_view'))}">${[['cal','calendar_month','kv_cal'],['list','format_list_bulleted','kv_list']].map(([v,i,k])=>`<button class="chip ${view===v?'on':''}" aria-pressed="${view===v}" onclick="A.kView('${v}')">${ic(i,'s')} ${t(k)}</button>`).join('')}</div>`;
+ let body;
+ if(view==='cal')body=kcCal(a);
+ else{
+  const pages=Math.max(1,Math.ceil(a.length/10));if(f.page>pages)f.page=pages;
+  body=(a.length?a.slice((f.page-1)*10,f.page*10).map(k=>taskRow(k)).join(''):emptyBox('task_alt',t('none')))+pager(a.length,f.page,'A.kPage');
+ }
  return shell(ph(t('nav_tasks'),t('tasks_sub'),can('task_manage')&&!isPartner()?`<button class="btn pri" onclick="A.taskModal()">${ic('add')} ${t('new_task')}</button>`:'')+
- `<div class="card"><div class="ch"><div class="chips">${flt.map(x=>`<button class="chip ${f.f===x?'on':''}" onclick="A.kFilter('${x}')">${t(lbl[x])}</button>`).join('')}</div></div>
- ${a.length?a.slice((f.page-1)*10,f.page*10).map(k=>taskRow(k)).join(''):emptyBox('task_alt',t('none'))}${pager(a.length,f.page,'A.kPage')}</div>`)}
+ `<div class="card tk-card"><div class="ch tk-bar">${chips}${vsw}</div>${body}</div>`)}
 
 // ---------- bildirimler ----------
 function vNotifs(){
@@ -2341,7 +2417,10 @@ const A={
  tPage(p){UI.tf.page=p;$('#tlist').innerHTML=tList();post()},
  toggleItem(id){UI.openItem=UI.openItem===id?null:id;render()},
  // görevler
- kFilter(f){UI.kf={f,page:1};A.go('tasks')},
+ kFilter(f){UI.kf={f,page:1,v:UI.kf.v,m:UI.kf.m,d:UI.kf.d};A.go('tasks')},
+kView(v){UI.kf.v=v;render()},
+kMon(n){if(!n){UI.kf.m=null;UI.kf.d=null}else{const b=kcBase(),nb=new Date(b.getFullYear(),b.getMonth()+n,1);UI.kf.m=nb.getFullYear()+'-'+String(nb.getMonth()+1).padStart(2,'0');UI.kf.d=iso(nb)}render()},
+kDay(k){UI.kf.d=k;render()},
  kPage(p){UI.kf.page=p;render()},
  nPage(p){UI.nf.page=p;render()},
  async toggleTask(id){const k=S.tasks.find(k=>k.id===id);if(!k||!canToggle(k))return render();const done=!k.done;
