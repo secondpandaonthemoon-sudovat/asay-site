@@ -1471,8 +1471,15 @@ html{overflow-x:clip}
 .wt-st.bid{background:var(--acc-soft);color:var(--acc)}
 .wt-st.won{background:var(--ok-soft);color:var(--ok)}
 .wt-st.lost,.wt-st.drop{background:var(--bad-soft);color:var(--bad)}
-.wt-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
-.wt-f .f{margin:0}
+.wt-sum{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2,transparent)}
+.wt-sv{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:13px}
+.wt-sv small{font-size:11px;color:var(--mut)}
+.wt-sv b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+.wt-more{position:relative}
+.wt-more>summary{list-style:none;display:inline-flex;align-items:center;cursor:pointer}
+.wt-more>summary::-webkit-details-marker{display:none}
+.wt-mm{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;gap:2px;min-width:210px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.14)}
+.wt-mm .btn{justify-content:flex-start;width:100%}
 .wt-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .wt-tl{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 .wt-ti{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:8px}
@@ -1484,7 +1491,28 @@ html{overflow-x:clip}
 .wt-kv small{display:block;font-size:11px;color:var(--mut)}
 .wt-sec{margin-top:10px}
 .wt-n{font-size:22px;font-weight:700;overflow-wrap:anywhere}
-@media(max-width:700px){.wt-m{margin-left:0}.wt-f{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .wt-m{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+ .wt-m>div{min-width:0}
+ .wt-m b{white-space:normal;overflow-wrap:anywhere}
+ .wt-fl .rm-sw{flex-wrap:nowrap;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .wt-fl .rm-sw::-webkit-scrollbar{display:none}
+ .wt-fl .rm-sw button{white-space:nowrap;flex:0 0 auto}
+ .wt-t{font-size:14.5px}
+ .wt-sum{gap:8px 14px}
+ .wt-sv b{max-width:100%}
+ .wt-sv.grow{flex:1 1 100%}
+ .wt-sum .btn{margin-left:auto}
+ .wt-a{gap:5px}
+ .wt-a .btn{padding-left:9px;padding-right:9px}
+ .wt-hide-s{display:none}
+ .wt-ti{flex-wrap:wrap}
+ .wt-ti .xs{width:100%;padding-left:26px}
+ .wt-kv{grid-template-columns:1fr 1fr}
+ .wt-n{font-size:19px}
+ .wt-mm{right:auto;left:0;min-width:200px}
+}
+@media(max-width:420px){.wt-kv{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -8867,22 +8895,25 @@ function wtCard(w){const D=UI.wt.open[w.id];const ks=wtTasks(w.id).filter(k=>!k.
     ${w.enquiry_end?`<div><small>${t('wt_enq')}</small><b>${fd(String(w.enquiry_end).slice(0,10))}</b></div>`:''}
    </div>
   </div>
-  <div class="wt-f">
-   <label class="f"><span>${t('wt_stage')}</span><select class="in" onchange="A.wtSet('${w.id}','stage',this.value)">${WT_STAGES.map(s=>`<option value="${s}" ${w.stage===s?'selected':''}>${wtStageLbl(s)}</option>`).join('')}</select></label>
-   <label class="f"><span>${t('wt_owner')}</span><select class="in" onchange="A.wtSet('${w.id}','owner_id',this.value)"><option value="">${t('wt_owner_no')}</option>${(S.users||[]).filter(u=>u.active!==false).map(u=>`<option value="${u.id}" ${w.owner_id===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
-   <label class="f grow"><span>${t('wt_note')}</span><input class="in" value="${esc(w.note||'')}" placeholder="${esc(t('wt_note_ph'))}" onchange="A.wtSet('${w.id}','note',this.value)"></label>
+  <div class="wt-sum">
+   <span class="wt-sv"><small>${t('wt_stage')}</small><b>${wtStageLbl(w.stage)}</b></span>
+   <span class="wt-sv"><small>${t('wt_owner')}</small><b>${w.owner_id?esc(uName(w.owner_id)):`<span class="mut">${t('wt_owner_no')}</span>`}</b></span>
+   <span class="wt-sv grow"><small>${t('wt_note')}</small><b>${w.note?esc(w.note):`<span class="mut">—</span>`}</b></span>
+   <button class="btn sm ghost nw" onclick="A.wtEdit('${w.id}')">${ic('edit','s')} ${t('edit')}</button>
   </div>
   <div class="wt-a">
    <button class="btn sm pri" onclick="A.wtTask('${w.id}')">${ic('add_task','s')} ${t('wt_task_add')}</button>
    <button class="btn sm ghost" onclick="A.wtToggle('${w.id}')">${ic(D?'expand_less':'expand_more','s')} ${t('tf_detail')}</button>
-   <button class="btn sm ghost" onclick="A.wtSync('${w.id}')">${ic('sync','s')} ${t('wt_sync')}</button>
-   ${lang()==='tr'&&!w.title_tr?`<button class="btn sm ghost" onclick="A.wtTr('${w.id}')">${ic('translate','s')} ${t('wt_tr')}</button>`:''}
-   ${w.url?`<a class="btn sm ghost" href="${esc(w.url)}" target="_blank" rel="noopener">${ic('open_in_new','s')} ${t('wt_src')}</a>`:''}
-   ${can('tender_create')&&!w.tender_id?`<button class="btn sm ghost" onclick="A.wtToTender('${w.id}')">${ic('arrow_forward','s')} ${t('wt_toT')}</button>`:''}
+   ${w.url?`<a class="btn sm ghost" href="${esc(w.url)}" target="_blank" rel="noopener">${ic('open_in_new','s')} <span class="wt-hide-s">${t('wt_src')}</span></a>`:''}
    ${w.tender_id?`<button class="btn sm" onclick="A.open('${esc(w.tender_id)}')">${ic('link','s')} ${esc((tenderById(w.tender_id)||{}).ref||t('wt_toT'))}</button>`:''}
-   <span class="grow"></span>
-   ${w.synced_at?`<span class="xs mut">${t('wt_synced',{d:fd(String(w.synced_at).slice(0,10))})}</span>`:''}
-   <button class="btn sm ghost dan" onclick="A.wtDel('${w.id}')">${ic('bookmark_remove','s')} ${t('wt_del')}</button>
+   <details class="wt-more"><summary class="btn sm ghost" aria-label="${esc(t('more')!=='more'?t('more'):'…')}">${ic('more_horiz','s')}</summary>
+    <div class="wt-mm">
+     <button class="btn sm ghost" onclick="A.wtSync('${w.id}')">${ic('sync','s')} ${t('wt_sync')}</button>
+     ${lang()==='tr'&&!w.title_tr?`<button class="btn sm ghost" onclick="A.wtTr('${w.id}')">${ic('translate','s')} ${t('wt_tr')}</button>`:''}
+     ${can('tender_create')&&!w.tender_id?`<button class="btn sm ghost" onclick="A.wtToTender('${w.id}')">${ic('arrow_forward','s')} ${t('wt_toT')}</button>`:''}
+     <button class="btn sm ghost dan" onclick="A.wtDel('${w.id}')">${ic('bookmark_remove','s')} ${t('wt_del')}</button>
+     ${w.synced_at?`<span class="xs mut" style="padding:4px 8px">${t('wt_synced',{d:fd(String(w.synced_at).slice(0,10))})}</span>`:''}
+    </div></details>
   </div>
   <div class="subh" style="margin-top:10px">${t('wt_tasks')}</div>${wtTaskList(w)}
   ${D?`<div class="wt-det">${wtDetHtml(w)}</div>`:''}
@@ -8903,7 +8934,7 @@ function vWatch(){if(!wtCan())return shell(`<div class="card">${emptyBox('lock',
   ${kp(soon,t('wt_k_soon'),'schedule','var(--warn-soft)','var(--warn)','watch')}
   ${kp(tsk,t('wt_k_task'),'task_alt','var(--bad-soft)','var(--bad)','')}
  </div>
- <div class="card"><div class="cp"><div class="row" style="gap:8px;flex-wrap:wrap">
+ <div class="card"><div class="cp"><div class="row wt-fl" style="gap:8px;flex-wrap:wrap">
   <span class="rm-sw" role="group">${[['','wt_k_all'],['watch','wt_s_watch'],['prep','wt_s_prep'],['bid','wt_s_bid'],['won','wt_s_won'],['lost','wt_s_lost'],['drop','wt_s_drop']].map(([k,l])=>`<button aria-pressed="${F.st===k}" onclick="UI.wt.st='${k}';render()">${t(l)}</button>`).join('')}</span>
   <input class="in grow" style="min-width:180px" placeholder="${esc(t('wt_search'))}" aria-label="${esc(t('wt_search'))}" value="${esc(F.q)}" oninput="UI.wt.q=this.value;clearTimeout(window.__wtT);window.__wtT=setTimeout(render,250)">
  </div></div></div>
@@ -8929,6 +8960,16 @@ Object.assign(A,{
    synced_at:new Date().toISOString()};
   const q=await SB.from('watch_tenders').insert(row).select();if(q.error)return toast(errText(q.error),'bad');
   S.watch=(S.watch||[]).concat(q.data||[]);toast(t('wt_added'),'ok');render()},
+ wtEdit(id){const w=wtById(id);if(!w)return;const us=(S.users||[]).filter(u=>u.active!==false);
+  openModal(mHead(esc(w.ref||w.ext_id))+`<div class="mb">
+   <label class="f"><span>${t('wt_stage')}</span><select class="in" id="wte_s">${WT_STAGES.map(x=>`<option value="${x}" ${w.stage===x?'selected':''}>${wtStageLbl(x)}</option>`).join('')}</select></label>
+   <label class="f"><span>${t('wt_owner')}</span><select class="in" id="wte_o"><option value="">${t('wt_owner_no')}</option>${us.map(u=>`<option value="${u.id}" ${w.owner_id===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
+   <label class="f"><span>${t('wt_note')}</span><textarea class="in" id="wte_n" rows="3" placeholder="${esc(t('wt_note_ph'))}">${esc(w.note||'')}</textarea></label>
+  </div>`+mFoot(`A.wtEditSave('${id}')`,t('save')))},
+ async wtEditSave(id){const w=wtById(id);if(!w)return;
+  const up={stage:(document.getElementById('wte_s')||{}).value||'watch',owner_id:((document.getElementById('wte_o')||{}).value||null)||null,note:(document.getElementById('wte_n')||{}).value||''};
+  const q=await SB.from('watch_tenders').update(up).eq('id',id);if(q.error)return toast(errText(q.error),'bad');
+  Object.assign(w,up);A.close();toast(t('saved'),'ok');render()},
  wtFocus(id){const el=document.getElementById('wt-'+id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1600)}},
  wtToggle(id){UI.wt.open[id]=!UI.wt.open[id];render()},
  async wtSet(id,k,v){const w=wtById(id);if(!w)return;const val=(k==='owner_id'&&!v)?null:v;
