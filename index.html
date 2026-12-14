@@ -1956,7 +1956,7 @@ async function reload(){
  N.departments=de.data.map(d=>({id:d.id,name:d.name}));
  N.companies=co.data.map(c=>({id:c.id,name:c.name,country:c.country,city:c.city,contact:c.contact,email:c.email,active:c.active,contactUserId:c.contact_user_id||''}));
  N.users=pr.data.map(u=>({id:u.id,name:u.name,email:u.email,roleId:u.role_id,deptId:u.dept_id||'',companyId:u.company_id||'',active:u.active,lang:u.lang,place:''}));
- N.sectors=se.data.map(s=>({id:s.id,icon:s.icon,color:s.color||'',name:s.name,defense:s.defense,sort:s.sort,cats:ca.data.filter(c=>c.sector_id===s.id).map(c=>({id:c.id,name:c.name,unit:c.unit,fields:c.fields||[],sort:c.sort}))}));
+ N.sectors=se.data.map(s=>({id:s.id,icon:s.icon,color:s.color||'',name:s.name,defense:s.defense,sort:s.sort,cats:ca.data.filter(c=>c.sector_id===s.id).map(c=>({id:c.id,name:c.name,unit:c.unit,fields:c.fields||[],sort:c.sort,parentId:c.parent_id||''}))}));
  N.fileMeta={};fi.data.forEach(f=>{N.fileMeta[f.id]={name:f.name,size:f.size,type:f.type,by:f.uploaded_by,at:ts(f.created_at),path:f.path,kind:f.kind,ownerType:f.owner_type,ownerId:f.owner_id,tenderId:f.tender_id}});
  const reads={};mr.data.forEach(r=>{(reads[r.message_id]=reads[r.message_id]||[]).push(r.user_id)});
  N.tenders=te.data.map(x=>({id:x.id,ref:x.ref,title:x.title||{},desc:x.descr||{},sectorId:x.sector_id,companyIds:x.company_ids||[],status:x.status,fxLock:x.fx_lock||null,loadPlan:x.load_plan||null,catalogIds:Array.isArray(x.catalog_ids)?x.catalog_ids:[],priority:x.priority,source:x.source,srcLang:x.src_lang,country:x.country,city:x.city,place:x.place,institution:x.institution,countryCode:x.country_code||'',cityId:x.city_id||'',customerId:x.customer_id||'',tagIds:[],origRef:x.orig_ref,link:x.link,reqDate:x.req_date||'',appDeadline:x.app_deadline||'',appTime:x.app_time||'',offerDeadline:x.offer_deadline||'',currency:x.currency||'',deadline:x.deadline||'',ownerId:x.owner_id,coOwners:(x.co_owners||[]).slice().sort(),deptId:x.dept_id||'',techNote:x.tech_note||{},notes:x.notes||{},createdBy:x.created_by,createdAt:ts(x.created_at),
@@ -2833,7 +2833,7 @@ kPick(id,due){UI.kf.d=due;if(UI.kf.z==='week')UI.kf.z='day';render();setTimeout(
   if(needsTr(name))trn('sectors',id);closeModal();toast(t('saved'),'ok');await reload();render()},
  delSector(id){const s=sectorById(id);if(s.cats.length||S.tenders.some(x=>x.sectorId===id)||S.products.some(p=>p.sectorId===id))return toast(t('sector_in_use'),'bad');A.confirm(t('del_confirm'),async()=>{if(await saveX(SB.from('sectors').delete().eq('id',id))){await reload();render()}})},
  catModal(sid,cid){const c=cid?catById(cid):null;UI.ce={sid,cid:cid||null,fields:c?JSON.parse(JSON.stringify(c.fields)):[]};
-  openModal(mHead(c?t('edit_cat'):t('add_cat'))+`<div class="mb"><div class="fg"><label class="f"><span class="req">${t('in_tr')}</span><input class="in" id="ce_n_tr" value="${esc(c?c.name.tr:'')}" ${c?'readonly':''}>${c?`<span class="xs faint">${t('cat_name_lock')}</span>`:''}</label><label class="f">${t('in_en')}<input class="in" id="ce_n_en" value="${esc(c?c.name.en:'')}"></label><label class="f">${t('in_uk')}<input class="in" id="ce_n_uk" value="${esc(c?c.name.uk:'')}"></label>${unitField('ce_u',c?c.unit:'adet',{req:1})}</div><p class="xs faint">${t('other_langs_hint')}</p>
+  openModal(mHead(c?t('edit_cat'):t('add_cat'))+`<div class="mb"><div class="fg"><label class="f"><span class="req">${t('in_tr')}</span><input class="in" id="ce_n_tr" value="${esc(c?c.name.tr:'')}" ${c?'readonly':''}>${c?`<span class="xs faint">${t('cat_name_lock')}</span>`:''}</label><label class="f">${t('in_en')}<input class="in" id="ce_n_en" value="${esc(c?c.name.en:'')}"></label><label class="f">${t('in_uk')}<input class="in" id="ce_n_uk" value="${esc(c?c.name.uk:'')}"></label>${unitField('ce_u',c?c.unit:'adet',{req:1})}${ceParentField(c)}</div><p class="xs faint">${t('other_langs_hint')}</p>
   <div class="sect">${ic('tune','s')} ${t('tech_fields')}</div><div id="ceF" class="col">${ceFields()}</div><button class="btn sm" style="margin-top:10px" onclick="A.ceAdd()">${ic('add','s')} ${t('add_field')}</button></div>`+mFoot('A.saveCat()'),'wide')},
  ceAdd(){syncCE();UI.ce.fields.push({id:'f'+Math.random().toString(36).slice(2,8),label:{tr:'',en:'',uk:''},type:'text',req:false,options:[]});$('#ceF').innerHTML=ceFields()},
  ceDel(i){syncCE();UI.ce.fields.splice(i,1);$('#ceF').innerHTML=ceFields()},
@@ -2842,10 +2842,10 @@ kPick(id,due){UI.kf.d=due;if(UI.kf.z==='week')UI.kf.z='day';render();setTimeout(
  ceOptKey(e,i){if(e.key!=='Enter')return;e.preventDefault();syncCE();const val=e.target.value.trim();if(!val)return;UI.ce.fields[i].options.push({tr:val,en:'',uk:''});$('#ceF').innerHTML=ceFields();const n=document.getElementById('ceo_'+i);if(n)n.focus()},
  ceOptDel(i,j){syncCE();UI.ce.fields[i].options.splice(j,1);$('#ceF').innerHTML=ceFields()},
  async saveCat(){syncCE();if(!markReq(['ce_n_tr','ce_u']))return toast(t('required_missing'),'bad');if(UI.ce.fields.some(f=>!f.label.tr))return toast(t('required_missing')+': '+t('field_label'),'bad');
-  const name={_src:'tr',...getTrio('ce_n')};const data={name,unit:v('ce_u'),fields:UI.ce.fields};let id=UI.ce.cid;
+  const name={_src:'tr',...getTrio('ce_n')};const data={name,unit:v('ce_u'),fields:UI.ce.fields,parent_id:(v('ce_p')||null)};let id=UI.ce.cid;
   try{if(id)await q(SB.from('categories').update(data).eq('id',id));else{const s=sectorById(UI.ce.sid);const d=await q(SB.from('categories').insert({...data,sector_id:UI.ce.sid,sort:s.cats.length}).select('id').single());id=d.id}}catch(_){return}
   trn('categories',id);closeModal();toast(t('saved'),'ok');await reload();render()},
- delCat(sid,cid){const used=S.tenders.some(x=>x.items.some(i=>i.catId===cid))||S.products.some(p=>p.catId===cid);if(used)return toast(t('cat_in_use'),'bad');A.confirm(t('del_confirm'),async()=>{if(await saveX(SB.from('categories').delete().eq('id',cid))){await reload();render()}})},
+ delCat(sid,cid){if(catKids(cid).length)return toast(t('cat_has_children'),'bad');const used=S.tenders.some(x=>x.items.some(i=>i.catId===cid))||S.products.some(p=>p.catId===cid);if(used)return toast(t('cat_in_use'),'bad');A.confirm(t('del_confirm'),async()=>{if(await saveX(SB.from('categories').delete().eq('id',cid))){await reload();render()}})},
  async saveDeeplKey(){const k=v('dk');const el=$('#dres');if(!k){el.style.color='var(--bad)';el.textContent=t('deepl_nokey');return}el.style.color='';el.textContent=t('loading');
   try{const r=await fn('deepl-admin',{action:'save',key:k});el.style.color='var(--ok)';el.textContent=t('deepl_saved_ok')+' · '+t('deepl_usage',{a:Number(r.usage.count).toLocaleString(LOC[lang()]),b:Number(r.usage.limit).toLocaleString(LOC[lang()])});trWarned=false;await reload();const keep=el.textContent;render();const e2=$('#dres');if(e2){e2.style.color='var(--ok)';e2.textContent=keep}}
   catch(e){el.style.color='var(--bad)';el.textContent=errText(e)}},
@@ -5715,7 +5715,7 @@ function ctAll(){const out=[];const seen=new Set();const vp=visProducts();
  return out}
 function ctUsed(p){if(p.tids)return[...p.tids].map(tenderById).filter(Boolean);const k=_in(p.name);return visTenders().filter(x=>(x.items||[]).some(i=>_in(tx(i.name))===k))}
 function ctSpecRows(p){const rows=[];const c=catById(p.catId);if(c)c.fields.forEach(fl=>{const v=p.specs&&p.specs[fl.id];if(v!==undefined&&v!=='')rows.push([tx(fl.label),optLabel(fl,v)+(fl.unit?' '+fl.unit:'')])});(p.xspecs||[]).forEach(r=>{if(r&&r.k)rows.push([r.k,r.v||''])});return rows}
-function ctFiltered(){const f=UI.ct;let L=ctAll();if(f.sec)L=L.filter(p=>(f.sec==='_none'?!p.sectorId:p.sectorId===f.sec));if(f.cat)L=L.filter(p=>p.catId===f.cat);if(f.src)L=L.filter(p=>p.src===f.src);
+function ctFiltered(){const f=UI.ct;let L=ctAll();if(f.sec)L=L.filter(p=>(f.sec==='_none'?!p.sectorId:p.sectorId===f.sec));if(f.cat){const ids=catDesc(f.cat);L=L.filter(p=>ids.includes(p.catId))}if(f.src)L=L.filter(p=>p.src===f.src);
  if(f.q){const q=_in(f.q);L=L.filter(p=>_in([p.name,tx((catById(p.catId)||{}).name),tx((sectorById(p.sectorId)||{}).name),ctSpecRows(p).map(r=>r.join(' ')).join(' ')].join(' ')).includes(q))}
  const o={p:0,x:1,i:2,c:3};return L.sort((a,b)=>o[a.src]-o[b.src]||a.name.localeCompare(b.name,'tr'))}
 function ctThumb(p,big){const s=sectorById(p.sectorId);return p.image?`<img src="${esc(p.image)}" alt="" class="ct-img${big?' big':''}">`:`<span class="ct-ph sc-${s?secColor(s):'slate'}${big?' big':''}" aria-hidden="true">${ic(s?s.icon:'inventory_2')}</span>`}
@@ -5743,7 +5743,7 @@ vCatalog=function(){const f=UI.ct;const all=ctAll();
  const L=ctFiltered();const secs=S.sectors.filter(s=>all.some(p=>p.sectorId===s.id));const noSec=all.filter(p=>!p.sectorId).length;
  const tree=`<nav class="ct-tree card" aria-label="${t('ct_cats')}"><button class="ct-tn ${!f.sec?'on':''}" onclick="A.ctF('','')">${ic('apps','s')} <span class="grow">${t('ct_all')}</span><span class="xs mut">${all.length}</span></button>
   ${secs.map(s=>{const inS=all.filter(p=>p.sectorId===s.id);return`<button class="ct-tn ${f.sec===s.id&&!f.cat?'on':''}" onclick="A.ctF('${s.id}','')"><span class="sic sc-${secColor(s)} ct-ti">${ic(s.icon,'s')}</span><span class="grow">${esc(tx(s.name))}</span><span class="xs mut">${inS.length}</span></button>
-   ${f.sec===s.id?s.cats.filter(c=>inS.some(p=>p.catId===c.id)).map(c=>`<button class="ct-tn ct-sub ${f.cat===c.id?'on':''}" onclick="A.ctF('${s.id}','${c.id}')"><span class="grow">${esc(tx(c.name))}</span><span class="xs mut">${inS.filter(p=>p.catId===c.id).length}</span></button>`).join(''):''}`}).join('')}
+   ${f.sec===s.id?ctSubTree(s,inS,f):''}`}).join('')}
   ${noSec?`<button class="ct-tn ${f.sec==='_none'?'on':''}" onclick="A.ctF('_none','')">${ic('category','s')} <span class="grow">${t('ct_none_sec')}</span><span class="xs mut">${noSec}</span></button>`:''}</nav>`;
  const srcs=['p','x','i','c'].filter(k=>all.some(p=>p.src===k));
  const bar=`<div class="ct-bar"><label class="ct-q">${ic('search')}<input class="in" id="ctq" placeholder="${esc(t('ct_search'))}" value="${esc(f.q)}" oninput="A.ctQ(this.value)" aria-label="${esc(t('ct_search'))}"></label>
@@ -8060,7 +8060,7 @@ function pkProdView(){const f=UI.ct;const all=pkProds();const secs=S.sectors.fil
  if(f.sec&&f.sec!=='_none'&&!secs.some(s=>s.id===f.sec)){f.sec='';f.cat=''}
  const tree=`<nav class="ct-tree card" aria-label="${t('ct_cats')}"><button class="ct-tn ${!f.sec?'on':''}" onclick="A.ctF('','')">${ic('apps','s')} <span class="grow">${t('ct_all')}</span><span class="xs mut">${all.length}</span></button>
   ${secs.map(s=>{const inS=all.filter(p=>p.sectorId===s.id);return`<button class="ct-tn ${f.sec===s.id&&!f.cat?'on':''}" onclick="A.ctF('${s.id}','')"><span class="sic sc-${secColor(s)} ct-ti">${ic(s.icon,'s')}</span><span class="grow">${esc(tx(s.name))}</span><span class="xs mut">${inS.length}</span></button>
-   ${f.sec===s.id?s.cats.filter(c=>inS.some(p=>p.catId===c.id)).map(c=>`<button class="ct-tn ct-sub ${f.cat===c.id?'on':''}" onclick="A.ctF('${s.id}','${c.id}')"><span class="grow">${esc(tx(c.name))}</span><span class="xs mut">${inS.filter(p=>p.catId===c.id).length}</span></button>`).join(''):''}`}).join('')}
+   ${f.sec===s.id?ctSubTree(s,inS,f):''}`}).join('')}
   ${noSec?`<button class="ct-tn ${f.sec==='_none'?'on':''}" onclick="A.ctF('_none','')">${ic('category','s')} <span class="grow">${t('ct_none_sec')}</span><span class="xs mut">${noSec}</span></button>`:''}</nav>`;
  const on=UI.ct.tech;const sw=`<button class="btn sm cp-tsw ${on?'':'off'}" aria-pressed="${on}" onclick="A.ctTech()">${ic(on?'visibility_off':'visibility','s')} ${on?t('cp_tech_on'):t('cp_tech_off')}</button>`;
  const bar=`<div class="ct-bar"><label class="ct-q">${ic('search')}<input class="in" id="ctq" placeholder="${esc(t('ct_search'))}" value="${esc(f.q)}" oninput="A.ctQ(this.value)" aria-label="${esc(t('ct_search'))}"></label>
@@ -9387,6 +9387,26 @@ Object.assign(A,{
   UI.pb=null;closeModal();toast(t('pb_done',{n,s:all.length-n}),'ok');await reload();render()},
 });
 ['pbSave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
+
+// ================= Alt kategoriler (categories.parent_id) =================
+Object.assign(T,{
+ parent_cat:['Üst kategori','Parent category','Батьківська категорія'],
+ parent_none:['— yok —','— none —','— немає —'],
+ cat_has_children:['Bu kategorinin alt kategorileri var; önce onları taşıyın veya silin.','This category has subcategories; move or delete them first.','У цієї категорії є підкатегорії.'],
+});
+function catAll(){return S.sectors.flatMap(s=>s.cats)}
+function catKids(id){return catAll().filter(c=>c.parentId===id)}
+// kategori + tüm alt kategorileri (döngüye karşı korumalı)
+function catDesc(id,seen){seen=seen||new Set();if(seen.has(id))return[];seen.add(id);const out=[id];catKids(id).forEach(k=>out.push(...catDesc(k.id,seen)));return out}
+function ceParentField(c){const sid=UI.ce.sid;const ex=c?catDesc(c.id):[];const s=S.sectors.find(z=>z.id===sid);const opts=s?s.cats.filter(x=>!ex.includes(x.id)):[];
+ return`<label class="f">${t('parent_cat')}<select class="in" id="ce_p"><option value="">${t('parent_none')}</option>${opts.map(x=>`<option value="${x.id}" ${c&&c.parentId===x.id?'selected':''}>${esc(tx(x.name))}</option>`).join('')}</select></label>`}
+// katalog menüsünde bir sektörün kategori ağacı (alt kategoriler girintili)
+function ctSubTree(s,inS,f){const inIds=new Set(s.cats.map(c=>c.id));
+ const cnt=id=>{const ids=catDesc(id);return inS.filter(p=>ids.includes(p.catId)).length};
+ const row=(c,lvl)=>{if(!cnt(c.id))return'';
+  return`<button class="ct-tn ct-sub ${f.cat===c.id?'on':''}" style="padding-left:${12+lvl*14}px" onclick="A.ctF('${s.id}','${c.id}')"><span class="grow">${esc(tx(c.name))}</span><span class="xs mut">${cnt(c.id)}</span></button>`+
+   catKids(c.id).filter(k=>inIds.has(k.id)).map(k=>row(k,lvl+1)).join('')};
+ return s.cats.filter(c=>!c.parentId||!inIds.has(c.parentId)).map(c=>row(c,0)).join('')}
 
 
 // ---------- açılış ----------
