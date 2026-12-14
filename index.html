@@ -2771,13 +2771,13 @@ kPick(id,due){UI.kf.d=due;if(UI.kf.z==='week')UI.kf.z='day';render();setTimeout(
   openModal(mHead(p?t('edit_product'):t('new_product'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${ic('translate','s')} ${t('auto_tr_note')}</p><div class="fg">${tin('pm_name',t('item_name'),p&&p.name,{req:1,w:1})}
   <label class="f"><span class="req">${t('sector')}</span><select class="in" id="pm_s" onchange="A.pmSector(this.value)"><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}" ${UI.pm.sectorId===s.id?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select></label>
   <label class="f"><span class="req">${t('category')}</span><select class="in" id="pm_c" onchange="A.pmCat(this.value)">${catOpts(UI.pm.sectorId,UI.pm.catId)}</select></label>
-  ${tin('pm_desc',t('description'),p&&p.desc,{area:1})}<label class="chk w"><input type="checkbox" id="pm_vis" ${!p||p.partnerVisible?'checked':''}> ${t('partner_visible')}</label></div>
+  ${tin('pm_desc',t('description'),p&&p.desc,{area:1})}<label class="f w">${t('pb_img_url')}<input class="in" id="pm_img" placeholder="https://" value="${esc(p&&/^https?:/i.test(p.image||'')?p.image:'')}"></label><label class="chk w"><input type="checkbox" id="pm_vis" ${!p||p.partnerVisible?'checked':''}> ${t('partner_visible')}</label></div>
   <div class="sect">${ic('tune','s')} ${t('tech_fields')}</div><div id="pmFields">${fieldsBlock(UI.pm.catId,p&&p.specs,'pms_')}</div></div>`+mFoot('A.saveProd()'))},
  pmSector(sid){UI.pm.sectorId=sid;UI.pm.catId='';$('#pm_c').innerHTML=catOpts(sid,'');$('#pmFields').innerHTML=fieldsBlock('',null,'pms_')},
  pmCat(cid){UI.pm.catId=cid;$('#pmFields').innerHTML=fieldsBlock(cid,null,'pms_')},
  async saveProd(){const ok=markReq(['pm_name_main','pm_s','pm_c']);const r=readSpecs(UI.pm.catId,'pms_');if(!ok||r.miss.length)return toast(t('required_missing'),'bad');
   const old=UI.pm.id?S.products.find(p=>p.id===UI.pm.id):null;
-  const row={name:tget('pm_name',old&&old.name),descr:tget('pm_desc',old&&old.desc),sector_id:UI.pm.sectorId,cat_id:UI.pm.catId,specs:r.specs,partner_visible:$('#pm_vis').checked};let id=UI.pm.id;
+  const row={name:tget('pm_name',old&&old.name),descr:tget('pm_desc',old&&old.desc),sector_id:UI.pm.sectorId,cat_id:UI.pm.catId,specs:r.specs,partner_visible:$('#pm_vis').checked};const im=$('#pm_img').value.trim(),oi=old&&old.image||'';if(im&&!/^https?:\/\/\S+$/i.test(im))return toast(t('pb_bad_img'),'bad');if(im)row.image=im;else if(!/^data:/.test(oi))row.image='';let id=UI.pm.id;
   try{if(id)await q(SB.from('products').update(row).eq('id',id));else{const d=await q(SB.from('products').insert(row).select('id').single());id=d.id;UI.cf.sel=id}}catch(_){return}
   if(needsTr(row.name)||needsTr(row.descr))trn('products',id);
   closeModal();toast(t('saved'),'ok');await reload();render()},
@@ -5771,13 +5771,14 @@ Object.assign(A,{
   <label class="f">${t('n_cats')}<select class="in" id="ctm_c">${ctCatOpts(s0,p?p.catId:'')}</select></label>
   <label class="f w">${t('ct_desc')}<textarea class="in" id="ctm_d" rows="3">${esc(p?(p.desc.tr||tx(p.desc)):'')}</textarea></label></div>
   <div class="sect">${ic('tune','s')} ${t('ct_specs')}</div><div id="ctmX">${ctXHtml()}</div>
-  <div class="sect">${ic('image','s')} ${t('ct_img')}</div><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><span id="ctmImg">${UI.ctm.image?`<img src="${esc(UI.ctm.image)}" alt="" class="ct-img">`:''}</span><label class="btn sm">${ic('add_photo_alternate','s')} ${t('ct_img_up')}<input type="file" accept="image/*" hidden onchange="A.ctmImg(this)"></label></div>
+  <div class="sect">${ic('image','s')} ${t('ct_img')}</div><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><span id="ctmImg">${UI.ctm.image?`<img src="${esc(UI.ctm.image)}" alt="" class="ct-img">`:''}</span><label class="btn sm">${ic('add_photo_alternate','s')} ${t('ct_img_up')}<input type="file" accept="image/*" hidden onchange="A.ctmImg(this)"></label></div><label class="f w" style="margin-top:8px">${t('pb_img_url')}<input class="in" id="ctm_iu" placeholder="https://" value="${esc(UI.ctm.image&&/^https?:/i.test(UI.ctm.image)?UI.ctm.image:'')}"></label>
   <label class="chk" style="margin-top:12px"><input type="checkbox" id="ctm_v" ${p&&p.partnerVisible?'checked':''}> ${t('partner_visible')}</label></div>`+mFoot('A.ctmSave()'))},
  ctmSec(sid){const c=document.getElementById('ctm_c');if(c)c.innerHTML=ctCatOpts(sid,'')},
  ctmX(i,k,v){const M=UI.ctm;if(!M)return;if(i<0){ctmSyncX();M.xs.push({k:'',v:''});document.getElementById('ctmX').innerHTML=ctXHtml();return}if(k==='del'){ctmSyncX();M.xs.splice(i,1);document.getElementById('ctmX').innerHTML=ctXHtml()}},
  async ctmImg(inp){const f=inp.files&&inp.files[0];if(!f||!UI.ctm)return;try{UI.ctm.image=await ctResize(f);document.getElementById('ctmImg').innerHTML=`<img src="${UI.ctm.image}" alt="" class="ct-img">`}catch(_){toast(t('err_generic'),'bad')}},
  async ctmSave(){const M=UI.ctm;if(!M)return;ctmSyncX();const n=v('ctm_n').trim();if(!n){markReq(['ctm_n']);return toast(t('ct_need_name'),'bad')}
   const name={tr:n};if(v('ctm_en').trim())name.en=v('ctm_en').trim();if(v('ctm_uk').trim())name.uk=v('ctm_uk').trim();
+  const iu=(v('ctm_iu')||'').trim();if(iu){if(!/^https?:\/\/\S+$/i.test(iu))return toast(t('pb_bad_img'),'bad');M.image=iu}
   const row={name,sector_id:v('ctm_s')||null,cat_id:v('ctm_c')||null,descr:v('ctm_d').trim()?{tr:v('ctm_d').trim()}:{},extra:true,extra_specs:M.xs.filter(r=>r.k.trim()).map(r=>({k:r.k.trim(),v:r.v.trim()})),image:M.image||'',partner_visible:document.getElementById('ctm_v').checked};
   let id=M.pid;if(id){if(!await saveX(SB.from('products').update(row).eq('id',id)))return}else{const r=await SB.from('products').insert({...row,specs:{}}).select('id').single();if(r.error)return toast(errText(r.error),'bad');id=r.data.id}
   UI.ctm=null;closeModal();UI.ct.sel='p:'+id;toast(t('saved'),'ok');await reload();render()},
@@ -8090,7 +8091,7 @@ vCatalog=function(){const f=UI.ct;
  if(f.sel)return _vCatalogPK.apply(this,arguments);
  if(f.tab==='cat'&&f.cg){const c=ktById(f.cg);if(c)return shell(ktDetail(c));f.cg=''}
  const tb=f.tab==='cat'?'cat':'prod';const nD=can('catalog_manage')?pkDerived().length:0;
- const acts=tb==='prod'?`${!isPartner()&&pkProds().length?`<button class="btn" onclick="A.cgXl()">${ic('download')}<span class="hm"> ${t('cg_xl')}</span></button>`:''}${nD?`<button class="btn" onclick="A.pkFromT('')">${ic('playlist_add','s')}<span class="hm"> ${t('pk_from_t_n',{n:nD})}</span></button>`:''}${can('catalog_manage')?`<button class="btn pri" onclick="A.ctModal('')">${ic('add_box')} ${t('ct_add_extra')}</button>`:''}`
+ const acts=tb==='prod'?`${!isPartner()&&pkProds().length?`<button class="btn" onclick="A.cgXl()">${ic('download')}<span class="hm"> ${t('cg_xl')}</span></button>`:''}${nD?`<button class="btn" onclick="A.pkFromT('')">${ic('playlist_add','s')}<span class="hm"> ${t('pk_from_t_n',{n:nD})}</span></button>`:''}${can('catalog_manage')?`<button class="btn" onclick="A.pbOpen()">${ic('upload_file','s')}<span class="hm"> ${t('pb_btn')}</span></button>`:''}${can('catalog_manage')?`<button class="btn pri" onclick="A.ctModal('')">${ic('add_box')} ${t('ct_add_extra')}</button>`:''}`
   :`${ktCan()?`<button class="btn pri" onclick="A.ktModal('')">${ic('upload_file')} ${t('kt_add')}</button>`:''}`;
  return shell(ph(t('pk_title'),t('pk_sub'),acts)+ktTabs()+(tb==='prod'?pkProdView():ktView()))};
 // ürün detayı: kataloglar bölümü = bağlı kataloglar (+ varsa ürüne doğrudan yüklenmiş eski PDF'ler)
@@ -9298,6 +9299,80 @@ Object.assign(A,{
    w.method||'',w.status||'',w.owner_id?uName(w.owner_id):'',wtTasks(w.id).filter(k=>!k.done).length,w.note||'',w.url||'']);
   try{await xlsxDownload('ihale-izleme',[{name:t('nav_wt').slice(0,31),rows:[head,...rows]}])}catch(_){toast(t('err_generic'),'bad')}},
 });
+
+// ================= Ürün kataloğu: Excel'den toplu ürün ekleme (varsayılan kategori: Kazan) =================
+Object.assign(T,{
+ pb_btn:['Excel\'den toplu ekle','Bulk add from Excel','Масове додавання з Excel'],
+ pb_title:['Excel\'den toplu ürün ekleme','Bulk add products from Excel','Масове додавання товарів з Excel'],
+ pb_hint:['İlk satır başlık olmalı. Zorunlu sütun: "Ürün adı". Resim için "Resim linki" sütununa https:// ile başlayan bağlantı yazın. Diğer sütunlar ürün özelliği olarak eklenir.','The first row must be the header. Required column: "Ürün adı". For images put an https:// link in "Resim linki". Other columns are added as product specs.','Перший рядок — заголовки. Обов\'язкова колонка «Ürün adı». Для зображень — посилання https:// у колонці «Resim linki». Інші колонки додаються як характеристики.'],
+ pb_cat_note:['Ürünler "{c}" kategorisine eklenir.','Products are added to "{c}".','Товари додаються до категорії «{c}».'],
+ pb_pick:['Excel dosyası seç','Choose Excel file','Вибрати файл Excel'],
+ pb_tpl:['Şablon indir','Download template','Завантажити шаблон'],
+ pb_none:['Dosyada "Ürün adı" sütunlu bir başlık satırı bulunamadı.','No header row with a "Ürün adı" column was found.','Не знайдено рядок заголовків з колонкою «Ürün adı».'],
+ pb_dup:['Zaten var','Already exists','Вже є'],
+ pb_img_url:['Resim linki (https://…)','Image link (https://…)','Посилання на зображення (https://…)'],
+ pb_bad_img:['Geçersiz resim linki (https:// ile başlamalı)','Invalid image link (must start with https://)','Некоректне посилання (має починатися з https://)'],
+ pb_no_name:['Ürün adı boş','Product name is empty','Назва товару порожня'],
+ pb_nothing:['Eklenecek geçerli satır yok.','No valid rows to add.','Немає коректних рядків для додавання.'],
+ pb_done:['{n} ürün eklendi, {s} satır atlandı.','{n} products added, {s} rows skipped.','Додано товарів: {n}, пропущено рядків: {s}.'],
+ pb_img:['Resim','Image','Зображення'],
+ pb_ok:['Eklenecek: {n}','To add: {n}','Буде додано: {n}'],
+});
+const PB_SEC='s1',PB_CAT='k2';
+const PB_K={
+ name:h=>/^(urun adi|urun|ad|name|product|product name|urun adi tr|name tr|назва товару|назва|товар)$/.test(h),
+ en:h=>/(^|[^a-z])en([^a-z]|$)/.test(h)&&/(ad|name|urun|product)/.test(h),
+ uk:h=>/(^|[^a-z])(uk|ua)([^a-z]|$)/.test(h)&&/(ad|name|urun|product)/.test(h),
+ desc:h=>/^(aciklama|aciklama tr|description|description tr|опис)$/.test(h),
+ img:h=>/(resim|gorsel|image|foto|photo|зображ|фото)/.test(h),
+ vis:h=>/(partnere|partner|партнер)/.test(h)};
+function pbCol(h){for(const k of ['name','en','uk','desc','img','vis'])if(PB_K[k](h))return k;return ''}
+async function pbParse(file){await loadLib(XLSX_URL);const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const out=[];let anyHead=false;
+ for(const sn of wb.SheetNames){const G=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''});
+  let hi=-1;for(let i=0;i<Math.min(G.length,10);i++){if(G[i].some(c=>PB_K.name(_in(c)))){hi=i;break}}
+  if(hi<0)continue;anyHead=true;
+  const H=G[hi].map(c=>_in(c)),kinds=H.map(pbCol),col=k=>kinds.indexOf(k);
+  const ci={name:col('name'),en:col('en'),uk:col('uk'),desc:col('desc'),img:col('img'),vis:col('vis')};
+  const extra=H.map((h,i)=>i).filter(i=>!kinds[i]&&String(G[hi][i]==null?'':G[hi][i]).trim()!=='');
+  for(let r=hi+1;r<G.length;r++){const g=G[r];if(!g||g.every(c=>String(c).trim()===''))continue;
+   const get=i=>i<0?'':String(g[i]==null?'':g[i]).trim();
+   const name=get(ci.name);
+   if(/^ornek\b/.test(_in(name)))continue;
+   const err=[];if(!name)err.push(t('pb_no_name'));
+   const img=get(ci.img);if(img&&!/^https?:\/\/\S+$/i.test(img))err.push(t('pb_bad_img'));
+   const vis=['evet','yes','да','так','1','x','true'].includes(_in(get(ci.vis)));
+   const xs=extra.map(i=>({k:String(G[hi][i]).trim(),v:get(i)})).filter(x=>x.v!=='');
+   out.push({row:r+1,sheet:sn,name,en:get(ci.en),uk:get(ci.uk),desc:get(ci.desc),img,vis,xs,err})}}
+ return{rows:out,noHead:!anyHead}}
+function pbMark(rows){const have=new Set(S.products.filter(p=>p.catId===PB_CAT).map(p=>_in((p.name&&p.name.tr)||'')));const seen=new Set();
+ rows.forEach(r=>{const k=_in(r.name);r.dup=!r.err.length&&!!k&&(have.has(k)||seen.has(k));if(k)seen.add(k)})}
+function pbPaint(){const el=document.getElementById('pbOut');if(!el)return;const R=(UI.pb&&UI.pb.rows)||[];
+ if(!R.length){el.innerHTML='';return}
+ const ok=R.filter(r=>!r.err.length&&!r.dup),dup=R.filter(r=>!r.err.length&&r.dup),bad=R.filter(r=>r.err.length);
+ el.innerHTML=`<div class="row" style="gap:8px;margin:10px 0"><span class="tag ok">${ic('check','s')} ${t('pb_ok',{n:ok.length})}</span>${dup.length?`<span class="tag">${t('pb_dup')}: ${dup.length}</span>`:''}${bad.length?`<span class="tag bad">${ic('error','s')} ${t('imp_err_n',{n:bad.length})}</span>`:''}</div>
+ <div class="scroll" style="max-height:340px"><table class="tbl shtbl"><thead><tr><th>${t('imp_row')}</th><th>${t('item_name')}</th><th>${t('pb_img')}</th><th>${t('imp_status')}</th></tr></thead><tbody>${R.map(r=>{const st=r.err.length?`<span class="xs" style="color:var(--bad)">${esc(r.err.join(' · '))}</span>`:r.dup?`<span class="xs mut">${t('pb_dup')}</span>`:`<span class="tag ok tsm">${ic('check','s')}</span>`;return`<tr><td class="mono xs">${r.row}</td><td>${esc(r.name||'—')}</td><td class="xs">${r.img?esc(r.img.length>60?r.img.slice(0,60)+'…':r.img):'—'}</td><td>${st}</td></tr>`}).join('')}</tbody></table></div>`}
+Object.assign(A,{
+ pbOpen(){if(!can('catalog_manage'))return;const c=catById(PB_CAT);if(!c)return toast(t('err_generic'),'bad');UI.pb={rows:[]};
+  openModal(mHead(t('pb_title'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${ic('info','s')} ${t('pb_hint')}</p>
+  <p class="sm" style="margin:0 0 10px">${t('pb_cat_note',{c:esc(tx(c.name))})}</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn sm">${ic('upload_file','s')} ${t('pb_pick')}<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="A.pbFile(this)"></label><button type="button" class="btn sm ghost" onclick="A.pbTemplate()">${ic('download','s')} ${t('pb_tpl')}</button></div>
+  <div id="pbOut"></div></div>`+mFoot('A.pbSave()'))},
+ async pbFile(inp){const f=inp&&inp.files&&inp.files[0];if(!f||!UI.pb)return;inp.value='';let res;
+  try{res=await pbParse(f)}catch(_){return toast(t('err_generic'),'bad')}
+  if(res.noHead||!res.rows.length)return toast(t('pb_none'),'bad');
+  pbMark(res.rows);UI.pb.rows=res.rows;pbPaint()},
+ async pbTemplate(){const head=['Ürün adı','Product name (EN)','Product name (UK)','Açıklama','Resim linki','Yakıt cinsi','Kapasite (kW)','Çalışma basıncı (bar)','Sıcaklık (°C, gidiş/dönüş)','Partnere görünsün'];
+  const ex=['ORNEK - silin','','','Örnek açıklama','https://ornek.com/gorsel.jpg','Katı yakıt','65','6','90/70','Hayır'];
+  const notes=[['Ürün adı','Zorunlu. Aynı adda ürün bu kategoride varsa atlanır.'],['Resim linki','https:// ile başlayan bağlantı. Boş bırakılabilir.'],['Diğer sütunlar','Ürün özelliği olarak eklenir (ör. Yakıt cinsi, Kapasite).'],['Kategori','Tüm ürünler Kazan kategorisine eklenir.'],['Partnere görünsün','Evet / Hayır (varsayılan Hayır)'],['ORNEK satırı','Yüklemeden önce silin; "ORNEK" ile başlayan satırlar atlanır.']];
+  try{await xlsxDownload('urun_toplu_sablon',[{name:'Ürünler',rows:[head,ex],widths:[24,22,22,30,40,14,14,18,22,16]},{name:'Notlar',rows:notes,widths:[22,60]}])}catch(_){toast(t('err_generic'),'bad')}},
+ async pbSave(){const R=(UI.pb&&UI.pb.rows)||[];const ok=R.filter(r=>!r.err.length&&!r.dup);
+  if(!ok.length)return toast(t('pb_nothing'),'bad');
+  const payload=ok.map(r=>{const name={tr:r.name};if(r.en)name.en=r.en;if(r.uk)name.uk=r.uk;
+   return{name,descr:r.desc?{tr:r.desc}:{},sector_id:PB_SEC,cat_id:PB_CAT,specs:{},extra:false,extra_specs:r.xs.map(x=>({k:x.k,v:x.v})),image:r.img||'',partner_visible:r.vis}});
+  let n=0;try{for(let i=0;i<payload.length;i+=50){const d=await q(SB.from('products').insert(payload.slice(i,i+50)).select('id'));n+=(d||[]).length}}catch(_){}
+  UI.pb=null;closeModal();toast(t('pb_done',{n,s:R.length-n}),'ok');await reload();render()},
+});
+['pbSave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
 
 
 // ---------- açılış ----------
