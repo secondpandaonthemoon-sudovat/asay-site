@@ -2470,7 +2470,7 @@ function admPartners(){return`<div class="card"><div class="ch"><h3>${t('t_partn
 function admDepts(){return`<div class="card"><div class="ch"><h3>${t('t_depts')}</h3></div><div class="cp col"><form class="row" onsubmit="event.preventDefault();A.addDept()"><input class="in grow" id="nd_tr" placeholder="${t('in_tr')}" style="max-width:220px"><input class="in grow" id="nd_uk" placeholder="${t('in_uk')}" style="max-width:220px"><button class="btn pri" type="submit">${ic('add','s')} ${t('add_dept')}</button></form>
  ${S.departments.map(d=>{const n=S.users.filter(u=>u.deptId===d.id).length;return`<div class="row sb" style="border-top:1px solid var(--line);padding-top:10px"><div><b>${esc(tx(d.name))}</b> <span class="xs mut">${esc([d.name.tr,d.name.uk].filter(Boolean).join(' / '))}</span></div><div class="row"><span class="tag">${n} ${t('s_users').toLowerCase()}</span><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delDept('${d.id}')">${ic('delete','s')}</button></div></div>`}).join('')}</div></div>`}
 function admSectors(){return`<div class="row sb" style="margin-bottom:12px"><span></span><button class="btn pri sm" onclick="A.sectorModal()">${ic('add','s')} ${t('add_sector')}</button></div><div class="col" style="gap:12px">${S.sectors.map((s,i)=>`<section class="card"><div class="ch"><div class="row"><span class="sic sc-${secColor(s)}">${ic(s.icon)}</span><div><h3>${esc(tx(s.name))}</h3><div class="xs mut">${esc([s.name.tr,s.name.en,s.name.uk].join(' / '))}</div></div></div><div class="row" style="gap:2px"><button class="btn ico ghost" ${i?'':'disabled'} aria-label="${t('move_up')}" title="${t('move_up')}" onclick="A.moveSector(${i},-1)">${ic('arrow_upward','s')}</button><button class="btn ico ghost" ${i<S.sectors.length-1?'':'disabled'} aria-label="${t('move_down')}" title="${t('move_down')}" onclick="A.moveSector(${i},1)">${ic('arrow_downward','s')}</button><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.sectorModal('${s.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delSector('${s.id}')">${ic('delete','s')}</button></div></div>
- <div class="cp col" style="gap:8px">${s.cats.map(c=>`<div class="row sb" style="padding:6px 0;border-bottom:1px dashed var(--line)"><div><b>${esc(tx(c.name))}</b> <span class="xs mut">· ${t('unit')}: ${esc(unitLabel(c.unit))} · ${t('fields_n',{n:c.fields.length})}</span><div class="row xs" style="gap:4px;margin-top:4px">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')}</div></div><div class="row" style="gap:2px"><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.catModal('${s.id}','${c.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delCat('${s.id}','${c.id}')">${ic('delete','s')}</button></div></div>`).join('')||`<div class="xs faint">${t('none')}</div>`}<div><button class="btn sm" onclick="A.catModal('${s.id}')">${ic('add','s')} ${t('add_cat')}</button></div></div></section>`).join('')}</div>`}
+ <div class="cp col" style="gap:8px">${admCatRows(s,'',0)||`<div class="xs faint">${t('none')}</div>`}<div><button class="btn sm" onclick="A.catModal('${s.id}')">${ic('add','s')} ${t('add_cat')}</button></div></div></section>`).join('')}</div>`}
 function admDeepl(){const d=S.settings.deepl;return`<div class="card cp col" style="max-width:720px"><div class="note">${ic('lock')}<div class="sm">${t('deepl_server')}</div></div>
  <label class="f">${t('deepl_key')}<input class="in" type="password" id="dk" autocomplete="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx"></label>${d.last4?`<div class="row sm"><span class="tag ok">${ic('check_circle','s')} ${t('deepl_saved_key',{x:esc(d.last4)})} · DeepL API ${d.plan==='pro'?'Pro':'Free'}</span><button class="btn sm" onclick="A.deeplUsage()">${ic('data_usage','s')} ${t('deepl_check')}</button><button class="btn sm dan" onclick="A.deeplRemove()">${t('deepl_remove')}</button></div>`:''}
  <div class="row"><button class="btn pri" onclick="A.saveDeeplKey()">${ic('key','s')} ${t('save')} · ${t('deepl_test')}</button></div><div id="dres" class="sm"></div>
@@ -2832,7 +2832,7 @@ kPick(id,due){UI.kf.d=due;if(UI.kf.z==='week')UI.kf.z='day';render();setTimeout(
   try{if(id)await q(SB.from('sectors').update(data).eq('id',id));else{const d=await q(SB.from('sectors').insert({...data,sort:S.sectors.length}).select('id').single());id=d.id}}catch(_){return}
   if(needsTr(name))trn('sectors',id);closeModal();toast(t('saved'),'ok');await reload();render()},
  delSector(id){const s=sectorById(id);if(s.cats.length||S.tenders.some(x=>x.sectorId===id)||S.products.some(p=>p.sectorId===id))return toast(t('sector_in_use'),'bad');A.confirm(t('del_confirm'),async()=>{if(await saveX(SB.from('sectors').delete().eq('id',id))){await reload();render()}})},
- catModal(sid,cid){const c=cid?catById(cid):null;UI.ce={sid,cid:cid||null,fields:c?JSON.parse(JSON.stringify(c.fields)):[]};
+ catModal(sid,cid,pid){const c=cid?catById(cid):null;UI.ce={sid,cid:cid||null,pid:pid||null,fields:c?JSON.parse(JSON.stringify(c.fields)):[]};
   openModal(mHead(c?t('edit_cat'):t('add_cat'))+`<div class="mb"><div class="fg"><label class="f"><span class="req">${t('in_tr')}</span><input class="in" id="ce_n_tr" value="${esc(c?c.name.tr:'')}" ${c?'readonly':''}>${c?`<span class="xs faint">${t('cat_name_lock')}</span>`:''}</label><label class="f">${t('in_en')}<input class="in" id="ce_n_en" value="${esc(c?c.name.en:'')}"></label><label class="f">${t('in_uk')}<input class="in" id="ce_n_uk" value="${esc(c?c.name.uk:'')}"></label>${unitField('ce_u',c?c.unit:'adet',{req:1})}${ceParentField(c)}</div><p class="xs faint">${t('other_langs_hint')}</p>
   <div class="sect">${ic('tune','s')} ${t('tech_fields')}</div><div id="ceF" class="col">${ceFields()}</div><button class="btn sm" style="margin-top:10px" onclick="A.ceAdd()">${ic('add','s')} ${t('add_field')}</button></div>`+mFoot('A.saveCat()'),'wide')},
  ceAdd(){syncCE();UI.ce.fields.push({id:'f'+Math.random().toString(36).slice(2,8),label:{tr:'',en:'',uk:''},type:'text',req:false,options:[]});$('#ceF').innerHTML=ceFields()},
@@ -9392,6 +9392,7 @@ Object.assign(A,{
 Object.assign(T,{
  parent_cat:['Üst kategori','Parent category','Батьківська категорія'],
  parent_none:['— yok —','— none —','— немає —'],
+ sub_n:['{n} alt kategori','{n} subcategories','{n} підкатегорій'],
  cat_has_children:['Bu kategorinin alt kategorileri var; önce onları taşıyın veya silin.','This category has subcategories; move or delete them first.','У цієї категорії є підкатегорії.'],
 });
 function catAll(){return S.sectors.flatMap(s=>s.cats)}
@@ -9399,7 +9400,7 @@ function catKids(id){return catAll().filter(c=>c.parentId===id)}
 // kategori + tüm alt kategorileri (döngüye karşı korumalı)
 function catDesc(id,seen){seen=seen||new Set();if(seen.has(id))return[];seen.add(id);const out=[id];catKids(id).forEach(k=>out.push(...catDesc(k.id,seen)));return out}
 function ceParentField(c){const sid=UI.ce.sid;const ex=c?catDesc(c.id):[];const s=S.sectors.find(z=>z.id===sid);const opts=s?s.cats.filter(x=>!ex.includes(x.id)):[];
- return`<label class="f">${t('parent_cat')}<select class="in" id="ce_p"><option value="">${t('parent_none')}</option>${opts.map(x=>`<option value="${x.id}" ${c&&c.parentId===x.id?'selected':''}>${esc(tx(x.name))}</option>`).join('')}</select></label>`}
+ return`<label class="f">${t('parent_cat')}<select class="in" id="ce_p"><option value="">${t('parent_none')}</option>${opts.map(x=>`<option value="${x.id}" ${(c?c.parentId:(UI.ce&&UI.ce.pid))===x.id?'selected':''}>${esc(tx(x.name))}</option>`).join('')}</select></label>`}
 // katalog menüsünde bir sektörün kategori ağacı (alt kategoriler girintili)
 function ctSubTree(s,inS,f){const inIds=new Set(s.cats.map(c=>c.id));
  const cnt=id=>{const ids=catDesc(id);return inS.filter(p=>ids.includes(p.catId)).length};
@@ -9407,6 +9408,15 @@ function ctSubTree(s,inS,f){const inIds=new Set(s.cats.map(c=>c.id));
   return`<button class="ct-tn ct-sub ${f.cat===c.id?'on':''}" style="padding-left:${12+lvl*14}px" onclick="A.ctF('${s.id}','${c.id}')"><span class="grow">${esc(tx(c.name))}</span><span class="xs mut">${cnt(c.id)}</span></button>`+
    catKids(c.id).filter(k=>inIds.has(k.id)).map(k=>row(k,lvl+1)).join('')};
  return s.cats.filter(c=>!c.parentId||!inIds.has(c.parentId)).map(c=>row(c,0)).join('')}
+
+// admin: kategori ağacı (üst kategori > alt kategori), girintili
+function admCatRows(s,pid,lvl){
+ const ids=new Set(s.cats.map(x=>x.id));
+ const parentOf=c=>(c.parentId&&ids.has(c.parentId))?c.parentId:'';
+ return s.cats.filter(c=>parentOf(c)===(pid||'')).map(c=>{
+  const kids=s.cats.filter(k=>k.parentId===c.id).length;
+  return`<div style="margin-left:${lvl*22}px;${lvl?'border-left:2px solid var(--line);padding-left:10px':''}"><div class="row sb" style="padding:6px 0;border-bottom:1px dashed var(--line)"><div><b>${esc(tx(c.name))}</b> <span class="xs mut">· ${t('unit')}: ${esc(unitLabel(c.unit))} · ${t('fields_n',{n:c.fields.length})}${kids?` · ${t('sub_n',{n:kids})}`:''}</span><div class="row xs" style="gap:4px;margin-top:4px">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')}</div></div><div class="row" style="gap:2px"><button class="btn ico ghost" aria-label="${t('add_cat')}" title="${t('add_cat')}" onclick="A.catModal('${s.id}','','${c.id}')">${ic('subdirectory_arrow_right','s')}</button><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.catModal('${s.id}','${c.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delCat('${s.id}','${c.id}')">${ic('delete','s')}</button></div></div>${admCatRows(s,c.id,lvl+1)}</div>`}).join('')
+}
 
 
 // ---------- açılış ----------
