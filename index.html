@@ -1514,47 +1514,110 @@ html{overflow-x:clip}
 }
 @media(max-width:420px){.wt-kv{grid-template-columns:1fr}}
 
-/* P29 — görevler takvimi */
-.tk-bar{flex-wrap:wrap;gap:8px;justify-content:space-between}
+/* P30 — görevler takvimi v2 */
+.tk-card{padding:0;overflow:visible}
+.tk-bar{padding:10px 14px;gap:8px 10px;border-bottom:1px solid var(--line)}
 .tk-sw{margin-left:auto}
-.kc{padding:12px 14px}
-.kc-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.kc-tt{flex:1;text-align:center;font-size:16px;text-transform:capitalize}
+.tk-body{padding:10px 12px 12px}
+.tk-tb{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}
+.tk-nav{display:flex;align-items:center;gap:4px}
+.tk-ttl{min-width:170px;text-align:center;font-size:15px;text-transform:capitalize;padding:0 4px}
+.tk-z{gap:4px}
+.tk-lg{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut);margin:0 0 8px}
+.tk-lg>span{display:inline-flex;align-items:center;gap:5px}
+.tk-lg i{width:10px;height:10px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.tk-sep{width:1px;height:12px;background:var(--line)}
+.tk-who{display:inline-flex;align-items:center;gap:4px;color:var(--ink)}
+.tk-who i{width:9px;height:9px;border-radius:50%;background:var(--tn);border:0}
+.tk-lg i.s-open{background:var(--acc-soft)!important;border-color:var(--acc)!important}
+.tk-lg i.s-today{background:var(--warn-soft)!important;border-color:var(--warn)!important}
+.tk-lg i.s-late{background:var(--bad-soft)!important;border-color:var(--bad)!important}
+.tk-lg i.s-dn{background:var(--ok-soft)!important;border-color:var(--ok)!important}
+/* kişi renkleri (atayan) */
+.tn0{--tn:var(--teal);--tns:var(--teal-soft)}
+.tn1{--tn:var(--pink);--tns:var(--pink-soft)}
+.tn2{--tn:var(--orange);--tns:var(--orange-soft)}
+.tn3{--tn:var(--indigo);--tns:var(--indigo-soft)}
+.tn4{--tn:var(--lime);--tns:var(--lime-soft)}
+.tn5{--tn:var(--cyan);--tns:var(--cyan-soft)}
+.tn6{--tn:var(--slate);--tns:var(--slate-soft)}
+/* ay görünümü */
 .kc-wd,.kc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.kc-wd span{font-size:11px;color:var(--mut);text-align:center;text-transform:uppercase;letter-spacing:.04em;padding:4px 0}
-.kc-c{position:relative;min-width:0;min-height:88px;border:1px solid var(--line);border-radius:var(--ri);background:var(--card);padding:4px 5px;display:flex;flex-direction:column;gap:3px;align-items:stretch;text-align:left;cursor:pointer;font:inherit;color:var(--ink);overflow:hidden}
+.kc-wd span{font-size:11px;color:var(--mut);text-align:center;text-transform:uppercase;letter-spacing:.04em;padding:2px 0 4px}
+.kc-c{position:relative;min-width:0;min-height:96px;border:1px solid var(--line);border-radius:var(--ri);background:var(--card);padding:4px;display:flex;flex-direction:column;gap:3px;text-align:left;cursor:pointer;color:var(--ink)}
 .kc-c:hover{border-color:var(--acc)}
 .kc-c:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .kc-c.out{opacity:.45}
 .kc-c.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.kc-c.s-late{background:var(--bad-soft)}
+.kc-c.s-today{background:var(--warn-soft)}
+.kc-c.s-open{background:var(--acc-soft)}
+.kc-c.s-dn{background:var(--ok-soft)}
 .kc-n{font-size:12px;font-weight:600;align-self:flex-start;min-width:22px;text-align:center;padding:1px 4px;border-radius:999px}
 .kc-c.today .kc-n{background:var(--acc);color:var(--acc-ink)}
-.kc-ev{display:flex;flex-direction:column;gap:2px;min-width:0}
-.kc-t{font-size:11px;line-height:1.3;border-radius:4px;padding:1px 4px;background:var(--acc-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;border-left:3px solid var(--acc)}
+.kc-ev{display:flex;flex-direction:column;gap:3px;min-width:0}
 .kc-m{font-size:11px;color:var(--mut);padding-left:4px}
-.kc-dots{display:none;gap:3px;flex-wrap:wrap;margin-top:2px}
-.kc-t.open,.kc-dots i.open,.kc-lg i.open{background:var(--acc-soft);border-color:var(--acc)}
-.kc-t.today,.kc-dots i.today,.kc-lg i.today{background:var(--warn-soft);border-color:var(--warn)}
-.kc-t.late,.kc-dots i.late,.kc-lg i.late{background:var(--bad-soft);border-color:var(--bad)}
-.kc-t.dn,.kc-dots i.dn,.kc-lg i.dn{background:var(--ok-soft);border-color:var(--ok)}
-.kc-t.dn{text-decoration:line-through;color:var(--mut)}
-.kc-t.late{color:var(--bad)}
+.kc-dots{display:none;gap:3px;flex-wrap:wrap}
 .kc-dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc)}
 .kc-dots i.today{background:var(--warn)}.kc-dots i.late{background:var(--bad)}.kc-dots i.dn{background:var(--ok)}
-.kc-lg{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
-.kc-lg span{display:inline-flex;align-items:center;gap:5px}
-.kc-lg i{display:inline-block;width:9px;height:9px;border-radius:3px;border:1px solid}
-.kc-day{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
-.kc-dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+/* görev kutusu (chip) */
+.kc-t{position:relative;min-width:0;background:var(--tns,var(--acc-soft));border-left:3px solid var(--tn,var(--acc));border-radius:4px;padding:2px 5px;font-size:11px;line-height:1.3;cursor:pointer;color:var(--ink)}
+.kc-t:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.kc-t b{display:block;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kc-t.late{box-shadow:inset 0 0 0 1px var(--bad)}
+.kc-t.today{box-shadow:inset 0 0 0 1px var(--warn)}
+.kc-t.dn{opacity:.6}
+.kc-t.dn b{text-decoration:line-through}
+.kc-t.late b{color:var(--bad)}
+.kc-tf{padding:6px 7px}
+.kc-tf small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-size:11px;margin-top:2px}
+.kc-flash{animation:kcf 1.6s ease}
+@keyframes kcf{from{box-shadow:0 0 0 3px var(--acc)}to{box-shadow:0 0 0 0 transparent}}
+/* detay balonu (üzerine gelince) */
+.kc-pop{display:none;position:absolute;z-index:70;top:calc(100% + 4px);left:0;width:270px;max-width:80vw;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh2);padding:10px 12px;font-size:12px;font-weight:400;line-height:1.4;text-align:left;white-space:normal;cursor:default;pointer-events:none}
+.kc-t:hover>.kc-pop,.kc-t:focus>.kc-pop{display:block}
+.kc-edge .kc-pop{left:auto;right:0}
+.kc-pop-h{font-weight:600;margin-bottom:6px;font-size:13px}
+.kc-pop-r{display:flex;justify-content:space-between;gap:8px;color:var(--mut);padding:2px 0}
+.kc-pop-r b{color:var(--ink);font-weight:550;text-align:right;min-width:0;overflow-wrap:anywhere}
+.kc-pop-d{margin:6px 0 0;padding-top:6px;border-top:1px solid var(--line);white-space:pre-wrap;max-height:120px;overflow:auto}
+/* hafta görünümü */
+.kw-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.kw-col{position:relative;border:1px solid var(--line);border-radius:var(--ri);background:var(--card);display:flex;flex-direction:column;min-width:0;min-height:320px}
+.kw-col.s-late{background:var(--bad-soft)}
+.kw-col.s-today{background:var(--warn-soft)}
+.kw-col.s-open{background:var(--acc-soft)}
+.kw-col.s-dn{background:var(--ok-soft)}
+.kw-col.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.kw-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px;padding:8px 9px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--mut);cursor:pointer;text-align:left}
+.kw-h b{font-size:16px;color:var(--ink)}
+.kw-col.today .kw-h b{color:var(--acc)}
+.kw-b{display:flex;flex-direction:column;gap:6px;padding:6px;flex:1}
+.kw-e{color:var(--faint);font-size:12px;text-align:center;padding:12px 0}
+/* gün görünümü ve detay listesi */
+.kc-day{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.kc-dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px}
+.kc-row{border-radius:var(--ri)}
+.kc-row.kc-flash{animation:kcf 1.6s ease}
 .kc-un{margin:8px 0 0}
+@media(max-width:700px){
+ .kw-g{grid-template-columns:minmax(0,1fr)}
+ .kw-col{min-height:0}
+ .kw-h{padding:6px 9px}
+ .kc-pop{width:240px}
+}
 @media(max-width:640px){
- .kc{padding:10px 8px}
- .kc-g,.kc-wd{gap:3px}
+ .tk-bar{padding:8px 10px}
+ .tk-body{padding:8px 8px 10px}
+ .tk-sw{margin-left:0;width:100%}
+ .tk-ttl{min-width:0;font-size:14px;flex:1}
+ .tk-nav{width:100%;justify-content:space-between}
+ .tk-z{width:100%}
+ .tk-z .chip{flex:1;justify-content:center}
+ .kc-wd,.kc-g{gap:3px}
  .kc-c{min-height:50px;padding:3px}
  .kc-ev{display:none}
  .kc-dots{display:flex}
- .kc-tt{font-size:14px}
- .tk-sw{margin-left:0;width:100%}
 }
 </style>
 </head>
@@ -1676,6 +1739,8 @@ desc_tr:['Açıklama (Türkçe)','Description (Turkish)','Опис (турець
 remove:['Kaldır','Remove','Прибрати'],
 // görevler
 tasks_sub:['Kontrol listesi maddeleri ve görevler tek kayıttır','Checklist items and tasks are one record','Пункти списку та завдання — це один запис'],
+kc_month:['Ay','Month','Місяць'],kc_week:['Hafta','Week','Тиждень'],kc_day:['Gün','Day','День'],kc_period:['Dönem','Period','Період'],
+kc_by:['Atayan','Assigned by','Призначив'],kc_due:['Son tarih','Due','Термін'],kc_tender:['İhale','Tender','Тендер'],kc_status:['Durum','Status','Статус'],
 kv_cal:['Takvim','Calendar','Календар'],kv_list:['Liste','List','Список'],kv_view:['Görünüm','View','Вигляд'],
 kc_prev:['Önceki ay','Previous month','Попередній місяць'],kc_next:['Sonraki ay','Next month','Наступний місяць'],kc_today:['Bugün','Today','Сьогодні'],
 kc_n:['{n} görev','{n} tasks','{n} завдань'],kc_none:['Bu gün için görev yok','No tasks for this day','На цей день завдань немає'],
@@ -2093,26 +2158,64 @@ function taskRow(k,o={}){
  ${ed&&!o.compact?`<div class="row" style="gap:2px;flex-wrap:nowrap"><button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.taskModal('${k.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delTask('${k.id}')">${ic('delete','s')}</button></div>`:''}</div>`}
 
 // ---------- görevler ----------
-function kcBase(){const m=UI.kf.m;if(m){const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1)}const d=new Date(TODAY0);return new Date(d.getFullYear(),d.getMonth(),1)}
+const KC_TONES=7;
+function kcTone(uid){let h=0;const s=String(uid||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return'tn'+(Math.abs(h)%KC_TONES)}
+function kcSel(){return UI.kf.d||iso(TODAY0)}
+function kcDate(s){const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)}
+function kcMon(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function kcCls(k){if(k.done)return'dn';const n=k.due?daysTo(k.due):null;if(n!==null&&n<0)return'late';if(n===0)return'today';return'open'}
+function kcWeekRange(b){const s=kcMon(b),e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+6),L=LOC[lang()];return s.toLocaleDateString(L,{day:'numeric',month:'short'})+' – '+e.toLocaleDateString(L,{day:'numeric',month:'short',year:'numeric'})}
+function kcInfo(k){
+ const x=k.tenderId?tenderById(k.tenderId):null,st=kcCls(k),sl=st==='dn'?'kc_lg_done':st==='late'?'kc_lg_late':st==='today'?'kc_lg_today':'kc_lg_open';
+ return`<div class="kc-pop-h">${txm(k.title)}</div>
+ <div class="kc-pop-r"><span>${t('assigner')}</span><b>${esc(uName(k.assignerId))}</b></div>
+ <div class="kc-pop-r"><span>${t('assignee')}</span><b>${esc(uName(k.assigneeId))}</b></div>
+ <div class="kc-pop-r"><span>${t('kc_due')}</span><b>${esc(fd(k.due))}</b></div>
+ ${x?`<div class="kc-pop-r"><span>${t('kc_tender')}</span><b>${esc(x.ref)}</b></div>`:''}
+ <div class="kc-pop-r"><span>${t('kc_status')}</span><b>${t(sl)}</b></div>
+ ${tx(k.desc)?`<p class="kc-pop-d">${txm(k.desc)}</p>`:''}`}
+function kcChip(k,mode){
+ const desc=tx(k.desc),full=mode==='full',id=esc(k.id),due=esc(k.due);
+ const sub=full?`<small>${esc(uName(k.assignerId))}${desc?' · '+esc(desc):''}</small>`:'';
+ return`<div class="kc-t ${kcCls(k)} ${kcTone(k.assignerId)}${full?' kc-tf':''}" role="button" tabindex="0" aria-label="${esc(tx(k.title))}" onclick="event.stopPropagation();A.kPick('${id}','${due}')" onkeydown="if(event.key==='Enter'){event.stopPropagation();A.kPick('${id}','${due}')}"><b>${esc(tx(k.title))}</b>${sub}<span class="kc-pop" aria-hidden="true">${kcInfo(k)}</span></div>`}
+function kcDayPanel(sel,arr){
+ return`<div class="kc-day"><div class="kc-dh"><b>${esc(fd(sel))}</b><span class="xs mut">${t('kc_n',{n:arr.length})}</span></div>${arr.length?arr.map(k=>`<div id="kc-${esc(k.id)}" class="kc-row">${taskRow(k)}</div>`).join(''):emptyBox('event_available',t('kc_none'))}</div>`}
 function kcCal(a){
- const f=UI.kf,b=kcBase(),y=b.getFullYear(),m=b.getMonth(),todayIso=iso(TODAY0),sel=f.d||todayIso;
- const off=(b.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),rows=Math.ceil((off+days)/7);
+ const f=UI.kf,z=f.z||'month',sel=kcSel(),todayIso=iso(TODAY0),b=kcDate(sel),L=LOC[lang()];
  const byDay={};let undated=0;
  a.forEach(k=>{if(!k.due){undated++;return}(byDay[k.due]=byDay[k.due]||[]).push(k)});
- let cells='';
- for(let i=0;i<rows*7;i++){
-  const d=new Date(y,m,1-off+i),key=iso(d),L=byDay[key]||[];
-  const cls=['kc-c',d.getMonth()===m?'':'out',key===todayIso?'today':'',key===sel?'sel':''].filter(Boolean).join(' ');
-  cells+=`<button class="${cls}" aria-pressed="${key===sel}" aria-label="${esc(fd(key))}${L.length?' ('+L.length+')':''}" onclick="A.kDay('${key}')"><span class="kc-n">${d.getDate()}</span>${L.length?`<span class="kc-ev">${L.slice(0,2).map(k=>`<span class="kc-t ${kcCls(k)}">${esc(tx(k.title))}</span>`).join('')}${L.length>2?`<span class="kc-m">+${L.length-2}</span>`:''}</span><span class="kc-dots">${L.slice(0,4).map(k=>`<i class="${kcCls(k)}"></i>`).join('')}</span>`:''}</button>`;
+ const st=k=>kcCls(k);
+ const tint=arr=>!arr.length?'':arr.some(k=>st(k)==='late')?'s-late':arr.some(k=>st(k)==='today')?'s-today':arr.some(k=>st(k)==='open')?'s-open':'s-dn';
+ const who=[...new Set(a.map(k=>k.assignerId).filter(Boolean))].slice(0,8).map(id=>`<span class="tk-who"><i class="${kcTone(id)}"></i>${esc(uName(id))}</span>`).join('');
+ const lg=`<div class="tk-lg"><span><i class="s-open"></i>${t('kc_lg_open')}</span><span><i class="s-today"></i>${t('kc_lg_today')}</span><span><i class="s-late"></i>${t('kc_lg_late')}</span><span><i class="s-dn"></i>${t('kc_lg_done')}</span>${who?`<span class="tk-sep"></span><span>${t('kc_by')}:</span>${who}`:''}</div>`;
+ let tt,body='';
+ if(z==='month'){
+  tt=b.toLocaleDateString(L,{month:'long',year:'numeric'});
+  const y=b.getFullYear(),m=b.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),rows=Math.ceil((off+days)/7);
+  let cells='';
+  for(let i=0;i<rows*7;i++){
+   const d=new Date(y,m,1-off+i),key=iso(d),arr=byDay[key]||[],col=i%7;
+   const cls=['kc-c',d.getMonth()===m?'':'out',key===todayIso?'today':'',key===sel?'sel':'',tint(arr),col>=5?'kc-edge':''].filter(Boolean).join(' ');
+   const more=arr.length>3?`<span class="kc-m">+${arr.length-3}</span>`:'';
+   cells+=`<div class="${cls}" role="gridcell" tabindex="0" aria-selected="${key===sel}" aria-label="${esc(fd(key))}${arr.length?' ('+arr.length+')':''}" onclick="A.kDay('${key}')" onkeydown="if(event.key==='Enter')A.kDay('${key}')"><div class="kc-n">${d.getDate()}</div><div class="kc-ev">${arr.slice(0,3).map(k=>kcChip(k,'short')).join('')}${more}</div><div class="kc-dots">${arr.slice(0,4).map(k=>`<i class="${st(k)}"></i>`).join('')}</div></div>`;
+  }
+  body=`<div class="kc-wd">${[0,1,2,3,4,5,6].map(i=>`<span>${esc(new Date(2024,0,1+i).toLocaleDateString(L,{weekday:'short'}))}</span>`).join('')}</div><div class="kc-g">${cells}</div>`+kcDayPanel(sel,byDay[sel]||[]);
+ } else if(z==='week'){
+  const s=kcMon(b);tt=kcWeekRange(b);
+  let cols='';
+  for(let i=0;i<7;i++){
+   const d=new Date(s.getFullYear(),s.getMonth(),s.getDate()+i),key=iso(d),arr=byDay[key]||[];
+   const cls=['kw-col',tint(arr),key===todayIso?'today':'',key===sel?'sel':'',i>=5?'kc-edge':''].filter(Boolean).join(' ');
+   cols+=`<div class="${cls}"><button class="kw-h" onclick="A.kDay('${key}')"><span>${esc(d.toLocaleDateString(L,{weekday:'short'}))}</span><b>${d.getDate()}</b></button><div class="kw-b">${arr.length?arr.map(k=>kcChip(k,'full')).join(''):'<span class="kw-e">—</span>'}</div></div>`;
+  }
+  body=`<div class="kw-g">${cols}</div>`;
+ } else {
+  tt=b.toLocaleDateString(L,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  body=kcDayPanel(sel,byDay[sel]||[]);
  }
- const wd=[0,1,2,3,4,5,6].map(i=>`<span>${esc(new Date(2024,0,1+i).toLocaleDateString(LOC[lang()],{weekday:'short'}))}</span>`).join('');
- const tt=new Date(y,m,1).toLocaleDateString(LOC[lang()],{month:'long',year:'numeric'});
- const nav=`<div class="kc-h"><button class="btn ico ghost" onclick="A.kMon(-1)" aria-label="${esc(t('kc_prev'))}">${ic('chevron_left','s')}</button><b class="kc-tt">${esc(tt)}</b><button class="btn ico ghost" onclick="A.kMon(1)" aria-label="${esc(t('kc_next'))}">${ic('chevron_right','s')}</button><button class="btn sm ghost" onclick="A.kMon(0)">${t('kc_today')}</button></div>`;
- const lg=`<div class="kc-lg xs mut"><span><i class="open"></i>${t('kc_lg_open')}</span><span><i class="today"></i>${t('kc_lg_today')}</span><span><i class="late"></i>${t('kc_lg_late')}</span><span><i class="dn"></i>${t('kc_lg_done')}</span></div>`;
- const DL=byDay[sel]||[];
- const day=`<div class="kc-day"><div class="kc-dh"><b>${esc(fd(sel))}</b><span class="xs mut">${t('kc_n',{n:DL.length})}</span></div>${DL.length?DL.map(k=>taskRow(k)).join(''):emptyBox('event_available',t('kc_none'))}</div>`;
- return nav+lg+`<div class="kc-wd">${wd}</div><div class="kc-g">${cells}</div>`+day+(undated?`<p class="xs mut kc-un">${t('kc_undated',{n:undated})}</p>`:'');
+ const nav=`<div class="tk-nav"><button class="btn ico ghost" onclick="A.kNav(-1)" aria-label="${esc(t('kc_prev'))}">${ic('chevron_left','s')}</button><b class="tk-ttl">${esc(tt)}</b><button class="btn ico ghost" onclick="A.kNav(1)" aria-label="${esc(t('kc_next'))}">${ic('chevron_right','s')}</button><button class="btn sm ghost" onclick="A.kToday()">${t('kc_today')}</button></div>`;
+ const zs=`<div class="chips tk-z" role="group" aria-label="${esc(t('kc_period'))}">${[['month','kc_month'],['week','kc_week'],['day','kc_day']].map(([v,k])=>`<button class="chip ${z===v?'on':''}" aria-pressed="${z===v}" onclick="A.kZoom('${v}')">${t(k)}</button>`).join('')}</div>`;
+ return`<div class="tk-body"><div class="tk-tb">${nav}${zs}</div>${lg}${body}${undated?`<p class="xs mut kc-un">${t('kc_undated',{n:undated})}</p>`:''}</div>`;
 }
 function vTasks(){
  const u=me(),f=UI.kf;let a=S.tasks.filter(k=>canSeeTask(k));
@@ -2131,7 +2234,7 @@ function vTasks(){
  if(view==='cal')body=kcCal(a);
  else{
   const pages=Math.max(1,Math.ceil(a.length/10));if(f.page>pages)f.page=pages;
-  body=(a.length?a.slice((f.page-1)*10,f.page*10).map(k=>taskRow(k)).join(''):emptyBox('task_alt',t('none')))+pager(a.length,f.page,'A.kPage');
+  body=`<div class="tk-body">${a.length?a.slice((f.page-1)*10,f.page*10).map(k=>taskRow(k)).join(''):emptyBox('task_alt',t('none'))}${pager(a.length,f.page,'A.kPage')}</div>`;
  }
  return shell(ph(t('nav_tasks'),t('tasks_sub'),can('task_manage')&&!isPartner()?`<button class="btn pri" onclick="A.taskModal()">${ic('add')} ${t('new_task')}</button>`:'')+
  `<div class="card tk-card"><div class="ch tk-bar">${chips}${vsw}</div>${body}</div>`)}
@@ -2417,10 +2520,13 @@ const A={
  tPage(p){UI.tf.page=p;$('#tlist').innerHTML=tList();post()},
  toggleItem(id){UI.openItem=UI.openItem===id?null:id;render()},
  // görevler
- kFilter(f){UI.kf={f,page:1,v:UI.kf.v,m:UI.kf.m,d:UI.kf.d};A.go('tasks')},
+ kFilter(f){UI.kf={f,page:1,v:UI.kf.v,z:UI.kf.z,d:UI.kf.d};A.go('tasks')},
 kView(v){UI.kf.v=v;render()},
-kMon(n){if(!n){UI.kf.m=null;UI.kf.d=null}else{const b=kcBase(),nb=new Date(b.getFullYear(),b.getMonth()+n,1);UI.kf.m=nb.getFullYear()+'-'+String(nb.getMonth()+1).padStart(2,'0');UI.kf.d=iso(nb)}render()},
+kZoom(z){UI.kf.z=z;render()},
+kNav(n){const z=UI.kf.z||'month',b=kcDate(kcSel());let nd;if(z==='month'){const dim=new Date(b.getFullYear(),b.getMonth()+n+1,0).getDate();nd=new Date(b.getFullYear(),b.getMonth()+n,Math.min(b.getDate(),dim))}else nd=new Date(b.getFullYear(),b.getMonth(),b.getDate()+(z==='week'?7:1)*n);UI.kf.d=iso(nd);render()},
+kToday(){UI.kf.d=iso(TODAY0);render()},
 kDay(k){UI.kf.d=k;render()},
+kPick(id,due){UI.kf.d=due;if(UI.kf.z==='week')UI.kf.z='day';render();setTimeout(()=>{const e=document.getElementById('kc-'+id);if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.add('kc-flash');setTimeout(()=>e.classList.remove('kc-flash'),1600)}},50)},
  kPage(p){UI.kf.page=p;render()},
  nPage(p){UI.nf.page=p;render()},
  async toggleTask(id){const k=S.tasks.find(k=>k.id===id);if(!k||!canToggle(k))return render();const done=!k.done;
