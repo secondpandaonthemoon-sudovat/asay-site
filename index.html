@@ -5740,10 +5740,10 @@ function ctDetail(p){const c=catById(p.catId),s=sectorById(p.sectorId);const row
  ${rel.length?`<section><h2 class="ct-h2" style="margin:6px 0 10px">${t('ct_related')}</h2><div class="ct-grid">${rel.map(ctCard).join('')}</div></section>`:''}</div>`}
 vCatalog=function(){const f=UI.ct;const all=ctAll();
  if(f.sel){const p=all.find(z=>z.key===f.sel);if(p)return shell(ctDetail(p));f.sel=''}
- const L=ctFiltered();const secs=S.sectors.filter(s=>all.some(p=>p.sectorId===s.id));const noSec=all.filter(p=>!p.sectorId).length;
+ const L=ctFiltered();const secs=S.sectors.filter(s=>s.cats.length||all.some(p=>p.sectorId===s.id));const noSec=all.filter(p=>!p.sectorId).length;
  const tree=`<nav class="ct-tree card" aria-label="${t('ct_cats')}"><button class="ct-tn ${!f.sec?'on':''}" onclick="A.ctF('','')">${ic('apps','s')} <span class="grow">${t('ct_all')}</span><span class="xs mut">${all.length}</span></button>
   ${secs.map(s=>{const inS=all.filter(p=>p.sectorId===s.id);return`<button class="ct-tn ${f.sec===s.id&&!f.cat?'on':''}" onclick="A.ctF('${s.id}','')"><span class="sic sc-${secColor(s)} ct-ti">${ic(s.icon,'s')}</span><span class="grow">${esc(tx(s.name))}</span><span class="xs mut">${inS.length}</span></button>
-   ${f.sec===s.id?ctSubTree(s,inS,f):''}`}).join('')}
+   ${ctSubTree(s,inS,f)}`}).join('')}
   ${noSec?`<button class="ct-tn ${f.sec==='_none'?'on':''}" onclick="A.ctF('_none','')">${ic('category','s')} <span class="grow">${t('ct_none_sec')}</span><span class="xs mut">${noSec}</span></button>`:''}</nav>`;
  const srcs=['p','x','i','c'].filter(k=>all.some(p=>p.src===k));
  const bar=`<div class="ct-bar"><label class="ct-q">${ic('search')}<input class="in" id="ctq" placeholder="${esc(t('ct_search'))}" value="${esc(f.q)}" oninput="A.ctQ(this.value)" aria-label="${esc(t('ct_search'))}"></label>
@@ -8056,11 +8056,11 @@ function pkBody(){const L=pkFiltered();if(!L.length)return`<div class="card">${e
   h+=`<section class="pk-sg"><h2 class="pk-sh">${s?`<span class="sic sc-${secColor(s)} ct-ti">${ic(s.icon,'s')}</span> ${esc(tx(s.name))}`:`${ic('category','s')} ${t('ct_none_sec')}`} <span class="xs mut">${t('ct_n',{n:inS.length})}</span></h2>${g}</section>`}
  return h}
 function pkDerived(tid){return ctAll().filter(p=>p.src==='i'&&(!tid||(p.tids&&p.tids.has(tid))))}
-function pkProdView(){const f=UI.ct;const all=pkProds();const secs=S.sectors.filter(s=>all.some(p=>p.sectorId===s.id));const noSec=all.filter(p=>!p.sectorId).length;
+function pkProdView(){const f=UI.ct;const all=pkProds();const secs=S.sectors.filter(s=>s.cats.length||all.some(p=>p.sectorId===s.id));const noSec=all.filter(p=>!p.sectorId).length;
  if(f.sec&&f.sec!=='_none'&&!secs.some(s=>s.id===f.sec)){f.sec='';f.cat=''}
  const tree=`<nav class="ct-tree card" aria-label="${t('ct_cats')}"><button class="ct-tn ${!f.sec?'on':''}" onclick="A.ctF('','')">${ic('apps','s')} <span class="grow">${t('ct_all')}</span><span class="xs mut">${all.length}</span></button>
   ${secs.map(s=>{const inS=all.filter(p=>p.sectorId===s.id);return`<button class="ct-tn ${f.sec===s.id&&!f.cat?'on':''}" onclick="A.ctF('${s.id}','')"><span class="sic sc-${secColor(s)} ct-ti">${ic(s.icon,'s')}</span><span class="grow">${esc(tx(s.name))}</span><span class="xs mut">${inS.length}</span></button>
-   ${f.sec===s.id?ctSubTree(s,inS,f):''}`}).join('')}
+   ${ctSubTree(s,inS,f)}`}).join('')}
   ${noSec?`<button class="ct-tn ${f.sec==='_none'?'on':''}" onclick="A.ctF('_none','')">${ic('category','s')} <span class="grow">${t('ct_none_sec')}</span><span class="xs mut">${noSec}</span></button>`:''}</nav>`;
  const on=UI.ct.tech;const sw=`<button class="btn sm cp-tsw ${on?'':'off'}" aria-pressed="${on}" onclick="A.ctTech()">${ic(on?'visibility_off':'visibility','s')} ${on?t('cp_tech_on'):t('cp_tech_off')}</button>`;
  const bar=`<div class="ct-bar"><label class="ct-q">${ic('search')}<input class="in" id="ctq" placeholder="${esc(t('ct_search'))}" value="${esc(f.q)}" oninput="A.ctQ(this.value)" aria-label="${esc(t('ct_search'))}"></label>
@@ -9403,7 +9403,7 @@ function ceParentField(c){const sid=UI.ce.sid;const ex=c?catDesc(c.id):[];const 
 // katalog menüsünde bir sektörün kategori ağacı (alt kategoriler girintili)
 function ctSubTree(s,inS,f){const inIds=new Set(s.cats.map(c=>c.id));
  const cnt=id=>{const ids=catDesc(id);return inS.filter(p=>ids.includes(p.catId)).length};
- const row=(c,lvl)=>{if(!cnt(c.id))return'';
+ const row=(c,lvl)=>{
   return`<button class="ct-tn ct-sub ${f.cat===c.id?'on':''}" style="padding-left:${12+lvl*14}px" onclick="A.ctF('${s.id}','${c.id}')"><span class="grow">${esc(tx(c.name))}</span><span class="xs mut">${cnt(c.id)}</span></button>`+
    catKids(c.id).filter(k=>inIds.has(k.id)).map(k=>row(k,lvl+1)).join('')};
  return s.cats.filter(c=>!c.parentId||!inIds.has(c.parentId)).map(c=>row(c,0)).join('')}
