@@ -8095,7 +8095,7 @@ vCatalog=function(){const f=UI.ct;
  if(f.sel)return _vCatalogPK.apply(this,arguments);
  if(f.tab==='cat'&&f.cg){const c=ktById(f.cg);if(c)return shell(ktDetail(c));f.cg=''}
  const tb=f.tab==='cat'?'cat':'prod';const nD=can('catalog_manage')?pkDerived().length:0;
- const acts=tb==='prod'?`${!isPartner()&&pkProds().length?`<button class="btn" onclick="A.cgXl()">${ic('download')}<span class="hm"> ${t('cg_xl')}</span></button>`:''}${nD?`<button class="btn" onclick="A.pkFromT('')">${ic('playlist_add','s')}<span class="hm"> ${t('pk_from_t_n',{n:nD})}</span></button>`:''}${can('catalog_manage')?`<button class="btn" onclick="A.pbOpen()">${ic('upload_file','s')}<span class="hm"> ${t('pb_btn')}</span></button>`:''}${can('catalog_manage')?`<button class="btn pri" onclick="A.ctModal('')">${ic('add_box')} ${t('ct_add_extra')}</button>`:''}`
+ const acts=tb==='prod'?`${!isPartner()&&pkProds().length?`<button class="btn" onclick="A.cgXl()">${ic('download')}<span class="hm"> ${t('cg_xl')}</span></button>`:''}${nD?`<button class="btn" onclick="A.pkFromT('')">${ic('playlist_add','s')}<span class="hm"> ${t('pk_from_t_n',{n:nD})}</span></button>`:''}${isAdminUser()&&S.products.length?`<button class="btn" onclick="A.mvOpen()">${ic('swap_horiz','s')}<span class="hm"> ${t('mv_btn')}</span></button>`:''}${can('catalog_manage')?`<button class="btn" onclick="A.pbOpen()">${ic('upload_file','s')}<span class="hm"> ${t('pb_btn')}</span></button>`:''}${can('catalog_manage')?`<button class="btn pri" onclick="A.ctModal('')">${ic('add_box')} ${t('ct_add_extra')}</button>`:''}`
   :`${ktCan()?`<button class="btn pri" onclick="A.ktModal('')">${ic('upload_file')} ${t('kt_add')}</button>`:''}`;
  return shell(ph(t('pk_title'),t('pk_sub'),acts)+ktTabs()+(tb==='prod'?pkProdView():ktView()))};
 // ürün detayı: kataloglar bölümü = bağlı kataloglar (+ varsa ürüne doğrudan yüklenmiş eski PDF'ler)
@@ -9421,6 +9421,49 @@ function admCatRows(s,pid,lvl){
   const kids=s.cats.filter(k=>k.parentId===c.id).length;
   return`<div style="margin-left:${lvl*22}px;${lvl?'border-left:2px solid var(--line);padding-left:10px':''}"><div class="row sb" style="padding:6px 0;border-bottom:1px dashed var(--line)"><div><b>${esc(tx(c.name))}</b> <span class="xs mut">· ${t('unit')}: ${esc(unitLabel(c.unit))} · ${t('fields_n',{n:c.fields.length})}${kids?` · ${t('sub_n',{n:kids})}`:''}</span><div class="row xs" style="gap:4px;margin-top:4px">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')}</div></div><div class="row" style="gap:2px"><button class="btn ico ghost" aria-label="${t('add_cat')}" title="${t('add_cat')}" onclick="A.catModal('${s.id}','','${c.id}')">${ic('subdirectory_arrow_right','s')}</button><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.catModal('${s.id}','${c.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delCat('${s.id}','${c.id}')">${ic('delete','s')}</button></div></div>${admCatRows(s,c.id,lvl+1)}</div>`}).join('')
 }
+
+// ================= Admin: ürünleri sektör/kategori arasında toplu veya tek tek taşıma =================
+Object.assign(T,{
+ mv_btn:['Ürünleri taşı','Move products','Перемістити товари'],
+ mv_title:['Ürünleri başka sektöre taşı','Move products to another sector','Перемістити товари до іншого сектору'],
+ mv_search:['Ürün ara…','Search products…','Пошук товарів…'],
+ mv_all:['Görünenleri seç','Select visible','Вибрати видимі'],
+ mv_clear:['Seçimi temizle','Clear selection','Скинути вибір'],
+ mv_target_sec:['Hedef sektör','Target sector','Цільовий сектор'],
+ mv_target_cat:['Hedef kategori','Target category','Цільова категорія'],
+ mv_sel:['{n} ürün seçili','{n} products selected','Вибрано товарів: {n}'],
+ mv_need:['En az bir ürün ve hedef kategori seçin.','Select at least one product and a target category.','Оберіть принаймні один товар і цільову категорію.'],
+ mv_done:['{n} ürün taşındı','{n} products moved','Перенесено товарів: {n}'],
+ mv_admin:['Bu işlem yalnızca admin içindir.','This action is for admins only.','Ця дія лише для адміністраторів.'],
+ mv_go:['Taşı','Move','Перемістити'],
+});
+function mvGuard(){if(!isAdminUser()){toast(t('mv_admin'),'bad');return false}return true}
+function mvOpen(){if(!mvGuard())return;UI.mv={sel:new Set(),q:'',sec:'',cat:''};
+ openModal(mHead(t('mv_title'))+`<div class="mb col">
+  <div class="row" style="gap:8px;flex-wrap:wrap"><label class="ct-q grow">${ic('search')}<input class="in" id="mv_q" placeholder="${esc(t('mv_search'))}" oninput="A.mvQ(this.value)"></label>
+   <button class="btn sm" onclick="A.mvAll()">${t('mv_all')}</button><button class="btn sm" onclick="A.mvClear()">${t('mv_clear')}</button></div>
+  <div class="fg">${mvSecSel()}${mvCatSel()}</div>
+  <div class="xs mut" id="mv_cnt"></div>
+  <div id="mv_list" class="card" style="max-height:48vh;overflow:auto"></div>
+ </div>`+mFoot('A.mvGo()',t('mv_go')),'wide');
+ mvPaint();
+}
+function mvSecSel(){return`<label class="f">${t('mv_target_sec')}<select class="in" id="mv_s" onchange="A.mvSec(this.value)"><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}" ${UI.mv.sec===s.id?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select></label>`}
+function mvCatSel(){const s=sectorById(UI.mv.sec);const cats=s?s.cats:[];return`<label class="f">${t('mv_target_cat')}<select class="in" id="mv_c" onchange="A.mvCat(this.value)" ${s?'':'disabled'}><option value="">${t('select')}</option>${cats.map(c=>`<option value="${c.id}" ${UI.mv.cat===c.id?'selected':''}>${esc(tx(c.name))}</option>`).join('')}</select></label>`}
+function mvList(){const q=_in(UI.mv.q||'');return S.products.filter(p=>!q||_in(tx(p.name)).includes(q)).sort((a,b)=>tx(a.name).localeCompare(tx(b.name),LOC[lang()]))}
+function mvPaint(){const L=$('#mv_list');if(!L)return;const rows=mvList();
+ L.innerHTML=rows.length?rows.map(p=>{const s=sectorById(p.sectorId),c=catById(p.catId);return`<label class="li chk" style="align-items:center;cursor:pointer"><input type="checkbox" ${UI.mv.sel.has(p.id)?'checked':''} onchange="A.mvTog('${p.id}',this.checked)"><span class="grow"><b>${esc(tx(p.name))}</b><br><span class="xs mut">${ic('lens','s')} ${esc(s?tx(s.name):'—')} › ${esc(c?tx(c.name):'—')}</span></span></label>`}).join(''):`<div class="empty">${t('none')}</div>`;
+ const n=UI.mv.sel.size;const cn=$('#mv_cnt');if(cn)cn.textContent=t('mv_sel',{n});}
+A.mvQ=v=>{UI.mv.q=v;mvPaint()};
+A.mvTog=(id,on)=>{on?UI.mv.sel.add(id):UI.mv.sel.delete(id);mvPaint()};
+A.mvAll=()=>{mvList().forEach(p=>UI.mv.sel.add(p.id));mvPaint()};
+A.mvClear=()=>{UI.mv.sel.clear();mvPaint()};
+A.mvSec=v=>{UI.mv.sec=v;UI.mv.cat='';$('#mv_c').outerHTML=mvCatSel()};
+A.mvCat=v=>{UI.mv.cat=v};
+A.mvOpen=mvOpen;
+A.mvGo=async()=>{if(!mvGuard())return;const ids=[...UI.mv.sel];const catId=UI.mv.cat;const s=sectorOfCat(catId);
+ if(!ids.length||!catId||!s)return toast(t('mv_need'),'bad');
+ if(await saveX(SB.from('products').update({sector_id:s.id,cat_id:catId}).in('id',ids))){await reload();closeModal();render();toast(t('mv_done',{n:ids.length}),'ok')}};
 
 
 // ---------- açılış ----------
