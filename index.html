@@ -5720,7 +5720,7 @@ function ctFiltered(){const f=UI.ct;let L=ctAll();if(f.sec)L=L.filter(p=>(f.sec=
  const o={p:0,x:1,i:2,c:3};return L.sort((a,b)=>o[a.src]-o[b.src]||a.name.localeCompare(b.name,'tr'))}
 function ctThumb(p,big){const s=sectorById(p.sectorId);return p.image?`<img src="${esc(p.image)}" alt="" class="ct-img${big?' big':''}">`:`<span class="ct-ph sc-${s?secColor(s):'slate'}${big?' big':''}" aria-hidden="true">${ic(s?s.icon:'inventory_2')}</span>`}
 function ctBadge(p){return`<span class="ct-src ct-${p.src}">${t('ct_src_'+p.src)}</span>`}
-function ctCard(p){const c=catById(p.catId);const sp=ctSpecRows(p).slice(0,3);const u=isPartner()?0:ctUsed(p).length;
+function ctCard(p){const c=catById(p.catId);const sp=ctSpecRows(p);const u=isPartner()?0:ctUsed(p).length;
  return`<button class="ct-card" onclick="A.ctOpen('${esc(p.key)}')"><span class="ct-tw">${ctThumb(p)}${ctBadge(p)}</span><span class="ct-body"><b>${esc(p.name)}</b><span class="xs mut">${esc(c?tx(c.name):t('ct_none_cat'))}</span>
  ${sp.length?`<span class="ct-sp">${sp.map(r=>`<span>${esc(r[0])}: <b>${esc(r[1])}</b></span>`).join('')}</span>`:''}${u?`<span class="xs faint">${t('ct_used',{n:u})}</span>`:''}</span></button>`}
 function ctRow(p){const c=catById(p.catId),s=sectorById(p.sectorId);return`<button class="ct-row" onclick="A.ctOpen('${esc(p.key)}')">${ctThumb(p)}<span class="grow"><b>${esc(p.name)}</b><span class="xs mut">${esc([s?tx(s.name):'',c?tx(c.name):''].filter(Boolean).join(' · '))}</span></span>${ctBadge(p)}</button>`}
