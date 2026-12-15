@@ -5247,6 +5247,36 @@ html[data-theme=dark] .pm-note,.dark .pm-note{background:#3a1d10;color:#ffd7c2}
 .pf-frame.p4-expanded .p4-navitem>.pm-dot{display:inline-flex!important;align-items:center}
 .pf-frame.p4-expanded .p4-navitem>.pm-dot~.p4-nav-lock{margin-left:4px}
 .grid.g2>.dash-ship-swapped{margin:0;min-width:0;overflow:auto}
+/* Talep eksikleri (prototip) */
+.gp-card .ch{gap:12px;flex-wrap:wrap}
+.gp-head,.gp-row{display:grid;grid-template-columns:minmax(180px,1.4fr) minmax(130px,.8fr) minmax(220px,2fr) 96px;gap:14px;align-items:center;padding:10px 18px}
+.gp-head{font-size:11px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#6b7280);border-bottom:1px solid var(--line,#e5e7eb);padding-top:8px;padding-bottom:8px}
+.gp-row{border-bottom:1px solid var(--line,#eef0f3);cursor:pointer}
+.gp-row:last-of-type{border-bottom:0}
+.gp-row:hover{background:var(--soft,#f6f7f9)}
+.gp-ref{display:flex;flex-direction:column;min-width:0}
+.gp-ref .mono{font-size:12.5px;font-weight:600}
+.gp-ref small{color:var(--mut,#6b7280);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-own{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}
+.gp-own>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-av{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff1ea;color:#c2410c;font-size:10.5px;font-weight:700}
+.gp-miss{display:flex;flex-wrap:wrap;gap:6px}
+.gp-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:550;white-space:nowrap}
+.gp-chip .ic{width:13px!important;height:13px!important}
+.gp-chip.doc{background:#fdecec;color:#b42318}
+.gp-chip.data{background:#fff6e5;color:#a15c07}
+.gp-due{font-size:12.5px;text-align:right;color:var(--mut,#6b7280)}
+.gp-due.bad{color:#b42318;font-weight:600}.gp-due.warn{color:#a15c07;font-weight:600}
+.gp-more{margin:8px 18px 12px}
+.gp-rules{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gp-rules>div{display:flex;flex-direction:column;gap:8px}
+.gp-rule{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
+html[data-theme=dark] .gp-chip.doc{background:#3b1414;color:#fca5a5}
+html[data-theme=dark] .gp-chip.data{background:#3a2a0c;color:#fcd34d}
+html[data-theme=dark] .gp-av{background:#3a1d10;color:#fdba74}
+@media (max-width:760px){.gp-head{display:none}.gp-row{grid-template-columns:1fr auto;grid-template-areas:"ref due" "own own" "miss miss";gap:8px}.gp-ref{grid-area:ref}.gp-own{grid-area:own}.gp-miss{grid-area:miss}.gp-due{grid-area:due}}
+.gp-card .gp-miss{justify-content:flex-start!important;align-items:center}
+.gp-card .gp-chip{flex:none!important;margin:0!important}
 </style>
 </head>
 <body>
@@ -5685,6 +5715,9 @@ knPath('how_to_reg','M10 11a4 4 0 1 0 .1 0M3 21q0-6 7-6 2 0 3.5.6M15 18l2 2 4-4'
 knPath('public','M12 3a9 9 0 1 0 .1 0M3 12h18M12 3q-5 9 0 18M12 3q5 9 0 18')
 knPath('calendar_add_on','M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M12 12v6M9 15h6')
 knPath('folder','M3 6h7l2 2h9v11H3z')
+
+knPath('assignment_late','M8 4h8v3H8zM6 5.5H5v15h14v-15h-1M12 10v5M12 17.5v.5')
+knPath('person_off','M10 11a4 4 0 1 0 .1 0M3 21q0-6 7-6 1.5 0 2.7.3M15 15l6 6M21 15l-6 6')
 
 const ic=(n,c='')=>{if(!knPaths[n])(window.__icMiss||(window.__icMiss=new Set())).add(n);return knGlyph(knPaths[n]?n:'category',c)};
 
@@ -16455,6 +16488,9 @@ const PM=[
  {id:'dashswap',route:'dash',src:'İstek',icon:'swap_horiz',title:'Sevkiyat takibi yukarıda',
   desc:'Kontrol panelinde "Sevkiyat takibi" ile "Son hareketler" yer değiştirdi: sevkiyat takibi görevlerin yanında, son hareketler en altta.',
   sel:'#dash-ship'},
+ {id:'gaps',route:'dash',src:'İstek',icon:'assignment_late',title:'Talep eksikleri',
+  desc:'Açık taleplerde eksik evrak (teknik şartname vb.) ve bilgiler (sorumlu, son tarih, tedarikçi teklifi) talep no ve sorumlu kişiyle listelenir. Hangi eksiklerin aranacağını "Kurallar" ile seçin; satıra tıklayınca talep açılır.',
+  sel:'.gp-card'},
  {id:'watch',route:'watch',src:'Canlıdan',icon:'visibility',title:'İhale izleme',
   desc:'Menüde Ticaret grubunda, İhale bul\'un altında. "İhale bul" sayfasında izlemeye aldığınız ihaleler burada: Prozorro bilgileri, aşama, not, sorumlu ve bağlı görevler.',
   sel:'.ph'},
@@ -16507,6 +16543,74 @@ const _vDashSwap=vDash;vDash=function(){const h=_vDashSwap.apply(this,arguments)
   const a=document.createComment('a'),b=document.createComment('b');ship.replaceWith(a);rec.replaceWith(b);a.replaceWith(rec);b.replaceWith(ship);
   ship.style.marginTop='';ship.classList.add('dash-ship-swapped');rec.style.marginTop='16px';
   const d=document.createElement('div');d.appendChild(c.cloneNode(true));return d.innerHTML}catch(_){return h}};
+
+// ================= PROTOTİP: kontrol panelinde "Talep eksikleri" =================
+// Açık taleplerde eksik evrak ve bilgileri talep no + sorumlu ile listeler.
+// Hangi eksiklerin aranacağı "Kurallar" ile seçilir; seçim bu tarayıcıda saklanır.
+Object.assign(T,{
+ gp_title:['Talep eksikleri','Request gaps','Недоліки запитів'],
+ gp_sub:['Açık taleplerde eksik evrak ve bilgiler','Missing documents and data on open requests','Відсутні документи й дані у відкритих запитах'],
+ gp_rules:['Kurallar','Rules','Правила'],
+ gp_rules_t:['Hangi eksikler aransın?','Which gaps to check?','Які недоліки перевіряти?'],
+ gp_rules_note:['Seçim yalnız bu tarayıcıda saklanır (prototip).','Saved in this browser only (prototype).','Зберігається лише в цьому браузері (прототип).'],
+ gp_docs:['Evraklar','Documents','Документи'],gp_data:['Bilgiler','Data','Дані'],
+ gp_ref:['Talep no','Request no','№ запиту'],gp_owner:['Sorumlu','Owner','Відповідальний'],gp_miss:['Eksikler','Missing','Відсутнє'],gp_due:['Son tarih','Deadline','Термін'],
+ gp_none:['Açık taleplerde eksik yok.','No gaps on open requests.','У відкритих запитах недоліків немає.'],
+ gp_noowner:['Atanmamış','Unassigned','Не призначено'],
+ gp_all:['Tümü','All','Усі'],gp_mine:['Benimkiler','Mine','Мої'],
+ gp_more:['+{n} talep daha','+{n} more requests','+{n} запитів ще'],
+ gp_c_spec:['Teknik şartname','Technical spec','Технічна специфікація'],
+ gp_c_cert:['Sertifika','Certificate','Сертифікат'],
+ gp_c_draw:['Teknik çizim','Drawing','Креслення'],
+ gp_c_cat:['Katalog / broşür','Catalogue / brochure','Каталог / брошура'],
+ gp_c_price:['Fiyat listesi','Price list','Прайс-лист'],
+ gp_c_owner:['Sorumlu kişi','Owner','Відповідальний'],
+ gp_c_items:['Talep kalemi','Request items','Позиції запиту'],
+ gp_c_deadline:['Teklif son tarihi','Offer deadline','Кінцевий термін пропозиції'],
+ gp_c_sup:['Tedarikçi teklifi','Supplier offer','Пропозиція постачальника'],
+ gp_c_supprice:['Tedarikçi fiyatı','Supplier price','Ціна постачальника'],
+ gp_c_cust:['Müşteri / kurum','Customer / institution','Клієнт / установа'],
+});
+const GP_RULES=[
+ {k:'spec',g:'doc',on:1,test:x=>!gpHasKind(x,'spec')},
+ {k:'cert',g:'doc',on:0,test:x=>!gpHasKind(x,'cert')},
+ {k:'draw',g:'doc',on:0,test:x=>!gpHasKind(x,'draw')},
+ {k:'cat',g:'doc',on:0,test:x=>!gpHasKind(x,'cat')},
+ {k:'price',g:'doc',on:0,test:x=>!gpHasKind(x,'price')},
+ {k:'owner',g:'data',on:1,test:x=>!x.ownerId},
+ {k:'items',g:'data',on:1,test:x=>!(x.items||[]).length},
+ {k:'deadline',g:'data',on:1,test:x=>!x.offerDeadline&&!x.deadline&&!x.appDeadline},
+ {k:'sup',g:'data',on:1,test:x=>(x.items||[]).length>0&&!(S.itemSups||[]).some(s=>s.tenderId===x.id)},
+ {k:'supprice',g:'data',on:0,test:x=>(S.itemSups||[]).some(s=>s.tenderId===x.id&&!(+s.price>0))},
+ {k:'cust',g:'data',on:0,test:x=>!x.customerId&&!x.institution},
+];
+function gpHasKind(x,k){return(x.docs||[]).some(d=>d.kind===k)||(x.items||[]).some(i=>(i.files||[]).some(f=>f.kind===k))}
+function gpCfg(){let c={};try{c=JSON.parse(localStorage.getItem('asay.proto.gaps')||'{}')||{}}catch(_){}const on={};GP_RULES.forEach(r=>on[r.k]=c[r.k]===undefined?!!r.on:!!c[r.k]);return on}
+function gpRows(){const on=gpCfg(),mine=UI.gpMine;
+ const L=(typeof visTenders==='function'?visTenders():S.tenders).filter(x=>ACTIVE.includes(x.status)&&(!mine||x.ownerId===UI.uid||(x.coOwners||[]).includes(UI.uid)));
+ return L.map(x=>({x,miss:GP_RULES.filter(r=>on[r.k]&&r.test(x))})).filter(r=>r.miss.length)
+  .sort((a,b)=>(a.x.offerDeadline||a.x.deadline||'9999').localeCompare(b.x.offerDeadline||b.x.deadline||'9999')||b.miss.length-a.miss.length)}
+function gpChip(r){return`<span class="gp-chip ${r.g}">${ic(r.g==='doc'?'description':'error','s')}${t('gp_c_'+r.k)}</span>`}
+function gpPanel(){const R=gpRows(),max=UI.gpAll?999:8,u=id=>id?esc(uName(id)):'';
+ const rows=R.slice(0,max).map(({x,miss})=>{const due=x.offerDeadline||x.deadline||x.appDeadline,d=due?daysTo(due):null;
+  return`<div class="gp-row" onclick="A.open('${x.id}')" role="button" tabindex="0">
+  <div class="gp-ref"><span class="mono">${esc(x.ref)}</span><small>${esc(tx(x.title))}</small></div>
+  <div class="gp-own">${x.ownerId?`<span class="gp-av">${esc(initials(uName(x.ownerId)))}</span><span>${u(x.ownerId)}</span>`:`<span class="gp-chip data">${ic('person_off','s')}${t('gp_noowner')}</span>`}</div>
+  <div class="gp-miss">${miss.map(gpChip).join('')}</div>
+  <div class="gp-due ${d!==null&&d<0?'bad':d!==null&&d<=7?'warn':''}">${due?fd(due):'—'}</div></div>`}).join('');
+ return`<section class="card gp-card" style="margin-bottom:16px"><div class="ch"><div><h3 style="margin:0">${ic('assignment_late','s')} ${t('gp_title')}${R.length?` <span class="tag bad tsm">${R.length}</span>`:''}</h3><div class="xs mut">${t('gp_sub')}</div></div>
+ <div class="row" style="gap:8px"><div class="seg"><button class="${!UI.gpMine?'on':''}" onclick="UI.gpMine=0;render()">${t('gp_all')}</button><button class="${UI.gpMine?'on':''}" onclick="UI.gpMine=1;render()">${t('gp_mine')}</button></div><button class="btn sm" onclick="A.gpRules()">${ic('tune','s')} ${t('gp_rules')}</button></div></div>
+ ${R.length?`<div class="gp-head"><span>${t('gp_ref')}</span><span>${t('gp_owner')}</span><span>${t('gp_miss')}</span><span>${t('gp_due')}</span></div>${rows}${R.length>max?`<button class="btn sm ghost gp-more" onclick="UI.gpAll=1;render()">${t('gp_more').replace('{n}',R.length-max)}</button>`:''}`:`<div class="cp mut">${ic('task_alt','s')} ${t('gp_none')}</div>`}</section>`}
+Object.assign(A,{
+ gpRules(){const on=gpCfg();const grp=g=>GP_RULES.filter(r=>r.g===g).map(r=>`<label class="gp-rule"><input type="checkbox" data-gp="${r.k}" ${on[r.k]?'checked':''}> ${t('gp_c_'+r.k)}</label>`).join('');
+  openModal(mHead(t('gp_rules_t'))+`<div class="mb"><div class="gp-rules"><div><b>${t('gp_docs')}</b>${grp('doc')}</div><div><b>${t('gp_data')}</b>${grp('data')}</div></div><p class="xs mut" style="margin:12px 0 0">${t('gp_rules_note')}</p></div>
+  <div class="mf"><button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" onclick="A.gpSave()">${ic('check','s')} ${t('save')}</button></div>`)},
+ gpSave(){const c={};document.querySelectorAll('[data-gp]').forEach(e=>c[e.dataset.gp]=e.checked);try{localStorage.setItem('asay.proto.gaps',JSON.stringify(c))}catch(_){}closeModal();render()},
+});
+const _vDashGap=vDash;vDash=function(){const h=_vDashGap.apply(this,arguments);if(UI.route!=='dash'||typeof h!=='string')return h;
+ try{const panel=gpPanel();const k='<section class="card rm-card"';const i=h.indexOf(k);
+  if(i>=0){const tp=document.createElement('template');tp.innerHTML=h;const rm=tp.content.querySelector('section.rm-card');if(rm){rm.insertAdjacentHTML('afterend',panel);const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}}
+  const j=h.indexOf('<section');return j<0?h+panel:h.slice(0,j)+panel+h.slice(j)}catch(e){console.warn('gp',e);return h}};
 
 
 // ---------- açılış ----------
