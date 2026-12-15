@@ -1587,6 +1587,19 @@ body.tg-open{overflow:hidden}
 .hs-pi{margin:0;padding:4px 6px;border-radius:6px}
 .hs-pi:hover{background:var(--acc-soft)}
 @media(max-width:640px){.hs-ib{grid-template-columns:1fr auto;gap:2px 8px}.hs-ib .hs-c{grid-column:1}.hs-ib .hs-r{grid-column:2;grid-row:1}.hs-ib .hs-n{grid-column:1/-1}.hs-t .hs-d{max-width:200px}}
+/* PROTOTİP · Gelen teklifler (p9z_incoming.js) */
+.knListBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line,#e3e3e3)}
+.knSwitch{display:flex;gap:6px;flex-wrap:wrap}
+.knSwitch button{border:1px solid var(--line,#d0d0d0);background:var(--card,#fff);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px;color:inherit}
+.knSwitch button[aria-pressed=true]{background:var(--acc,#0f6cbd);border-color:var(--acc,#0f6cbd);color:#fff}
+.knTools{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.knTools .in{flex:1;min-width:200px}
+.knBatch{display:grid;grid-template-columns:1.6fr 1.25fr 1.3fr 1fr 18px;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line,#e3e3e3);padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
+.knBatch:hover{background:rgba(127,127,127,.08)}
+.knBatch small{display:block;opacity:.7}
+.knBatch b{display:block}
+.knLate{color:#c42b1c}
+@media (max-width:720px){.knBatch{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1949,7 +1962,7 @@ function shell(inner){
  <nav class="snav" aria-label="menu">
  <div class="sgrp">${t('g_work')}</div>
  ${navBtn('dash','space_dashboard',t('nav_dash'))}
- ${navBtn('tenders','request_quote',t('nav_tenders'),totalUnread?`<span class="tag bad nb">${totalUnread}</span>`:'')}
+ ${navBtn('tenders','request_quote',t('nav_tenders'),totalUnread?`<span class="tag bad nb">${totalUnread}</span>`:'')}${spAllowed()?navBtn('incoming','storefront',inc_T('Gelen teklifler','Вхідні пропозиції')):''}
  ${typeof vTFind==='function'&&!isPartner()&&(can('tender_create')||can('tender_view_all'))?navBtn('tfind','travel_explore',t('nav_tfind')):''}
  ${navBtn('tasks','task_alt',t('nav_tasks'))}
  ${typeof vLoad==='function'&&!isPartner()?navBtn('load','view_in_ar',t('nav_load')):''}
@@ -2352,7 +2365,7 @@ function render(){
  const ae=document.activeElement,aid=ae&&ae.id&&app.contains(ae)?ae.id:null,sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
  if(UI.loading)html=`<div class="lock" style="margin-top:30vh">${ic('progress_activity','l')}<p class="mut">${t('loading')}</p></div>`;
  else if(!me())html=vLogin();
- else switch(UI.route){case'tenders':html=vTenders();break;case'tender':html=vTender();break;case'tasks':html=vTasks();break;case'notifs':html=vNotifs();break;case'catalog':html=vCatalog();break;case'customers':html=vCustomers();break;case'suppliers':html=vSuppliers();break;case'reports':html=vReports();break;case'ledger':html=vLedger();break;case'cash':html=vCash();break;case'finlog':html=vFinLog();break;case'tfind':html=vTFind();break;case'load':html=vLoad();break;case'sectors':html=vSectors();break;case'admin':html=vAdmin();break;default:html=vDash()}
+ else switch(UI.route){case'incoming':html=vIncoming();break;case'tenders':html=vTenders();break;case'tender':html=vTender();break;case'tasks':html=vTasks();break;case'notifs':html=vNotifs();break;case'catalog':html=vCatalog();break;case'customers':html=vCustomers();break;case'suppliers':html=vSuppliers();break;case'reports':html=vReports();break;case'ledger':html=vLedger();break;case'cash':html=vCash();break;case'finlog':html=vFinLog();break;case'tfind':html=vTFind();break;case'load':html=vLoad();break;case'sectors':html=vSectors();break;case'admin':html=vAdmin();break;default:html=vDash()}
  app.innerHTML=html;document.documentElement.lang=lang();document.title=(me()?t('nav_'+({tender:'tenders',notifs:'notif'}[UI.route]||UI.route))+' · ':'')+S.settings.company;
  for(const id in keep){const e=document.getElementById(id);if(e&&id==='chatIn')e.value=keep[id]}
  if(aid){const e=document.getElementById(aid);if(e){e.focus();if(sel&&e.setSelectionRange)try{e.setSelectionRange(sel[0],sel[1])}catch(_){}}}
@@ -9100,6 +9113,66 @@ Object.assign(A,{
  hsXls(){const sh=hsSheet();if(!sh)return toast(t('hs_l_none'),'bad');
   return xlsxDownload('gtip-listesi',[sh]).catch(()=>toast(t('err_generic'),'bad'))},
 });
+
+// ================= PROTOTİP · Gelen teklifler (P10'dan uyarlandı) =================
+// Salt okunur. Yalnız mevcut tablolardan (item_suppliers, tender_suppliers, supplier_quotes) okur.
+// P10'daki offer_access / kn10_offer_lines / work_awards tabloları canlı veritabanında yok; kullanılmıyor.
+const inc_T = (tr, uk) => ((typeof LI !== 'undefined' && LI) || (typeof lang === 'function' && lang() === 'uk')) ? uk : tr;
+
+function incRows() {
+  const ts = new Map(visTenders().map(x => [x.id, x])), groups = new Map();
+  const add = (tid, sid, l) => {
+    const x = ts.get(tid), s = supById(sid);
+    if (!x || !s) return;
+    const key = tid + '|' + sid;
+    if (!groups.has(key)) groups.set(key, {x, s, q: cmQuote(x, sid), links: []});
+    if (l) groups.get(key).links.push(l);
+  };
+  for (const l of S.itemSups || []) add(l.tenderId, l.supplierId, l);
+  for (const q of S.quotes || []) add(q.tender_id, q.supplier_id, null);
+  return [...groups.values()].sort((a, b) => (b.q.quote_date || '').localeCompare(a.q.quote_date || '') || (b.x.createdAt || 0) - (a.x.createdAt || 0));
+}
+
+function incExpired(r) { return !!(r.q.valid_until && daysTo(r.q.valid_until) < 0); }
+
+function incSwitch(key, opts) {
+  return `<div class="knSwitch">${opts.map(([v, l]) => `<button aria-pressed="${(UI[key] || opts[0][0]) === v}" onclick="UI.${key}='${v}';render()">${l}</button>`).join('')}</div>`;
+}
+
+function vIncoming() {
+  if (!spAllowed()) return shell(emptyBox('lock', t('no_access')));
+  const rows = incRows();
+  const filters = [
+    ['all', t('all'), () => true],
+    ['active', inc_T('Açık işler', 'Активні'), r => ACTIVE.includes(r.x.status)],
+    ['picked', inc_T('Seçim yapılan', 'З вибором'), r => r.links.some(l => l.sel)],
+    ['past', inc_T('Süresi dolan', 'Прострочені'), incExpired]
+  ];
+  const f = filters.find(([k]) => k === UI.incIn) || filters[0];
+  const q = (UI.incQ || '').toLocaleLowerCase(lang()).trim();
+  const parties = new Map(rows.map(r => [r.s.id, r.s.name]));
+  const vis = rows.filter(r => f[2](r) && (!UI.incSid || UI.incSid === r.s.id) &&
+    [r.x.ref, tx(r.x.title), r.s.name, r.q.quote_no, r.q.incoterms].join(' ').toLocaleLowerCase(lang()).includes(q));
+  const hint = inc_T('Teklif no, firma, başlık veya referans', 'Номер пропозиції, компанія, назва або код');
+  const head = ph(inc_T('Tedarikçiler ve gelen teklifler', 'Постачальники та вхідні пропозиції'),
+    inc_T('Her satır bir firmanın tek bir talep için verdiği teklifi gösterir.', 'Кожен рядок містить пропозицію компанії на один запит.'));
+  const body = vis.length ? vis.map(({x, s, q: qq, links}) => {
+    const sums = curSums(links.filter(l => !l.incl)); // incl: fiyatı başka kalemde dahil (canlı px_incl ile aynı anlam)
+    const picked = links.filter(l => l.sel).length;
+    const price = Object.entries(sums).map(([c, v]) => money(v, c)).join(' + ') || '—';
+    return `<div class="fo-pair"><button class="knBatch knIncoming" onclick="A.open('${x.id}')">
+      <span><small>${esc(x.ref)} · ${esc(qq.quote_no || '—')}</small><b>${esc(s.name)}</b><small>${esc(tx(x.title))}</small></span>
+      <span><small>${t('cm_total')}</small><b>${esc(price)}</b><small>${picked}/${links.length} ${inc_T('satır seçildi', 'рядків обрано')}</small></span>
+      <span><small>${t('cm_lead')} · ${t('cm_pay')}</small><b>${esc([qq.lead_time, qq.payment].filter(Boolean).join(' · ') || '—')}</b><small>${esc(qq.incoterms || '')}</small></span>
+      <span><small>${t('cm_valid')}</small><b class="${incExpired({q: qq}) ? 'knLate' : ''}">${qq.valid_until ? fd(qq.valid_until) : '—'}</b></span>${ic('chevron_right', 's')}</button></div>`;
+  }).join('') : emptyBox('request_quote', t('none'));
+  const opts = [...parties].sort((a, b) => a[1].localeCompare(b[1], lang()));
+  return shell(head + `<section class="card knShip">
+    <div class="knListBar">${incSwitch('incIn', filters.map(([k, l, m]) => [k, l + ' · ' + rows.filter(m).length]))}
+    <div class="knTools"><select class="in" aria-label="${t('lg_sup')}" onchange="UI.incSid=this.value;render()"><option value="">${inc_T('Tüm tedarikçiler', 'Усі постачальники')}</option>${opts.map(([id, name]) => `<option value="${id}" ${UI.incSid === id ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select>
+    <input type="search" id="incQ" class="in" aria-label="${hint}" placeholder="${hint}" value="${esc(UI.incQ || '')}" oninput="UI.incQ=this.value;render()"></div></div>
+    ${body}</section>`);
+}
 
 
 // ---------- açılış ----------
