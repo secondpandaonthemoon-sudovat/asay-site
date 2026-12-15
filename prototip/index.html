@@ -18,7 +18,7 @@
 // Kaydet / sil / düzenle işlemlerinin TAMAMI bu yerel kopyaya gider; canlı siteye hiçbir şey yazılmaz.
 (function(){
 const REAL=window.supabase;if(!REAL||!REAL.createClient)return;
-const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','pay_docs','bonds','purchase_orders','fin_log','push_subs','purchase_confirms','customer_notes','tender_extras','catalogs','offer_access','offer_mail_links','work_awards','watch_tenders','translation_usage'];
+const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','pay_docs','bonds','purchase_orders','fin_log','push_subs','purchase_confirms','customer_notes','tender_extras','catalogs','offer_access','offer_mail_links','work_awards','watch_tenders','translation_usage','tender_gaps'];
 const ANON=['settings','geo_countries','geo_cities'];
 const KEY=u=>'proto_db_v2_'+u;
 let DB={},UID=null,real=null,READY=Promise.resolve();
@@ -5277,6 +5277,12 @@ html[data-theme=dark] .gp-av{background:#3a1d10;color:#fdba74}
 @media (max-width:760px){.gp-head{display:none}.gp-row{grid-template-columns:1fr auto;grid-template-areas:"ref due" "own own" "miss miss";gap:8px}.gp-ref{grid-area:ref}.gp-own{grid-area:own}.gp-miss{grid-area:miss}.gp-due{grid-area:due}}
 .gp-card .gp-miss{justify-content:flex-start!important;align-items:center}
 .gp-card .gp-chip{flex:none!important;margin:0!important}
+.gs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px}
+.gs-chk{display:flex!important;align-items:center;gap:8px;font-size:13.5px}
+.gs-auto{display:inline-flex;color:var(--mut,#8a8f98)}.gs-auto .ic{width:13px!important;height:13px!important}
+.gp-chip.man{padding-right:3px}
+.gp-x{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:3px;border:0;border-radius:50%;background:rgba(180,35,24,.12);color:inherit;cursor:pointer;padding:0}
+.gp-x:hover{background:#b42318;color:#fff}.gp-x .ic{width:11px!important;height:11px!important}
 </style>
 </head>
 <body>
@@ -16488,8 +16494,8 @@ const PM=[
  {id:'dashswap',route:'dash',src:'İstek',icon:'swap_horiz',title:'Sevkiyat takibi yukarıda',
   desc:'Kontrol panelinde "Sevkiyat takibi" ile "Son hareketler" yer değiştirdi: sevkiyat takibi görevlerin yanında, son hareketler en altta.',
   sel:'#dash-ship'},
- {id:'gaps',route:'dash',src:'İstek',icon:'assignment_late',title:'Talep eksikleri',
-  desc:'Açık taleplerde eksik evrak (teknik şartname vb.) ve bilgiler (sorumlu, son tarih, tedarikçi teklifi) talep no ve sorumlu kişiyle listelenir. Hangi eksiklerin aranacağını "Kurallar" ile seçin; satıra tıklayınca talep açılır.',
+ {id:'gaps2',route:'dash',src:'İstek',icon:'assignment_late',title:'Talep eksikleri',
+  desc:'Yeni talep eklerken (ve Bilgileri düzenle\'de) "Eksik evraklar" bölümünden eksikleri işaretleyin; burada görünür. Dosyası yüklenen evrak kendiliğinden kapanır, diğerlerini etiketteki ✓ ile kapatın. Açık taleplerde eksik evrak (teknik şartname vb.) ve bilgiler (sorumlu, son tarih, tedarikçi teklifi) talep no ve sorumlu kişiyle listelenir. Hangi eksiklerin aranacağını "Kurallar" ile seçin; satıra tıklayınca talep açılır.',
   sel:'.gp-card'},
  {id:'watch',route:'watch',src:'Canlıdan',icon:'visibility',title:'İhale izleme',
   desc:'Menüde Ticaret grubunda, İhale bul\'un altında. "İhale bul" sayfasında izlemeye aldığınız ihaleler burada: Prozorro bilgileri, aşama, not, sorumlu ve bağlı görevler.',
@@ -16611,6 +16617,69 @@ const _vDashGap=vDash;vDash=function(){const h=_vDashGap.apply(this,arguments);i
  try{const panel=gpPanel();const k='<section class="card rm-card"';const i=h.indexOf(k);
   if(i>=0){const tp=document.createElement('template');tp.innerHTML=h;const rm=tp.content.querySelector('section.rm-card');if(rm){rm.insertAdjacentHTML('afterend',panel);const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}}
   const j=h.indexOf('<section');return j<0?h+panel:h.slice(0,j)+panel+h.slice(j)}catch(e){console.warn('gp',e);return h}};
+
+// ================= PROTOTİP: talep eklerken / düzenlerken eksikleri seçme =================
+// Yeni talep ve "Bilgileri düzenle" formunda "Eksik evraklar" bölümü. Seçilenler tender_gaps
+// tablosuna (prototip katmanı, ekip ile paylaşılır) yazılır ve kontrol paneli "Talep eksikleri"nde görünür.
+// Dosya türü olan eksikler (teknik şartname vb.) o türde dosya yüklenince kendiliğinden kapanır;
+// diğerleri panelde etikete tıklanarak veya formdan işaret kaldırılarak kapatılır.
+Object.assign(T,{
+ gs_sec:['Eksik evraklar','Missing documents','Відсутні документи'],
+ gs_hint:['Talepte henüz olmayan evrakları işaretleyin; kontrol panelinde "Talep eksikleri" bölümünde görünür.','Tick documents not yet available; they appear under "Request gaps" on the dashboard.','Позначте документи, яких ще немає; вони з’являться в «Недоліки запитів» на панелі.'],
+ gs_other:['Diğer eksik (serbest metin)','Other missing (free text)','Інше (довільний текст)'],
+ gs_other_ph:['Örn. ithalat izni, numune onayı','e.g. import permit, sample approval','напр. дозвіл на імпорт'],
+ gs_auto:['Dosyası yüklenince kendiliğinden kapanır','Closes automatically when the file is uploaded','Закривається автоматично після завантаження файлу'],
+ gs_done_q:['"{x}" tamamlandı olarak işaretlensin mi?','Mark "{x}" as done?','Позначити «{x}» як виконане?'],
+ gs_done:['Eksik kapatıldı: {x}','Gap closed: {x}','Недолік закрито: {x}'],
+ gs_manual:['Talep girilirken işaretlendi','Ticked when the request was entered','Позначено під час створення запиту'],
+ gp_c_offer:['Teklif mektubu','Offer letter','Лист-пропозиція'],
+ gp_c_bond:['Teminat mektubu','Bank guarantee','Банківська гарантія'],
+ gp_c_auth:['Yetki belgesi / vekâletname','Authorization / power of attorney','Довіреність'],
+ gp_c_sample:['Numune','Sample','Зразок'],
+ gp_c_tax:['Vergi / ticaret sicil belgesi','Tax / trade registry document','Податковий / реєстраційний документ'],
+});
+// Seçilebilir eksikler: file → bu dosya türü yüklenince kapanır
+const GS_KEYS=[{k:'spec',file:1},{k:'cert',file:1},{k:'draw',file:1},{k:'cat',file:1},{k:'price',file:1},{k:'offer'},{k:'bond'},{k:'auth'},{k:'sample'},{k:'tax'}];
+function gsRow(tid){return(S.tGaps||[]).find(g=>g.tenderId===tid)||null}
+function gsOpen(x){const g=gsRow(x.id);if(!g)return[];
+ const keys=(g.keys||[]).filter(k=>{const d=GS_KEYS.find(z=>z.k===k);return d&&!(d.file&&gpHasKind(x,k))&&!(g.done||[]).includes(k)});
+ const out=keys.map(k=>({k,g:'doc',manual:1}));if(g.other&&!(g.done||[]).includes('_other'))out.push({k:'_other',g:'doc',manual:1,label:g.other});return out}
+function gsSection(){const N=UI.nt;if(!N)return'';if(!N.gaps){const g=N.mode==='edit'?gsRow(N.tid):null;N.gaps={keys:g?[...(g.keys||[])].filter(k=>!(g.done||[]).includes(k)):[],other:g&&!(g.done||[]).includes('_other')?g.other||'':''}}
+ const box=d=>`<label class="chk gs-chk"><input type="checkbox" class="nt_gap" value="${d.k}" ${N.gaps.keys.includes(d.k)?'checked':''} onchange="A.gsSync()"> ${t('gp_c_'+d.k)}${d.file?` <span class="gs-auto" title="${esc(t('gs_auto'))}">${ic('upload_file','s')}</span>`:''}</label>`;
+ return`<div class="sect">${ic('assignment_late','s')} ${t('gs_sec')}</div><p class="xs mut" style="margin:-2px 0 8px">${t('gs_hint')}</p>
+ <div class="gs-grid">${GS_KEYS.map(box).join('')}</div>
+ <label class="f w" style="margin-top:10px">${t('gs_other')}<input class="in" id="nt_gap_other" value="${esc(N.gaps.other)}" placeholder="${esc(t('gs_other_ph'))}" oninput="A.gsSync()"></label>`}
+const _ntHtmlGS=A.ntHtml;
+Object.assign(A,{
+ ntHtml(){const h=_ntHtmlGS.apply(this,arguments);try{const k=` ${t('nt_sec_more')}</div>`;const i=h.indexOf(k);if(i<0)return h;const j=h.lastIndexOf('<div class="sect">',i);if(j<0)return h;return h.slice(0,j)+gsSection()+h.slice(j)}catch(e){console.warn('gs',e);return h}},
+ gsSync(){const N=UI.nt;if(!N)return;N.gaps={keys:[...document.querySelectorAll('.nt_gap:checked')].map(e=>e.value),other:(document.getElementById('nt_gap_other')?.value||'').trim()}},
+ async gsWrite(tid,gaps){const g=gsRow(tid);const row={tender_id:tid,keys:gaps.keys,other:gaps.other||'',done:g?(g.done||[]).filter(k=>!gaps.keys.includes(k)&&!(k==='_other'&&gaps.other&&gaps.other!==g.other)):[],updated_by:UI.uid,updated_at:new Date().toISOString()};
+  try{if(g)await q(SB.from('tender_gaps').update(row).eq('id',g.id));else if(gaps.keys.length||gaps.other)await q(SB.from('tender_gaps').insert(row))}catch(e){console.warn('gs write',e)}},
+ async gpDone(tid,k){const x=tenderById(tid),g=gsRow(tid);if(!x||!g)return;const name=k==='_other'?g.other:t('gp_c_'+k);
+  A.confirm(t('gs_done_q',{x:name}),async()=>{try{await q(SB.from('tender_gaps').update({done:[...new Set([...(g.done||[]),k])],updated_by:UI.uid,updated_at:new Date().toISOString()}).eq('id',g.id))}catch(_){return}
+   toast(t('gs_done',{x:name}),'ok');await reload();render()})},
+});
+const _saveTenderGS=A.saveTender;A.saveTender=async function(){A.gsSync();const gaps=UI.nt&&UI.nt.gaps;const before=new Set(S.tenders.map(x=>x.id));
+ const r=await _saveTenderGS.apply(this,arguments);
+ try{const nx=S.tenders.find(x=>!before.has(x.id));if(nx&&gaps&&(gaps.keys.length||gaps.other)){await A.gsWrite(nx.id,gaps);await reload();render()}}catch(e){console.warn('gs',e)}return r};
+const _saveInfoGS=A.saveInfo;A.saveInfo=async function(tid){A.gsSync();const gaps=UI.nt&&UI.nt.gaps;const g0=JSON.stringify(gsRow(tid)?{k:gsRow(tid).keys,o:gsRow(tid).other}:{k:[],o:''});
+ const changed=gaps&&JSON.stringify({k:gaps.keys,o:gaps.other})!==g0;
+ const r=await _saveInfoGS.apply(this,arguments);
+ if(changed){await A.gsWrite(tid,gaps);if(document.querySelector('.modal'))closeModal();await reload();render()}return r};
+// veriyi yükle (tender_gaps prototip tablosu)
+const _reloadGS=reload;reload=async function(){const r=await _reloadGS.apply(this,arguments);
+ try{const res=await SB.from('tender_gaps').select('*');S.tGaps=(res.data||[]).map(g=>({id:g.id,tenderId:g.tender_id,keys:g.keys||[],other:g.other||'',done:g.done||[],by:g.updated_by,at:g.updated_at}))}catch(_){S.tGaps=[]}return r};
+// panel: elle seçilen eksikleri de göster
+const _gpRowsGS=gpRows;gpRows=function(){const base=_gpRowsGS();const on=gpCfg(),mine=UI.gpMine;
+ const L=(typeof visTenders==='function'?visTenders():S.tenders).filter(x=>ACTIVE.includes(x.status)&&(!mine||x.ownerId===UI.uid||(x.coOwners||[]).includes(UI.uid)));
+ const out=L.map(x=>{const auto=(base.find(b=>b.x.id===x.id)||{miss:[]}).miss;const man=gsOpen(x).filter(m=>!auto.some(a=>a.k===m.k));return{x,miss:[...man,...auto]}}).filter(r=>r.miss.length);
+ return out.sort((a,b)=>(a.x.offerDeadline||a.x.deadline||'9999').localeCompare(b.x.offerDeadline||b.x.deadline||'9999')||b.miss.length-a.miss.length)};
+const _gpChipGS=gpChip;gpChip=function(r){if(!r.manual)return _gpChipGS(r);const lbl=r.label||t('gp_c_'+r.k);
+ return`<span class="gp-chip doc man" title="${esc(t('gs_manual'))}">${ic('description','s')}${esc(lbl)}<button class="gp-x" title="${esc(t('gs_done_q',{x:lbl}))}" onclick="event.stopPropagation();A.gpDone(UI.gpRowId||'',${JSON.stringify(r.k).replace(/"/g,'&quot;')})">${ic('check','s')}</button></span>`};
+// satır kimliğini butona taşı: satır HTML'inde UI.gpRowId yerine gerçek kimlik
+const _gpPanelGS=gpPanel;gpPanel=function(){let h=_gpPanelGS();return h.replace(/<div class="gp-row" onclick="A\.open\('([^']+)'\)"([\s\S]*?)(?=<div class="gp-row"|<button class="btn sm ghost gp-more"|<\/section>)/g,(m,id)=>m.replace(/A\.gpDone\(UI\.gpRowId\|\|''/g,`A.gpDone('${id}'`))};
+// sihirbaz bölüm sırası: 0 kurum, 1 talep, 2 sorumlu+tarihler, 3 eksik evraklar, 4 açıklama, 5 kalemler
+try{if(typeof WZ!=='undefined'&&JSON.stringify(WZ)==='[[0,1],[4],[2],[3]]')WZ.splice(0,WZ.length,[0,1],[5],[2],[3,4])}catch(_){}
 
 
 // ---------- açılış ----------
