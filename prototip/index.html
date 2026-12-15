@@ -5283,6 +5283,15 @@ html[data-theme=dark] .gp-av{background:#3a1d10;color:#fdba74}
 .gp-chip.man{padding-right:3px}
 .gp-x{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:3px;border:0;border-radius:50%;background:rgba(180,35,24,.12);color:inherit;cursor:pointer;padding:0}
 .gp-x:hover{background:#b42318;color:#fff}.gp-x .ic{width:11px!important;height:11px!important}
+/* İhale bul sekmeleri (prototip) */
+.tb-tabs{display:flex;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--line,#e5e7eb)}
+.tb-tabs button{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border:0;background:none;color:var(--mut,#6b7280);font:inherit;font-size:14px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tb-tabs button:hover{color:var(--ink,#111)}
+.tb-tabs button.on{color:var(--pri,#e8590c);border-bottom-color:var(--pri,#e8590c)}
+.tb-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:6px;background:#fff1e6;color:#c2410c;font-size:11.5px;font-weight:700}
+html[data-theme=dark] .tb-n{background:#3a1d10;color:#fdba74}
+.tk-fi.on{color:#c2410c!important;font-weight:600}
+html[data-theme=dark] .tk-fi.on{color:#fdba74!important}
 </style>
 </head>
 <body>
@@ -13596,6 +13605,9 @@ function vIncoming() {
     ${body}</section>`);
 }
 
+// PROTOTİP: canlı uygulamanın Görevler takvimini sakla (P10 kendi takvimiyle değiştirir)
+const _liveVTasks=vTasks;
+
 /*knPaths moved to p10_icons.js*/
 
 async function reload(){window.knStore();
@@ -15594,12 +15606,12 @@ shell=function(inner){
  const title=UI.route==='noPages'?t('no_access'):pages[route]?.label||pxPages()[route]||t('nav_dash');
  const groups=[
  [px('Çalışma alanı','Робочий простір'),['dash','tasks','customers']],
- [px('Ticaret','Торгівля'),['tenders','tfind','watch','incoming','quotes','contracts']],
+ [px('Ticaret','Торгівля'),['tenders','tfind','incoming','quotes','contracts']],
  [px('Operasyon','Операції'),['dispatch','load','landed','catalog','sectors']],
  [px('Finans','Фінанси'),['ledger','cash','paydocs','finlog','reports']],
  [px('Yönetim','Керування'),['admin']]
  ];
- const remaining=all.map(a=>a.id).filter(k=>!groups.some(g=>g[1].includes(k)));
+ const remaining=all.map(a=>a.id).filter(k=>k!=='watch'&&!groups.some(g=>g[1].includes(k)));
  if(remaining.length)groups.push([px('Diğer','Інше'),remaining]);
  const menu=groups.map(([label,keys])=>{
   const links=keys.filter(k=>pages[k]).map(k=>{const a=pages[k];return `<button class="p4-navitem ${route===k?'sel':''}" ${route===k?'aria-current="page"':''} aria-label="${esc(a.label)}" data-p4-route="${k}" onclick="pfGo('${k}')">${p7Icon(a)}<span>${esc(a.label)}</span>${p4PageLock(k)}</button>`}).join('');
@@ -16450,6 +16462,37 @@ nav_quotes:T.nav_qt,
 p9_pages:['Sayfa erişimi','Page access','Доступ до сторінок']
 });
 
+// ================= PROTOTİP: canlıdaki Cari hesaplar eklentilerini P10 sayfasına yeniden bağla =================
+const _vLedgerFrR=vLedger;vLedger=function(){let h=_vLedgerFrR.apply(this,arguments);if(UI.lg.tab!=='sup')return h;
+ const chips=`<div class="lg-kf" role="group" aria-label="${esc(t('sp_kind'))}">${['','sup','carrier','service'].map(k=>`<button class="chip ${UI.lg.k===k?'on':''}" aria-pressed="${UI.lg.k===k}" onclick="UI.lg.k='${k}';UI.lg.sel=null;render()">${t(k?'sp_k_'+k:'sp_k_all')}</button>`).join('')}</div>`;
+ const m='<div class="lg-lh">';const i=h.indexOf(m);return i<0?h:h.slice(0,i)+chips+h.slice(i)};
+const _vLedgerDueR=vLedger;vLedger=function(){let h=_vLedgerDueR.apply(this,arguments);const L=UI.lg;if(!L.sel||!areaOk('acc'))return h;const D=partyDues(L.tab,L.sel).filter(d=>d.st!=='paid');
+ const to=lgCur();const late=D.filter(d=>d.st==='late').reduce((s,d)=>s+(fxConv(d.open,d.b,to)||0),0);
+ const box=`<div class="subh" style="margin-top:14px">${t('due_title')}${late>0.005?` <span class="due-ch late">${t('due_late_sum',{v:money(late,to)})}</span>`:''}</div>${D.length?`<div class="due-ls">${D.map(d=>{const x=tenderById(d.tid);return`<div class="due-r ${d.st}"><span class="nw">${fd(d.due)}</span><span class="grow xs"><button class="lnk" onclick="A.open('${d.tid}')">${esc(x?x.ref:'')}</button> <span class="mut">${esc(d.note||'')}</span></span><b class="nw">${money(d.open,d.b)}</b>${dueChip(d)}</div>`}).join('')}</div>`:`<p class="xs mut" style="margin:2px 0 0">${t('due_none')}</p>`}`;
+ const k='<div class="subh" style="margin-top:14px">';const i=h.indexOf(k);return i<0?h:h.slice(0,i)+box+h.slice(i)};
+const _vLedgerPbR=vLedger;vLedger=function(){let h=_vLedgerPbR.apply(this,arguments);if((UI.lg||{}).tab!=='sup'||!pbCan())return h;const C=pbCands();if(!C.length)return h;
+ const note=`<div class="note pb-note">${ic('info')}<div class="grow">${t('pb_note',{n:new Set(C.map(c=>c.x.id)).size,m:new Set(C.map(c=>c.sid)).size})}</div><button class="btn sm pri" onclick="A.pbModal()">${ic('account_balance','s')} ${t('pb_btn')}</button></div>`;
+ for(const k of['<div class="lg-kpi">','<div class="seg lg-seg"','<div class="card lg-list">']){const i=h.indexOf(k);if(i>=0)return h.slice(0,i)+note+h.slice(i)}return h};
+const _vLedgerCdR=vLedger;vLedger=function(){let h=_vLedgerCdR.apply(this,arguments);const L=UI.lg||{};if(!L.sel||!cariCanDel())return h;
+ const i=h.indexOf('class="card lg-det"');if(i<0)return h;const k='<div class="row" style="gap:6px;flex-wrap:wrap">';const j=h.indexOf(k,i);if(j<0)return h;
+ const used=cariUsage(L.tab,L.sel).length>0;const btn=`<button class="btn sm ghost dan" onclick="A.cariDel('${L.tab}','${L.sel}')" title="${esc(t('cd_del'))}">${ic('delete','s')} ${t('cd_del')}</button>${used?'':`<span class="tag tsm">${t('cd_unused')}</span>`}`;
+ return h.slice(0,j+k.length)+btn+h.slice(j+k.length)};
+
+// ================= PROTOTİP: Görevler sayfası ana uygulamadaki takvimle =================
+vTasks=_liveVTasks;
+
+// ================= PROTOTİP: menü adı "Talep ve ihaleler"; İhale bul içinde "İhale ara" ve "İhale İzleme" sekmeleri =================
+Object.assign(T,{
+ nav_tenders:['Talep ve ihaleler','Requests and tenders','Запити й тендери'],
+ tb_search:['İhale ara','Search tenders','Пошук тендерів'],
+ tb_watch:['İhale İzleme','Tender watch','Моніторинг тендерів'],
+});
+function tbBar(){const n=(S.watch||[]).length,on=UI.route;
+ return`<div class="tb-tabs" role="tablist"><button role="tab" aria-selected="${on==='tfind'}" class="${on==='tfind'?'on':''}" onclick="A.go('tfind')">${ic('search','s')} ${t('tb_search')}</button><button role="tab" aria-selected="${on==='watch'}" class="${on==='watch'?'on':''}" onclick="A.go('watch')">${ic('visibility','s')} ${t('tb_watch')} <span class="tb-n">${n}</span></button></div>`}
+const _renderTB=render;render=function(){const r=_renderTB.apply(this,arguments);
+ try{if(UI.route==='tfind'||UI.route==='watch'){const ph=document.querySelector('#app .ph');if(ph&&!document.querySelector('#app .tb-tabs'))ph.insertAdjacentHTML('afterend',tbBar());
+   if(UI.route==='watch'){const n=document.querySelector('.pf-rail [data-p4-route="tfind"]');if(n){n.classList.add('sel');n.setAttribute('aria-current','page')}}}}catch(e){console.warn('tb',e)}return r};
+
 // ================= PROTOTİP: son değişikliklerin işaretleri =================
 // Son güncellemede değişen bölümlerde "YENİ" işareti ve açıklaması gösterilir.
 // Menüde nokta, sayfa başlığında "YENİ" düğmesi, değişen bölümde çerçeve + etiket.
@@ -16473,9 +16516,9 @@ const PM=[
  {id:'ship',route:'dispatch',src:'P10',icon:'local_shipping',title:'Sevkiyatlar sayfası',
   desc:'Kazanılan işlerin sevkiyat durumu: devam eden, geciken, plansız, teslim edilen. Nakliyeci, plaka veya takip numarasıyla arama.',
   sel:'.knListBar, #app .card'},
- {id:'cal',route:'tasks',src:'P10',icon:'event',title:'Görev takvimi',
-  desc:'Görevler ay, hafta ve liste görünümünde. Bir güne tıklayınca sağda o günün görevleri açılır; günün üzerindeki + ile görev eklenir.',
-  sel:'.tc-side'},
+ {id:'cal2',route:'tasks',src:'İstek',icon:'event',title:'Görevler: ana uygulamadaki takvim',
+  desc:'Görevler sayfası ana uygulamadaki takvime döndü: solda küçük takvim, yaklaşan görevler, filtre ve renkler; sağda Gün / Hafta / Ay görünümü.',
+  sel:'.tk-main'},
  {id:'perm',route:'admin',src:'P10',icon:'admin_panel_settings',title:'Roller ve yetkiler: izin matrisi',
   desc:'Sayfa ve alan bazında kısıtlama: her sayfa için rol veya kişi seçin, "İzinliler hariç kısıtla" ile yalnız seçilenlere açın.',
   sel:'#app button',text:'Roller ve yetkiler'},
@@ -16497,9 +16540,14 @@ const PM=[
  {id:'gaps2',route:'dash',src:'İstek',icon:'assignment_late',title:'Talep eksikleri',
   desc:'Yeni talep eklerken (ve Bilgileri düzenle\'de) "Eksik evraklar" bölümünden eksikleri işaretleyin; burada görünür. Dosyası yüklenen evrak kendiliğinden kapanır, diğerlerini etiketteki ✓ ile kapatın. Açık taleplerde eksik evrak (teknik şartname vb.) ve bilgiler (sorumlu, son tarih, tedarikçi teklifi) talep no ve sorumlu kişiyle listelenir. Hangi eksiklerin aranacağını "Kurallar" ile seçin; satıra tıklayınca talep açılır.',
   sel:'.gp-card'},
- {id:'watch',route:'watch',src:'Canlıdan',icon:'visibility',title:'İhale izleme',
-  desc:'Menüde Ticaret grubunda, İhale bul\'un altında. "İhale bul" sayfasında izlemeye aldığınız ihaleler burada: Prozorro bilgileri, aşama, not, sorumlu ve bağlı görevler.',
-  sel:'.ph'},
+ {id:'tabs',route:'tfind',src:'İstek',icon:'visibility',title:'İhale bul: iki sekme',
+  desc:'"İhale ara" (Prozorro araması) ve "İhale İzleme" (izlemeye aldığınız ihaleler) aynı sayfada iki sekme. Ayrı "İhale izleme" menüsü kaldırıldı.',
+  sel:'#app .tb-tabs + *'},
+ {id:'tmenu',route:'tenders',src:'İstek',icon:'request_quote',title:'Menü adı: Talep ve ihaleler',
+  desc:'"Talepler" menüsünün adı "Talep ve ihaleler" oldu.',sel:'#app .ph + *'},
+ {id:'lgk',route:'ledger',src:'Düzeltme',icon:'account_balance',title:'Cari hesaplar: firma türleri ve toplu cari kayıt',
+  desc:'Tedarikçi listesinde Tümü / Tedarikçi / Nakliye / Hizmet sekmeleri geri geldi. Kazanılmış talepte cari kaydı açılmamış alım varsa üstte uyarı ve "Toplu cari kayıt aç" düğmesi çıkar. Ödeme vadesi bölümü de geri geldi.',
+  sel:'.lg-kf'},
 ];
 Object.assign(T,{
  pm_new:['YENİ','NEW','НОВЕ'],
