@@ -18,7 +18,7 @@
 // Kaydet / sil / düzenle işlemlerinin TAMAMI bu yerel kopyaya gider; canlı siteye hiçbir şey yazılmaz.
 (function(){
 const REAL=window.supabase;if(!REAL||!REAL.createClient)return;
-const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','pay_docs','bonds','purchase_orders','fin_log','push_subs','purchase_confirms','customer_notes','tender_extras','catalogs','offer_access','offer_mail_links','work_awards'];
+const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','pay_docs','bonds','purchase_orders','fin_log','push_subs','purchase_confirms','customer_notes','tender_extras','catalogs','offer_access','offer_mail_links','work_awards','watch_tenders','translation_usage'];
 const ANON=['settings','geo_countries','geo_cities'];
 const KEY=u=>'proto_db_v2_'+u;
 let DB={},UID=null,real=null,READY=Promise.resolve();
@@ -4272,6 +4272,958 @@ body.tg-open{overflow:hidden}
 .knBatch b{display:block}
 .knLate{color:#c42b1c}
 @media (max-width:720px){.knBatch{grid-template-columns:1fr}}
+
+/* canlı uygulamanın güncel stilleri */
+/* ===== PROTOTİP ===== */
+.theme-fab{top:calc(12px + var(--pbh,0px))!important}
+.protobar{background:linear-gradient(90deg,#3b1d72,#0f6cbd);color:#fff;font-size:13px;position:relative;z-index:70}
+.pb-in{display:flex;align-items:center;gap:10px;padding:5px 12px;min-height:30px;flex-wrap:wrap}
+.pb-tag{display:inline-flex;align-items:center;gap:4px;font-weight:700;letter-spacing:.06em;background:rgba(255,255,255,.18);border-radius:999px;padding:2px 9px}
+.pb-txt{flex:1;min-width:0;opacity:.95}.pb-act{display:flex;gap:6px}
+.pb-act button{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-weight:600;cursor:pointer}
+.pb-act button:hover{background:rgba(255,255,255,.22)}
+@media(max-width:700px){.pb-txt{font-size:12px}.pb-act button span:not(.ic){display:none}.pb-act button{padding:4px 8px}}
+.prnew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(max-width:640px){.prnew{grid-template-columns:minmax(0,1fr)}}
+.prn{display:flex;gap:10px;align-items:flex-start;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+.prn:hover{border-color:var(--acc)}.prn small{display:block;color:var(--mut);font-size:13px;margin-top:2px;line-height:1.4}
+.prn-i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc)}
+
+/* P2 cari */
+.lg-kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.lg-k{display:flex;flex-direction:column;gap:2px;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer}
+.lg-k small{color:var(--mut);font-size:13px}.lg-k b{font-size:22px}.lg-k.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}
+.lg-lay{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:16px;align-items:start}
+.lg-list{overflow:hidden}.lg-lh{display:flex;flex-direction:column;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+.lg-p{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer;min-height:56px}
+.lg-p:hover{background:var(--bg2)}.lg-p.on{background:var(--acc-soft)}
+.lg-pn{flex:1;min-width:0;display:flex;flex-direction:column}.lg-pn .xs{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-pt{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:13px;white-space:nowrap}
+.lg-curs{display:flex;flex-wrap:wrap;gap:8px}.lg-cb{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:110px}.lg-cb small{font-size:12px;color:var(--mut)}
+.lg-tbl td,.lg-tbl th{padding:8px 8px;font-size:13px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}.lg-tbl .r{text-align:end}.lg-tbl th{color:var(--mut);font-weight:600;font-size:12px}
+.lg-back{display:none}
+@media(max-width:900px){.lg-lay{grid-template-columns:minmax(0,1fr)}.lg-lay.has-sel .lg-left{display:none}.lg-lay:not(.has-sel) .lg-right{display:none}.lg-back{display:inline-flex}.lg-kpi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lg-k b{font-size:18px}}
+/* P2 sevkiyat ayrıntıları */
+.sd{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--bg2)}
+.sd-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.sd-h b{flex:1;min-width:140px;display:flex;align-items:center;gap:6px}
+.sd-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.sd-g{grid-template-columns:minmax(0,1fr)}}
+.sd-st{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.sd-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.sd-kv div{display:flex;flex-direction:column;min-width:0}.sd-kv span{font-size:12px;color:var(--mut)}.sd-kv b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.sd-tl{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;border-inline-start:2px solid var(--line);margin-inline-start:11px}
+.sd-tl li{display:flex;gap:10px;align-items:flex-start;margin-inline-start:-12px}.sd-dot{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--line);color:var(--mut)}
+.sd-tl li.done .sd-dot{background:var(--ok);border-color:var(--ok);color:#fff}.sd-tl b{font-size:13px}
+.sd-tbl td,.sd-tbl th{padding:6px 8px;font-size:13px}
+/* P2 yeni talep sihirbazı */
+.wz-bar{padding:10px 20px 0;border-bottom:1px solid var(--line);background:var(--card)}
+.wz-steps{list-style:none;margin:0;padding:0 0 10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.wz-steps button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;font:inherit;font-size:13px;color:var(--mut);padding:6px 4px;border-radius:8px;cursor:pointer;text-align:start;min-height:40px}
+.wz-steps button:disabled{cursor:default;opacity:.6}.wz-n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-weight:700;font-size:13px}
+.wz-steps li.on button{color:var(--ink);font-weight:600}.wz-steps li.on .wz-n{border-color:var(--acc);background:var(--acc);color:#fff}
+.wz-steps li.done .wz-n{border-color:var(--ok);background:var(--ok);color:#fff}
+@media(max-width:640px){.wz-l{display:none}.wz-steps li.on .wz-l{display:inline}.wz-steps{grid-template-columns:auto auto auto auto;justify-content:space-between}.wz-bar{padding:8px 12px 0}}
+.wz-less .f:has(#nt_src),.wz-less .f:has(#nt_oref),.wz-less .f:has(#nt_link),.wz-less .f:has(#nt_lang),.wz-less .f:has(#nt_place_sel),.wz-less .fpart,.wz-less .f:has(#nt_pri){display:none!important}
+.wz-more{margin:4px 0 6px}
+.wz-cat{border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-bottom:10px;background:var(--bg2)}
+.wz-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.wz-ch .in{flex:1 1 200px}
+.wz-cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;max-height:240px;overflow:auto}
+.wz-ci{display:flex;align-items:center;gap:8px;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font:inherit;color:var(--ink);cursor:pointer;min-height:44px}
+.wz-ci:hover{border-color:var(--acc)}.wz-ci .grow{display:flex;flex-direction:column;min-width:0}.wz-ci b{font-size:13px}
+.wz-sum{border:1px solid var(--line);border-radius:var(--r);padding:12px}.wz-il{margin:4px 0 0;padding-inline-start:18px;font-size:13px}
+.mf .wz-clx,.mf .wz-sw{margin-inline-end:auto}.mf .wz-cnt{align-self:center}
+/* P2 katalog */
+.ct-lay{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}
+.ct-tree{position:sticky;top:12px;padding:8px;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 40px);overflow:auto}
+.ct-tn{display:flex;align-items:center;gap:8px;width:100%;text-align:start;border:0;background:none;font:inherit;font-size:13px;color:var(--ink);padding:7px 8px;border-radius:8px;cursor:pointer;min-height:36px}
+.ct-tn:hover{background:var(--bg2)}.ct-tn.on{background:var(--acc-soft);color:var(--acc);font-weight:600}.ct-sub{padding-inline-start:38px;font-size:13px}.ct-ti{width:24px;height:24px;flex:none}
+.ct-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.ct-q{flex:1 1 280px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px}.ct-q .in{border:0;background:none;box-shadow:none;flex:1;min-height:44px}
+.ct-chips{display:none;gap:6px;overflow-x:auto;margin-bottom:12px}
+.ct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.ct-card{display:flex;flex-direction:column;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:14px;overflow:hidden;font:inherit;color:var(--ink);cursor:pointer;padding:0}
+.ct-card:hover{border-color:var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.ct-tw{position:relative;display:block}.ct-tw .ct-img,.ct-tw .ct-ph{width:100%;height:140px;border-radius:0}
+.ct-img{display:block;width:64px;height:64px;object-fit:cover;border-radius:10px;background:var(--bg2)}.ct-img.big{width:100%;height:auto;max-height:340px;aspect-ratio:4/3;object-fit:contain;border-radius:12px;background:var(--bg2)}
+.ct-ph{display:grid;place-items:center;width:64px;height:64px;border-radius:10px}.ct-ph .ic{font-size:36px;opacity:.8}.ct-ph.big{width:100%;aspect-ratio:4/3;border-radius:12px}.ct-ph.big .ic{font-size:72px}
+.ct-src{position:absolute;top:8px;inset-inline-start:8px;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;background:rgba(255,255,255,.92);color:#334}
+.ct-info .ct-src,.ct-row .ct-src{position:static}
+.ct-x .ct-src,.ct-src.ct-x{color:#7a3b00}.ct-src.ct-i{color:#245}.ct-src.ct-c{color:#555}
+.ct-body{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px}.ct-body b{font-size:14px;line-height:1.3}
+.ct-sp{display:flex;flex-direction:column;gap:1px;font-size:12px;color:var(--mut);margin-top:2px}.ct-sp b{font-size:12px;color:var(--ink)}
+.ct-list{overflow:hidden}.ct-row{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.ct-row .ct-img,.ct-row .ct-ph{width:44px;height:44px}.ct-row .ct-ph .ic{font-size:24px}.ct-row .grow{display:flex;flex-direction:column;min-width:0}
+.ct-det{display:flex;flex-direction:column;gap:14px}.ct-hero{display:grid;grid-template-columns:minmax(220px,380px) minmax(0,1fr);gap:20px;padding:18px}
+.ct-h1{margin:10px 0 6px;font-size:24px;line-height:1.2}.ct-desc{margin:0 0 10px;color:var(--mut)}.ct-acts{gap:8px;flex-wrap:wrap}.ct-h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.ct-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ct-xs{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}.ct-x{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 36px;gap:6px}
+@media(max-width:900px){.ct-lay{grid-template-columns:minmax(0,1fr)}.ct-tree{display:none}.ct-chips{display:flex}.ct-hero{grid-template-columns:minmax(0,1fr)}.ct-cols{grid-template-columns:minmax(0,1fr)}.ct-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ct-tw .ct-img,.ct-tw .ct-ph{height:110px}.ct-h1{font-size:20px}}
+.ct-ph{background:var(--sc-soft,var(--acc-soft));color:var(--sc,var(--acc))}
+/* P2 firma karşılaştırma */
+.cm-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 16px 12px}.cm-sum>div{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--bg2)}.cm-sum small{font-size:12px;color:var(--mut)}.cm-sum b{font-size:15px}
+.cm-wrap{overflow-x:auto;margin:0 16px 16px;border:1px solid var(--line);border-radius:var(--r)}
+.cm{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;min-width:520px}
+.cm th,.cm td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;min-width:140px}
+.cm thead th{background:var(--bg2);font-size:13px;position:sticky;top:0}.cm td small{display:block;font-size:12px}
+.cm-sticky{position:sticky;inset-inline-start:0;background:var(--card);z-index:1;min-width:150px;max-width:220px}.cm thead .cm-sticky{background:var(--bg2);z-index:2}
+.cm th.cm-sticky b{display:block;font-size:13px}.cm th.cm-sticky .xs{display:block;font-weight:400}
+.cm-best{background:var(--ok-soft)}.cm-sel{box-shadow:inset 0 0 0 2px var(--acc)}.cm-pct{color:var(--bad);font-weight:600}.cm-empty{color:var(--mut)}
+.cm-tot td,.cm-tot th{background:var(--bg2);font-weight:600}.cm-tot .cm-sticky{background:var(--bg2)}.cm-t th{font-weight:500;color:var(--mut);font-size:13px}.cm-full{color:var(--ok);font-weight:600}.cm-n{white-space:pre-line}
+.cm td .pl-tag{margin-top:4px;display:inline-block}
+@media(max-width:560px){.cm-sum{grid-template-columns:minmax(0,1fr);margin:0 10px 10px}.cm-wrap{margin:0 10px 12px}.cm th,.cm td{min-width:120px}.cm-sticky{min-width:120px}}
+/* P2 belge oluşturucu */
+.db-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.db-h1{margin:0;font-size:20px;flex:1;min-width:200px}.db-acts{gap:8px;flex-wrap:wrap}.db-mv{display:none}
+.db-drafts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}.db-dr{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:0 4px 0 10px;background:var(--card);font-size:13px}.db-dr.on{border-color:var(--acc);background:var(--acc-soft)}
+.db-lay{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);gap:16px;align-items:start}
+.db-ed{display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 150px);overflow:auto;padding-right:4px}
+.db-g{border:1px solid var(--line);border-radius:var(--r);background:var(--card)}.db-g>summary{cursor:pointer;padding:11px 14px;font-weight:600;display:flex;align-items:center;gap:8px;list-style:none;min-height:44px}.db-g>summary::-webkit-details-marker{display:none}
+.db-g[open]>summary{border-bottom:1px solid var(--line)}.db-gb{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.db-eye{font-size:13px}.db-cols{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px}
+.db-lines{display:flex;flex-direction:column;gap:8px}.db-ln{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg2);display:flex;flex-direction:column;gap:6px}
+.db-lh{display:flex;align-items:center;gap:4px}.db-lh .in{flex:1;min-width:0}.db-ix{flex:none;width:22px;text-align:center;font-size:12px;color:var(--mut);font-weight:600}
+.db-lf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr);gap:6px}
+.db-ex{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 36px;gap:6px}
+.db-term{display:flex;flex-direction:column;gap:4px;border-bottom:1px dashed var(--line);padding-bottom:8px}.db-term .f{margin:0}
+.db-blk{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px}
+.db-thumb{width:120px;height:56px;object-fit:contain;border:1px dashed var(--line);border-radius:8px;background:#fff;display:grid;place-items:center;color:var(--mut)}
+.db-pw{background:var(--bg2);border-radius:var(--r);padding:16px;overflow:auto;max-height:calc(100vh - 150px)}
+.db-fit{margin:0 auto;position:relative}.db-fit .db-paper{transform-origin:top left;position:absolute;left:0;top:0}
+.db-paper{background:#fff;color:#1c2430;width:210mm;min-height:297mm;margin:0 auto;box-shadow:0 2px 14px rgba(0,0,0,.12);box-sizing:border-box}
+.dbp{padding:16mm 15mm;font-size:10.5pt;line-height:1.45;color:#1c2430}
+.dbp-h{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-bottom:3px solid var(--dba);padding-bottom:10px}
+.dbp-logo{max-height:22mm;max-width:70mm;object-fit:contain}.dbp-co{text-align:end;font-size:9pt;color:#4b5563}.dbp-co b{font-size:11.5pt;color:#1c2430}
+.dbp-tl{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:14px 0 10px}.dbp-tl h1{margin:0;font-size:20pt;color:var(--dba);letter-spacing:.01em}
+.dbp-meta{border-collapse:collapse;font-size:9.5pt}.dbp-meta th{text-align:start;color:#6b7480;font-weight:500;padding:1px 10px 1px 0}.dbp-meta td{font-weight:600}
+.dbp-to{border:1px solid #e3e6eb;border-radius:6px;padding:8px 10px;margin-bottom:12px;font-size:9.5pt}.dbp-to small{display:block;color:#6b7480;font-size:8.5pt}.dbp-to b{font-size:11pt}
+.dbp-t{width:100%;border-collapse:collapse;font-size:9.5pt}.dbp-t th{background:var(--dba);color:#fff;text-align:start;padding:6px 7px;font-weight:600}.dbp-t td{padding:6px 7px;border-bottom:1px solid #e3e6eb;vertical-align:top}
+.dbp-t .r{text-align:end;white-space:nowrap}.dbp-t .n{width:22px;color:#6b7480}.dbp-t .sp{color:#4b5563;font-size:8.5pt}
+.dbp-t tfoot td{border-bottom:0;padding:4px 7px}.dbp-t tfoot .g td{font-weight:700;font-size:11pt;border-top:2px solid var(--dba);padding-top:7px}
+.dbp-terms{margin-top:14px;border-collapse:collapse;font-size:9.5pt}.dbp-terms th{text-align:start;color:#6b7480;font-weight:500;padding:2px 14px 2px 0;vertical-align:top;white-space:nowrap}
+.dbp-blk{margin-top:12px;font-size:9.5pt}.dbp-blk h3{margin:0 0 3px;font-size:10pt;color:var(--dba)}.dbp-blk p{margin:0}
+.dbp-sign{display:flex;justify-content:flex-end;margin-top:22px}.dbp-sigbox{min-width:62mm;text-align:center;font-size:9.5pt}.dbp-sigbox small{display:block;color:#6b7480}.dbp-sigbox span{display:block;color:#4b5563}
+.dbp-marks{position:relative;height:34mm;margin-top:4px}.dbp-stamp{position:absolute;left:50%;top:0;transform:translateX(-62%);max-height:32mm;max-width:40mm;opacity:.92}.dbp-sig{position:absolute;left:50%;top:6mm;transform:translateX(-30%);max-height:20mm;max-width:46mm}
+@media(max-width:1100px){.db-lay{grid-template-columns:minmax(0,1fr)}.db-mv{display:inline-flex}.db-lay.v-edit .db-pw{display:none}.db-lay.v-prev .db-ed{display:none}.db-ed,.db-pw{max-height:none}.db-pw{padding:8px}.db-paper{transform-origin:top left}}
+@media(max-width:820px){.db-lf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media print{body.db-printing *{visibility:hidden!important}body.db-printing #dbPrev,body.db-printing #dbPrev *{visibility:visible!important}body.db-printing #dbPrev{position:absolute;left:0;top:0;width:210mm;box-shadow:none;margin:0;transform:none!important}body.db-printing .db-pw{max-height:none;overflow:visible;background:none;padding:0}@page{size:A4;margin:0}}
+
+.modal .mb.cmp>[hidden],.modal .mf>[hidden]{display:none!important}
+.wz-xlb{cursor:pointer}
+/* P3: cari sekmeleri, banka-kasa, belge ek kalemleri */
+.modal label[hidden],.modal p[hidden],.modal div[hidden],.modal span[hidden]{display:none!important}
+.lg-dt{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto}
+.lg-dt button{border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--mut);padding:10px 10px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
+.lg-dt button.on{color:var(--acc);border-bottom-color:var(--acc)}
+.lg-seg{margin-bottom:14px}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+.cs-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2fr);gap:12px;margin-bottom:14px}
+.cs-k{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:14px 16px;min-width:0}
+.cs-k small{color:var(--mut);font-size:12px}.cs-k b{font-size:22px;font-variant-numeric:tabular-nums}.cs-k.tot{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}
+.cs-curs{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:2px}.cs-curs span{display:flex;flex-direction:column}.cs-curs small{font-size:11px}.cs-curs b{font-size:14px}
+.cs-gh{display:flex;align-items:center;gap:6px;padding:10px 12px 6px;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);background:var(--bg2)}
+.cs-av{display:grid;place-items:center}.lg-p.off{opacity:.55}
+.cs-sum{display:flex;flex-wrap:wrap;gap:10px}.cs-sum>span{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:140px}.cs-sum small{font-size:12px;color:var(--mut)}.cs-sum b{font-size:18px;font-variant-numeric:tabular-nums}
+.cs-open td{color:var(--mut)}
+.cs-tr{display:flex;flex-direction:column;gap:2px}.cs-trs{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}.cs-tra{display:flex;justify-content:center;color:var(--mut)}
+.db-ex{margin-top:12px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+.db-exr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.db-exr .grow{display:flex;flex-direction:column;min-width:0}
+@media(max-width:900px){.cs-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-k.cur{grid-column:1/-1}}
+@media(max-width:520px){.cs-trs{grid-template-columns:minmax(0,1fr)}.cs-k b{font-size:18px}}
+.lg-tbl .dsc{min-width:200px}.lnk.nw,.lg-tbl .nw{white-space:nowrap}
+.fin{margin-bottom:16px}.fin-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:0 16px 16px}
+.fin-c{display:flex;flex-direction:column;gap:2px;text-align:start;border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:10px 14px;font:inherit;color:var(--ink);cursor:pointer}
+.fin-c small{font-size:12px;color:var(--mut)}.fin-c b{font-size:18px;font-variant-numeric:tabular-nums}.fin-c.net{cursor:default;background:var(--acc-soft);border-color:transparent}
+.lg-kf{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px 0}
+.lg-kf .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.lg-kf .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+/* ===== P4 · arayüz toparlama (mevcut görünüm, tek düzen) ===== */
+/* sayfa başlığı */
+.ph{margin-bottom:20px;align-items:flex-end}
+.ph p{font-size:14px;color:var(--mut);max-width:78ch}
+/* kart başlıkları: aynı yükseklik, aynı başlık boyu, aynı düğme boyu */
+.ch{min-height:56px;padding:10px 18px}
+.ch h2,.ch h3{font-size:16px;font-weight:650;letter-spacing:-.005em;margin:0;display:flex;align-items:center;gap:8px}
+.ch .btn{min-height:32px;padding:5px 12px;font-size:13px}
+.ch .btn.ico{min-width:32px;padding:0}
+.ch .tag,.ch .tsm{font-size:12px}
+.card>.cp{padding:16px 18px}
+/* sayılar ve tutarlar kırılmasın */
+.ovm td,.ovm th{white-space:nowrap}
+.ovm td:first-child,.ovm th:first-child{white-space:nowrap;min-width:9.5em}
+.py-st b,.lg-pt b,.cs-k b,.fin-c b,.pv-tot,.money{white-space:nowrap}
+.py-st{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+/* ödeme satırı: tarih · tutar · işlem; yöntem/açıklama altta */
+.py-ln{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"d a x" "m m m";row-gap:2px;column-gap:10px}
+.py-ln .py-d{grid-area:d;white-space:nowrap;color:var(--mut)}
+.py-ln .py-a{grid-area:a;justify-self:end;text-align:end}
+.py-ln .py-m{grid-area:m;font-size:12px;color:var(--mut)}
+.py-ln .pl-a{grid-area:x}
+@media(max-width:560px){.py-ln{grid-template-columns:auto minmax(0,1fr) auto}}
+/* alım kartı başlığı: düğmeler tek tip */
+.pv-h{gap:8px 10px}
+.pv-act{gap:6px;flex-wrap:wrap}
+.pv-act .btn{min-height:30px;padding:4px 10px;font-size:13px;border:1px solid var(--line);background:var(--card)}
+/* talep sayfası: içerik geniş, sohbet dar ve sabit */
+@media(min-width:1101px){.dlay{grid-template-columns:minmax(0,1fr) clamp(300px,28vw,380px)}}
+/* tablolar */
+.tbl th{font-size:12px;font-weight:600;color:var(--mut);text-transform:none;letter-spacing:0}
+.tbl td{vertical-align:top}
+/* cari ekstresi daha sade: talep ve belge no açıklama altında */
+.lg-tbl .dsc{min-width:180px}
+.lg-sub{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:2px;font-size:12px;color:var(--mut)}
+/* menü */
+.snav .nb{font-size:14px}
+/* telefon */
+@media(max-width:600px){
+ .ph{margin-bottom:14px}.ph h1{font-size:24px}
+ .ph p{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .g4:has(>.kpi){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+ .kpi{padding:12px 14px;gap:4px}.kpi .n{font-size:26px}.kpi .ki{width:28px;height:28px;border-radius:8px}
+ .ch{min-height:48px;padding:10px 14px}.card>.cp{padding:14px}
+ .tfbar>select{flex:1 1 100%;min-width:0;width:100%}.tfbar>.in{flex:1 1 100%}
+ .lg-kpi,.cs-kpi{gap:8px}
+}
+@media(min-width:601px){.ovm-r{grid-template-columns:minmax(9.5em,1.1fr) repeat(4,minmax(0,1fr))}.ovm-l{white-space:nowrap}.ovm-v{white-space:nowrap;overflow-wrap:normal}}
+@media(max-width:600px){.tfbar>select{flex:1 1 100%!important;width:100%!important;max-width:none!important}.kpi .ki{display:none}}
+/* P5 finans */
+.fxl{display:flex;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;background:var(--bg2)}.fxl.on{border-style:solid;border-color:var(--acc-soft);background:var(--acc-soft)}.fxl-i{display:grid;place-items:center;color:var(--mut)}.fxl.on .fxl-i{color:var(--acc)}
+.pf-x .pf-h b{font-weight:600;color:var(--mut)}.pf-plan{background:var(--bg2)}
+.py-sub{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.py-subh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;margin-bottom:4px}.py-subh .btn{min-height:28px;padding:3px 10px;font-size:12px}
+.due-ls{display:flex;flex-direction:column;gap:2px}.due-r{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px solid var(--line)}.due-r:last-child{border-bottom:0}.due-r .grow{min-width:0}
+.due-ch{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg2);color:var(--mut);white-space:nowrap}
+.due-ch.paid{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}.due-ch.late,.due-ch.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.due-ch.soon{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.apr{margin:0 16px 12px;border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line));border-radius:10px;padding:8px 12px;background:color-mix(in srgb,var(--warn) 6%,var(--card))}.apr .btn{min-height:28px;padding:3px 10px;font-size:12px}
+.apr-cfg{margin:-4px 0 12px}
+.pl-row{display:grid;grid-template-columns:150px 90px minmax(0,1fr) minmax(0,1.3fr) 32px;gap:6px;margin-bottom:6px;align-items:center}.pl-pc{display:flex;align-items:center;gap:4px}.pl-pc .in{min-width:0}
+.warn-t{color:var(--warn)}
+.bd-ls{display:flex;flex-direction:column}.bd-r{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.bd-r:last-child{border-bottom:0}.bd-all{margin-bottom:14px}
+.po-s{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.po-c{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 10px;background:var(--card);font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+.po-q{width:90px;text-align:end}
+.fl-r{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.fl-r:last-child{border-bottom:0}.fl-op{color:var(--mut);padding-top:2px}.fl-r.del .fl-op{color:var(--bad)}.fl-r.ins .fl-op{color:var(--ok)}
+.fl-ds{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}.fl-d{font-size:12px;color:var(--mut)}.fl-d b{color:var(--ink);font-weight:600}
+.rp-fin>.card{margin-top:16px}.cf-t td,.ag-t td{font-variant-numeric:tabular-nums}.ag-sum td{border-top:2px solid var(--line)}
+.fin-c.warn{border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
+.note.ok{background:color-mix(in srgb,var(--ok) 10%,transparent)}
+@media(max-width:600px){.pl-row{grid-template-columns:1fr 80px;}.pl-row .in[id^=pl_note]{grid-column:1/-1}.pl-row .in[id^=pl_amt]{grid-column:1}}
+.pf-xs{border-top:1px solid var(--line);padding:6px 16px}.pf-xr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;font-size:13px;color:var(--mut);border-bottom:1px dashed var(--line)}.pf-xr:last-child{border-bottom:0}.pf-xr b{white-space:nowrap;color:var(--ink)}.pf-xr.pf-plan{color:var(--ink)}
+.due-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px}.due-r.inv-r{grid-template-columns:minmax(0,1fr) auto auto}
+.due-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.inv-r .grow{display:flex;flex-direction:column;min-width:0}.inv-m{overflow-wrap:anywhere}
+.apr .due-r,.cs-apr .due-r{grid-template-columns:auto minmax(0,1fr) auto auto auto}
+@media(max-width:1500px){.dlay .py-cols{grid-template-columns:minmax(0,1fr)}}
+.py-gh{flex-wrap:wrap;row-gap:4px}
+/* talep sayfası bölüm geçiş çubuğu */
+.tjump{position:sticky;top:64px;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:-4px 0 12px;background:var(--bg);scrollbar-width:none}.tjump::-webkit-scrollbar{display:none}
+.tjump button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.tjump button:hover{border-color:var(--acc);color:var(--acc)}
+@media(max-width:900px){.tjump{top:56px}}
+.tjump button{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+/* ===== P6 · Özet bölümü tek düzen ===== */
+#sec-ovw .ovm{background:var(--card);margin:0 16px 14px;border-radius:12px}
+#sec-ovw .ovm-h{background:var(--bg2);font-size:12px}
+#sec-ovw .ovm-r{padding:9px 14px}
+#sec-ovw .ovm-r:nth-child(even):not(.ovm-h){background:color-mix(in srgb,var(--bg2) 45%,transparent)}
+#sec-ovw .ovg{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 16px 16px;align-items:stretch}
+#sec-ovw .ovb{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:6px;row-gap:4px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:88px;box-shadow:none}
+#sec-ovw .ovb:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 4%,var(--card))}
+#sec-ovw .ovb-i{grid-column:1;grid-row:1;display:grid;place-items:center;color:var(--mut)}
+#sec-ovw .ovb-l{grid-column:2;grid-row:1;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sec-ovw .ovb-v{grid-column:1/-1;grid-row:2;font-size:17px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#sec-ovw .ovb-s{grid-column:1/-1;grid-row:3;align-self:start;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#sec-ovw .ovb.warn{background:color-mix(in srgb,var(--warn) 6%,var(--card))}
+@media(max-width:1100px){#sec-ovw .ovg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#sec-ovw .ovg{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 12px 12px;gap:8px}#sec-ovw .ovm{margin:0 12px 12px}#sec-ovw .ovb{min-height:80px}#sec-ovw .ovb-v{font-size:16px}}
+/* bölüm çubuğu: masaüstünde satıra sığar (alt satıra geçer), telefonda açılır liste */
+.tjump{position:static;flex-wrap:wrap;overflow:visible;margin:0 0 14px;padding:0;background:none}
+.tjump button{max-width:none}
+.tjump-m{display:none}
+@media(max-width:900px){.tjump{display:none}.tjump-m{display:flex;position:sticky;top:56px;z-index:6;align-items:center;gap:8px;margin:0 0 12px;padding:6px 0;background:var(--bg)}.tjump-m select{flex:1;min-width:0;font-size:16px}}
+#sec-ovw .ovm-r:not(.ovm-h){background:var(--card)}#sec-ovw .ovm-r:nth-child(odd):not(.ovm-h){background:color-mix(in srgb,var(--bg2) 40%,var(--card))}
+/* P6 · İhale bul, e-posta, bildirim */
+.tf-box .tf-seg{margin-bottom:12px}.tf-f{display:flex;gap:8px}.tf-f .in{flex:1;min-width:0}
+.tf-sv{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}.chip-x{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card)}.chip-x .chip{border:0;background:none;padding:4px 4px 4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}.chip-del{border:0;background:none;color:var(--mut);cursor:pointer;padding:2px 10px 2px 4px;font-size:15px}.tf-new{color:var(--acc);font-size:11px}
+.tf-list{margin-top:14px;display:flex;flex-direction:column;gap:10px}.tf-r{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.tf-h{display:flex;gap:14px;justify-content:space-between;align-items:flex-start}.tf-t{display:block;font-size:15px;margin:4px 0 2px;line-height:1.35}
+.tf-m{display:flex;gap:16px;flex:0 0 auto;text-align:end}.tf-m>div{display:flex;flex-direction:column}.tf-m small{font-size:11px;color:var(--mut)}.tf-m b{white-space:nowrap;font-size:14px}
+.tf-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tf-a .btn{min-height:30px}.tf-d{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.tf-docs{display:flex;flex-direction:column;gap:4px}.tf-i{grid-template-columns:minmax(0,1fr) auto}
+.pu-card{margin-bottom:14px}.pu-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pu-i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--bg2);color:var(--mut)}.pu-i.on{background:var(--acc-soft);color:var(--acc)}
+@media(max-width:640px){.tf-h{flex-direction:column}.tf-m{text-align:start}.tf-f{flex-direction:column}}
+.xd{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}.xd-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.xd-h .btn{min-height:28px;padding:3px 10px;font-size:12px}
+.xd-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 32px;gap:6px;margin-bottom:6px}
+.fcard.is-x{border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.tf-manual{margin-top:10px}
+/* P7 · Cari kayıt aç */
+.pc-s{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.pc-s>span{flex:1;min-width:200px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pc-s.none{background:color-mix(in srgb,var(--warn,#b7791f) 7%,var(--card))}
+.pc-s.on{background:color-mix(in srgb,var(--ok,#2f855a) 8%,var(--card))}
+.pc-s.on .ic{color:var(--ok,#2f855a)}
+.pc-ls{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+.pc-r{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.pc-r:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.pc-r input{margin-top:3px;flex:none}
+.pc-r .grow{display:flex;flex-direction:column;gap:2px}
+.pc-note{margin:0 0 12px}
+/* P8 · yükleme planı */
+.ld-tw{overflow-x:auto;margin:0 -2px}
+.ld-t td,.ld-t th,.ld-c td,.ld-c th{padding:8px 8px;vertical-align:middle;text-align:left}
+.ld-t th,.ld-c th{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
+.ld-t .ac{text-align:center}
+.ld-in{min-height:34px;padding:4px 8px}
+.ld-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.ld-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:12px 0}
+.ld-k{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:2px}
+.ld-k b{font-size:18px}
+.ld-k .ic{font-size:14px;vertical-align:-2px}
+.ld-r{cursor:pointer}
+.ld-r:hover{background:var(--bg2)}
+.ld-r.on{background:color-mix(in srgb,var(--acc) 9%,var(--card));box-shadow:inset 3px 0 0 var(--acc)}
+.ld-v{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--card)}
+.ld-bars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.ld-bars{grid-template-columns:1fr}}
+.ld-bar .prog{margin-top:4px}
+.ld-svg{width:100%;height:auto;display:block}
+.ld-bed{fill:var(--bg2);stroke:var(--line2)}
+.ld-tx{font-size:11px;fill:#fff;font-weight:600}
+.ld-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}
+.ld-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ld-cus{margin:10px 0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.ld-es{display:flex;flex-direction:column;gap:8px}
+.ld-e{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.ld-eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px;align-items:end}
+.ld-eg .f{margin:0;font-size:12px}
+.ld-st{align-self:center;font-size:13px}
+.ld-bar .row{flex-wrap:wrap;gap:2px 8px}
+@media(max-width:700px){
+ .ld-t thead,.ld-c thead{display:none}
+ .ld-t,.ld-t tbody,.ld-c,.ld-c tbody{display:block}
+ .ld-t tr,.ld-c tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 6px;border-bottom:1px solid var(--line)}
+ .ld-t td,.ld-c td{padding:0!important;border:0!important;white-space:normal}
+ .ld-t td:first-child,.ld-c td:first-child{grid-column:1/-1}
+ .ld-t td[data-l]::before,.ld-c td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut);font-weight:400}
+ .ld-c td:nth-child(2){grid-column:1/-1}
+ .ld-tw{overflow:visible}
+}
+/* P8b · yükleme planı sayfası */
+.ld-pick .cp{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.ld-pick .f{flex:1;min-width:240px;margin:0}
+.ld-pick,#ld-pk,#ld-gap,#ld-cmp,#ld-det{margin-bottom:16px}
+.ld-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.ld-li{display:flex;align-items:center;gap:10px;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.ld-li .grow{display:flex;flex-direction:column;gap:2px}
+.ld-li:hover{border-color:var(--acc)}
+.ld-g4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.ld-3d{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);margin-bottom:12px}
+.ld-cv{width:100%;height:min(56vh,440px);display:block;border-radius:8px;background:color-mix(in srgb,var(--bg2) 55%,var(--card));touch-action:none;cursor:grab}
+.ld-cv:active{cursor:grabbing}
+.ld-vt{margin-bottom:10px}
+.ld-lg{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;color:inherit;display:inline-flex;align-items:center}
+.ld-lg.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--card))}
+.ld-bars{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.ld-bars{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.ld-bars{grid-template-columns:1fr}}
+.ld-kpi2{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.ld-cog{position:relative;height:8px;border-radius:4px;margin-top:8px;background:linear-gradient(90deg,var(--warn,#b7791f) 0,var(--ok,#2f855a) 40%,var(--ok,#2f855a) 60%,var(--warn,#b7791f) 100%);opacity:.85}
+.ld-cog i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ink,#111);transform:translateX(-2px)}
+.ld-sum{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
+.ld-cvw{position:relative}
+.ld-tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;z-index:2}
+.ld-selp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--card)}
+.ld-selp.none{border-style:dashed}
+.ld-sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.ld-sk>div,.ld-gc{display:flex;flex-direction:column;gap:2px}
+.ld-gg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:700px){.ld-gg{grid-template-columns:repeat(3,1fr)}}
+.ld-gc{border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+/* P9 · İletişim & görüşme notları */
+.cn-badge{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-top:4px;white-space:nowrap}
+.cn-badge.on{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.cn-row.cn-on>td{background:color-mix(in srgb,var(--acc) 7%,var(--card))}
+.cn-x>td{background:var(--bg2);padding:12px!important}
+.cn-xh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.cn-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cn-i{display:flex;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.cn-ic{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--acc)}
+.cn-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cn-h{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+.cn-t{white-space:pre-wrap;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.cn-nx{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cn-f{display:flex;gap:10px;align-items:center}
+.cn-kinds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.cn-kinds .chip{cursor:pointer}
+.cn-kinds input{position:absolute;opacity:0;pointer-events:none}
+.cn-card{margin-top:16px}
+@media(max-width:700px){.cn-x>td{display:block}.tbl.stack .cn-x{display:block}}
+/* P8d · dökme */
+.ld-e .ld-bulkf{display:none}
+.ld-e[data-bulk="1"] .ld-bulkf{display:grid}
+.ld-e[data-bulk="1"] .ld-pkf{display:none}
+.ld-bh{grid-column:1/-1;margin:0}
+.ld-bk{font-size:13px}
+/* ===== P10 · Kompakt yoğunluk katmanı (masaüstü + tablet; telefonda dokunma alanları korunur) ===== */
+main{padding-top:16px;padding-bottom:48px}
+.ph{margin-bottom:12px;gap:10px}
+.ph h1{font-size:22px;line-height:1.2}
+.ph p,.ph .sub{margin-top:2px}
+.grid{gap:12px}
+.ch{min-height:44px;padding:8px 14px;gap:8px}
+.ch h2{font-size:15px}
+.cp{padding:12px 14px}
+.kv{gap:8px 14px}
+.fg{gap:10px 12px}
+.tbl th{padding:8px 12px;font-size:12px}
+.tbl td{padding:8px 12px}
+.empty{padding:16px 14px;font-size:13px}
+.note{padding:8px 12px}
+.subh{margin:12px 0 6px}
+.kpi{padding:12px 14px;gap:4px}
+.kpi .n{font-size:26px}
+.kpi .ki{width:30px;height:30px;border-radius:8px}
+.kpi .ki .ic{font-size:18px}
+.tag{padding:1px 7px}
+.chip{min-height:30px;padding:4px 10px}
+.tjump{gap:5px;margin-bottom:10px}
+.tjump button{padding:3px 10px;font-size:12px}
+.sgrp{padding:10px 12px 2px}
+.snav{gap:1px}
+.snav button,.sidecol{padding:7px 12px;font-size:14px;min-height:38px}
+.snav button.on::before{top:7px;bottom:7px}
+@media(min-width:861px){
+ .btn{min-height:34px;padding:5px 14px}
+ .btn.sm{min-height:28px;padding:3px 10px;font-size:12.5px}
+ .in{min-height:34px;padding:6px 10px;font-size:14px}
+ textarea.in{min-height:72px}
+ .f{gap:4px;font-size:12.5px}
+ .top{min-height:56px}
+}
+@media(max-width:860px){
+ main{padding-top:12px}
+ .cp{padding:12px}
+ .ch{padding:8px 12px}
+ .ph h1{font-size:20px}
+ .kpi{padding:10px 12px}
+ .kpi .n{font-size:22px}
+ .snav button{min-height:44px;padding:8px 14px}
+}
+#sec-ovw .ovm-r{padding:6px 12px}
+#sec-ovw .ovb{min-height:64px;padding:8px 10px;row-gap:2px}
+#sec-ovw .ovb-v{font-size:16px}
+#sec-ovw .ovg{gap:8px;padding:0 12px 12px}
+#sec-ovw .ovm{margin:0 12px 10px}
+@media(max-width:860px){.snav button{min-height:44px}}
+/* P11 · karşılaştırmada ek ürünler */
+.cm tr.cm-xr>th{background:color-mix(in srgb,var(--bg2) 60%,var(--card))}
+.cm .cm-xm{margin-top:4px;min-height:28px;padding:2px 6px;font-size:12px;max-width:220px}
+.cm-xon{font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
+.cd-ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.ld-cact{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}
+/* P12 · karşılaştırmada sade ek ürünler */
+.cm tr.cm-xsep>th{background:var(--bg2);font-size:12px;font-weight:600;color:var(--mut);padding:6px 12px;text-align:left}
+.cm .cm-help{display:inline-flex;vertical-align:middle;cursor:help;color:var(--mut)}
+.cm tr.cm-xr>th.cm-xh{padding:6px 12px}
+.cm .cm-xn{display:flex;align-items:center;gap:4px}
+.cm .cm-xn b{font-size:13px;font-weight:600}
+.cm .cm-lk{border:0;background:none;padding:2px;border-radius:6px;color:var(--mut);cursor:pointer;display:inline-flex}
+.cm .cm-lk:hover,.cm .cm-lk.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.cm td.cm-xc{padding:6px 10px;vertical-align:middle}
+.cm td.cm-xc{position:relative}
+.cm .cm-xp{display:flex;flex-direction:column;gap:1px}
+.cm .cm-xp b{font-size:13px}
+.cm .cm-star{position:absolute;top:4px;right:6px;border:0;background:none;font-size:15px;line-height:1;cursor:pointer;color:var(--mut);padding:2px}
+.cm .cm-star.on{color:#d69e2e}
+.cm-mcur{display:flex;flex-direction:column;gap:2px;border:1px dashed var(--line2);border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.cm-mlist{display:flex;flex-direction:column;gap:6px}
+.cm-mopt{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font:inherit;color:inherit;cursor:pointer}
+.cm-mopt:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,var(--card))}
+/* P12 · kısıtlı alan işaretleri */
+.rtag{background:color-mix(in srgb,#b7791f 14%,var(--card));color:light-dark(#8a5a12,#f0c070);border:1px solid color-mix(in srgb,#b7791f 35%,transparent);font-weight:600;vertical-align:middle;margin-left:6px}
+.rtag .ic{font-size:13px}
+h1 .rtag{font-size:12px;vertical-align:4px}
+.rlk{display:inline-flex;margin-left:auto;color:light-dark(#8a5a12,#f0c070);opacity:.85}
+.rlk .ic{font-size:14px}
+.snav button .rlk{margin-left:auto}
+.ovb .rlk,.tjump .rlk,.btn .rlk{margin-left:4px}
+.app.mini .snav .rlk{display:none}
+.rrow{margin:0 12px 6px}.rrow .rtag{margin-left:0}.rsv{display:block}.rtag .rsv{display:inline-block;vertical-align:-1px}
+/* P12 · özet kutuları en fazla 2 sıra */
+#sec-ovw .ovg{grid-template-columns:none!important;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;gap:6px;padding:0 12px 10px}
+#sec-ovw .ovb{min-height:54px;padding:6px 9px;row-gap:1px;border-radius:10px;scroll-snap-align:start}
+#sec-ovw .ovb-l{font-size:11.5px}
+#sec-ovw .ovb-v{font-size:14.5px}
+#sec-ovw .ovb-s{font-size:11.5px;-webkit-line-clamp:1}
+#sec-ovw .ovb-i .ic{font-size:15px}
+@media(max-width:700px){#sec-ovw .ovg{grid-auto-columns:minmax(128px,42%);padding:0 10px 10px}}
+/* P12 · telefonda para tablosu: yalnız talep para birimi, diğerleri düğmeyle */
+.ovm-tg{display:none}
+@media(max-width:560px){
+ .ovm:not(.all) .ovm-r:not(.ovm-h){grid-template-columns:1fr auto;padding:7px 12px;align-items:center}
+ .ovm:not(.all) .ovm-v:not(.b){display:none}
+ .ovm:not(.all) .ovm-l{grid-column:auto}
+ .ovm:not(.all) .ovm-v.b{font-weight:650}
+ .ovm-tg{display:inline-flex;margin:-4px 12px 10px;border:0;background:none;color:var(--acc);font:inherit;font-size:13px;cursor:pointer;padding:4px 0}
+}
+/* P12 · boşluğa ekle */
+.ld-fill{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:10px;background:var(--card)}
+.ld-fill>summary{cursor:pointer;display:flex;align-items:center;gap:6px;font-size:14px;list-style:none}
+.ld-fill>summary::-webkit-details-marker{display:none}
+.ld-fs{margin:8px 0 4px;font-weight:600}
+.ld-fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.ld-fc{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.ld-fc:hover{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,var(--card))}
+.ld-fc i{flex:none;width:10px;height:10px;border-radius:3px}
+.ld-fc span{display:flex;flex-direction:column;min-width:0}
+.ld-fc b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-fc small{font-size:11.5px;color:var(--mut)}
+.ld-fn{width:84px;min-height:34px}
+.ld-fcus{display:grid;grid-template-columns:2fr repeat(4,1fr) auto;gap:6px}
+@media(max-width:700px){.ld-fcus{grid-template-columns:repeat(2,1fr)}.ld-fcus .btn{grid-column:1/-1}.ld-fcus #ldf_name{grid-column:1/-1}.ld-fcus .in{font-size:16px}}
+.ld-fa{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ld-fai{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:1px 4px 1px 10px;font-size:12.5px}
+@media(max-width:700px){
+ .ld-fg{grid-template-columns:1fr 1fr}
+ .ld-fc{padding:6px 7px;gap:6px}
+ .ld-fc b{font-size:12.5px;white-space:normal}
+ .ld-fc small{font-size:11px}
+ .ld-cv{height:300px}
+ .ld-3d{padding:10px}
+}
+@media(max-width:860px){.gsearch .rlk{display:none}}
+.ld-xsub{margin-top:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+/* P12c: ek ürün ayırıcı küçült/aç + en uygunu seç; ürün kalemlerinde ek ürünler */
+.cm tr.cm-xsep>th{padding:4px 8px}
+.cm-xsh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cm-xtg{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:4px 4px;font:inherit;font-weight:600;color:var(--tx);cursor:pointer;border-radius:6px;min-height:32px}
+.cm-xtg:hover{background:var(--bg)}.cm-xtg .cm-xcnt{color:var(--mut);font-weight:500}
+.cm-xsh .btn.sm{min-height:30px}
+.te-blk{border-top:1px solid var(--bd);margin-top:4px}
+.te-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 4px;font-weight:600}
+.te-h>span{display:inline-flex;align-items:center;gap:6px}
+.te-row{align-items:flex-start;gap:10px}
+.te-roles{display:flex;flex-wrap:wrap;gap:6px 16px}
+.te-vis{display:inline-flex;align-items:center;gap:4px}
+.cm tr.cm-xsep>th{white-space:normal}
+.cm-xsh{position:sticky;left:8px;max-width:min(100%,calc(100vw - 64px))}
+
+/* P12e: iOS'ta yatay taşma sayfayı küçültmesin (clip yapışkan başlıkları bozmaz) */
+html{overflow-x:clip}
+.pb-act button .ic{font-size:18px}
+/* P12f: yükleme planında ek ürün seçici */
+.ld-xsub{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ld-xsub>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ld-xl{display:flex;flex-direction:column;gap:6px;max-height:min(52vh,460px);overflow:auto;padding-right:2px}
+.ld-xo{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.ld-xo:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.ld-xo input{width:18px;height:18px;flex:none}
+/* P13: Kurum ve müşteriler */
+.cu-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.cu-k{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;color:var(--ink);cursor:pointer;min-height:56px}
+.cu-k .ic{grid-row:1/3;color:var(--acc);font-size:20px}.cu-k b{font-size:18px;line-height:1.1}.cu-k small{color:var(--mut);font-size:12px;line-height:1.2}
+.cu-k.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.cu-k.warn .ic,.cu-k.warn b{color:var(--bad,#dc2626)}
+.cu-tools{display:flex;gap:8px;padding:10px 14px 0;flex-wrap:wrap}.cu-q{flex:1 1 260px;min-width:0}.cu-sel{display:flex;gap:8px;flex:0 1 auto;min-width:0}.cu-sel select{width:auto;max-width:220px}
+.cu-chips{display:flex;gap:6px;align-items:center;padding:8px 14px 10px;overflow-x:auto;scrollbar-width:none}.cu-chips::-webkit-scrollbar{display:none}.cu-chips .chip{min-height:30px;padding:4px 12px}
+.cu-list{display:flex;flex-direction:column}
+.cu-row{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}
+.cu-row:hover{background:color-mix(in srgb,var(--acc) 4%,transparent)}.cu-row:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.cu-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cu-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cu-n{font-size:15px;overflow-wrap:anywhere}
+.cu-m{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.cu-m .ic{font-size:14px}
+.cu-st{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cu-c{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.cu-c.cu-open{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}.cu-c.cu-won{color:#16a34a;border-color:#16a34a55}
+.cu-fu{font-size:12px;display:inline-flex;align-items:center;gap:4px;color:var(--mut)}.cu-fu .ic{font-size:14px}
+.cu-fu.late{color:#dc2626}.cu-fu.today{color:#d97706}.cu-fu.soon{color:var(--acc)}
+.cu-pos{color:#16a34a}.cu-neg{color:#dc2626}.cu-bal{display:inline-flex;align-items:center;gap:4px}
+.cu-act{display:flex;gap:2px;flex:none}
+.cu-dstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px}
+.cu-dk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:0}.cu-dk small{display:flex;align-items:center;gap:4px;color:var(--mut);font-size:12px}.cu-dk b{font-size:16px;display:block;overflow-wrap:anywhere}
+.cu-dk.w{grid-column:span 2}.cu-dk.w b{font-size:14px;font-weight:600}
+.cu-qa{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+@media(max-width:760px){
+ .cu-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cu-tools{padding:10px 12px 0}.cu-q{flex-basis:100%}.cu-sel{flex:1 1 100%}.cu-sel select{flex:1;max-width:none}
+ .cu-chips{padding:8px 12px 10px}
+ .cu-row{padding:12px}.cu-act{flex-direction:column}
+ .cu-card>.ch{padding:10px 12px}.cu-card>.ch .seg{width:100%;overflow-x:auto}
+ .cu-dk.w{grid-column:1/-1}
+}
+#cu_cnt{white-space:nowrap;flex:none}
+/* P13b: filtre çipleri telefonda üst üste binmesin — sıkışmaz, satıra sarılır */
+.cu-chips{flex-wrap:wrap;overflow:visible}
+.cu-chips .chip{flex:0 0 auto;min-width:max-content;white-space:nowrap}
+.cu-chips .grow{display:none}
+.cu-chips #cu_cnt{margin-left:auto}
+/* P13c: telefonda sevkiyat tabloları kart düzeni */
+@media(max-width:760px){
+ table.mcard,table.mcard tbody{display:block;width:100%}
+ table.mcard thead{display:none}
+ table.mcard tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px 10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+ table.mcard tr:last-child{border-bottom:0}
+ table.mcard td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:0!important;border:0!important;text-align:left!important;white-space:normal;min-width:0}
+ table.mcard td::before{content:attr(data-l);font-size:11px;color:var(--mut);font-weight:500;line-height:1.2}
+ table.mcard td:first-child{grid-column:1/-1;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+ table.mcard td:first-child::before{display:none}
+ table.mcard td .in{width:100%;max-width:160px}
+ .scroll:has(> table.mcard){overflow:visible}
+}
+@media(max-width:760px){
+ table.mcard tr{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
+ table.mcard td{display:block}
+ table.mcard td::before{display:block;margin-bottom:2px}
+ table.mcard td .xs{display:inline}
+}
+/* P14: PDF kataloglar */
+.cp-sec{margin-bottom:12px}.cp-sec>.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.cp-card{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 0;background:var(--card);min-width:0}
+.cp-main{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:0;padding:6px 0 6px 10px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.cp-ic{flex:none;width:40px;height:48px;border-radius:8px;display:grid;place-items:center;background:#fee2e2;color:#dc2626}.cp-ic .ic{font-size:24px}
+.cp-t{display:flex;flex-direction:column;min-width:0}.cp-t b,.cp-fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-card:hover{border-color:var(--acc)}
+.cp-badge{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:600;padding:2px 6px;border-radius:999px;background:#dc2626;color:#fff}
+.cp-badge .ic{font-size:14px}.ct-card{position:relative}
+.cp-det{margin-bottom:12px}
+@media(max-width:760px){.cp-grid{grid-template-columns:1fr}}
+/* P14b: katalog kart işlemleri, teknik bilgi anahtarı */
+.ct-cw{position:relative;display:flex;flex-direction:column;min-width:0}.ct-cw>.ct-card{flex:1}
+.ct-cw.row-w{flex-direction:row;align-items:center}.ct-cw.row-w>.ct-row{flex:1;min-width:0}
+.ct-ca{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.ct-cw.row-w .ct-ca{position:static;opacity:1;padding-right:8px}
+.ct-cw:hover .ct-ca,.ct-cw:focus-within .ct-ca{opacity:1}
+.ct-ca .btn{background:var(--card);border:1px solid var(--line);min-height:32px;min-width:32px}
+@media(hover:none){.ct-ca{opacity:1}}
+.cp-tsw.off{border-color:var(--acc);color:var(--acc)}.cp-th{margin:0 0 12px;display:flex;align-items:center;gap:6px}
+.cp-sec>.ch{padding:12px 14px;border-bottom:1px solid var(--line)}.cp-sec>.cb{padding:12px 14px}
+@media(max-width:760px){.cp-sec>.ch,.cp-sec>.cb{padding:10px 12px}}
+.pb-note{margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pb-note .grow{min-width:200px}
+/* P15 · Ürünler ve kataloglar */
+.pk-tabs{display:inline-flex;margin:0 0 14px}.pk-tabs button{gap:6px}
+.pk-sg{margin:0 0 18px}.pk-sh{display:flex;align-items:center;gap:8px;font-size:16px;margin:4px 0 10px}.pk-cg{margin:0 0 14px}.pk-ch{font-size:13px;font-weight:600;color:var(--mut,#5f5f5f);margin:0 0 8px;text-transform:none}
+.kt-main{min-width:0}.kt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.kt-card{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px;border:1px solid var(--bd,#e5e5e5);border-radius:10px;background:var(--card,#fff);cursor:pointer;min-width:0;font:inherit;color:inherit}
+.kt-card:hover{border-color:var(--acc)}.kt-b{display:flex;flex-direction:column;gap:2px;min-width:0}.kt-b b{overflow-wrap:anywhere}
+.kt-ic{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}
+.kt-ic.sm{width:28px;height:28px;border-radius:7px}.kt-ic.big{width:72px;height:72px;border-radius:16px}.kt-ic.big .ic{font-size:36px}
+.kt-drawing{background:#e8f3ec;color:#1e7a46}.kt-datasheet{background:#fff4e0;color:#9a5b00}.kt-cert{background:#eef0ff;color:#4a4fc7}.kt-brochure{background:#fdeef4;color:#b0306a}
+.kt-list{padding:4px}.kt-row{display:flex;align-items:center;gap:6px}.kt-row .kt-card{border:0;border-radius:6px}.kt-row+.kt-row{border-top:1px solid var(--bd,#eee)}
+.kt-hero{display:flex;gap:18px;align-items:flex-start}
+.tc-b{margin:4px 16px 14px;padding-top:12px;border-top:1px solid var(--bd,#eee)}.tc-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;margin-top:8px}
+.tc-i{display:flex;align-items:center;gap:2px;border:1px solid var(--bd,#e5e5e5);border-radius:8px;padding:2px 2px 2px 0;min-width:0}
+.tc-m{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:none;border:0;padding:6px 8px;text-align:left;cursor:pointer;font:inherit;color:inherit}.tc-m .grow{display:flex;flex-direction:column}
+@media(max-width:760px){.kt-grid{grid-template-columns:1fr}.kt-hero{flex-direction:column}.pk-tabs{display:flex}.pk-tabs button{flex:1}}
+/* P17 · İhale bul ayrıntı */
+.tf-kvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:4px 0}.tf-kv{background:var(--bg2,#f6f6f6);border-radius:8px;padding:6px 10px;min-width:0}.tf-kv small{display:block;font-size:11px;color:var(--mut,#666)}.tf-kv b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.tf-o{margin-top:2px;overflow-wrap:anywhere}.tf-mt{font-size:10px;font-weight:500;color:var(--mut,#777);border:1px solid var(--bd,#ddd);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+.tf-desc.clip{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.tf-qk{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd,#eee)}.tf-qk .chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}.tf-qs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tf-qc{margin-top:6px;padding:8px;border-radius:8px;background:var(--bg2,#f6f6f6)}
+.tf-qk .chip.on .mut{color:inherit;opacity:.85}
+/* P18 · birincil düğme kart rengine ezilmesin; toplu seçim */
+.pv-act .btn.pri,.ct-ca .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.bs-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;background:var(--bg2,#f6f6f6);border-bottom:1px solid var(--line,#eee);min-height:40px}
+.bs-bar .chk{margin:0}.bs-del{color:#fff;background:var(--bad,#c62828);border-color:var(--bad,#c62828)}.bs-del:hover{filter:brightness(.95)}
+.bs-cb{width:17px;height:17px;margin:0 8px 0 0;vertical-align:-3px;accent-color:var(--acc);cursor:pointer;flex:0 0 auto}
+/* P23 · canlı */
+.lv-wrap{display:flex;align-items:center;margin-left:8px}.lv-on{display:inline-flex;align-items:center;gap:0;height:32px;padding:0 10px 0 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.lv-dot{width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:6px}.lv-on.ok .lv-dot{background:#22a06b;box-shadow:0 0 0 3px color-mix(in srgb,#22a06b 25%,transparent)}
+.lv-av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font-size:10px;font-weight:700;border:2px solid var(--card);margin-left:-6px}.lv-on .lv-av:first-of-type{margin-left:0}
+.lv-av.more{background:var(--bg2);color:var(--mut)}.lv-av.sm{width:20px;height:20px;margin:0 2px 0 0;font-size:9px}.lv-av.lg{width:34px;height:34px;margin:0;font-size:12px}.lv-n{margin-left:6px;font-weight:600}
+.lv-on.ping{animation:lvping 1.2s ease}@keyframes lvping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 50%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+.lv-here{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:0 0 10px;padding:6px 10px;border-radius:8px;background:var(--acc-soft)}
+.lv-ban{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;padding:8px 10px 8px 14px;border-radius:999px;background:var(--ink,#1c2430);color:#fff;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+@media(max-width:640px){.lv-on .lv-av{display:none}.lv-on{padding:0 8px;height:30px}.lv-wrap{margin-left:4px}.lv-on.zero .lv-n{display:none}.lv-on.zero .lv-dot{margin-right:0}}
+@media(prefers-reduced-motion:reduce){.lv-on.ping{animation:none}}
+/* P24 · Verilen teklifler + seçilebilir terimler */
+.qt-tw{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:0 0 auto;min-width:0}
+.qt-tw>select{height:auto;align-self:center}
+.qt-tw>select,.qt-tw>.f{flex:1 1 180px;min-width:0}
+.qt-tw>.f{margin:0}
+.qt-sel{margin-bottom:6px}
+.qt-n{font-size:22px;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.qt-l{display:flex;flex-direction:column;gap:10px}
+.qt-c{border:1px solid var(--line);border-radius:var(--r2);background:var(--card);padding:12px}
+.qt-c.exp{border-color:var(--bad);background:color-mix(in srgb,var(--bad-soft) 35%,var(--card))}
+.qt-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qt-no{font-weight:600}
+.qt-lg{font-size:10px;letter-spacing:.04em}
+.qt-amt{white-space:nowrap}
+.qt-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;margin-top:10px}
+.qt-f{display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.qt-f small{color:var(--mut);font-size:11px}
+.qt-v{display:inline-flex;align-items:center;gap:4px;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--ok-soft);color:var(--ok)}
+.qt-v.warn{background:var(--warn-soft);color:var(--warn)}
+.qt-v.bad{background:var(--bad-soft);color:var(--bad)}
+.qt-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.qt-q{min-width:180px}
+@media(max-width:640px){.qt-h .qt-amt{width:100%}.qt-b{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+/* P26 · Kapı teslim maliyet hesabı */
+.lnd-w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.lnd-h{display:flex;align-items:center;gap:6px;margin:16px 0 10px;font-size:14px}
+.lnd-f .cp>.lnd-h:first-child{margin-top:0}
+.lnd-f .chk{margin:10px 0 0}
+.lnd-r{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px}
+.lnd-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lnd-t th,.lnd-t td{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;text-align:left;vertical-align:top}
+.lnd-t th{font-weight:400;color:var(--mut);padding-right:10px}
+.lnd-t td{text-align:right;white-space:nowrap;font-weight:600}
+.lnd-t tr.sum th,.lnd-t tr.sum td{color:var(--ink);font-weight:600;background:var(--bg2,#f6f6f6)}
+.lnd-t tr.tot th,.lnd-t tr.tot td{font-size:15px;color:var(--acc);border-top:2px solid var(--acc);border-bottom:0;padding-top:10px}
+.lnd-t tr.net th,.lnd-t tr.net td{color:var(--ok)}
+.lnd-src summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px}
+.lnd-ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;line-height:1.45}
+.lnd-ul a{color:var(--acc)}
+@media(max-width:900px){.lnd-w{grid-template-columns:1fr}.lnd-r{position:static}.lnd-f .fg{grid-template-columns:1fr}}
+/* P27 · GTİP arama */
+.hs-w{margin:0 0 12px}
+.hs-w .f{margin:0}
+.hs-l{display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px}
+.hs-i{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:10px;align-items:baseline;width:100%;padding:7px 8px;border:0;border-radius:8px;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.hs-i:hover{background:var(--acc-soft)}
+.hs-c{font-variant-numeric:tabular-nums;font-weight:600;font-size:12.5px;white-space:nowrap}
+.hs-n{font-size:12.5px;line-height:1.35;color:var(--mut);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hs-r{font-weight:600;font-size:12.5px;white-space:nowrap}
+.hs-r.spec{color:var(--warn)}
+.hs-m{font-size:11.5px;color:var(--mut);margin-top:6px;line-height:1.4}
+.hs-m.warn{color:var(--warn)}
+.hs-sel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border:1px solid var(--acc);border-radius:10px;background:var(--acc-soft)}
+.hs-sel .xs{flex:1 1 220px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:640px){.hs-i{grid-template-columns:1fr auto;gap:2px 8px}.hs-c{grid-column:1}.hs-r{grid-column:2;grid-row:1}.hs-n{grid-column:1/-1}}
+/* P27b · GTİP listesi */
+.lnd-tabs{margin-right:6px}
+.hs-i{display:flex;align-items:stretch;gap:0;border-radius:8px}
+.hs-i:hover{background:var(--acc-soft)}
+.hs-ib{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:10px;align-items:baseline;flex:1 1 auto;min-width:0;padding:7px 8px;border:0;border-radius:8px;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.hs-plus{flex:0 0 auto;border:0;background:transparent;color:var(--mut);cursor:pointer;padding:0 8px;border-radius:8px}
+.hs-plus:hover{color:var(--acc);background:var(--card)}
+.hs-plus.on{color:var(--ok)}
+.hs-tw{overflow:auto}
+.hs-t{width:100%;border-collapse:collapse;font-size:13px}
+.hs-t th,.hs-t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.hs-t th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);white-space:nowrap}
+.hs-t td.r,.hs-t th.r{text-align:right}
+.hs-t td.hs-a{white-space:nowrap;text-align:right;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.hs-t .hs-c{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hs-t .hs-d{max-width:380px;color:var(--mut);line-height:1.4}
+.hs-t .hs-d>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hs-t .hs-n2{max-width:200px;color:var(--mut)}
+.hs-pl{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px;margin:8px 0;display:flex;flex-direction:column;gap:2px}
+.hs-pi{margin:0;padding:4px 6px;border-radius:6px}
+.hs-pi:hover{background:var(--acc-soft)}
+@media(max-width:640px){.hs-ib{grid-template-columns:1fr auto;gap:2px 8px}.hs-ib .hs-c{grid-column:1}.hs-ib .hs-r{grid-column:2;grid-row:1}.hs-ib .hs-n{grid-column:1/-1}.hs-t .hs-d{max-width:200px}}
+/* P28 · İhale izleme */
+.wt-l{display:flex;flex-direction:column;gap:12px}
+.wt-c{scroll-margin-top:70px}
+.wt-c.hl{outline:2px solid var(--acc);outline-offset:2px}
+.wt-h{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.wt-t{display:block;margin:4px 0 2px;font-size:15px;line-height:1.35}
+.wt-m{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
+.wt-m small{display:block;font-size:11px;color:var(--mut)}
+.wt-m b{white-space:nowrap}
+.wt-d{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;border-radius:999px;padding:1px 7px;margin-left:6px;background:var(--ok-soft);color:var(--ok)}
+.wt-d.warn{background:var(--warn-soft);color:var(--warn)}
+.wt-d.bad{background:var(--bad-soft);color:var(--bad)}
+.wt-st.watch{background:var(--acc-soft);color:var(--acc)}
+.wt-st.prep{background:var(--warn-soft);color:var(--warn)}
+.wt-st.bid{background:var(--acc-soft);color:var(--acc)}
+.wt-st.won{background:var(--ok-soft);color:var(--ok)}
+.wt-st.lost,.wt-st.drop{background:var(--bad-soft);color:var(--bad)}
+.wt-sum{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2,transparent)}
+.wt-sv{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:13px}
+.wt-sv small{font-size:11px;color:var(--mut)}
+.wt-sv b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+.wt-more{position:relative}
+.wt-more>summary{list-style:none;display:inline-flex;align-items:center;cursor:pointer}
+.wt-more>summary::-webkit-details-marker{display:none}
+.wt-mm{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;gap:2px;min-width:210px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.14)}
+.wt-mm .btn{justify-content:flex-start;width:100%}
+.wt-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.wt-tl{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.wt-ti{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:8px}
+.wt-ti.done{opacity:.55}
+.wt-ti.done .sm{text-decoration:line-through}
+.wt-det{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.wt-desc{white-space:pre-line;margin:0 0 10px;color:var(--mut)}
+.wt-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px;margin-bottom:10px}
+.wt-kv small{display:block;font-size:11px;color:var(--mut)}
+.wt-sec{margin-top:10px}
+.wt-n{font-size:22px;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:700px){
+ .wt-m{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+ .wt-m>div{min-width:0}
+ .wt-m b{white-space:normal;overflow-wrap:anywhere}
+ .wt-fl .rm-sw{flex-wrap:nowrap;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .wt-fl .rm-sw::-webkit-scrollbar{display:none}
+ .wt-fl .rm-sw button{white-space:nowrap;flex:0 0 auto}
+ .wt-t{font-size:14.5px}
+ .wt-sum{gap:8px 14px}
+ .wt-sv b{max-width:100%}
+ .wt-sv.grow{flex:1 1 100%}
+ .wt-sum .btn{margin-left:auto}
+ .wt-a{gap:5px}
+ .wt-a .btn{padding-left:9px;padding-right:9px}
+ .wt-hide-s{display:none}
+ .wt-ti{flex-wrap:wrap}
+ .wt-ti .xs{width:100%;padding-left:26px}
+ .wt-kv{grid-template-columns:1fr 1fr}
+ .wt-n{font-size:19px}
+ .wt-mm{right:auto;left:0;min-width:200px}
+}
+@media(max-width:420px){.wt-kv{grid-template-columns:1fr}}
+
+/* P31 — görevler takvimi v3 (kenar çubuğu + saat ızgarası) */
+.tk-page{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.tk-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.tk-main{padding:14px 16px;min-width:0}
+.tk-mini,.tk-up,.tk-flt{padding:12px 14px}
+.tk-mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tk-mh b{font-size:14px;text-transform:capitalize}
+.tk-mh span{display:flex;gap:2px}
+.tk-ar{border:0;background:none;color:var(--mut);cursor:pointer;padding:4px;border-radius:6px;display:inline-flex}
+.tk-ar:hover{color:var(--ink);background:var(--acc-soft)}
+.tm-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.tm-wd span{font-size:10px;color:var(--mut);padding:2px 0 4px;text-transform:capitalize}
+.tm-c{position:relative;height:30px;border:0;background:none;border-radius:999px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;padding:0}
+.tm-c:hover{background:var(--acc-soft)}
+.tm-c.out{opacity:.35}
+.tm-c.today{background:var(--acc);color:var(--acc-ink)}
+.tm-c.sel{box-shadow:inset 0 0 0 1px var(--acc)}
+.tm-c.dot::after{content:'';position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--acc)}
+.tm-c.today.dot::after{background:var(--acc-ink)}
+.tk-uh{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.tk-uh2{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.tk-uh small{font-size:12px}
+.tk-ur{display:flex;gap:8px;align-items:flex-start;width:100%;border:0;background:none;text-align:left;padding:6px 0;font:inherit;color:var(--ink);cursor:pointer;border-top:1px solid var(--line)}
+.tk-ur:first-of-type{border-top:0}
+.tk-ur i{width:8px;height:8px;border-radius:50%;background:var(--tn);margin-top:6px;flex:none}
+.tk-ur span{display:flex;flex-direction:column;min-width:0}
+.tk-ur b{font-weight:550;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-ur small{font-size:11px;color:var(--mut)}
+.tk-empty{color:var(--mut);font-size:13px;text-align:center;padding:14px 0}
+.tk-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:10px;margin-top:4px;font-size:13px;color:var(--mut)}
+.tk-foot b{color:var(--ink);font-size:15px}
+.tk-fi{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:8px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.tk-fi:hover{background:var(--acc-soft)}
+.tk-fi.on{background:var(--acc-soft);color:var(--acc-ink,var(--ink));font-weight:600}
+.tk-lg{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mut)}
+.tk-lg>span{display:inline-flex;align-items:center;gap:6px}
+.tk-lg i{width:10px;height:10px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.tk-lg2{margin-top:10px;flex-direction:row;flex-wrap:wrap;gap:6px 12px}
+.tk-who{display:inline-flex;align-items:center;gap:4px;color:var(--ink)}
+.tk-who i{width:9px;height:9px;border-radius:50%;background:var(--tn);border:0}
+.tk-lg i.s-open{background:var(--acc-soft);border-color:var(--acc)}
+.tk-lg i.s-today{background:var(--warn-soft);border-color:var(--warn)}
+.tk-lg i.s-late{background:var(--bad-soft);border-color:var(--bad)}
+.tk-lg i.s-dn{background:var(--ok-soft);border-color:var(--ok)}
+/* üst çubuk */
+.tk-top{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:12px}
+.tk-nav{display:flex;align-items:center;gap:4px}
+.tk-ttl{font-size:15px;text-transform:capitalize;padding:0 6px;white-space:nowrap}
+.tk-right{display:flex;align-items:center;gap:10px}
+.tk-tabs{display:flex;gap:4px}
+.tk-tabs button{border:0;background:none;padding:6px 10px;border-radius:8px;font:inherit;font-size:13px;color:var(--mut);cursor:pointer}
+.tk-tabs button:hover{color:var(--ink)}
+.tk-tabs button.on{color:var(--ink);font-weight:700;background:var(--acc-soft)}
+.tk-body{min-width:0}
+.tk-card{padding:0;overflow:visible}
+.tk-bar{padding:10px 14px;border-bottom:1px solid var(--line)}
+/* hafta: saat ızgarası */
+.tw{display:grid;grid-template-columns:56px repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--ri);background:var(--card)}
+.tw-gut{border-bottom:1px solid var(--line)}
+.tw-dh{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:0;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--mut);cursor:pointer;min-width:0}
+.tw-dh span{font-size:11px;text-transform:capitalize}
+.tw-dh b{font-size:15px;color:var(--ink);width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px}
+.tw-dh.today b{background:var(--acc);color:var(--acc-ink)}
+.tw-dh.sel b{box-shadow:inset 0 0 0 1px var(--acc)}
+.tw-adl{font-size:11px;color:var(--mut);padding:8px 6px;border-bottom:1px solid var(--line)}
+.tw-ac{border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:4px;min-height:52px;min-width:0}
+.tw-ac.s-late{background:var(--bad-soft)}
+.tw-ac.s-today{background:var(--warn-soft)}
+.tw-ac.s-open{background:var(--acc-soft)}
+.tw-ac.s-dn{background:var(--ok-soft)}
+.tw-bl{padding-top:0}
+.tw-hr{height:48px;font-size:11px;color:var(--mut);text-align:right;padding:0 8px;box-sizing:border-box;transform:translateY(-7px)}
+.tw-col{position:relative;border-left:1px solid var(--line);height:calc(48px * 10);background-image:linear-gradient(to bottom,var(--line) 1px,transparent 1px);background-size:100% 48px;min-width:0}
+.tw-now{position:absolute;left:0;right:0;height:2px;background:var(--acc);z-index:2}
+.tw-now::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.tw-m{display:none}
+.tw-md{border:1px solid var(--line);border-radius:var(--ri);background:var(--card);overflow:hidden}
+.tw-md.s-late{background:var(--bad-soft)}
+.tw-md.s-today{background:var(--warn-soft)}
+.tw-md.s-open{background:var(--acc-soft)}
+.tw-md.s-dn{background:var(--ok-soft)}
+.tw-md.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.tw-mh{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--line)}
+.tw-md.today .tw-mh{color:var(--acc)}
+.tw-mb{display:flex;flex-direction:column;gap:6px;padding:8px}
+/* ay ve gün */
+.kc-wd,.kc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.kc-wd span{font-size:11px;color:var(--mut);text-align:center;text-transform:uppercase;letter-spacing:.04em;padding:2px 0 4px}
+.kc-c{position:relative;min-width:0;min-height:96px;border:1px solid var(--line);border-radius:var(--ri);background:var(--card);padding:4px;display:flex;flex-direction:column;gap:3px;text-align:left;cursor:pointer;color:var(--ink)}
+.kc-c:hover{border-color:var(--acc)}
+.kc-c:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.kc-c.out{opacity:.45}
+.kc-c.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.kc-c.s-late{background:var(--bad-soft)}
+.kc-c.s-today{background:var(--warn-soft)}
+.kc-c.s-open{background:var(--acc-soft)}
+.kc-c.s-dn{background:var(--ok-soft)}
+.kc-n{font-size:12px;font-weight:600;align-self:flex-start;min-width:22px;text-align:center;padding:1px 4px;border-radius:999px}
+.kc-c.today .kc-n{background:var(--acc);color:var(--acc-ink)}
+.kc-ev{display:flex;flex-direction:column;gap:3px;min-width:0}
+.kc-m{font-size:11px;color:var(--mut);padding-left:4px}
+.kc-dots{display:none;gap:3px;flex-wrap:wrap}
+.kc-dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.kc-dots i.today{background:var(--warn)}.kc-dots i.late{background:var(--bad)}.kc-dots i.dn{background:var(--ok)}
+/* görev kutusu */
+.kc-t{position:relative;min-width:0;background:var(--tns,var(--acc-soft));border-left:3px solid var(--tn,var(--acc));border-radius:4px;padding:2px 5px;font-size:11px;line-height:1.3;cursor:pointer;color:var(--ink)}
+.kc-t:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.kc-t b{display:block;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.kc-t.late{box-shadow:inset 0 0 0 1px var(--bad)}
+.kc-t.today{box-shadow:inset 0 0 0 1px var(--warn)}
+.kc-t.dn{opacity:.6}
+.kc-t.dn b{text-decoration:line-through}
+.kc-t.late b{color:var(--bad)}
+.kc-tf{padding:6px 7px}
+.kc-tf small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-size:11px;margin-top:2px}
+.kc-flash{animation:kcf 1.6s ease}
+@keyframes kcf{from{box-shadow:0 0 0 3px var(--acc)}to{box-shadow:0 0 0 0 transparent}}
+.tn0{--tn:var(--teal);--tns:var(--teal-soft)}
+.tn1{--tn:var(--pink);--tns:var(--pink-soft)}
+.tn2{--tn:var(--orange);--tns:var(--orange-soft)}
+.tn3{--tn:var(--indigo);--tns:var(--indigo-soft)}
+.tn4{--tn:var(--lime);--tns:var(--lime-soft)}
+.tn5{--tn:var(--cyan);--tns:var(--cyan-soft)}
+.tn6{--tn:var(--slate);--tns:var(--slate-soft)}
+/* detay balonu */
+.kc-pop{display:none;position:absolute;z-index:70;top:calc(100% + 4px);left:0;width:270px;max-width:80vw;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh2);padding:10px 12px;font-size:12px;font-weight:400;line-height:1.4;text-align:left;white-space:normal;cursor:default;pointer-events:none}
+.kc-t:hover>.kc-pop,.kc-t:focus>.kc-pop{display:block}
+.kc-edge .kc-pop{left:auto;right:0}
+.kc-pop-h{font-weight:600;margin-bottom:6px;font-size:13px}
+.kc-pop-r{display:flex;justify-content:space-between;gap:8px;color:var(--mut);padding:2px 0}
+.kc-pop-r b{color:var(--ink);font-weight:550;text-align:right;min-width:0;overflow-wrap:anywhere}
+.kc-pop-d{margin:6px 0 0;padding-top:6px;border-top:1px solid var(--line);white-space:pre-wrap;max-height:120px;overflow:auto}
+.kw-e{color:var(--faint);font-size:12px;text-align:center;padding:12px 0}
+.kc-day{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.kc-dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px}
+.kc-row{border-radius:var(--ri)}
+.kc-row.kc-flash{animation:kcf 1.6s ease}
+.kc-un{margin:8px 0 0}
+@media(max-width:1000px){
+ .tk-page{grid-template-columns:minmax(0,1fr)}
+ .tk-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .tk-flt{grid-column:1/-1}
+}
+@media(max-width:700px){
+ .tk-side{grid-template-columns:minmax(0,1fr)}
+ .tk-up{display:none}
+ .tk-flt{display:none}
+ .tk-main{padding:10px 10px}
+ .tw{display:none}
+ .tw-m{display:flex;flex-direction:column;gap:8px}
+ .tk-top{flex-direction:column;align-items:stretch}
+ .tk-right{justify-content:space-between}
+ .kc-wd,.kc-g{gap:3px}
+ .kc-c{min-height:50px;padding:3px}
+ .kc-ev{display:none}
+ .kc-dots{display:flex}
+ .tm-c{height:26px}
+}
+
 /* P10 uyum düzeltmeleri (prototip) */
 @media (min-width:701px){
  body:has(.pf-frame) #protobar{padding-left:var(--p7-side,76px)}
@@ -4280,6 +5232,20 @@ body.tg-open{overflow:hidden}
 }
 .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
 .empty>.ic.knsvg{width:26px!important;height:26px!important;color:var(--quiet,#8a8f98);opacity:.8}
+/* Son değişiklik işaretleri (prototip) */
+.pm-tag{display:inline-flex;align-items:center;margin-left:6px;padding:1px 6px;border-radius:999px;background:#ff5a1f;color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em;line-height:1.5;vertical-align:middle;white-space:nowrap;cursor:help}
+.pm-hl{outline:2px dashed #ff5a1f!important;outline-offset:3px;border-radius:10px}
+.pm-note{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fff3ec;color:#7a2e0e;font-size:12.5px;line-height:1.45;width:100%;box-sizing:border-box}
+.pm-note .pm-tag{margin-left:0}.pm-note b{font-weight:650}
+html[data-theme=dark] .pm-note,.dark .pm-note{background:#3a1d10;color:#ffd7c2}
+.pm-head{display:inline-flex;align-items:center;gap:5px;margin-left:12px;padding:3px 10px;border:0;border-radius:999px;background:#ff5a1f;color:#fff;font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle;font-family:inherit}
+.pm-head:hover{filter:brightness(1.08)}
+.pm-dot{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#ff5a1f;font-size:0;overflow:hidden;box-shadow:0 0 0 2px var(--card,#fff)}
+.pf-frame.p4-expanded .pm-dot{position:static;width:auto;height:auto;font-size:9.5px;font-weight:700;color:#fff;padding:1px 5px;border-radius:999px;margin-left:auto;box-shadow:none;flex:none}
+.pm-src{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;background:var(--soft,#eef0f3);font-size:10.5px;font-weight:600;color:var(--mut,#667)}
+.pf-frame .p4-navitem>.pm-dot{display:block!important}
+.pf-frame.p4-expanded .p4-navitem>.pm-dot{display:inline-flex!important;align-items:center}
+.pf-frame.p4-expanded .p4-navitem>.pm-dot~.p4-nav-lock{margin-left:4px}
 </style>
 </head>
 <body>
@@ -4400,6 +5366,14 @@ desc_tr:['Açıklama (Türkçe)','Description (Turkish)','Опис (турець
 remove:['Kaldır','Remove','Прибрати'],
 // görevler
 tasks_sub:['Kontrol listesi maddeleri ve görevler tek kayıttır','Checklist items and tasks are one record','Пункти списку та завдання — це один запис'],
+kc_month:['Ay','Month','Місяць'],kc_week:['Hafta','Week','Тиждень'],kc_day:['Gün','Day','День'],kc_period:['Dönem','Period','Період'],
+kc_by:['Atayan','Assigned by','Призначив'],kc_due:['Son tarih','Due','Термін'],kc_tender:['İhale','Tender','Тендер'],kc_status:['Durum','Status','Статус'],
+kc_up_title:['Yaklaşan görevler','Upcoming tasks','Найближчі завдання'],kc_up_sub:['Önümüzdeki 14 gün','Next 14 days','Наступні 14 днів'],kc_no_up:['Bu dönemde görev yok','No tasks in this period','У цей період завдань немає'],kc_open:['Açık görev','Open tasks','Відкриті завдання'],kc_allday:['Tüm gün','All day','Весь день'],kc_filter:['Filtre','Filter','Фільтр'],kc_colors:['Renkler','Colours','Кольори'],
+kv_cal:['Takvim','Calendar','Календар'],kv_list:['Liste','List','Список'],kv_view:['Görünüm','View','Вигляд'],
+kc_prev:['Önceki ay','Previous month','Попередній місяць'],kc_next:['Sonraki ay','Next month','Наступний місяць'],kc_today:['Bugün','Today','Сьогодні'],
+kc_n:['{n} görev','{n} tasks','{n} завдань'],kc_none:['Bu gün için görev yok','No tasks for this day','На цей день завдань немає'],
+kc_undated:['Tarihi olmayan {n} görev liste görünümünde','{n} tasks without a date are in list view','{n} завдань без дати є у списку'],
+kc_lg_open:['Açık','Open','Відкрито'],kc_lg_today:['Bugün','Today','Сьогодні'],kc_lg_late:['Gecikmiş','Overdue','Прострочено'],kc_lg_done:['Tamamlandı','Done','Виконано'],
 new_task:['Yeni görev','New task','Нове завдання'],edit_task:['Görevi düzenle','Edit task','Редагувати завдання'],
 f_mine:['Benim görevlerim','My tasks','Мої завдання'],f_assigned:['Atadıklarım','Assigned by me','Призначені мною'],f_late:['Gecikmiş','Overdue','Прострочені'],f_done:['Tamamlananlar','Completed','Виконані'],
 assigner:['Atayan','Assigned by','Призначив'],assignee:['Atanan','Assignee','Виконавець'],due:['Son tarih','Due date','Термін'],tender:['Talep','Request','Запит'],
@@ -4632,7 +5606,11 @@ async function reload(){
  N.departments=de.data.map(d=>({id:d.id,name:d.name}));
  N.companies=co.data.map(c=>({id:c.id,name:c.name,country:c.country,city:c.city,contact:c.contact,email:c.email,active:c.active,contactUserId:c.contact_user_id||''}));
  N.users=pr.data.map(u=>({id:u.id,name:u.name,email:u.email,roleId:u.role_id,deptId:u.dept_id||'',companyId:u.company_id||'',active:u.active,lang:u.lang,place:''}));
- N.sectors=se.data.map(s=>({id:s.id,icon:s.icon,color:s.color||'',name:s.name,defense:s.defense,sort:s.sort,cats:ca.data.filter(c=>c.sector_id===s.id).map(c=>({id:c.id,name:c.name,unit:c.unit,fields:c.fields||[],sort:c.sort}))}));
+ N.sectors=se.data.map(s=>({id:s.id,icon:s.icon,color:s.color||'',name:s.name,defense:s.defense,sort:s.sort,cats:ca.data.filter(c=>c.sector_id===s.id).map(c=>({id:c.id,name:c.name,unit:c.unit,fields:c.fields||[],sort:c.sort,parentId:c.parent_id||''}))}));
+ // alt kategoriler üst kategorinin teknik alanlarını miras alır (üst > alt > alt-alt); düzenleme için ownFields saklanır
+ {const byId=new Map();N.sectors.forEach(s=>s.cats.forEach(c=>{byId.set(c.id,c);c.ownFields=c.fields||[]}));
+  const eff=(c,seen)=>{if(c._eff)return c._eff;seen=seen||new Set();seen.add(c.id);const par=c.parentId&&byId.get(c.parentId);const inh=par&&!seen.has(par.id)?eff(par,seen):[];const ids=new Set(inh.map(f=>f.id));c._eff=[...inh,...c.ownFields.filter(f=>!ids.has(f.id))];return c._eff};
+  N.sectors.forEach(s=>s.cats.forEach(c=>{c.fields=eff(c)}))}
  N.fileMeta={};fi.data.forEach(f=>{N.fileMeta[f.id]={name:f.name,size:f.size,type:f.type,by:f.uploaded_by,at:ts(f.created_at),path:f.path,kind:f.kind,ownerType:f.owner_type,ownerId:f.owner_id,tenderId:f.tender_id}});
  const reads={};mr.data.forEach(r=>{(reads[r.message_id]=reads[r.message_id]||[]).push(r.user_id)});
  N.tenders=te.data.map(x=>({id:x.id,ref:x.ref,title:x.title||{},desc:x.descr||{},sectorId:x.sector_id,companyIds:x.company_ids||[],status:x.status,fxLock:x.fx_lock||null,loadPlan:x.load_plan||null,catalogIds:Array.isArray(x.catalog_ids)?x.catalog_ids:[],priority:x.priority,source:x.source,srcLang:x.src_lang,country:x.country,city:x.city,place:x.place,institution:x.institution,countryCode:x.country_code||'',cityId:x.city_id||'',customerId:x.customer_id||'',tagIds:[],origRef:x.orig_ref,link:x.link,reqDate:x.req_date||'',appDeadline:x.app_deadline||'',appTime:x.app_time||'',offerDeadline:x.offer_deadline||'',currency:x.currency||'',deadline:x.deadline||'',ownerId:x.owner_id,coOwners:(x.co_owners||[]).slice().sort(),deptId:x.dept_id||'',techNote:x.tech_note||{},notes:x.notes||{},createdBy:x.created_by,createdAt:ts(x.created_at),
@@ -4640,7 +5618,7 @@ async function reload(){
   docs:fi.data.filter(f=>f.owner_type==='tender'&&f.owner_id===x.id).map(f=>({fileId:f.id,kind:f.kind})),
   log:ac.data.filter(a=>a.tender_id===x.id).map(a=>({id:a.id,at:ts(a.at),uid:a.user_id,k:a.k,p:a.p,note:a.note||{}})),
   messages:ms.data.filter(m=>m.tender_id===x.id).map(m=>({id:m.id,uid:m.user_id,at:ts(m.created_at),lang:m.lang,text:m.text||{},fileId:m.file_id,readBy:reads[m.id]||[]}))}));
- N.tasks=ta.data.map(k=>({id:k.id,tenderId:k.tender_id||'',title:k.title||{},desc:k.descr||{},assigneeId:k.assignee_id,assignerId:k.assigner_id,due:k.due||'',priority:k.priority,done:k.done,doneAt:ts(k.done_at),createdAt:ts(k.created_at)}));
+ N.tasks=ta.data.map(k=>({id:k.id,tenderId:k.tender_id||'',watchId:k.watch_id||'',title:k.title||{},desc:k.descr||{},assigneeId:k.assignee_id,assignerId:k.assigner_id,due:k.due||'',priority:k.priority,done:k.done,doneAt:ts(k.done_at),createdAt:ts(k.created_at)}));
  N.notifs=no.data.map(n=>({id:n.id,to:n.to_user,at:ts(n.created_at),k:n.k,p:n.p,link:n.link,read:n.read}));
  N.products=pd.data.map(p=>({id:p.id,name:p.name||{},sectorId:p.sector_id,catId:p.cat_id,desc:p.descr||{},specs:p.specs||{},partnerVisible:p.partner_visible,image:p.image||'',extra:!!p.extra,xspecs:Array.isArray(p.extra_specs)?p.extra_specs:[],docs:fi.data.filter(f=>f.owner_type==='product'&&f.owner_id===p.id).map(f=>({fileId:f.id,kind:f.kind}))}));
  const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at'),g('user_perms').order('created_at'),g('item_sales'),g('tender_freight').order('created_at'),g('tender_payments').order('paid_on'),g('ledger_entries'),g('supplier_quotes'),g('doc_drafts'),g('cash_accounts'),g('cash_moves'),g('cash_transfers'),g('invoices'),g('pay_plans'),g('bonds'),g('purchase_orders'),g('fin_log'),g('purchase_confirms'),g('customer_notes'),g('tender_extras').order('created_at'),g('catalogs').order('created_at')]);
@@ -4888,6 +5866,92 @@ function taskRow(k,o={}){
  ${ed&&!o.compact?`<div class="row" style="gap:2px;flex-wrap:nowrap"><button class="btn ico ghost" title="${t('edit')}" aria-label="${t('edit')}" onclick="A.taskModal('${k.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.delTask('${k.id}')">${ic('delete','s')}</button></div>`:''}</div>`}
 
 // ---------- görevler ----------
+const KC_TONES=7,KC_H0=8,KC_H1=18,KC_ROW=48;
+function kcTone(uid){let h=0;const s=String(uid||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return'tn'+(Math.abs(h)%KC_TONES)}
+function kcSel(){return UI.kf.d||iso(TODAY0)}
+function kcDate(s){const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)}
+function kcMon(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function kcCls(k){if(k.done)return'dn';const n=k.due?daysTo(k.due):null;if(n!==null&&n<0)return'late';if(n===0)return'today';return'open'}
+function kcTint(arr){return!arr.length?'':arr.some(k=>kcCls(k)==='late')?'s-late':arr.some(k=>kcCls(k)==='today')?'s-today':arr.some(k=>kcCls(k)==='open')?'s-open':'s-dn'}
+function kcWeekRange(b){const s=kcMon(b),e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+6),L=LOC[lang()];return s.toLocaleDateString(L,{day:'numeric',month:'short'})+' – '+e.toLocaleDateString(L,{day:'numeric',month:'short',year:'numeric'})}
+function kcInfo(k){
+ const x=k.tenderId?tenderById(k.tenderId):null,st=kcCls(k),sl=st==='dn'?'kc_lg_done':st==='late'?'kc_lg_late':st==='today'?'kc_lg_today':'kc_lg_open';
+ return`<div class="kc-pop-h">${txm(k.title)}</div>
+ <div class="kc-pop-r"><span>${t('assigner')}</span><b>${esc(uName(k.assignerId))}</b></div>
+ <div class="kc-pop-r"><span>${t('assignee')}</span><b>${esc(uName(k.assigneeId))}</b></div>
+ <div class="kc-pop-r"><span>${t('kc_due')}</span><b>${esc(fd(k.due))}</b></div>
+ ${x?`<div class="kc-pop-r"><span>${t('kc_tender')}</span><b>${esc(x.ref)}</b></div>`:''}
+ <div class="kc-pop-r"><span>${t('kc_status')}</span><b>${t(sl)}</b></div>
+ ${tx(k.desc)?`<p class="kc-pop-d">${txm(k.desc)}</p>`:''}`}
+function kcChip(k,mode){
+ const desc=tx(k.desc),full=mode==='full',id=esc(k.id),due=esc(k.due);
+ const sub=full?`<small>${esc(uName(k.assignerId))}${desc?' · '+esc(desc):''}</small>`:'';
+ return`<div class="kc-t ${kcCls(k)} ${kcTone(k.assignerId)}${full?' kc-tf':''}" role="button" tabindex="0" aria-label="${esc(tx(k.title))}" onclick="event.stopPropagation();A.kPick('${id}','${due}')" onkeydown="if(event.key==='Enter'){event.stopPropagation();A.kPick('${id}','${due}')}"><b>${esc(tx(k.title))}</b>${sub}<span class="kc-pop" aria-hidden="true">${kcInfo(k)}</span></div>`}
+function kcDayPanel(sel,arr){
+ return`<div class="kc-day"><div class="kc-dh"><b>${esc(fd(sel))}</b><span class="xs mut">${t('kc_n',{n:arr.length})}</span></div>${arr.length?arr.map(k=>`<div id="kc-${esc(k.id)}" class="kc-row">${taskRow(k)}</div>`).join(''):emptyBox('event_available',t('kc_none'))}</div>`}
+function kcMini(sel,byDay){
+ const b=kcDate(sel),y=b.getFullYear(),m=b.getMonth(),L=LOC[lang()],todayIso=iso(TODAY0);
+ const off=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),rows=Math.ceil((off+days)/7);
+ let cells='';
+ for(let i=0;i<rows*7;i++){
+  const d=new Date(y,m,1-off+i),key=iso(d),open=(byDay[key]||[]).some(k=>!k.done);
+  const cls=['tm-c',d.getMonth()===m?'':'out',key===todayIso?'today':'',key===sel?'sel':'',open?'dot':''].filter(Boolean).join(' ');
+  cells+=`<button class="${cls}" aria-label="${esc(fd(key))}" aria-pressed="${key===sel}" onclick="A.kDay('${key}')">${d.getDate()}</button>`;
+ }
+ const wd=[0,1,2,3,4,5,6].map(i=>`<span>${esc(new Date(2024,0,1+i).toLocaleDateString(L,{weekday:'short'}))}</span>`).join('');
+ const tt=b.toLocaleDateString(L,{month:'long',year:'numeric'});
+ return`<div class="card tk-mini"><div class="tk-mh"><b>${esc(tt)}</b><span><button class="tk-ar" onclick="A.kMonth(-1)" aria-label="${esc(t('kc_prev'))}">${ic('chevron_left','s')}</button><button class="tk-ar" onclick="A.kMonth(1)" aria-label="${esc(t('kc_next'))}">${ic('chevron_right','s')}</button></span></div><div class="tm-g tm-wd">${wd}</div><div class="tm-g">${cells}</div></div>`}
+function kcUpcoming(a){
+ const T=new Date(TODAY0),t0=iso(T),end=iso(new Date(T.getFullYear(),T.getMonth(),T.getDate()+13));
+ const open=a.filter(k=>!k.done),list=open.filter(k=>k.due&&k.due>=t0&&k.due<=end).sort((x,y)=>x.due.localeCompare(y.due)).slice(0,6);
+ const rows=list.map(k=>`<button class="tk-ur" onclick="A.kPick('${esc(k.id)}','${esc(k.due)}')"><i class="${kcTone(k.assignerId)}"></i><span><b>${esc(tx(k.title))}</b><small>${esc(fd(k.due))}</small></span></button>`).join('');
+ return`<div class="card tk-up"><div class="tk-uh"><b>${t('kc_up_title')}</b><small class="mut">${t('kc_up_sub')}</small></div>${rows||`<p class="tk-empty">${t('kc_no_up')}</p>`}<div class="tk-foot"><span>${t('kc_open')}</span><b>${open.length}</b></div></div>`}
+function kcSide(a,f,flt){
+ const lbl={mine:'f_mine',assigned:'f_assigned',all:'all',late:'f_late',done:'f_done'};
+ const items=flt.map(x=>`<button class="tk-fi ${f.f===x?'on':''}" aria-pressed="${f.f===x}" onclick="A.kFilter('${x}')">${t(lbl[x])}</button>`).join('');
+ const who=[...new Set(a.map(k=>k.assignerId).filter(Boolean))].slice(0,8).map(id=>`<span class="tk-who"><i class="${kcTone(id)}"></i>${esc(uName(id))}</span>`).join('');
+ const st=[['s-open','kc_lg_open'],['s-today','kc_lg_today'],['s-late','kc_lg_late'],['s-dn','kc_lg_done']].map(([c,k])=>`<span><i class="${c}"></i>${t(k)}</span>`).join('');
+ return`<div class="card tk-flt"><div class="tk-uh"><b>${t('kc_filter')}</b></div>${items}<div class="tk-uh tk-uh2"><b>${t('kc_colors')}</b></div><div class="tk-lg">${st}</div>${who?`<div class="tk-lg tk-lg2"><span class="mut">${t('kc_by')}:</span>${who}</div>`:''}</div>`}
+function kcWeekGrid(byDay,sel,todayIso){
+ const L=LOC[lang()],b=kcDate(sel),s=kcMon(b),nowD=new Date(),nh=nowD.getHours()+nowD.getMinutes()/60,nowIso=iso(nowD);
+ let hd='',ad='',cols='',mob='';
+ for(let i=0;i<7;i++){
+  const d=new Date(s.getFullYear(),s.getMonth(),s.getDate()+i),key=iso(d),arr=byDay[key]||[],isT=key===todayIso;
+  hd+=`<button class="tw-dh ${isT?'today':''} ${key===sel?'sel':''}" onclick="A.kDay('${key}')"><span>${esc(d.toLocaleDateString(L,{weekday:'short'}))}</span><b>${d.getDate()}</b></button>`;
+  ad+=`<div class="tw-ac ${kcTint(arr)}">${arr.map(k=>kcChip(k,'full')).join('')}</div>`;
+  const now=isT&&nh>=KC_H0&&nh<=KC_H1?`<div class="tw-now" style="top:${((nh-KC_H0)*KC_ROW).toFixed(1)}px"></div>`:'';
+  cols+=`<div class="tw-col">${now}</div>`;
+  mob+=`<div class="tw-md ${kcTint(arr)} ${isT?'today':''} ${key===sel?'sel':''}"><button class="tw-mh" onclick="A.kDay('${key}')"><span>${esc(d.toLocaleDateString(L,{weekday:'long',day:'numeric',month:'short'}))}</span></button><div class="tw-mb">${arr.length?arr.map(k=>kcChip(k,'full')).join(''):'<span class="kw-e">—</span>'}</div></div>`;
+ }
+ const hrs=[];for(let h=KC_H0;h<KC_H1;h++)hrs.push(`<div class="tw-hr">${String(h).padStart(2,'0')}:00</div>`);
+ return`<div class="tw"><div class="tw-gut"></div>${hd}<div class="tw-gut tw-adl">${t('kc_allday')}</div>${ad}<div class="tw-gut tw-bl">${hrs.join('')}</div>${cols}</div><div class="tw-m">${mob}</div>`;
+}
+function kcMain(a,byDay,f){
+ const z=f.z||'month',sel=kcSel(),todayIso=iso(TODAY0),b=kcDate(sel),L=LOC[lang()];
+ let tt,body='';
+ if(z==='month'){
+  tt=b.toLocaleDateString(L,{month:'long',year:'numeric'});
+  const y=b.getFullYear(),m=b.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),rows=Math.ceil((off+days)/7);
+  let cells='';
+  for(let i=0;i<rows*7;i++){
+   const d=new Date(y,m,1-off+i),key=iso(d),arr=byDay[key]||[],col=i%7;
+   const cls=['kc-c',d.getMonth()===m?'':'out',key===todayIso?'today':'',key===sel?'sel':'',kcTint(arr),col>=5?'kc-edge':''].filter(Boolean).join(' ');
+   const more=arr.length>3?`<span class="kc-m">+${arr.length-3}</span>`:'';
+   cells+=`<div class="${cls}" role="gridcell" tabindex="0" aria-selected="${key===sel}" aria-label="${esc(fd(key))}${arr.length?' ('+arr.length+')':''}" onclick="A.kDay('${key}')" onkeydown="if(event.key==='Enter')A.kDay('${key}')"><div class="kc-n">${d.getDate()}</div><div class="kc-ev">${arr.slice(0,3).map(k=>kcChip(k,'short')).join('')}${more}</div><div class="kc-dots">${arr.slice(0,4).map(k=>`<i class="${kcCls(k)}"></i>`).join('')}</div></div>`;
+  }
+  body=`<div class="kc-wd">${[0,1,2,3,4,5,6].map(i=>`<span>${esc(new Date(2024,0,1+i).toLocaleDateString(L,{weekday:'short'}))}</span>`).join('')}</div><div class="kc-g">${cells}</div>`+kcDayPanel(sel,byDay[sel]||[]);
+ } else if(z==='week'){
+  tt=kcWeekRange(b);
+  body=kcWeekGrid(byDay,sel,todayIso);
+ } else {
+  tt=b.toLocaleDateString(L,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  body=kcDayPanel(sel,byDay[sel]||[]);
+ }
+ const nav=`<div class="tk-nav"><button class="btn ico ghost" onclick="A.kNav(-1)" aria-label="${esc(t('kc_prev'))}">${ic('chevron_left','s')}</button><b class="tk-ttl">${esc(tt)}</b><button class="btn ico ghost" onclick="A.kNav(1)" aria-label="${esc(t('kc_next'))}">${ic('chevron_right','s')}</button></div>`;
+ const tabs=`<div class="tk-tabs" role="group" aria-label="${esc(t('kc_period'))}">${[['day','kc_day'],['week','kc_week'],['month','kc_month']].map(([v,k])=>`<button class="${z===v?'on':''}" aria-pressed="${z===v}" onclick="A.kZoom('${v}')">${t(k)}</button>`).join('')}</div>`;
+ const undated=a.filter(k=>!k.due).length;
+ return`<div class="tk-top">${nav}<div class="tk-right"><button class="btn sm ghost" onclick="A.kToday()">${t('kc_today')}</button>${tabs}</div></div><div class="tk-body">${body}${undated?`<p class="xs mut kc-un">${t('kc_undated',{n:undated})}</p>`:''}</div>`;
+}
 function vTasks(){
  const u=me(),f=UI.kf;let a=S.tasks.filter(k=>canSeeTask(k));
  if(f.f==='mine')a=a.filter(k=>k.assigneeId===u.id&&!k.done);
@@ -4896,12 +5960,20 @@ function vTasks(){
  if(f.f==='done')a=a.filter(k=>k.done);
  if(f.f==='all')a=a.filter(k=>!k.done);
  a.sort((x,y)=>(x.due||'9').localeCompare(y.due||'9'));
- const pages=Math.max(1,Math.ceil(a.length/10));if(f.page>pages)f.page=pages;
+ const view=f.v||'cal';
  const flt=['mine',...(isPartner()?[]:['assigned','all']),'late','done'];
- const lbl={mine:'f_mine',assigned:'f_assigned',all:'all',late:'f_late',done:'f_done'};
- return shell(ph(t('nav_tasks'),t('tasks_sub'),can('task_manage')&&!isPartner()?`<button class="btn pri" onclick="A.taskModal()">${ic('add')} ${t('new_task')}</button>`:'')+
- `<div class="card"><div class="ch"><div class="chips">${flt.map(x=>`<button class="chip ${f.f===x?'on':''}" onclick="A.kFilter('${x}')">${t(lbl[x])}</button>`).join('')}</div></div>
- ${a.length?a.slice((f.page-1)*10,f.page*10).map(k=>taskRow(k)).join(''):emptyBox('task_alt',t('none'))}${pager(a.length,f.page,'A.kPage')}</div>`)}
+ const byDay={};a.forEach(k=>{if(k.due)(byDay[k.due]=byDay[k.due]||[]).push(k)});
+ const acts=`<button class="btn ghost" onclick="A.kView('${view==='cal'?'list':'cal'}')">${ic(view==='cal'?'table_rows':'calendar_month','s')} ${t(view==='cal'?'kv_list':'kv_cal')}</button>`+(can('task_manage')&&!isPartner()?`<button class="btn pri" onclick="A.taskModal()">${ic('add')} ${t('new_task')}</button>`:'');
+ let page;
+ if(view==='cal'){
+  page=`<div class="tk-page"><aside class="tk-side">${kcMini(kcSel(),byDay)}${kcUpcoming(a)}${kcSide(a,f,flt)}</aside><section class="card tk-main">${kcMain(a,byDay,f)}</section></div>`;
+ } else {
+  const lbl={mine:'f_mine',assigned:'f_assigned',all:'all',late:'f_late',done:'f_done'};
+  const chips=`<div class="chips">${flt.map(x=>`<button class="chip ${f.f===x?'on':''}" onclick="A.kFilter('${x}')">${t(lbl[x])}</button>`).join('')}</div>`;
+  const pages=Math.max(1,Math.ceil(a.length/10));if(f.page>pages)f.page=pages;
+  page=`<div class="card tk-card"><div class="ch tk-bar">${chips}</div><div class="tk-body">${a.length?a.slice((f.page-1)*10,f.page*10).map(k=>taskRow(k)).join(''):emptyBox('task_alt',t('none'))}${pager(a.length,f.page,'A.kPage')}</div></div>`;
+ }
+ return shell(ph(t('nav_tasks'),t('tasks_sub'),acts)+page)}
 
 // ---------- bildirimler ----------
 function vNotifs(){
@@ -5052,7 +6124,7 @@ function admPartners(){return`<div class="card"><div class="ch"><h3>${t('t_partn
 function admDepts(){return`<div class="card"><div class="ch"><h3>${t('t_depts')}</h3></div><div class="cp col"><form class="row" onsubmit="event.preventDefault();A.addDept()"><input class="in grow" id="nd_tr" placeholder="${t('in_tr')}" style="max-width:220px"><input class="in grow" id="nd_uk" placeholder="${t('in_uk')}" style="max-width:220px"><button class="btn pri" type="submit">${ic('add','s')} ${t('add_dept')}</button></form>
  ${S.departments.map(d=>{const n=S.users.filter(u=>u.deptId===d.id).length;return`<div class="row sb" style="border-top:1px solid var(--line);padding-top:10px"><div><b>${esc(tx(d.name))}</b> <span class="xs mut">${esc([d.name.tr,d.name.uk].filter(Boolean).join(' / '))}</span></div><div class="row"><span class="tag">${n} ${t('s_users').toLowerCase()}</span><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delDept('${d.id}')">${ic('delete','s')}</button></div></div>`}).join('')}</div></div>`}
 function admSectors(){return`<div class="row sb" style="margin-bottom:12px"><span></span><button class="btn pri sm" onclick="A.sectorModal()">${ic('add','s')} ${t('add_sector')}</button></div><div class="col" style="gap:12px">${S.sectors.map((s,i)=>`<section class="card"><div class="ch"><div class="row"><span class="sic sc-${secColor(s)}">${ic(s.icon)}</span><div><h3>${esc(tx(s.name))}</h3><div class="xs mut">${esc([s.name.tr,s.name.en,s.name.uk].join(' / '))}</div></div></div><div class="row" style="gap:2px"><button class="btn ico ghost" ${i?'':'disabled'} aria-label="${t('move_up')}" title="${t('move_up')}" onclick="A.moveSector(${i},-1)">${ic('arrow_upward','s')}</button><button class="btn ico ghost" ${i<S.sectors.length-1?'':'disabled'} aria-label="${t('move_down')}" title="${t('move_down')}" onclick="A.moveSector(${i},1)">${ic('arrow_downward','s')}</button><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.sectorModal('${s.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delSector('${s.id}')">${ic('delete','s')}</button></div></div>
- <div class="cp col" style="gap:8px">${s.cats.map(c=>`<div class="row sb" style="padding:6px 0;border-bottom:1px dashed var(--line)"><div><b>${esc(tx(c.name))}</b> <span class="xs mut">· ${t('unit')}: ${esc(unitLabel(c.unit))} · ${t('fields_n',{n:c.fields.length})}</span><div class="row xs" style="gap:4px;margin-top:4px">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')}</div></div><div class="row" style="gap:2px"><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.catModal('${s.id}','${c.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delCat('${s.id}','${c.id}')">${ic('delete','s')}</button></div></div>`).join('')||`<div class="xs faint">${t('none')}</div>`}<div><button class="btn sm" onclick="A.catModal('${s.id}')">${ic('add','s')} ${t('add_cat')}</button></div></div></section>`).join('')}</div>`}
+ <div class="cp col" style="gap:8px">${admCatRows(s,'',0)||`<div class="xs faint">${t('none')}</div>`}<div><button class="btn sm" onclick="A.catModal('${s.id}')">${ic('add','s')} ${t('add_cat')}</button></div></div></section>`).join('')}</div>`}
 function admDeepl(){const d=S.settings.deepl;return`<div class="card cp col" style="max-width:720px"><div class="note">${ic('lock')}<div class="sm">${t('deepl_server')}</div></div>
  <label class="f">${t('deepl_key')}<input class="in" type="password" id="dk" autocomplete="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx"></label>${d.last4?`<div class="row sm"><span class="tag ok">${ic('check_circle','s')} ${t('deepl_saved_key',{x:esc(d.last4)})} · DeepL API ${d.plan==='pro'?'Pro':'Free'}</span><button class="btn sm" onclick="A.deeplUsage()">${ic('data_usage','s')} ${t('deepl_check')}</button><button class="btn sm dan" onclick="A.deeplRemove()">${t('deepl_remove')}</button></div>`:''}
  <div class="row"><button class="btn pri" onclick="A.saveDeeplKey()">${ic('key','s')} ${t('save')} · ${t('deepl_test')}</button></div><div id="dres" class="sm"></div>
@@ -5184,7 +6256,14 @@ const A={
  tPage(p){UI.tf.page=p;$('#tlist').innerHTML=tList();post()},
  toggleItem(id){UI.openItem=UI.openItem===id?null:id;render()},
  // görevler
- kFilter(f){UI.kf={f,page:1};A.go('tasks')},
+ kFilter(f){UI.kf={f,page:1,v:UI.kf.v,z:UI.kf.z,d:UI.kf.d};A.go('tasks')},
+kView(v){UI.kf.v=v;render()},
+kZoom(z){UI.kf.z=z;render()},
+kNav(n){const z=UI.kf.z||'month',b=kcDate(kcSel());let nd;if(z==='month'){const dim=new Date(b.getFullYear(),b.getMonth()+n+1,0).getDate();nd=new Date(b.getFullYear(),b.getMonth()+n,Math.min(b.getDate(),dim))}else nd=new Date(b.getFullYear(),b.getMonth(),b.getDate()+(z==='week'?7:1)*n);UI.kf.d=iso(nd);render()},
+kMonth(n){const b=kcDate(kcSel()),dim=new Date(b.getFullYear(),b.getMonth()+n+1,0).getDate();UI.kf.d=iso(new Date(b.getFullYear(),b.getMonth()+n,Math.min(b.getDate(),dim)));render()},
+kToday(){UI.kf.d=iso(TODAY0);render()},
+kDay(k){UI.kf.d=k;render()},
+kPick(id,due){UI.kf.d=due;if(UI.kf.z==='week')UI.kf.z='day';render();setTimeout(()=>{const e=document.getElementById('kc-'+id);if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.add('kc-flash');setTimeout(()=>e.classList.remove('kc-flash'),1600)}},50)},
  kPage(p){UI.kf.page=p;render()},
  nPage(p){UI.nf.page=p;render()},
  async toggleTask(id){const k=S.tasks.find(k=>k.id===id);if(!k||!canToggle(k))return render();const done=!k.done;
@@ -5346,13 +6425,13 @@ const A={
   openModal(mHead(p?t('edit_product'):t('new_product'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${ic('translate','s')} ${t('auto_tr_note')}</p><div class="fg">${tin('pm_name',t('item_name'),p&&p.name,{req:1,w:1})}
   <label class="f"><span class="req">${t('sector')}</span><select class="in" id="pm_s" onchange="A.pmSector(this.value)"><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}" ${UI.pm.sectorId===s.id?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select></label>
   <label class="f"><span class="req">${t('category')}</span><select class="in" id="pm_c" onchange="A.pmCat(this.value)">${catOpts(UI.pm.sectorId,UI.pm.catId)}</select></label>
-  ${tin('pm_desc',t('description'),p&&p.desc,{area:1})}<label class="chk w"><input type="checkbox" id="pm_vis" ${!p||p.partnerVisible?'checked':''}> ${t('partner_visible')}</label></div>
+  ${tin('pm_desc',t('description'),p&&p.desc,{area:1})}<label class="f w">${t('pb_img_url')}<input class="in" id="pm_img" placeholder="https://" value="${esc(p&&/^https?:/i.test(p.image||'')?p.image:'')}"></label><label class="chk w"><input type="checkbox" id="pm_vis" ${!p||p.partnerVisible?'checked':''}> ${t('partner_visible')}</label></div>
   <div class="sect">${ic('tune','s')} ${t('tech_fields')}</div><div id="pmFields">${fieldsBlock(UI.pm.catId,p&&p.specs,'pms_')}</div></div>`+mFoot('A.saveProd()'))},
  pmSector(sid){UI.pm.sectorId=sid;UI.pm.catId='';$('#pm_c').innerHTML=catOpts(sid,'');$('#pmFields').innerHTML=fieldsBlock('',null,'pms_')},
  pmCat(cid){UI.pm.catId=cid;$('#pmFields').innerHTML=fieldsBlock(cid,null,'pms_')},
  async saveProd(){const ok=markReq(['pm_name_main','pm_s','pm_c']);const r=readSpecs(UI.pm.catId,'pms_');if(!ok||r.miss.length)return toast(t('required_missing'),'bad');
   const old=UI.pm.id?S.products.find(p=>p.id===UI.pm.id):null;
-  const row={name:tget('pm_name',old&&old.name),descr:tget('pm_desc',old&&old.desc),sector_id:UI.pm.sectorId,cat_id:UI.pm.catId,specs:r.specs,partner_visible:$('#pm_vis').checked};let id=UI.pm.id;
+  const row={name:tget('pm_name',old&&old.name),descr:tget('pm_desc',old&&old.desc),sector_id:UI.pm.sectorId,cat_id:UI.pm.catId,specs:r.specs,partner_visible:$('#pm_vis').checked};const im=$('#pm_img').value.trim(),oi=old&&old.image||'';if(im&&!/^https?:\/\/\S+$/i.test(im))return toast(t('pb_bad_img'),'bad');if(im)row.image=im;else if(!/^data:/.test(oi))row.image='';let id=UI.pm.id;
   try{if(id)await q(SB.from('products').update(row).eq('id',id));else{const d=await q(SB.from('products').insert(row).select('id').single());id=d.id;UI.cf.sel=id}}catch(_){return}
   if(needsTr(row.name)||needsTr(row.descr))trn('products',id);
   closeModal();toast(t('saved'),'ok');await reload();render()},
@@ -5407,8 +6486,8 @@ const A={
   try{if(id)await q(SB.from('sectors').update(data).eq('id',id));else{const d=await q(SB.from('sectors').insert({...data,sort:S.sectors.length}).select('id').single());id=d.id}}catch(_){return}
   if(needsTr(name))trn('sectors',id);closeModal();toast(t('saved'),'ok');await reload();render()},
  delSector(id){const s=sectorById(id);if(s.cats.length||S.tenders.some(x=>x.sectorId===id)||S.products.some(p=>p.sectorId===id))return toast(t('sector_in_use'),'bad');A.confirm(t('del_confirm'),async()=>{if(await saveX(SB.from('sectors').delete().eq('id',id))){await reload();render()}})},
- catModal(sid,cid){const c=cid?catById(cid):null;UI.ce={sid,cid:cid||null,fields:c?JSON.parse(JSON.stringify(c.fields)):[]};
-  openModal(mHead(c?t('edit_cat'):t('add_cat'))+`<div class="mb"><div class="fg"><label class="f"><span class="req">${t('in_tr')}</span><input class="in" id="ce_n_tr" value="${esc(c?c.name.tr:'')}" ${c?'readonly':''}>${c?`<span class="xs faint">${t('cat_name_lock')}</span>`:''}</label><label class="f">${t('in_en')}<input class="in" id="ce_n_en" value="${esc(c?c.name.en:'')}"></label><label class="f">${t('in_uk')}<input class="in" id="ce_n_uk" value="${esc(c?c.name.uk:'')}"></label>${unitField('ce_u',c?c.unit:'adet',{req:1})}</div><p class="xs faint">${t('other_langs_hint')}</p>
+ catModal(sid,cid,pid){const c=cid?catById(cid):null;UI.ce={sid,cid:cid||null,pid:pid||null,fields:c?JSON.parse(JSON.stringify(c.ownFields||c.fields)):[]};
+  openModal(mHead(c?t('edit_cat'):t('add_cat'))+`<div class="mb"><div class="fg"><label class="f"><span class="req">${t('in_tr')}</span><input class="in" id="ce_n_tr" value="${esc(c?c.name.tr:'')}" ${c?'readonly':''}>${c?`<span class="xs faint">${t('cat_name_lock')}</span>`:''}</label><label class="f">${t('in_en')}<input class="in" id="ce_n_en" value="${esc(c?c.name.en:'')}"></label><label class="f">${t('in_uk')}<input class="in" id="ce_n_uk" value="${esc(c?c.name.uk:'')}"></label>${unitField('ce_u',c?c.unit:'adet',{req:1})}${ceParentField(c)}</div><p class="xs faint">${t('other_langs_hint')}</p>
   <div class="sect">${ic('tune','s')} ${t('tech_fields')}</div><div id="ceF" class="col">${ceFields()}</div><button class="btn sm" style="margin-top:10px" onclick="A.ceAdd()">${ic('add','s')} ${t('add_field')}</button></div>`+mFoot('A.saveCat()'),'wide')},
  ceAdd(){syncCE();UI.ce.fields.push({id:'f'+Math.random().toString(36).slice(2,8),label:{tr:'',en:'',uk:''},type:'text',req:false,options:[]});$('#ceF').innerHTML=ceFields()},
  ceDel(i){syncCE();UI.ce.fields.splice(i,1);$('#ceF').innerHTML=ceFields()},
@@ -5417,10 +6496,10 @@ const A={
  ceOptKey(e,i){if(e.key!=='Enter')return;e.preventDefault();syncCE();const val=e.target.value.trim();if(!val)return;UI.ce.fields[i].options.push({tr:val,en:'',uk:''});$('#ceF').innerHTML=ceFields();const n=document.getElementById('ceo_'+i);if(n)n.focus()},
  ceOptDel(i,j){syncCE();UI.ce.fields[i].options.splice(j,1);$('#ceF').innerHTML=ceFields()},
  async saveCat(){syncCE();if(!markReq(['ce_n_tr','ce_u']))return toast(t('required_missing'),'bad');if(UI.ce.fields.some(f=>!f.label.tr))return toast(t('required_missing')+': '+t('field_label'),'bad');
-  const name={_src:'tr',...getTrio('ce_n')};const data={name,unit:v('ce_u'),fields:UI.ce.fields};let id=UI.ce.cid;
+  const name={_src:'tr',...getTrio('ce_n')};const data={name,unit:v('ce_u'),fields:UI.ce.fields,parent_id:(v('ce_p')||null)};let id=UI.ce.cid;
   try{if(id)await q(SB.from('categories').update(data).eq('id',id));else{const s=sectorById(UI.ce.sid);const d=await q(SB.from('categories').insert({...data,sector_id:UI.ce.sid,sort:s.cats.length}).select('id').single());id=d.id}}catch(_){return}
   trn('categories',id);closeModal();toast(t('saved'),'ok');await reload();render()},
- delCat(sid,cid){const used=S.tenders.some(x=>x.items.some(i=>i.catId===cid))||S.products.some(p=>p.catId===cid);if(used)return toast(t('cat_in_use'),'bad');A.confirm(t('del_confirm'),async()=>{if(await saveX(SB.from('categories').delete().eq('id',cid))){await reload();render()}})},
+ delCat(sid,cid){if(catKids(cid).length)return toast(t('cat_has_children'),'bad');const used=S.tenders.some(x=>x.items.some(i=>i.catId===cid))||S.products.some(p=>p.catId===cid);if(used)return toast(t('cat_in_use'),'bad');A.confirm(t('del_confirm'),async()=>{if(await saveX(SB.from('categories').delete().eq('id',cid))){await reload();render()}})},
  async saveDeeplKey(){const k=v('dk');const el=$('#dres');if(!k){el.style.color='var(--bad)';el.textContent=t('deepl_nokey');return}el.style.color='';el.textContent=t('loading');
   try{const r=await fn('deepl-admin',{action:'save',key:k});el.style.color='var(--ok)';el.textContent=t('deepl_saved_ok')+' · '+t('deepl_usage',{a:Number(r.usage.count).toLocaleString(LOC[lang()]),b:Number(r.usage.limit).toLocaleString(LOC[lang()])});trWarned=false;await reload();const keep=el.textContent;render();const e2=$('#dres');if(e2){e2.style.color='var(--ok)';e2.textContent=keep}}
   catch(e){el.style.color='var(--bad)';el.textContent=errText(e)}},
@@ -8375,12 +9454,12 @@ function ctAll(){const out=[];const seen=new Set();const vp=visProducts();
  return out}
 function ctUsed(p){if(p.tids)return[...p.tids].map(tenderById).filter(Boolean);const k=_in(p.name);return visTenders().filter(x=>(x.items||[]).some(i=>_in(tx(i.name))===k))}
 function ctSpecRows(p){const rows=[];const c=catById(p.catId);if(c)c.fields.forEach(fl=>{const v=p.specs&&p.specs[fl.id];if(v!==undefined&&v!=='')rows.push([tx(fl.label),optLabel(fl,v)+(fl.unit?' '+fl.unit:'')])});(p.xspecs||[]).forEach(r=>{if(r&&r.k)rows.push([r.k,r.v||''])});return rows}
-function ctFiltered(){const f=UI.ct;let L=ctAll();if(f.sec)L=L.filter(p=>(f.sec==='_none'?!p.sectorId:p.sectorId===f.sec));if(f.cat)L=L.filter(p=>p.catId===f.cat);if(f.src)L=L.filter(p=>p.src===f.src);
+function ctFiltered(){const f=UI.ct;let L=ctAll();if(f.sec)L=L.filter(p=>(f.sec==='_none'?!p.sectorId:p.sectorId===f.sec));if(f.cat){const ids=catDesc(f.cat);L=L.filter(p=>ids.includes(p.catId))}if(f.src)L=L.filter(p=>p.src===f.src);
  if(f.q){const q=_in(f.q);L=L.filter(p=>_in([p.name,tx((catById(p.catId)||{}).name),tx((sectorById(p.sectorId)||{}).name),ctSpecRows(p).map(r=>r.join(' ')).join(' ')].join(' ')).includes(q))}
  const o={p:0,x:1,i:2,c:3};return L.sort((a,b)=>o[a.src]-o[b.src]||a.name.localeCompare(b.name,'tr'))}
 function ctThumb(p,big){const s=sectorById(p.sectorId);return p.image?`<img src="${esc(p.image)}" alt="" class="ct-img${big?' big':''}">`:`<span class="ct-ph sc-${s?secColor(s):'slate'}${big?' big':''}" aria-hidden="true">${ic(s?s.icon:'inventory_2')}</span>`}
 function ctBadge(p){return`<span class="ct-src ct-${p.src}">${t('ct_src_'+p.src)}</span>`}
-function ctCard(p){const c=catById(p.catId);const sp=ctSpecRows(p).slice(0,3);const u=isPartner()?0:ctUsed(p).length;
+function ctCard(p){const c=catById(p.catId);const sp=ctSpecRows(p);const u=isPartner()?0:ctUsed(p).length;
  return`<button class="ct-card" onclick="A.ctOpen('${esc(p.key)}')"><span class="ct-tw">${ctThumb(p)}${ctBadge(p)}</span><span class="ct-body"><b>${esc(p.name)}</b><span class="xs mut">${esc(c?tx(c.name):t('ct_none_cat'))}</span>
  ${sp.length?`<span class="ct-sp">${sp.map(r=>`<span>${esc(r[0])}: <b>${esc(r[1])}</b></span>`).join('')}</span>`:''}${u?`<span class="xs faint">${t('ct_used',{n:u})}</span>`:''}</span></button>`}
 function ctRow(p){const c=catById(p.catId),s=sectorById(p.sectorId);return`<button class="ct-row" onclick="A.ctOpen('${esc(p.key)}')">${ctThumb(p)}<span class="grow"><b>${esc(p.name)}</b><span class="xs mut">${esc([s?tx(s.name):'',c?tx(c.name):''].filter(Boolean).join(' · '))}</span></span>${ctBadge(p)}</button>`}
@@ -8400,10 +9479,10 @@ function ctDetail(p){const c=catById(p.catId),s=sectorById(p.sectorId);const row
  ${rel.length?`<section><h2 class="ct-h2" style="margin:6px 0 10px">${t('ct_related')}</h2><div class="ct-grid">${rel.map(ctCard).join('')}</div></section>`:''}</div>`}
 vCatalog=function(){const f=UI.ct;const all=ctAll();
  if(f.sel){const p=all.find(z=>z.key===f.sel);if(p)return shell(ctDetail(p));f.sel=''}
- const L=ctFiltered();const secs=S.sectors.filter(s=>all.some(p=>p.sectorId===s.id));const noSec=all.filter(p=>!p.sectorId).length;
+ const L=ctFiltered();const secs=S.sectors.filter(s=>s.cats.length||all.some(p=>p.sectorId===s.id));const noSec=all.filter(p=>!p.sectorId).length;
  const tree=`<nav class="ct-tree card" aria-label="${t('ct_cats')}"><button class="ct-tn ${!f.sec?'on':''}" onclick="A.ctF('','')">${ic('apps','s')} <span class="grow">${t('ct_all')}</span><span class="xs mut">${all.length}</span></button>
   ${secs.map(s=>{const inS=all.filter(p=>p.sectorId===s.id);return`<button class="ct-tn ${f.sec===s.id&&!f.cat?'on':''}" onclick="A.ctF('${s.id}','')"><span class="sic sc-${secColor(s)} ct-ti">${ic(s.icon,'s')}</span><span class="grow">${esc(tx(s.name))}</span><span class="xs mut">${inS.length}</span></button>
-   ${f.sec===s.id?s.cats.filter(c=>inS.some(p=>p.catId===c.id)).map(c=>`<button class="ct-tn ct-sub ${f.cat===c.id?'on':''}" onclick="A.ctF('${s.id}','${c.id}')"><span class="grow">${esc(tx(c.name))}</span><span class="xs mut">${inS.filter(p=>p.catId===c.id).length}</span></button>`).join(''):''}`}).join('')}
+   ${ctSubTree(s,inS,f)}`}).join('')}
   ${noSec?`<button class="ct-tn ${f.sec==='_none'?'on':''}" onclick="A.ctF('_none','')">${ic('category','s')} <span class="grow">${t('ct_none_sec')}</span><span class="xs mut">${noSec}</span></button>`:''}</nav>`;
  const srcs=['p','x','i','c'].filter(k=>all.some(p=>p.src===k));
  const bar=`<div class="ct-bar"><label class="ct-q">${ic('search')}<input class="in" id="ctq" placeholder="${esc(t('ct_search'))}" value="${esc(f.q)}" oninput="A.ctQ(this.value)" aria-label="${esc(t('ct_search'))}"></label>
@@ -8431,13 +9510,14 @@ Object.assign(A,{
   <label class="f">${t('n_cats')}<select class="in" id="ctm_c">${ctCatOpts(s0,p?p.catId:'')}</select></label>
   <label class="f w">${t('ct_desc')}<textarea class="in" id="ctm_d" rows="3">${esc(p?(p.desc.tr||tx(p.desc)):'')}</textarea></label></div>
   <div class="sect">${ic('tune','s')} ${t('ct_specs')}</div><div id="ctmX">${ctXHtml()}</div>
-  <div class="sect">${ic('image','s')} ${t('ct_img')}</div><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><span id="ctmImg">${UI.ctm.image?`<img src="${esc(UI.ctm.image)}" alt="" class="ct-img">`:''}</span><label class="btn sm">${ic('add_photo_alternate','s')} ${t('ct_img_up')}<input type="file" accept="image/*" hidden onchange="A.ctmImg(this)"></label></div>
+  <div class="sect">${ic('image','s')} ${t('ct_img')}</div><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><span id="ctmImg">${UI.ctm.image?`<img src="${esc(UI.ctm.image)}" alt="" class="ct-img">`:''}</span><label class="btn sm">${ic('add_photo_alternate','s')} ${t('ct_img_up')}<input type="file" accept="image/*" hidden onchange="A.ctmImg(this)"></label></div><label class="f w" style="margin-top:8px">${t('pb_img_url')}<input class="in" id="ctm_iu" placeholder="https://" value="${esc(UI.ctm.image&&/^https?:/i.test(UI.ctm.image)?UI.ctm.image:'')}"></label>
   <label class="chk" style="margin-top:12px"><input type="checkbox" id="ctm_v" ${p&&p.partnerVisible?'checked':''}> ${t('partner_visible')}</label></div>`+mFoot('A.ctmSave()'))},
  ctmSec(sid){const c=document.getElementById('ctm_c');if(c)c.innerHTML=ctCatOpts(sid,'')},
  ctmX(i,k,v){const M=UI.ctm;if(!M)return;if(i<0){ctmSyncX();M.xs.push({k:'',v:''});document.getElementById('ctmX').innerHTML=ctXHtml();return}if(k==='del'){ctmSyncX();M.xs.splice(i,1);document.getElementById('ctmX').innerHTML=ctXHtml()}},
  async ctmImg(inp){const f=inp.files&&inp.files[0];if(!f||!UI.ctm)return;try{UI.ctm.image=await ctResize(f);document.getElementById('ctmImg').innerHTML=`<img src="${UI.ctm.image}" alt="" class="ct-img">`}catch(_){toast(t('err_generic'),'bad')}},
  async ctmSave(){const M=UI.ctm;if(!M)return;ctmSyncX();const n=v('ctm_n').trim();if(!n){markReq(['ctm_n']);return toast(t('ct_need_name'),'bad')}
   const name={tr:n};if(v('ctm_en').trim())name.en=v('ctm_en').trim();if(v('ctm_uk').trim())name.uk=v('ctm_uk').trim();
+  const iu=(v('ctm_iu')||'').trim();if(iu){if(!/^https?:\/\/\S+$/i.test(iu))return toast(t('pb_bad_img'),'bad');M.image=iu}
   const row={name,sector_id:v('ctm_s')||null,cat_id:v('ctm_c')||null,descr:v('ctm_d').trim()?{tr:v('ctm_d').trim()}:{},extra:true,extra_specs:M.xs.filter(r=>r.k.trim()).map(r=>({k:r.k.trim(),v:r.v.trim()})),image:M.image||'',partner_visible:document.getElementById('ctm_v').checked};
   let id=M.pid;if(id){if(!await saveX(SB.from('products').update(row).eq('id',id)))return}else{const r=await SB.from('products').insert({...row,specs:{}}).select('id').single();if(r.error)return toast(errText(r.error),'bad');id=r.data.id}
   UI.ctm=null;closeModal();UI.ct.sel='p:'+id;toast(t('saved'),'ok');await reload();render()},
@@ -10715,11 +11795,11 @@ function pkBody(){const L=pkFiltered();if(!L.length)return`<div class="card">${e
   h+=`<section class="pk-sg"><h2 class="pk-sh">${s?`<span class="sic sc-${secColor(s)} ct-ti">${ic(s.icon,'s')}</span> ${esc(tx(s.name))}`:`${ic('category','s')} ${t('ct_none_sec')}`} <span class="xs mut">${t('ct_n',{n:inS.length})}</span></h2>${g}</section>`}
  return h}
 function pkDerived(tid){return ctAll().filter(p=>p.src==='i'&&(!tid||(p.tids&&p.tids.has(tid))))}
-function pkProdView(){const f=UI.ct;const all=pkProds();const secs=S.sectors.filter(s=>all.some(p=>p.sectorId===s.id));const noSec=all.filter(p=>!p.sectorId).length;
+function pkProdView(){const f=UI.ct;const all=pkProds();const secs=S.sectors.filter(s=>s.cats.length||all.some(p=>p.sectorId===s.id));const noSec=all.filter(p=>!p.sectorId).length;
  if(f.sec&&f.sec!=='_none'&&!secs.some(s=>s.id===f.sec)){f.sec='';f.cat=''}
  const tree=`<nav class="ct-tree card" aria-label="${t('ct_cats')}"><button class="ct-tn ${!f.sec?'on':''}" onclick="A.ctF('','')">${ic('apps','s')} <span class="grow">${t('ct_all')}</span><span class="xs mut">${all.length}</span></button>
   ${secs.map(s=>{const inS=all.filter(p=>p.sectorId===s.id);return`<button class="ct-tn ${f.sec===s.id&&!f.cat?'on':''}" onclick="A.ctF('${s.id}','')"><span class="sic sc-${secColor(s)} ct-ti">${ic(s.icon,'s')}</span><span class="grow">${esc(tx(s.name))}</span><span class="xs mut">${inS.length}</span></button>
-   ${f.sec===s.id?s.cats.filter(c=>inS.some(p=>p.catId===c.id)).map(c=>`<button class="ct-tn ct-sub ${f.cat===c.id?'on':''}" onclick="A.ctF('${s.id}','${c.id}')"><span class="grow">${esc(tx(c.name))}</span><span class="xs mut">${inS.filter(p=>p.catId===c.id).length}</span></button>`).join(''):''}`}).join('')}
+   ${ctSubTree(s,inS,f)}`}).join('')}
   ${noSec?`<button class="ct-tn ${f.sec==='_none'?'on':''}" onclick="A.ctF('_none','')">${ic('category','s')} <span class="grow">${t('ct_none_sec')}</span><span class="xs mut">${noSec}</span></button>`:''}</nav>`;
  const on=UI.ct.tech;const sw=`<button class="btn sm cp-tsw ${on?'':'off'}" aria-pressed="${on}" onclick="A.ctTech()">${ic(on?'visibility_off':'visibility','s')} ${on?t('cp_tech_on'):t('cp_tech_off')}</button>`;
  const bar=`<div class="ct-bar"><label class="ct-q">${ic('search')}<input class="in" id="ctq" placeholder="${esc(t('ct_search'))}" value="${esc(f.q)}" oninput="A.ctQ(this.value)" aria-label="${esc(t('ct_search'))}"></label>
@@ -10750,7 +11830,7 @@ vCatalog=function(){const f=UI.ct;
  if(f.sel)return _vCatalogPK.apply(this,arguments);
  if(f.tab==='cat'&&f.cg){const c=ktById(f.cg);if(c)return shell(ktDetail(c));f.cg=''}
  const tb=f.tab==='cat'?'cat':'prod';const nD=can('catalog_manage')?pkDerived().length:0;
- const acts=tb==='prod'?`${!isPartner()&&pkProds().length?`<button class="btn" onclick="A.cgXl()">${ic('download')}<span class="hm"> ${t('cg_xl')}</span></button>`:''}${nD?`<button class="btn" onclick="A.pkFromT('')">${ic('playlist_add','s')}<span class="hm"> ${t('pk_from_t_n',{n:nD})}</span></button>`:''}${can('catalog_manage')?`<button class="btn pri" onclick="A.ctModal('')">${ic('add_box')} ${t('ct_add_extra')}</button>`:''}`
+ const acts=tb==='prod'?`${!isPartner()&&pkProds().length?`<button class="btn" onclick="A.cgXl()">${ic('download')}<span class="hm"> ${t('cg_xl')}</span></button>`:''}${nD?`<button class="btn" onclick="A.pkFromT('')">${ic('playlist_add','s')}<span class="hm"> ${t('pk_from_t_n',{n:nD})}</span></button>`:''}${isAdminUser()&&S.products.length?`<button class="btn" onclick="A.mvOpen()">${ic('swap_horiz','s')}<span class="hm"> ${t('mv_btn')}</span></button>`:''}${can('catalog_manage')?`<button class="btn" onclick="A.pbOpen()">${ic('upload_file','s')}<span class="hm"> ${t('pb_btn')}</span></button>`:''}${can('catalog_manage')?`<button class="btn pri" onclick="A.ctModal('')">${ic('add_box')} ${t('ct_add_extra')}</button>`:''}`
   :`${ktCan()?`<button class="btn pri" onclick="A.ktModal('')">${ic('upload_file')} ${t('kt_add')}</button>`:''}`;
  return shell(ph(t('pk_title'),t('pk_sub'),acts)+ktTabs()+(tb==='prod'?pkProdView():ktView()))};
 // ürün detayı: kataloglar bölümü = bağlı kataloglar (+ varsa ürüne doğrudan yüklenmiş eski PDF'ler)
@@ -11870,6 +12950,431 @@ Object.assign(A,{
   return xlsxDownload('gtip-listesi',[sh]).catch(()=>toast(t('err_generic'),'bad'))},
 });
 
+// ================= P28 · İhale izleme =================
+// "İhale bul" sonuçlarından işaretlenen ihaleler burada toplanır (tablo: watch_tenders).
+// Prozorro'dan çekilen bilgilerin özeti, aşama takibi, not, sorumlu ve görev ataması;
+// görevler normal görev listesinde de görünür (tasks.watch_id).
+Object.assign(T,{
+ nav_wt:['İhale izleme','Tender watch','Моніторинг тендерів'],
+ wt_title:['İhale izleme','Tender watch','Моніторинг тендерів'],
+ wt_sub:['“İhale bul” sayfasında izlemeye aldığınız ihaleler. Prozorro bilgileri, aşama, sorumlu ve görevler tek yerde.','Tenders you marked in “Find tenders”.','Тендери, позначені в розділі «Пошук тендерів».'],
+ wt_add:['İzlemeye al','Watch','Стежити'],
+ wt_added:['İzlemeye alındı.','Added to the watch list.','Додано до моніторингу.'],
+ wt_already:['Zaten izleniyor','Already watched','Вже у моніторингу'],
+ wt_open:['İzlemede aç','Open in the watch list','Відкрити в моніторингу'],
+ wt_none:['Bu görünümde izlenen ihale yok. “İhale bul”da bir ihaleyi “İzlemeye al” ile ekleyin.','No watched tenders here.','Немає тендерів у моніторингу.'],
+ wt_k_all:['Tümü','All','Усі'],
+ wt_s_watch:['İzleniyor','Watching','Стежимо'],
+ wt_s_prep:['Hazırlık','Preparing','Підготовка'],
+ wt_s_bid:['Teklif verildi','Bid submitted','Пропозицію подано'],
+ wt_s_won:['Kazanıldı','Won','Виграно'],
+ wt_s_lost:['Kaybedildi','Lost','Програно'],
+ wt_s_drop:['Vazgeçildi','Dropped','Відмовились'],
+ wt_stage:['Aşama','Stage','Етап'],
+ wt_owner:['Sorumlu','Owner','Відповідальний'],
+ wt_owner_no:['Atanmadı','Unassigned','Не призначено'],
+ wt_note:['Not','Note','Примітка'],
+ wt_note_ph:['Bu ihaleyle ilgili kısa not…','Short note…','Коротка примітка…'],
+ wt_search:['İhale no, başlık, kurum ara…','Search…','Пошук…'],
+ wt_k_cnt:['İzlenen ihale','Watched tenders','У моніторингу'],
+ wt_k_soon:['7 gün içinde kapanıyor','Closing in 7 days','Закриваються за 7 днів'],
+ wt_k_task:['Açık görev','Open tasks','Відкриті завдання'],
+ wt_k_val:['Toplam yaklaşık bedel','Total estimated value','Загальна очікувана вартість'],
+ wt_dead:['Son teklif','Bid deadline','Кінець подання'],
+ wt_enq:['Soru sonu','Questions end','Кінець запитань'],
+ wt_val:['Yaklaşık bedel','Estimated value','Очікувана вартість'],
+ wt_meth:['Usul','Procedure','Процедура'],
+ wt_items:['Kalemler','Items','Позиції'],
+ wt_docs:['Belgeler','Documents','Документи'],
+ wt_contact:['İletişim','Contact','Контакти'],
+ wt_guar:['Teminat','Guarantee','Забезпечення'],
+ wt_lots:['Lotlar','Lots','Лоти'],
+ wt_qc:['Soru / şikâyet','Questions / complaints','Запити / скарги'],
+ wt_sync:['Prozorro’dan güncelle','Refresh from Prozorro','Оновити з Prozorro'],
+ wt_synced:['Güncellendi · {d}','Updated · {d}','Оновлено · {d}'],
+ wt_sync_err:['Güncellenemedi.','Could not refresh.','Не вдалося оновити.'],
+ wt_task_add:['Görev ata','Assign a task','Призначити завдання'],
+ wt_task_t:['{r} · görev ata','{r} · assign a task','{r} · завдання'],
+ wt_tasks:['Görevler','Tasks','Завдання'],
+ wt_task_none:['Henüz görev yok.','No tasks yet.','Завдань немає.'],
+ wt_del:['İzlemeden çıkar','Remove from the watch list','Прибрати з моніторингу'],
+ wt_del_q:['“{r}” izleme listesinden çıkarılsın mı? Bağlı görevler silinmez.','Remove “{r}” from the watch list?','Прибрати «{r}»?'],
+ wt_toT:['Talebe dönüştür','Create a request','Створити запит'],
+ wt_src:['Prozorro’da aç','Open on Prozorro','Відкрити на Prozorro'],
+ wt_tr:['Türkçeye çevir','Translate','Перекласти'],
+ wt_past:['Süresi doldu','Closed','Завершено'],
+ wt_left:['{n} gün kaldı','{n} days left','Залишилось {n} дн.'],
+ wt_today:['Bugün kapanıyor','Closes today','Закривається сьогодні'],
+ wt_chip:['İzlenen ihale','Watched tender','Тендер у моніторингу'],
+});
+const WT_STAGES=['watch','prep','bid','won','lost','drop'];
+const wtStageLbl=s=>t('wt_s_'+(WT_STAGES.indexOf(s)<0?'watch':s));
+function wtAll(){return(S.watch||[]).slice().sort((a,b)=>{
+ const da=a.deadline||'9999',db=b.deadline||'9999';return String(da).localeCompare(String(db))})}
+function wtById(id){return(S.watch||[]).find(x=>x.id===id)}
+function wtTasks(id){return(S.tasks||[]).filter(k=>k.watchId===id)}
+function wtCan(){const u=me();return !!u&&!isPartner()}
+async function wtPull(){try{const q=await SB.from('watch_tenders').select('*');if(q&&!q.error)S.watch=q.data||[]}catch(_){}}
+const _reloadWT=reload;reload=async function(){const r=await _reloadWT.apply(this,arguments);await wtPull();return r};
+const wtDays=d=>d?daysTo(String(d).slice(0,10)):null;
+function wtDeadTag(d){const n=wtDays(d);if(n==null)return'';
+ const cls=n<0?'bad':n<=7?'warn':'ok';
+ return`<span class="wt-d ${cls}">${ic(n<0?'event_busy':'schedule','s')} ${n<0?t('wt_past'):n===0?t('wt_today'):t('wt_left',{n})}</span>`}
+// --- "İhale bul" satırına izleme düğmesi ---
+if(typeof tfRow==='function'){const _tfRow=tfRow;tfRow=function(r){let h=_tfRow.apply(this,arguments);
+ if(!wtCan())return h;
+ const w=(S.watch||[]).find(x=>x.ext_id===String(r.id));
+ const btn=w?`<button class="btn sm" onclick="A.go('watch');setTimeout(()=>A.wtFocus('${w.id}'),50)">${ic('bookmark_added','s')} ${t('wt_open')}</button>`
+  :`<button class="btn sm ghost" onclick="A.wtAdd('${esc(String(r.id))}')">${ic('bookmark_add','s')} ${t('wt_add')}</button>`;
+ return h.replace('<div class="tf-a">','<div class="tf-a">'+btn)}}
+// --- görev satırında izlenen ihale rozeti ---
+if(typeof taskRow==='function'){const _taskRow=taskRow;taskRow=function(k,o){let h=_taskRow.apply(this,arguments);
+ if(k&&k.watchId){const w=wtById(k.watchId);
+  if(w&&!(o&&o.check))h=h.replace('<div class="row xs" style="gap:6px;margin-top:5px">',
+   `<div class="row xs" style="gap:6px;margin-top:5px"><button class="tag acc" style="border:0;cursor:pointer" title="${esc(t('wt_chip'))}" onclick="A.go('watch');setTimeout(()=>A.wtFocus('${w.id}'),50)">${ic('gavel','s')} ${esc(w.ref||w.ext_id)}</button>`)}
+ return h}}
+// --- kart ---
+function wtItemsHtml(d){const it=(d.items||[]).slice(0,8);if(!it.length)return'';
+ return`<div class="wt-sec"><div class="subh">${t('wt_items')} · ${(d.items||[]).length}</div><div class="due-ls">
+ ${it.map(i=>`<div class="due-r"><span class="grow sm">${esc(i.name||'')}${i.code?` <span class="xs mut">· ${esc(i.code)}</span>`:''}</span><b class="nw sm">${i.qty!=null?esc(String(i.qty))+' '+esc(i.unit||''):''}</b></div>`).join('')}
+ </div></div>`}
+function wtDocsHtml(d){const dc=(d.documents||[]).slice(0,10);if(!dc.length)return'';
+ return`<div class="wt-sec"><div class="subh">${t('wt_docs')} · ${(d.documents||[]).length}</div><div class="tf-docs">
+ ${dc.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" class="xs">${ic('description','s')} ${esc(x.title||x.url)}</a>`).join('')}</div></div>`}
+function wtDetHtml(w){const d=w.data||{};const C=d.contact||{};
+ const rows=[];
+ if(d.guarantee&&d.guarantee.amount!=null)rows.push([t('wt_guar'),money(d.guarantee.amount,d.guarantee.currency||w.currency)]);
+ if((d.lots||[]).length)rows.push([t('wt_lots'),String(d.lots.length)]);
+ if(d.questions!=null||d.complaints!=null)rows.push([t('wt_qc'),`${d.questions||0} / ${d.complaints||0}`]);
+ if(C.name||C.email||C.phone)rows.push([t('wt_contact'),[C.name,C.phone,C.email].filter(Boolean).join(' · ')]);
+ if(d.address||d.place)rows.push([t('tf_place')!=='tf_place'?t('tf_place'):'Yer',d.address||d.place]);
+ return`${d.description?`<p class="sm wt-desc">${esc(String(d.description).slice(0,1200))}</p>`:''}
+ ${rows.length?`<div class="wt-kv">${rows.map(([a,b])=>`<div><small>${a}</small><span>${esc(b)}</span></div>`).join('')}</div>`:''}
+ ${wtItemsHtml(d)}${wtDocsHtml(d)}`}
+function wtTaskList(w){const ks=wtTasks(w.id);if(!ks.length)return`<p class="xs mut" style="margin:6px 0 0">${t('wt_task_none')}</p>`;
+ return`<div class="wt-tl">${ks.map(k=>`<div class="wt-ti ${k.done?'done':''}">
+  <input type="checkbox" ${k.done?'checked':''} ${canToggle(k)?'':'disabled'} aria-label="${t('mark_done')}" onchange="A.toggleTask('${k.id}')">
+  <span class="grow sm">${txm(k.title)}</span>
+  <span class="xs mut nw">${esc(k.assigneeId?uName(k.assigneeId):'')}${k.due?' · '+fd(k.due):''}</span>${k.due&&!k.done?dueTag(k.due):''}</div>`).join('')}</div>`}
+function wtCard(w){const D=UI.wt.open[w.id];const ks=wtTasks(w.id).filter(k=>!k.done).length;
+ const ttl=(lang()==='tr'&&w.title_tr?w.title_tr:w.title)||'';
+ return`<article class="card wt-c" id="wt-${esc(w.id)}">
+ <div class="cp">
+  <div class="wt-h">
+   <div style="min-width:0">
+    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">
+     <span class="mono xs">${esc(w.ref||w.ext_id)}</span>
+     ${w.status?`<span class="tag tsm">${esc(w.status)}</span>`:''}
+     ${w.method?`<span class="tag tsm">${esc(w.method)}</span>`:''}
+     <span class="tag tsm wt-st ${esc(w.stage)}">${wtStageLbl(w.stage)}</span>
+     ${ks?`<span class="tag tsm acc">${ic('task_alt','s')} ${ks}</span>`:''}
+    </div>
+    <b class="wt-t">${esc(ttl)}</b>
+    <div class="xs mut">${esc(w.authority||'')}</div>
+   </div>
+   <div class="wt-m">
+    ${w.amount!=null?`<div><small>${t('wt_val')}</small><b>${money(Number(w.amount),w.currency||'UAH')}</b></div>`:''}
+    ${w.deadline?`<div><small>${t('wt_dead')}</small><b>${fd(String(w.deadline).slice(0,10))}</b>${wtDeadTag(w.deadline)}</div>`:''}
+    ${w.enquiry_end?`<div><small>${t('wt_enq')}</small><b>${fd(String(w.enquiry_end).slice(0,10))}</b></div>`:''}
+   </div>
+  </div>
+  <div class="wt-sum">
+   <span class="wt-sv"><small>${t('wt_stage')}</small><b>${wtStageLbl(w.stage)}</b></span>
+   <span class="wt-sv"><small>${t('wt_owner')}</small><b>${w.owner_id?esc(uName(w.owner_id)):`<span class="mut">${t('wt_owner_no')}</span>`}</b></span>
+   <span class="wt-sv grow"><small>${t('wt_note')}</small><b>${w.note?esc(w.note):`<span class="mut">—</span>`}</b></span>
+   <button class="btn sm ghost nw" onclick="A.wtEdit('${w.id}')">${ic('edit','s')} ${t('edit')}</button>
+  </div>
+  <div class="wt-a">
+   <button class="btn sm pri" onclick="A.wtTask('${w.id}')">${ic('add_task','s')} ${t('wt_task_add')}</button>
+   <button class="btn sm ghost" onclick="A.wtToggle('${w.id}')">${ic(D?'expand_less':'expand_more','s')} ${t('tf_detail')}</button>
+   ${w.url?`<a class="btn sm ghost" href="${esc(w.url)}" target="_blank" rel="noopener">${ic('open_in_new','s')} <span class="wt-hide-s">${t('wt_src')}</span></a>`:''}
+   ${w.tender_id?`<button class="btn sm" onclick="A.open('${esc(w.tender_id)}')">${ic('link','s')} ${esc((tenderById(w.tender_id)||{}).ref||t('wt_toT'))}</button>`:''}
+   <details class="wt-more"><summary class="btn sm ghost" aria-label="${esc(t('more')!=='more'?t('more'):'…')}">${ic('more_horiz','s')}</summary>
+    <div class="wt-mm">
+     <button class="btn sm ghost" onclick="A.wtSync('${w.id}')">${ic('sync','s')} ${t('wt_sync')}</button>
+     ${lang()==='tr'&&!w.title_tr?`<button class="btn sm ghost" onclick="A.wtTr('${w.id}')">${ic('translate','s')} ${t('wt_tr')}</button>`:''}
+     ${can('tender_create')&&!w.tender_id?`<button class="btn sm ghost" onclick="A.wtToTender('${w.id}')">${ic('arrow_forward','s')} ${t('wt_toT')}</button>`:''}
+     <button class="btn sm ghost dan" onclick="A.wtDel('${w.id}')">${ic('bookmark_remove','s')} ${t('wt_del')}</button>
+     ${w.synced_at?`<span class="xs mut" style="padding:4px 8px">${t('wt_synced',{d:fd(String(w.synced_at).slice(0,10))})}</span>`:''}
+    </div></details>
+  </div>
+  <div class="subh" style="margin-top:10px">${t('wt_tasks')}</div>${wtTaskList(w)}
+  ${D?`<div class="wt-det">${wtDetHtml(w)}</div>`:''}
+ </div></article>`}
+function vWatch(){if(!wtCan())return shell(`<div class="card">${emptyBox('lock',t('no_access'))}</div>`);
+ const F=UI.wt;let L=wtAll();
+ if(F.st)L=L.filter(w=>w.stage===F.st);
+ if(F.q){const q=_in(F.q);L=L.filter(w=>_in([w.ref,w.ext_id,w.title,w.title_tr,w.authority,w.note].join(' ')).includes(q))}
+ const all=wtAll();const open=all.filter(w=>['watch','prep','bid'].indexOf(w.stage)>=0);
+ const soon=open.filter(w=>{const n=wtDays(w.deadline);return n!=null&&n>=0&&n<=7}).length;
+ const tsk=(S.tasks||[]).filter(k=>k.watchId&&!k.done).length;
+ const b=fxBase();const val=open.reduce((a,w)=>{const v=w.amount==null?null:fxConv(Number(w.amount),w.currency||'UAH',b);return a+(v==null?0:v)},0);
+ const kp=(n,label,icon,bg,fg,st)=>`<button class="kpi" onclick="UI.wt.st='${st}';render()"><span class="row sb"><span class="mut sm">${label}</span><span class="ki" style="background:${bg};color:${fg}">${ic(icon,'f')}</span></span><span class="n wt-n">${n}</span></button>`;
+ return shell(`${ph(t('wt_title'),t('wt_sub'),`<button class="btn sm ghost" onclick="A.go('tfind')">${ic('search','s')} ${t('nav_tfind')}</button><button class="btn sm ghost" onclick="A.wtXls()">${ic('download','s')} ${t('qt_xls')}</button>`)}
+ <div class="grid g4" style="margin-bottom:16px">
+  ${kp(all.length,t('wt_k_cnt'),'gavel','var(--acc-soft)','var(--acc)','')}
+  ${kp(money(val,b),t('wt_k_val'),'payments','var(--ok-soft)','var(--ok)','')}
+  ${kp(soon,t('wt_k_soon'),'schedule','var(--warn-soft)','var(--warn)','watch')}
+  ${kp(tsk,t('wt_k_task'),'task_alt','var(--bad-soft)','var(--bad)','')}
+ </div>
+ <div class="card"><div class="cp"><div class="row wt-fl" style="gap:8px;flex-wrap:wrap">
+  <span class="rm-sw" role="group">${[['','wt_k_all'],['watch','wt_s_watch'],['prep','wt_s_prep'],['bid','wt_s_bid'],['won','wt_s_won'],['lost','wt_s_lost'],['drop','wt_s_drop']].map(([k,l])=>`<button aria-pressed="${F.st===k}" onclick="UI.wt.st='${k}';render()">${t(l)}</button>`).join('')}</span>
+  <input class="in grow" style="min-width:180px" placeholder="${esc(t('wt_search'))}" aria-label="${esc(t('wt_search'))}" value="${esc(F.q)}" oninput="UI.wt.q=this.value;clearTimeout(window.__wtT);window.__wtT=setTimeout(render,250)">
+ </div></div></div>
+ ${L.length?`<div class="wt-l">${L.map(wtCard).join('')}</div>`:`<div class="card"><div class="cp">${emptyBox('bookmark',t('wt_none'))}</div></div>`}`)}
+UI.wt=UI.wt||{st:'',q:'',open:{}};
+const _vDashWT=vDash;vDash=function(){if(UI.route==='watch')return vWatch();return _vDashWT.apply(this,arguments)};
+const _shellWT=shell;shell=function(){let h=_shellWT.apply(this,arguments);if(!wtCan())return h;
+ const k="A.go('tfind')";const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</button>',i);if(j<0)return h;
+ const n=(S.watch||[]).filter(w=>{const d=wtDays(w.deadline);return ['watch','prep','bid'].indexOf(w.stage)>=0&&d!=null&&d>=0&&d<=7}).length;
+ return h.slice(0,j+9)+navBtn('watch','bookmark',t('nav_wt'),n||'')+h.slice(j+9)};
+Object.assign(A,{
+ async wtAdd(id){const F=UI.tfd;const r=(F.res&&F.res.items||[]).find(z=>String(z.id)===String(id));if(!r)return;
+  if((S.watch||[]).some(x=>x.ext_id===String(id)))return toast(t('wt_already'),'bad');
+  let D=F.det[id];if(!D||D==='…'||D.err){try{const j=await api(`/api/tenders?src=${F.src}&id=${encodeURIComponent(id)}`);if(j.ok)D=j.item}catch(_){}}
+  D=D&&!D.err&&D!=='…'?D:{};
+  const tr=(typeof tfT==='function'&&tfRowOn&&tfRowOn(r.id))?tfT(r.id,'title',r.title):'';
+  const row={src:F.src||'prozorro',ext_id:String(id),ref:r.ref||'',title:D.title||r.title||'',title_tr:tr&&tr!==r.title?tr:'',
+   authority:D.authority||r.authority||'',amount:(D.amount!=null?D.amount:r.amount),currency:D.currency||r.currency||'UAH',
+   status:D.status||r.status||'',method:D.method||r.method||'',category:D.category||r.category||'',
+   deadline:(D.deadline||r.deadline||null)||null,enquiry_end:D.enquiryEnd||null,url:r.url||D.url||'',
+   data:{description:D.description||'',items:D.items||[],documents:D.documents||[],contact:D.contact||null,address:D.address||'',place:D.place||'',
+    guarantee:D.guarantee||null,minStep:D.minStep||null,lots:D.lots||[],questions:D.questions||0,complaints:D.complaints||0,vat:D.vat,published:D.published||'',tenderStart:D.tenderStart||''},
+   synced_at:new Date().toISOString()};
+  const q=await SB.from('watch_tenders').insert(row).select();if(q.error)return toast(errText(q.error),'bad');
+  S.watch=(S.watch||[]).concat(q.data||[]);toast(t('wt_added'),'ok');render()},
+ wtEdit(id){const w=wtById(id);if(!w)return;const us=(S.users||[]).filter(u=>u.active!==false);
+  openModal(mHead(esc(w.ref||w.ext_id))+`<div class="mb">
+   <label class="f"><span>${t('wt_stage')}</span><select class="in" id="wte_s">${WT_STAGES.map(x=>`<option value="${x}" ${w.stage===x?'selected':''}>${wtStageLbl(x)}</option>`).join('')}</select></label>
+   <label class="f"><span>${t('wt_owner')}</span><select class="in" id="wte_o"><option value="">${t('wt_owner_no')}</option>${us.map(u=>`<option value="${u.id}" ${w.owner_id===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
+   <label class="f"><span>${t('wt_note')}</span><textarea class="in" id="wte_n" rows="3" placeholder="${esc(t('wt_note_ph'))}">${esc(w.note||'')}</textarea></label>
+  </div>`+mFoot(`A.wtEditSave('${id}')`,t('save')))},
+ async wtEditSave(id){const w=wtById(id);if(!w)return;
+  const up={stage:(document.getElementById('wte_s')||{}).value||'watch',owner_id:((document.getElementById('wte_o')||{}).value||null)||null,note:(document.getElementById('wte_n')||{}).value||''};
+  const q=await SB.from('watch_tenders').update(up).eq('id',id);if(q.error)return toast(errText(q.error),'bad');
+  Object.assign(w,up);A.close();toast(t('saved'),'ok');render()},
+ wtFocus(id){const el=document.getElementById('wt-'+id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1600)}},
+ wtToggle(id){UI.wt.open[id]=!UI.wt.open[id];render()},
+ async wtSet(id,k,v){const w=wtById(id);if(!w)return;const val=(k==='owner_id'&&!v)?null:v;
+  const q=await SB.from('watch_tenders').update({[k]:val}).eq('id',id);if(q.error)return toast(errText(q.error),'bad');
+  w[k]=val;if(k!=='note')render();else toast(t('saved'),'ok')},
+ async wtSync(id){const w=wtById(id);if(!w)return;toast(t('ml_sending')!=='ml_sending'?'…':'…','ok');
+  try{const j=await api(`/api/tenders?src=${w.src}&id=${encodeURIComponent(w.ext_id)}`);
+   if(!j||!j.ok)throw new Error('x');const D=j.item;
+   const up={status:D.status||w.status,method:D.method||w.method,amount:D.amount!=null?D.amount:w.amount,currency:D.currency||w.currency,
+    deadline:D.deadline||w.deadline,enquiry_end:D.enquiryEnd||w.enquiry_end,title:D.title||w.title,authority:D.authority||w.authority,
+    data:Object.assign({},w.data,{description:D.description||'',items:D.items||[],documents:D.documents||[],contact:D.contact||null,address:D.address||'',
+     guarantee:D.guarantee||null,minStep:D.minStep||null,lots:D.lots||[],questions:D.questions||0,complaints:D.complaints||0}),
+    synced_at:new Date().toISOString()};
+   const q=await SB.from('watch_tenders').update(up).eq('id',id);if(q.error)throw q.error;
+   Object.assign(w,up);toast(t('saved'),'ok');render()}
+  catch(_){toast(t('wt_sync_err'),'bad')}},
+ async wtTr(id){const w=wtById(id);if(!w||!w.title)return;
+  try{const r=await SB.functions.invoke('translate',{body:{texts:[w.title],to:'tr',from:'uk'}});
+   const out=r&&r.data&&(r.data.texts||r.data.translations);const v=out&&out[0];const txt=typeof v==='string'?v:(v&&v.text)||'';
+   if(!txt)return toast(t('wt_sync_err'),'bad');
+   const q=await SB.from('watch_tenders').update({title_tr:txt}).eq('id',id);if(q.error)return toast(errText(q.error),'bad');
+   w.title_tr=txt;render()}catch(_){toast(t('wt_sync_err'),'bad')}},
+ wtDel(id){const w=wtById(id);if(!w)return;
+  A.confirm(t('wt_del_q',{r:w.ref||w.ext_id}),async()=>{const q=await SB.from('watch_tenders').delete().eq('id',id);
+   if(q.error)return toast(errText(q.error),'bad');S.watch=(S.watch||[]).filter(x=>x.id!==id);A.close();toast(t('deleted'),'ok');render()})},
+ wtTask(id){const w=wtById(id);if(!w)return;if(!can('task_manage'))return toast(t('no_access'),'bad');
+  const us=(S.users||[]).filter(u=>u.active!==false);
+  openModal(mHead(t('wt_task_t',{r:w.ref||w.ext_id}))+`<div class="mb">
+   <label class="f"><span>${t('task_title')!=='task_title'?t('task_title'):'Başlık'}</span><input class="in" id="wtk_t" value="${esc((lang()==='tr'&&w.title_tr?w.title_tr:w.title||'').slice(0,80))}"></label>
+   <div class="fg">
+    <label class="f"><span>${t('assignee')}</span><select class="in" id="wtk_a">${us.map(u=>`<option value="${u.id}" ${u.id===UI.uid?'selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
+    <label class="f"><span>${t('due')}</span><input class="in" id="wtk_d" type="date" value="${esc(w.deadline?String(w.deadline).slice(0,10):'')}"></label>
+   </div>
+   <label class="f"><span>${t('note')!=='note'?t('note'):'Açıklama'}</span><textarea class="in" id="wtk_n" rows="3"></textarea></label>
+  </div>`+mFoot(`A.wtTaskSave('${id}')`,t('save')))},
+ async wtTaskSave(id){const w=wtById(id);if(!w)return;
+  const ttl=(document.getElementById('wtk_t')||{}).value||'';if(!ttl.trim())return toast(t('req_field')!=='req_field'?t('req_field'):'…','bad');
+  const row={title:{[lang()]:ttl},descr:{[lang()]:(document.getElementById('wtk_n')||{}).value||''},
+   assignee_id:(document.getElementById('wtk_a')||{}).value||null,assigner_id:UI.uid,
+   due:((document.getElementById('wtk_d')||{}).value||null)||null,watch_id:id};
+  const q=await SB.from('tasks').insert(row).select();if(q.error)return toast(errText(q.error),'bad');
+  await reload();A.close();toast(t('saved'),'ok');render()},
+ async wtToTender(id){const w=wtById(id);if(!w)return;
+  A.newTender();await new Promise(z=>setTimeout(z,60));
+  const set=(i,v)=>{const e=document.getElementById(i);if(e&&v!=null&&v!=='')e.value=v};
+  const d=w.data||{};
+  set('nt_title_main',((lang()==='tr'&&w.title_tr?w.title_tr:w.title)||'').slice(0,240));
+  const dl=w.deadline?String(w.deadline).slice(0,10):'';set('nt_offer',dl);set('nt_dead',dl);
+  set('nt_link',w.url);set('nt_oref',w.ref);set('nt_src','portal');set('nt_lang',w.src==='prozorro'?'uk':'tr');
+  set('nt_desc',[w.authority,d.address||d.place||'',d.description?String(d.description).slice(0,1500):''].filter(Boolean).join('\n'));
+  if(w.currency)set('nt_cur',w.currency);
+  UI.wtLink=id},
+ async wtXls(){const L=wtAll();if(!L.length)return toast(t('wt_none'),'bad');
+  const head=[t('tf_ref')!=='tf_ref'?t('tf_ref'):'İhale no',t('wt_stage'),t('qt_title')!=='qt_title'?'Başlık':'Başlık',t('tf_authority')!=='tf_authority'?t('tf_authority'):'Kurum',
+   t('wt_val'),t('set_cur'),t('wt_dead'),t('wt_enq'),t('wt_meth'),t('tf_status')!=='tf_status'?t('tf_status'):'Durum',t('wt_owner'),t('wt_k_task'),t('wt_note'),'URL'];
+  const rows=L.map(w=>[w.ref||w.ext_id,wtStageLbl(w.stage),(lang()==='tr'&&w.title_tr?w.title_tr:w.title)||'',w.authority||'',
+   w.amount==null?'':Number(w.amount),w.currency||'',w.deadline?String(w.deadline).slice(0,10):'',w.enquiry_end?String(w.enquiry_end).slice(0,10):'',
+   w.method||'',w.status||'',w.owner_id?uName(w.owner_id):'',wtTasks(w.id).filter(k=>!k.done).length,w.note||'',w.url||'']);
+  try{await xlsxDownload('ihale-izleme',[{name:t('nav_wt').slice(0,31),rows:[head,...rows]}])}catch(_){toast(t('err_generic'),'bad')}},
+});
+
+// ================= Ürün kataloğu: Excel'den toplu ürün ekleme (sektör/kategori seçilebilir; varsayılan Kazan) =================
+Object.assign(T,{
+ pb_btn:['Excel\'den toplu ekle','Bulk add from Excel','Масове додавання з Excel'],
+ pb_title:['Excel\'den toplu ürün ekleme','Bulk add products from Excel','Масове додавання товарів з Excel'],
+ pb_hint:['İlk satır başlık olmalı. Zorunlu sütun: "Ürün adı". Resim için "Resim linki" sütununa https:// ile başlayan bağlantı yazın. Diğer sütunlar ürün özelliği olarak eklenir.','The first row must be the header. Required column: "Ürün adı". For images put an https:// link in "Resim linki". Other columns are added as product specs.','Перший рядок — заголовки. Обов\'язкова колонка «Ürün adı». Для зображень — посилання https:// у колонці «Resim linki». Інші колонки додаються як характеристики.'],
+ pb_cat_hint:['Excel\'de "Kategori" sütunu varsa satırdaki kategori kullanılır (tüm sektörlerden aranır). Sütun boşsa veya yoksa yukarıda seçtiğiniz kategoriye eklenir.','If the sheet has a "Kategori" column, that category is used (searched across all sectors). Empty or missing means the category selected above.','Якщо є колонка «Kategori», використовується категорія з рядка (пошук у всіх секторах). Порожнє значення — категорія, вибрана вище.'],
+ pb_pick:['Excel dosyası seç','Choose Excel file','Вибрати файл Excel'],
+ pb_tpl:['Şablon indir','Download template','Завантажити шаблон'],
+ pb_none:['Dosyada "Ürün adı" sütunlu bir başlık satırı bulunamadı.','No header row with a "Ürün adı" column was found.','Не знайдено рядок заголовків з колонкою «Ürün adı».'],
+ pb_dup:['Zaten var','Already exists','Вже є'],
+ pb_img_url:['Resim linki (https://…)','Image link (https://…)','Посилання на зображення (https://…)'],
+ pb_bad_img:['Geçersiz resim linki (https:// ile başlamalı)','Invalid image link (must start with https://)','Некоректне посилання (має починатися з https://)'],
+ pb_no_name:['Ürün adı boş','Product name is empty','Назва товару порожня'],
+ pb_e_cat:['Kategori bulunamadı: {x}','Category not found: {x}','Категорію не знайдено: {x}'],
+ pb_e_nocat:['Kategori seçilmedi','No category selected','Категорію не вибрано'],
+ pb_nothing:['Eklenecek geçerli satır yok.','No valid rows to add.','Немає коректних рядків для додавання.'],
+ pb_done:['{n} ürün eklendi, {s} satır atlandı.','{n} products added, {s} rows skipped.','Додано товарів: {n}, пропущено рядків: {s}.'],
+ pb_img:['Resim','Image','Зображення'],
+ pb_ok:['Eklenecek: {n}','To add: {n}','Буде додано: {n}'],
+});
+const PB_SEC='s1',PB_CAT='k2';
+const PB_K={
+ cat:h=>/^(kategori|category|категорія|категория)$/.test(h),
+ name:h=>/^(urun adi|urun|ad|name|product|product name|urun adi tr|name tr|назва товару|назва|товар)$/.test(h),
+ en:h=>/(^|[^a-z])en([^a-z]|$)/.test(h)&&/(ad|name|urun|product)/.test(h),
+ uk:h=>/(^|[^a-z])(uk|ua)([^a-z]|$)/.test(h)&&/(ad|name|urun|product)/.test(h),
+ desc:h=>/^(aciklama|aciklama tr|description|description tr|опис)$/.test(h),
+ img:h=>/(resim|gorsel|image|foto|photo|зображ|фото)/.test(h),
+ vis:h=>/(partnere|partner|партнер)/.test(h)};
+function pbCol(h){for(const k of ['cat','name','en','uk','desc','img','vis'])if(PB_K[k](h))return k;return ''}
+function pbSecOf(catId){const z=S.sectors.find(s=>s.cats.some(c=>c.id===catId));return z?z.id:''}
+async function pbParse(file){await loadLib(XLSX_URL);const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const out=[];let anyHead=false;
+ for(const sn of wb.SheetNames){const G=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''});
+  let hi=-1;for(let i=0;i<Math.min(G.length,10);i++){if(G[i].some(c=>PB_K.name(_in(c)))){hi=i;break}}
+  if(hi<0)continue;anyHead=true;
+  const H=G[hi].map(c=>_in(c)),kinds=H.map(pbCol),col=k=>kinds.indexOf(k);
+  const ci={cat:col('cat'),name:col('name'),en:col('en'),uk:col('uk'),desc:col('desc'),img:col('img'),vis:col('vis')};
+  const extra=H.map((h,i)=>i).filter(i=>!kinds[i]&&String(G[hi][i]==null?'':G[hi][i]).trim()!=='');
+  for(let r=hi+1;r<G.length;r++){const g=G[r];if(!g||g.every(c=>String(c).trim()===''))continue;
+   const get=i=>i<0?'':String(g[i]==null?'':g[i]).trim();
+   const name=get(ci.name);
+   if(/^ornek\b/.test(_in(name)))continue;
+   const err=[];if(!name)err.push(t('pb_no_name'));
+   const img=get(ci.img);if(img&&!/^https?:\/\/\S+$/i.test(img))err.push(t('pb_bad_img'));
+   const vis=['evet','yes','да','так','1','x','true'].includes(_in(get(ci.vis)));
+   const xs=extra.map(i=>({k:String(G[hi][i]).trim(),v:get(i)})).filter(x=>x.v!=='');
+   out.push({row:r+1,sheet:sn,name,catText:get(ci.cat),en:get(ci.en),uk:get(ci.uk),desc:get(ci.desc),img,vis,xs,perr:err})}}
+ return{rows:out,noHead:!anyHead}}
+// satırların kategorisini çözer: Kategori sütunu varsa onu, yoksa modaldeki seçimi kullanır; tekrarları işaretler
+function pbResolve(){const R=(UI.pb&&UI.pb.rows)||[];const selCat=UI.pb?UI.pb.cat:'';
+ const have=new Set(S.products.map(p=>String(p.catId)+'|'+_in((p.name&&p.name.tr)||'')));const seen=new Set();
+ R.forEach(r=>{const err=[...r.perr];let cat=null;
+  if(r.catText){cat=impMatchCat(null,r.catText);if(!cat)err.push(t('pb_e_cat',{x:r.catText}))}
+  else{cat=catById(selCat);if(!cat)err.push(t('pb_e_nocat'))}
+  r.err=err;r.catId=cat?cat.id:'';r.secId=cat?pbSecOf(cat.id):'';
+  const k=r.catId+'|'+_in(r.name);r.dup=!err.length&&!!_in(r.name)&&(have.has(k)||seen.has(k));if(_in(r.name))seen.add(k)})}
+function pbPaint(){const el=document.getElementById('pbOut');if(!el)return;const R=(UI.pb&&UI.pb.rows)||[];
+ if(!R.length){el.innerHTML='';return}
+ const ok=R.filter(r=>!r.err.length&&!r.dup),dup=R.filter(r=>!r.err.length&&r.dup),bad=R.filter(r=>r.err.length);
+ el.innerHTML=`<div class="row" style="gap:8px;margin:10px 0"><span class="tag ok">${ic('check','s')} ${t('pb_ok',{n:ok.length})}</span>${dup.length?`<span class="tag">${t('pb_dup')}: ${dup.length}</span>`:''}${bad.length?`<span class="tag bad">${ic('error','s')} ${t('imp_err_n',{n:bad.length})}</span>`:''}</div>
+ <div class="scroll" style="max-height:340px"><table class="tbl shtbl"><thead><tr><th>${t('imp_row')}</th><th>${t('item_name')}</th><th>${t('category')}</th><th>${t('pb_img')}</th><th>${t('imp_status')}</th></tr></thead><tbody>${R.map(r=>{const st=r.err.length?`<span class="xs" style="color:var(--bad)">${esc(r.err.join(' · '))}</span>`:r.dup?`<span class="xs mut">${t('pb_dup')}</span>`:`<span class="tag ok tsm">${ic('check','s')}</span>`;const c=catById(r.catId);return`<tr><td class="mono xs">${r.row}</td><td>${esc(r.name||'—')}</td><td class="xs">${c?esc(tx(c.name)):'—'}</td><td class="xs">${r.img?esc(r.img.length>60?r.img.slice(0,60)+'…':r.img):'—'}</td><td>${st}</td></tr>`}).join('')}</tbody></table></div>`}
+Object.assign(A,{
+ pbOpen(){if(!can('catalog_manage'))return;if(!catById(PB_CAT))return toast(t('err_generic'),'bad');UI.pb={rows:[],sec:PB_SEC,cat:PB_CAT};
+  openModal(mHead(t('pb_title'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${ic('info','s')} ${t('pb_hint')}</p>
+  <div class="fg"><label class="f">${t('sector')}<select class="in" id="pb_s" onchange="A.pbSec(this.value)">${S.sectors.map(s=>`<option value="${s.id}" ${s.id===PB_SEC?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select></label>
+  <label class="f">${t('category')}<select class="in" id="pb_c" onchange="A.pbCat(this.value)">${catOpts(PB_SEC,PB_CAT)}</select></label></div>
+  <p class="xs mut" style="margin:6px 0 10px">${t('pb_cat_hint')}</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn sm">${ic('upload_file','s')} ${t('pb_pick')}<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="A.pbFile(this)"></label><button type="button" class="btn sm ghost" onclick="A.pbTemplate()">${ic('download','s')} ${t('pb_tpl')}</button></div>
+  <div id="pbOut"></div></div>`+mFoot('A.pbSave()'))},
+ pbSec(sid){if(!UI.pb)return;UI.pb.sec=sid;const first=(S.sectors.find(s=>s.id===sid)||{cats:[]}).cats[0];UI.pb.cat=first?first.id:'';$('#pb_c').innerHTML=catOpts(sid,UI.pb.cat);pbResolve();pbPaint()},
+ pbCat(cid){if(!UI.pb)return;UI.pb.cat=cid;pbResolve();pbPaint()},
+ async pbFile(inp){const f=inp&&inp.files&&inp.files[0];if(!f||!UI.pb)return;inp.value='';let res;
+  try{res=await pbParse(f)}catch(_){return toast(t('err_generic'),'bad')}
+  if(res.noHead||!res.rows.length)return toast(t('pb_none'),'bad');
+  UI.pb.rows=res.rows;pbResolve();pbPaint()},
+ async pbTemplate(){const head=['Ürün adı','Product name (EN)','Product name (UK)','Kategori','Açıklama','Resim linki','Yakıt cinsi','Kapasite (kg/h)','Çıkış (kW)','Çalışma basıncı (bar)','Sıcaklık (°C, gidiş/dönüş)','Partnere görünsün'];
+  const ex=['ORNEK - silin','','','Kazan','Örnek açıklama','https://ornek.com/gorsel.jpg','Katı yakıt','','65','6','90/70','Hayır'];
+  const notes=[['Ürün adı','Zorunlu. Aynı adda ürün aynı kategoride varsa atlanır.'],['Kategori','Kategori adı (ör. Kazan). Boşsa ekranda seçilen kategori kullanılır. Tüm sektörler aranır.'],['Resim linki','https:// ile başlayan bağlantı. Boş bırakılabilir.'],['Diğer sütunlar','Ürün özelliği olarak eklenir (ör. Yakıt cinsi, Çıkış).'],['Partnere görünsün','Evet / Hayır (varsayılan Hayır)'],['ORNEK satırı','Yüklemeden önce silin; "ORNEK" ile başlayan satırlar atlanır.']];
+  try{await xlsxDownload('urun_toplu_sablon',[{name:'Ürünler',rows:[head,ex],widths:[24,22,22,18,30,40,14,16,14,18,24,16]},{name:'Notlar',rows:notes,widths:[22,70]}])}catch(_){toast(t('err_generic'),'bad')}},
+ async pbSave(){const all=(UI.pb&&UI.pb.rows)||[];const R=all.filter(r=>!r.err.length&&!r.dup);
+  if(!R.length)return toast(t('pb_nothing'),'bad');
+  const payload=R.map(r=>{const name={tr:r.name};if(r.en)name.en=r.en;if(r.uk)name.uk=r.uk;
+   return{name,descr:r.desc?{tr:r.desc}:{},sector_id:r.secId,cat_id:r.catId,specs:{},extra:false,extra_specs:r.xs.map(x=>({k:x.k,v:x.v})),image:r.img||'',partner_visible:r.vis}});
+  let n=0;try{for(let i=0;i<payload.length;i+=50){const d=await q(SB.from('products').insert(payload.slice(i,i+50)).select('id'));n+=(d||[]).length}}catch(_){}
+  UI.pb=null;closeModal();toast(t('pb_done',{n,s:all.length-n}),'ok');await reload();render()},
+});
+['pbSave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
+
+// ================= Alt kategoriler (categories.parent_id) =================
+Object.assign(T,{
+ parent_cat:['Üst kategori','Parent category','Батьківська категорія'],
+ parent_none:['— yok —','— none —','— немає —'],
+ sub_n:['{n} alt kategori','{n} subcategories','{n} підкатегорій'],
+ cat_has_children:['Bu kategorinin alt kategorileri var; önce onları taşıyın veya silin.','This category has subcategories; move or delete them first.','У цієї категорії є підкатегорії.'],
+});
+function catAll(){return S.sectors.flatMap(s=>s.cats)}
+function catKids(id){return catAll().filter(c=>c.parentId===id)}
+// kategori + tüm alt kategorileri (döngüye karşı korumalı)
+function catDesc(id,seen){seen=seen||new Set();if(seen.has(id))return[];seen.add(id);const out=[id];catKids(id).forEach(k=>out.push(...catDesc(k.id,seen)));return out}
+function ceParentField(c){const sid=UI.ce.sid;const ex=c?catDesc(c.id):[];const s=S.sectors.find(z=>z.id===sid);const opts=s?s.cats.filter(x=>!ex.includes(x.id)):[];
+ return`<label class="f">${t('parent_cat')}<select class="in" id="ce_p"><option value="">${t('parent_none')}</option>${opts.map(x=>`<option value="${x.id}" ${(c?c.parentId:(UI.ce&&UI.ce.pid))===x.id?'selected':''}>${esc(tx(x.name))}</option>`).join('')}</select></label>`}
+// katalog menüsünde bir sektörün kategori ağacı (alt kategoriler girintili)
+function ctSubTree(s,inS,f){const inIds=new Set(s.cats.map(c=>c.id));
+ const cnt=id=>{const ids=catDesc(id);return inS.filter(p=>ids.includes(p.catId)).length};
+ const row=(c,lvl)=>{
+  return`<button class="ct-tn ct-sub ${f.cat===c.id?'on':''}" style="padding-left:${12+lvl*14}px" onclick="A.ctF('${s.id}','${c.id}')"><span class="grow">${esc(tx(c.name))}</span><span class="xs mut">${cnt(c.id)}</span></button>`+
+   catKids(c.id).filter(k=>inIds.has(k.id)).map(k=>row(k,lvl+1)).join('')};
+ return s.cats.filter(c=>!c.parentId||!inIds.has(c.parentId)).map(c=>row(c,0)).join('')}
+
+// admin: kategori ağacı (üst kategori > alt kategori), girintili
+function admCatRows(s,pid,lvl){
+ const ids=new Set(s.cats.map(x=>x.id));
+ const parentOf=c=>(c.parentId&&ids.has(c.parentId))?c.parentId:'';
+ return s.cats.filter(c=>parentOf(c)===(pid||'')).map(c=>{
+  const kids=s.cats.filter(k=>k.parentId===c.id).length;
+  return`<div style="margin-left:${lvl*22}px;${lvl?'border-left:2px solid var(--line);padding-left:10px':''}"><div class="row sb" style="padding:6px 0;border-bottom:1px dashed var(--line)"><div><b>${esc(tx(c.name))}</b> <span class="xs mut">· ${t('unit')}: ${esc(unitLabel(c.unit))} · ${t('fields_n',{n:c.fields.length})}${kids?` · ${t('sub_n',{n:kids})}`:''}</span><div class="row xs" style="gap:4px;margin-top:4px">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')}</div></div><div class="row" style="gap:2px"><button class="btn ico ghost" aria-label="${t('add_cat')}" title="${t('add_cat')}" onclick="A.catModal('${s.id}','','${c.id}')">${ic('subdirectory_arrow_right','s')}</button><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.catModal('${s.id}','${c.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delCat('${s.id}','${c.id}')">${ic('delete','s')}</button></div></div>${admCatRows(s,c.id,lvl+1)}</div>`}).join('')
+}
+
+// ================= Admin: ürünleri sektör/kategori arasında toplu veya tek tek taşıma =================
+Object.assign(T,{
+ mv_btn:['Ürünleri taşı','Move products','Перемістити товари'],
+ mv_title:['Ürünleri başka sektöre taşı','Move products to another sector','Перемістити товари до іншого сектору'],
+ mv_search:['Ürün ara…','Search products…','Пошук товарів…'],
+ mv_all:['Görünenleri seç','Select visible','Вибрати видимі'],
+ mv_clear:['Seçimi temizle','Clear selection','Скинути вибір'],
+ mv_target_sec:['Hedef sektör','Target sector','Цільовий сектор'],
+ mv_target_cat:['Hedef kategori','Target category','Цільова категорія'],
+ mv_sel:['{n} ürün seçili','{n} products selected','Вибрано товарів: {n}'],
+ mv_need:['En az bir ürün ve hedef kategori seçin.','Select at least one product and a target category.','Оберіть принаймні один товар і цільову категорію.'],
+ mv_done:['{n} ürün taşındı','{n} products moved','Перенесено товарів: {n}'],
+ mv_admin:['Bu işlem yalnızca admin içindir.','This action is for admins only.','Ця дія лише для адміністраторів.'],
+ mv_go:['Taşı','Move','Перемістити'],
+});
+function mvGuard(){if(!isAdminUser()){toast(t('mv_admin'),'bad');return false}return true}
+function mvOpen(){if(!mvGuard())return;UI.mv={sel:new Set(),q:'',sec:'',cat:''};
+ openModal(mHead(t('mv_title'))+`<div class="mb col">
+  <div class="row" style="gap:8px;flex-wrap:wrap"><label class="ct-q grow">${ic('search')}<input class="in" id="mv_q" placeholder="${esc(t('mv_search'))}" oninput="A.mvQ(this.value)"></label>
+   <button class="btn sm" onclick="A.mvAll()">${t('mv_all')}</button><button class="btn sm" onclick="A.mvClear()">${t('mv_clear')}</button></div>
+  <div class="fg">${mvSecSel()}${mvCatSel()}</div>
+  <div class="xs mut" id="mv_cnt"></div>
+  <div id="mv_list" class="card" style="max-height:48vh;overflow:auto"></div>
+ </div>`+mFoot('A.mvGo()',t('mv_go')),'wide');
+ mvPaint();
+}
+function mvSecSel(){return`<label class="f">${t('mv_target_sec')}<select class="in" id="mv_s" onchange="A.mvSec(this.value)"><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}" ${UI.mv.sec===s.id?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select></label>`}
+function mvCatSel(){const s=sectorById(UI.mv.sec);const cats=s?s.cats:[];return`<label class="f">${t('mv_target_cat')}<select class="in" id="mv_c" onchange="A.mvCat(this.value)" ${s?'':'disabled'}><option value="">${t('select')}</option>${cats.map(c=>`<option value="${c.id}" ${UI.mv.cat===c.id?'selected':''}>${esc(tx(c.name))}</option>`).join('')}</select></label>`}
+function mvList(){const q=_in(UI.mv.q||'');return S.products.filter(p=>!q||_in(tx(p.name)).includes(q)).sort((a,b)=>tx(a.name).localeCompare(tx(b.name),LOC[lang()]))}
+function mvPaint(){const L=$('#mv_list');if(!L)return;const rows=mvList();
+ L.innerHTML=rows.length?rows.map(p=>{const s=sectorById(p.sectorId),c=catById(p.catId);return`<label class="li chk" style="align-items:center;cursor:pointer"><input type="checkbox" ${UI.mv.sel.has(p.id)?'checked':''} onchange="A.mvTog('${p.id}',this.checked)"><span class="grow"><b>${esc(tx(p.name))}</b><br><span class="xs mut">${ic('lens','s')} ${esc(s?tx(s.name):'—')} › ${esc(c?tx(c.name):'—')}</span></span></label>`}).join(''):`<div class="empty">${t('none')}</div>`;
+ const n=UI.mv.sel.size;const cn=$('#mv_cnt');if(cn)cn.textContent=t('mv_sel',{n});}
+A.mvQ=v=>{UI.mv.q=v;mvPaint()};
+A.mvTog=(id,on)=>{on?UI.mv.sel.add(id):UI.mv.sel.delete(id);mvPaint()};
+A.mvAll=()=>{mvList().forEach(p=>UI.mv.sel.add(p.id));mvPaint()};
+A.mvClear=()=>{UI.mv.sel.clear();mvPaint()};
+A.mvSec=v=>{UI.mv.sec=v;UI.mv.cat='';$('#mv_c').outerHTML=mvCatSel()};
+A.mvCat=v=>{UI.mv.cat=v};
+A.mvOpen=mvOpen;
+A.mvGo=async()=>{if(!mvGuard())return;const ids=[...UI.mv.sel];const catId=UI.mv.cat;const s=sectorOfCat(catId);
+ if(!ids.length||!catId||!s)return toast(t('mv_need'),'bad');
+ if(await saveX(SB.from('products').update({sector_id:s.id,cat_id:catId}).in('id',ids))){await reload();closeModal();render();toast(t('mv_done',{n:ids.length}),'ok')}};
+
 // ================= PROTOTİP · Gelen teklifler (P10'dan uyarlandı) =================
 // Salt okunur. Yalnız mevcut tablolardan (item_suppliers, tender_suppliers, supplier_quotes) okur.
 // P10'daki offer_access / kn10_offer_lines / work_awards tabloları canlı veritabanında yok; kullanılmıyor.
@@ -11945,7 +13450,11 @@ async function reload(){window.knStore();
  N.departments=de.data.map(d=>({id:d.id,name:d.name}));
  N.companies=co.data.map(c=>({id:c.id,name:c.name,country:c.country,city:c.city,contact:c.contact,email:c.email,active:c.active,contactUserId:c.contact_user_id||''}));
  N.users=pr.data.map(u=>({id:u.id,name:u.name,email:u.email,roleId:u.role_id,deptId:u.dept_id||'',companyId:u.company_id||'',active:u.active,lang:u.lang,place:''}));
- N.sectors=se.data.map(s=>({id:s.id,icon:s.icon,color:s.color||'',name:s.name,defense:s.defense,sort:s.sort,cats:ca.data.filter(c=>c.sector_id===s.id).map(c=>({id:c.id,name:c.name,unit:c.unit,fields:c.fields||[],sort:c.sort}))}));
+ N.sectors=se.data.map(s=>({id:s.id,icon:s.icon,color:s.color||'',name:s.name,defense:s.defense,sort:s.sort,cats:ca.data.filter(c=>c.sector_id===s.id).map(c=>({id:c.id,name:c.name,unit:c.unit,fields:c.fields||[],sort:c.sort,parentId:c.parent_id||''}))}));
+ // alt kategoriler üst kategorinin teknik alanlarını miras alır (üst > alt > alt-alt); düzenleme için ownFields saklanır
+ {const byId=new Map();N.sectors.forEach(s=>s.cats.forEach(c=>{byId.set(c.id,c);c.ownFields=c.fields||[]}));
+  const eff=(c,seen)=>{if(c._eff)return c._eff;seen=seen||new Set();seen.add(c.id);const par=c.parentId&&byId.get(c.parentId);const inh=par&&!seen.has(par.id)?eff(par,seen):[];const ids=new Set(inh.map(f=>f.id));c._eff=[...inh,...c.ownFields.filter(f=>!ids.has(f.id))];return c._eff};
+  N.sectors.forEach(s=>s.cats.forEach(c=>{c.fields=eff(c)}))}
  N.fileMeta={};fi.data.forEach(f=>{N.fileMeta[f.id]={name:f.name,size:f.size,type:f.type,by:f.uploaded_by,at:ts(f.created_at),path:f.path,kind:f.kind,ownerType:f.owner_type,ownerId:f.owner_id,tenderId:f.tender_id}});
  const reads={};mr.data.forEach(r=>{(reads[r.message_id]=reads[r.message_id]||[]).push(r.user_id)});
  N.tenders=te.data.map(x=>({id:x.id,ref:x.ref,title:x.title||{},desc:x.descr||{},sectorId:x.sector_id,companyIds:x.company_ids||[],status:x.status,fxLock:x.fx_lock||null,loadPlan:x.load_plan||null,catalogIds:Array.isArray(x.catalog_ids)?x.catalog_ids:[],priority:x.priority,source:x.source,srcLang:x.src_lang,country:x.country,city:x.city,place:x.place,institution:x.institution,countryCode:x.country_code||'',cityId:x.city_id||'',customerId:x.customer_id||'',tagIds:[],origRef:x.orig_ref,link:x.link,reqDate:x.req_date||'',appDeadline:x.app_deadline||'',appTime:x.app_time||'',offerDeadline:x.offer_deadline||'',currency:x.currency||'',deadline:x.deadline||'',ownerId:x.owner_id,coOwners:(x.co_owners||[]).slice().sort(),deptId:x.dept_id||'',techNote:x.tech_note||{},notes:x.notes||{},createdBy:x.created_by,createdAt:ts(x.created_at),
@@ -11953,7 +13462,7 @@ async function reload(){window.knStore();
   docs:fi.data.filter(f=>f.owner_type==='tender'&&f.owner_id===x.id).map(f=>({fileId:f.id,kind:f.kind})),
   log:ac.data.filter(a=>a.tender_id===x.id).map(a=>({id:a.id,at:ts(a.at),uid:a.user_id,k:a.k,p:a.p,note:a.note||{}})),
   messages:ms.data.filter(m=>m.tender_id===x.id).map(m=>({id:m.id,uid:m.user_id,at:ts(m.created_at),lang:m.lang,text:m.text||{},fileId:m.file_id,readBy:reads[m.id]||[]}))}));
- N.tasks=ta.data.map(k=>({id:k.id,tenderId:k.tender_id||'',title:k.title||{},desc:k.descr||{},assigneeId:k.assignee_id,assignerId:k.assigner_id,due:k.due||'',priority:k.priority,done:k.done,doneAt:ts(k.done_at),createdAt:ts(k.created_at)}));
+ N.tasks=ta.data.map(k=>({id:k.id,tenderId:k.tender_id||'',watchId:k.watch_id||'',title:k.title||{},desc:k.descr||{},assigneeId:k.assignee_id,assignerId:k.assigner_id,due:k.due||'',priority:k.priority,done:k.done,doneAt:ts(k.done_at),createdAt:ts(k.created_at)}));
  N.notifs=no.data.map(n=>({id:n.id,to:n.to_user,at:ts(n.created_at),k:n.k,p:n.p,link:n.link,read:n.read}));
  N.products=pd.data.map(p=>({id:p.id,name:p.name||{},sectorId:p.sector_id,catId:p.cat_id,desc:p.descr||{},specs:p.specs||{},partnerVisible:p.partner_visible,image:p.image||'',extra:!!p.extra,xspecs:Array.isArray(p.extra_specs)?p.extra_specs:[],docs:fi.data.filter(f=>f.owner_type==='product'&&f.owner_id===p.id).map(f=>({fileId:f.id,kind:f.kind}))}));
  const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at'),g('user_perms').order('created_at'),g('item_sales'),g('tender_freight').order('created_at'),g('tender_payments').order('paid_on'),g('ledger_entries'),g('supplier_quotes'),g('doc_drafts'),g('cash_accounts'),g('cash_moves'),g('cash_transfers'),g('invoices'),g('pay_plans'),g('bonds'),g('purchase_orders'),g('fin_log'),g('purchase_confirms'),g('customer_notes'),g('tender_extras').order('created_at'),g('catalogs').order('created_at'),g('offer_access'),window.KN8_SAMPLE?null:SB.rpc('kn10_offer_lines'),g('work_awards')]);
@@ -14777,6 +16286,85 @@ kn9Missing:['Kazanım kaydı için 041 veritabanı güncellemesini ve erişimi k
 nav_quotes:T.nav_qt,
 p9_pages:['Sayfa erişimi','Page access','Доступ до сторінок']
 });
+
+// ================= PROTOTİP: son değişikliklerin işaretleri =================
+// Son güncellemede değişen bölümlerde "YENİ" işareti ve açıklaması gösterilir.
+// Menüde nokta, sayfa başlığında "YENİ" düğmesi, değişen bölümde çerçeve + etiket.
+// "Gördüm" denince o sayfanın işaretleri bu tarayıcıda kapanır. Yalnız prototipte.
+try{if(typeof knPath==='function'){if(!knPaths.auto_awesome)knPath('auto_awesome','M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 15l1 2 2 1-2 1-1 2-1-2-2-1 2-1z');if(!knPaths.account_tree)knPath('account_tree','M3 4h6v5H3zM15 15h6v5h-6zM15 4h6v5h-6zM9 6.5h6M6 9v8.5h9')}}catch(_){}
+const PM_VER='2026-12-15';
+const PM_DATE='15.12.2026';
+const PM=[
+ {id:'look',route:'dash',src:'P10',icon:'auto_awesome',title:'Yeni görünüm, menü ve ikonlar',
+  desc:'Tüm ekranlar P10 görsel diline geçti. Sol menü daraltılıp genişletilebilir (sol üstteki düğme), ikonlar her cihazda görünür.',
+  sel:'.p4-rail-toggle',global:1},
+ {id:'inc',route:'incoming',src:'P10',icon:'storefront',title:'Gelen teklifler sayfası',
+  desc:'Her satır bir firmanın tek talep için verdiği teklif. Açık işler, seçim yapılan ve süresi dolan filtreleri; tedarikçi seçimi ve arama. Satıra tıklayınca kalem fiyatları açılır.',
+  sel:'.knListBar'},
+ {id:'incmail',route:'incoming',src:'P10',icon:'attach_file',title:'E-posta ve PDF ekleme',
+  desc:'Teklifin e-posta bağlantısını kaydedin veya PDF, EML, MSG, DOCX dosyasını sürükleyip bırakın. Prototipte bu yalnız bu tarayıcıda saklanır.',
+  sel:'#app button',text:'E-posta ve PDF'},
+ {id:'aw',route:'contracts',src:'P10',icon:'description',title:'Sözleşmeler sayfası',
+  desc:'Kazanılan işler tek listede: imza durumu (İmza bekliyor, İmzalandı, Kısmi kazanım), teslim tarihi ve ilerlemesi, sözleşme evrakları. Şirket filtresi ve arama.',
+  sel:'.knListBar, #app .card'},
+ {id:'ship',route:'dispatch',src:'P10',icon:'local_shipping',title:'Sevkiyatlar sayfası',
+  desc:'Kazanılan işlerin sevkiyat durumu: devam eden, geciken, plansız, teslim edilen. Nakliyeci, plaka veya takip numarasıyla arama.',
+  sel:'.knListBar, #app .card'},
+ {id:'cal',route:'tasks',src:'P10',icon:'event',title:'Görev takvimi',
+  desc:'Görevler ay, hafta ve liste görünümünde. Bir güne tıklayınca sağda o günün görevleri açılır; günün üzerindeki + ile görev eklenir.',
+  sel:'.tc-side'},
+ {id:'perm',route:'admin',src:'P10',icon:'admin_panel_settings',title:'Roller ve yetkiler: izin matrisi',
+  desc:'Sayfa ve alan bazında kısıtlama: her sayfa için rol veya kişi seçin, "İzinliler hariç kısıtla" ile yalnız seçilenlere açın.',
+  sel:'#app button',text:'Roller ve yetkiler'},
+ {id:'subcat',route:'admin',src:'Canlıdan',icon:'account_tree',title:'Alt kategoriler',
+  desc:'Kategori eklerken "Üst kategori" seçilebilir. Alt kategoriler üst kategorinin teknik alanlarını miras alır.',
+  sel:'#app button',text:'Sektör ve kategoriler'},
+ {id:'move',route:'catalog',src:'Canlıdan',icon:'swap_horiz',title:'Ürünleri taşı',
+  desc:'Ürünler sekmesinde (admin): ürünleri toplu veya tek tek başka sektöre / kategoriye taşıyın.',
+  sel:'#app button',text:'Ürünleri taşı'},
+ {id:'watch',route:'watch',src:'Canlıdan',icon:'visibility',title:'İhale izleme',
+  desc:'"İhale bul" sayfasında izlemeye aldığınız ihaleler burada: Prozorro bilgileri, aşama, not, sorumlu ve bağlı görevler.',
+  sel:'.ph'},
+];
+Object.assign(T,{
+ pm_new:['YENİ','NEW','НОВЕ'],
+ pm_title:['Bu sayfada yeni','New on this page','Нове на цій сторінці'],
+ pm_seen:['Gördüm, işaretleri kapat','Got it, hide marks','Зрозуміло, сховати'],
+ pm_all:['Tüm işaretleri yeniden göster','Show all marks again','Показати всі позначки знову'],
+ pm_upd:['Son güncelleme','Latest update','Останнє оновлення'],
+});
+function pmSeen(){try{return new Set(JSON.parse(localStorage.getItem('asay.proto.marks.'+PM_VER)||'[]'))}catch(_){return new Set()}}
+function pmSave(s){try{localStorage.setItem('asay.proto.marks.'+PM_VER,JSON.stringify([...s]))}catch(_){}}
+function pmOpen(){const s=pmSeen();return PM.filter(m=>!s.has(m.id))}
+function pmFind(m){
+ const L=[...document.querySelectorAll(m.sel)].filter(e=>m.global||!e.closest('.pf-rail,.pf-bottom,#protobar'));
+ if(!m.text)return L[0]||null;
+ const hit=L.filter(e=>(e.textContent||'').includes(m.text));
+ hit.sort((a,b)=>a.textContent.length-b.textContent.length);return hit[0]||null}
+function pmTag(m){return`<span class="pm-tag" title="${esc(m.title+' — '+m.desc)}">${t('pm_new')}</span>`}
+function pmPaint(){
+ const open=pmOpen();
+ document.querySelectorAll('.pm-dot').forEach(e=>e.remove());
+ const routes=new Set(open.map(m=>m.route));
+ routes.forEach(r=>{const n=document.querySelector(`.pf-rail [data-p4-route="${r}"]`);if(n){const d=document.createElement('span');d.className='pm-dot';d.textContent=t('pm_new');d.title=t('pm_title');n.appendChild(d)}});
+ const here=open.filter(m=>m.route===UI.route||(m.global&&UI.route==='dash'));
+ if(!here.length)return;
+ const h1=document.querySelector('#app .ph h1, #app h1');
+ if(h1&&!h1.querySelector('.pm-head')){const b=document.createElement('button');b.className='pm-head';b.type='button';b.innerHTML=`${ic('auto_awesome','s')}<span>${t('pm_new')} · ${here.length}</span>`;b.onclick=e=>{e.stopPropagation();A.pmShow()};h1.appendChild(b)}
+ for(const m of here){const el=pmFind(m);if(!el||el.querySelector(':scope > .pm-tag'))continue;el.classList.add('pm-hl');
+  if(/^(BUTTON|A)$/.test(el.tagName)||el.classList.contains('p4-rail-toggle')){el.insertAdjacentHTML('beforeend',pmTag(m))}
+  else{el.insertAdjacentHTML('afterbegin',`<div class="pm-note">${pmTag(m)}<b>${esc(m.title)}</b><span>${esc(m.desc)}</span></div>`)}}
+}
+Object.assign(A,{
+ pmShow(){const open=pmOpen();const here=open.filter(m=>m.route===UI.route||(m.global&&UI.route==='dash'));const list=here.length?here:open;
+  openModal(mHead(t('pm_title'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${t('pm_upd')}: ${PM_DATE}</p><div class="prnew">${list.map(m=>`<div class="prn"><span class="prn-i">${ic(m.icon)}</span><span><b>${esc(m.title)} <span class="pm-src">${esc(m.src)}</span></b><small>${esc(m.desc)}</small></span></div>`).join('')}</div></div>
+  <div class="mf"><button class="btn ghost" onclick="A.pmReset()">${t('pm_all')}</button><button class="btn pri" onclick="A.pmDone()">${ic('check','s')} ${t('pm_seen')}</button></div>`)},
+ pmDone(){const s=pmSeen();PM.filter(m=>m.route===UI.route||(m.global&&UI.route==='dash')).forEach(m=>s.add(m.id));pmSave(s);closeModal();render()},
+ pmReset(){pmSave(new Set());closeModal();render()},
+});
+// "Neler yeni?" listesinin başına son güncellemeyi ekle
+try{if(typeof PR_NEW!=='undefined')PR_NEW.unshift(...PM.map(m=>[m.icon,'SON GÜNCELLEME · '+m.title+' ('+m.src+')',m.desc,m.route]))}catch(_){}
+const _pmRender=render;render=function(){const r=_pmRender.apply(this,arguments);try{pmPaint()}catch(e){console.warn('pm',e)}return r};
 
 
 // ---------- açılış ----------
