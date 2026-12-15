@@ -5246,6 +5246,7 @@ html[data-theme=dark] .pm-note,.dark .pm-note{background:#3a1d10;color:#ffd7c2}
 .pf-frame .p4-navitem>.pm-dot{display:block!important}
 .pf-frame.p4-expanded .p4-navitem>.pm-dot{display:inline-flex!important;align-items:center}
 .pf-frame.p4-expanded .p4-navitem>.pm-dot~.p4-nav-lock{margin-left:4px}
+.grid.g2>.dash-ship-swapped{margin:0;min-width:0;overflow:auto}
 </style>
 </head>
 <body>
@@ -16451,6 +16452,9 @@ const PM=[
  {id:'icons',route:'dash',src:'Düzeltme',icon:'check',title:'İkonlar düzeltildi',
   desc:'Kare kutu olarak görünen ikonlar (sektörler, menü, durumlar, düğmeler) gerçek çizimleriyle gösteriliyor. Talep sayfasının açılmama sorunu giderildi.',
   sel:'.p3-metrics, #app .card',global:0},
+ {id:'dashswap',route:'dash',src:'İstek',icon:'swap_horiz',title:'Sevkiyat takibi yukarıda',
+  desc:'Kontrol panelinde "Sevkiyat takibi" ile "Son hareketler" yer değiştirdi: sevkiyat takibi görevlerin yanında, son hareketler en altta.',
+  sel:'#dash-ship'},
  {id:'watch',route:'watch',src:'Canlıdan',icon:'visibility',title:'İhale izleme',
   desc:'Menüde Ticaret grubunda, İhale bul\'un altında. "İhale bul" sayfasında izlemeye aldığınız ihaleler burada: Prozorro bilgileri, aşama, not, sorumlu ve bağlı görevler.',
   sel:'.ph'},
@@ -16494,6 +16498,15 @@ Object.assign(A,{
 // "Neler yeni?" listesinin başına son güncellemeyi ekle
 try{if(typeof PR_NEW!=='undefined')PR_NEW.unshift(...PM.map(m=>[m.icon,'SON GÜNCELLEME · '+m.title+' ('+m.src+')',m.desc,m.route]))}catch(_){}
 const _pmRender=render;render=function(){const r=_pmRender.apply(this,arguments);try{pmPaint()}catch(e){console.warn('pm',e)}return r};
+
+// ================= PROTOTİP: kontrol panelinde "Son hareketler" ile "Sevkiyat takibi" yer değiştirir =================
+const _vDashSwap=vDash;vDash=function(){const h=_vDashSwap.apply(this,arguments);if(UI.route!=='dash'||typeof h!=='string')return h;
+ try{const tp=document.createElement('template');tp.innerHTML=h;const c=tp.content;
+  const ship=c.querySelector('#dash-ship'),rec=c.querySelector('section.knRecent')||[...c.querySelectorAll('section.card')].find(s=>{const x=s.querySelector('.ch h3');return x&&x.textContent.trim().endsWith(t('recent'))});
+  if(!ship||!rec)return h;
+  const a=document.createComment('a'),b=document.createComment('b');ship.replaceWith(a);rec.replaceWith(b);a.replaceWith(rec);b.replaceWith(ship);
+  ship.style.marginTop='';ship.classList.add('dash-ship-swapped');rec.style.marginTop='16px';
+  const d=document.createElement('div');d.appendChild(c.cloneNode(true));return d.innerHTML}catch(_){return h}};
 
 
 // ---------- açılış ----------
