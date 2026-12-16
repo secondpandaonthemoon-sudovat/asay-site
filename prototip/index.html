@@ -5618,6 +5618,27 @@ html[data-theme=dark] .ex-okr,html[data-theme=dark] .ex-okb{background:#3a1d10!i
 .lm-lock.abs{position:absolute;top:6px;right:6px;z-index:5;box-shadow:0 0 0 2px var(--card)}
 [data-theme="dark"] .lm-lock{color:#fbbf24;background:color-mix(in srgb,#f59e0b 20%,transparent)}
 .pf-frame .p4-nav-lock{color:#b45309}
+.acc-top{display:flex;flex-direction:column;gap:10px;margin:0 0 12px}
+.acc-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.acc-sw{flex-wrap:wrap}
+#pxAccess .p9-bar{display:none}
+/* ===== Birleştirmeler ===== */
+.ux-ph{margin:8px 0 0;display:flex;gap:6px;align-items:flex-start}
+.ux-link{margin-top:8px;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.ux-lr{display:flex;align-items:center;gap:10px;font-size:13px}
+.ux-ex{margin-inline-start:6px;cursor:pointer;border:0}
+.ux-gaps,.ux-decls{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 16px 6px;display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,var(--bad) 3%,var(--card))}
+.ux-decls{margin:4px 0 0;background:var(--card)}
+.ux-cp{padding-top:0}
+.ux-gh{display:flex;align-items:center;gap:6px;font-size:13px}
+.ux-gr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ux-dr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:7px 2px;cursor:pointer;color:inherit;font:inherit;flex-wrap:wrap}
+.ux-dr:hover{background:var(--card2)}
+.ux-bt{display:inline-flex;align-items:center;gap:4px;color:var(--acc)!important}
+.ux-ll{margin-inline-start:6px}
+.kc-t.ux-ev{background:color-mix(in srgb,#2563eb 12%,var(--card));border-left:3px solid #2563eb;color:inherit}
+.kc-t.ux-ev.late{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.kc-t.ux-ev b{display:flex;align-items:center;gap:4px}.kc-t.ux-ev .ic{width:12px;height:12px;flex:none}
 </style>
 </head>
 <body>
@@ -16921,6 +16942,21 @@ const PM=[
  {id:'lkm',route:'tender',src:'İstek',icon:'lock',title:'Kısıtlı yerlerde kilit işareti',
   desc:'Yönetici, kısıtladığı her yerde turuncu kilit görür: ekrandan "Alanı kısıtla" ile seçilen alanlar, Rol ve yetkilerdeki kısıtlı alanlar (fiyat, tedarikçi, ödeme, karşılaştırma…), kilitli / kısıtlı sayfalar (menüde ve sayfa başlığında). Kilidin üstüne gelince açıklama çıkar. Diğer kullanıcılar kilidi görmez.',
   sel:'.lm-lock'},
+ {id:'uacc',route:'admin',src:'İstek',icon:'admin_panel_settings',title:'Erişim tek sekmede',
+  desc:'Yönetim › Erişim: Sayfalar (sayfa kilidi), Kısıtlı alanlar (rol × alan), Kişiye / role göre (ayrıntı ve önizleme) ve Ekrandan alan seç tek yerde. Roller ve yetkiler sekmesinde yalnız roller kaldı.',
+  sel:'.acc-top'},
+ {id:'uexp',route:'export',src:'İstek',icon:'payments',title:'İhracat tahsilatı = talep tahsilatı',
+  desc:'Beyannameye girilen ödeme talebin Ödemeler ve tahsilatlar bölümüne de yazılır (iki kez girilmez); talepte daha önce girilmiş tahsilatlar beyannameye "Bağla" ile eklenir. Beyanname bir sevkiyat partisine bağlanabilir.',
+  sel:'.tg-g'},
+ {id:'utnd',route:'tender',src:'İstek',icon:'link',title:'Talep sayfasında birleşik bilgiler',
+  desc:'Kontrol listesinin başında bu talebin eksik evrak / bilgileri ("Görev yap", "Tamamlandı"); Sevkiyat bölümünde gümrük beyannameleri; Ödemelerde beyannameye bağlı tahsilat rozeti; bölüm başlıklarında ilgili listeye (bu talebe süzülmüş) geçiş düğmesi.',
+  sel:'#sec-check .ux-gaps, #sec-ship .ux-decls'},
+ {id:'ucal',route:'tasks',src:'İstek',icon:'event',title:'Takvimde talep tarihleri',
+  desc:'Görevler takviminde son başvuru, teklif son tarihi, sözleşme teslimi, sevkiyat varışı ve verilen teklif geçerlilik sonu da görünür ("Talep tarihleri" ile aç / kapat). Hatırlatmalar kartında "Takvimde gör".',
+  sel:'.ux-evt'},
+ {id:'udash',route:'dash',src:'İstek',icon:'lock',title:'Kontrol paneli kısıtlamaları çalışıyor',
+  desc:'Erişim › Kişiye / role göre › Kontrol paneli listesi artık gerçek kartlara bağlı: 4 kutu, Hatırlatmalar, Talep eksikleri, Finans özeti, Yaklaşan son tarihler, görev kartları, Sevkiyat takibi, Son hareketler. Talep eksikleri kuralları herkes için ortak.',
+  sel:'.gp-card'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17602,18 +17638,37 @@ Object.assign(A,{
   if(Object.keys(r).length)PX.rules[k]=r;else delete PX.rules[k];
   if(!await plSave()){if(before)PX.rules[k]=before;else delete PX.rules[k];render();return}
   closeModal();const y=window.scrollY;render();window.scrollTo(0,y);toast(t(lock?'pl_locked_t':'pl_unlocked_t',{x:plName(k)}),'ok')},
- p9Admin(){if(!isAdminUser())return;UI.pfMenu='';UI.pxPicking=false;if(p7Mobile&&p7Mobile.matches)UI.p4Expanded=false;UI.adminTab='pages';A.go('admin')},
+ p9Admin(){if(!isAdminUser())return;UI.pfMenu='';UI.pxPicking=false;if(p7Mobile&&p7Mobile.matches)UI.p4Expanded=false;UI.adminTab='pages';UI.accSub='pages';A.go('admin')},
  p9Ask(k){A.plToggle(k)},
 });
 // ---- Yönetim paneline "Sayfa erişimi" sekmesi ----
 const _vAdminPL=vAdmin;vAdmin=function(){if(!isAdminUser()||!adminOk()||!can('role_manage'))return _vAdminPL();
- let h;if(UI.adminTab==='pages'){const s=admSettings;admSettings=()=>plPanel();try{h=_vAdminPL()}finally{admSettings=s}}else h=_vAdminPL();
+ let h;if(UI.adminTab==='pages'){const s=admSettings;admSettings=()=>accPanel();try{h=_vAdminPL()}finally{admSettings=s}}else h=_vAdminPL();
  const on=UI.adminTab==='pages';
- const btn=`<button role="tab" aria-selected="${on}" class="${on?'on':''}" onclick="A.aTab('pages')">${ic('lock','s')} ${t('pl_tab')}</button>`;
+ const btn=`<button role="tab" aria-selected="${on}" class="${on?'on':''}" onclick="A.aTab('pages')">${ic('admin_panel_settings','s')} ${t('acc_tab')}</button>`;
  h=h.replace(/(<div class="tabs" role="tablist">)/,'$1'+btn);
- h=h.replace(/(<select class="in tabsel"[^>]*>)/,`$1<option value="pages" ${on?'selected':''}>${t('pl_tab')}</option>`);
+ h=h.replace(/(<select class="in tabsel"[^>]*>)/,`$1<option value="pages" ${on?'selected':''}>${t('acc_tab')}</option>`);
  if(on)h=h.replace(/(<select class="in tabsel"[^>]*>[\s\S]*?)<option value="settings" selected>/,'$1<option value="settings">');
  return h};
+
+// ================= Erişim: tek ekran (Sayfalar / Alanlar / Kişiye göre) =================
+Object.assign(T,{
+ acc_tab:['Erişim','Access','Доступ'],
+ acc_sub:['Kim neyi görür, tek yerden: sayfa kilitleri, kısıtlı alanlar (fiyat, tedarikçi, ödeme…) ve kişi/rol bazında ayrıntı.','Who sees what, in one place.','Хто що бачить — в одному місці.'],
+ acc_pages:['Sayfalar','Pages','Сторінки'],
+ acc_areas:['Kısıtlı alanlar','Restricted areas','Обмежені розділи'],
+ acc_people:['Kişiye / role göre','By person / role','За особою / роллю'],
+ acc_pick:['Ekrandan alan seç','Pick on screen','Вибрати на екрані'],
+});
+function accPanel(){const sub=UI.accSub||'pages';
+ const tabs=[['pages','lock','acc_pages'],['areas','admin_panel_settings','acc_areas'],['people','person','acc_people']];
+ const body=sub==='areas'?px2Card():sub==='people'?pxPermissions().replace('<h2>'+px('Kısıtlı alanlar','Обмежені області')+'</h2>','<h2>'+t('acc_people')+'</h2>'):plPanel();
+ return`<div class="acc-top"><p class="xs mut" style="margin:0">${t('acc_sub')}</p><div class="acc-tools"><span class="rm-sw acc-sw" role="tablist">${tabs.map(([k,i,l])=>`<button role="tab" aria-pressed="${sub===k}" onclick="UI.accSub='${k}';A.accKeep()">${ic(i,'s')} ${t(l)}</button>`).join('')}</span>
+ ${sub==='people'?'':`<button class="btn sm" onclick="A.pxPick()">${ic('tune','s')} ${t('acc_pick')}</button>`}</div></div>${body}`}
+Object.assign(A,{accKeep(){const y=window.scrollY;render();window.scrollTo(0,y)},
+ pxAccess(){if(!isAdminUser())return;UI.pfMenu='';UI.pxPicking=false;UI.adminTab='pages';UI.accSub=UI.accSub==='pages'||!UI.accSub?'areas':UI.accSub;A.go('admin')}});
+// Roller sekmesinde yalnız roller kalsın (erişim kartları Erişim sekmesine taşındı)
+admRoles=function(){return _admRolesBase()};
 
 // ================= PROTOTİP: Gelen teklifler › taleplere göre gruplu =================
 // Her talep ayrı bir kart: başlıkta talep no, başlık, durum, teklif sayısı ve en düşük toplam;
@@ -17775,6 +17830,172 @@ const _renderLM=render;render=function(){const r=_renderLM.apply(this,arguments)
 const _openModalLM=openModal;openModal=function(){const r=_openModalLM.apply(this,arguments);try{if(me()&&!isAdminUser()){const m=document.querySelector('#modal .ov');if(m)pxCull(m,true)}}catch(_){}try{lmMark(document.querySelector('#modal .ov')||document.querySelector('#modal'),true)}catch(_){}return r};
 // eski işaretleyici de aynı kilidi kullansın (liste aramasında yeniden çizilen tablo)
 p4MarkRestricted=function(root,modal){lmMark(root,modal)};
+
+// ================= PROTOTİP: Benzer bölümlerin birleştirilmesi =================
+// 1) İhracat tahsilatı = talepteki tahsilat (tender_payments, direction 'in', export_id ile beyannameye bağlı)
+Object.assign(T,{
+ ux_pay_h:['Bu ödemeler talepteki "Ödemeler ve tahsilatlar" bölümüne de yazılır; iki yerde ayrı girmeyin.','These payments are also the request\'s collections; do not enter them twice.','Ці платежі — це також надходження запиту.'],
+ ux_pay_link:['Talepte bu beyannameye bağlı olmayan tahsilatlar','Request collections not linked to this declaration','Надходження запиту без декларації'],
+ ux_pay_bind:['Bağla','Link','Привʼязати'],
+ ux_pay_other:['Başka beyannamede','On another declaration','В іншій декларації'],
+ ux_pay_notender:['Talep seçilmeden girilen ödemeler yalnız bu beyannamede tutulur.','Without a request, payments stay on this declaration only.','Без запиту платежі лише тут.'],
+ ux_decl:['Beyanname','Declaration','Декларація'],
+});
+let UX_TP=[];// ham tahsilat satırları (export_id dahil)
+async function uxLoadTP(){try{const r=await SB.from('tender_payments').select('*');UX_TP=(r.data||[]).filter(p=>p.direction==='in')}catch(_){UX_TP=[]}}
+function uxTpOf(eid){return UX_TP.filter(p=>p.export_id===eid)}
+const _reloadUX=reload;reload=async function(){const r=await _reloadUX.apply(this,arguments);await uxLoadTP();
+ (S.exports||[]).forEach(e=>{const legacy=(e.payments||[]).filter(p=>!p.tpId);const linked=uxTpOf(e.id).map(p=>({tpId:p.id,date:p.paid_on||'',amount:+p.amount,cur:p.currency||e.cur,note:p.note||''}));
+  e.legacyPays=legacy;e.payments=e.tenderId?linked.concat(legacy):legacy});return r};
+function uxLinkHtml(){const M=UI.exm;if(!M)return'';if(!M.tenderId)return`<p class="xs faint" style="margin:6px 0 0">${t('ux_pay_notender')}</p>`;
+ const have=new Set((M.payments||[]).map(p=>p.tpId).filter(Boolean));
+ const L=UX_TP.filter(p=>p.tender_id===M.tenderId&&!have.has(p.id)&&(!p.export_id||p.export_id===M.id));
+ const other=UX_TP.filter(p=>p.tender_id===M.tenderId&&p.export_id&&p.export_id!==M.id).length;
+ return`<p class="xs mut ux-ph">${ic('info','s')} ${t('ux_pay_h')}</p>${L.length?`<div class="ux-link"><div class="xs mut" style="font-weight:600">${t('ux_pay_link')}</div>${L.map(p=>`<div class="ux-lr"><span>${p.paid_on?fd(p.paid_on):'—'}</span><b>${money(+p.amount,p.currency)}</b><span class="xs mut grow">${esc(p.note||'')}</span>${expEdit()?`<button class="btn sm" onclick="A.uxBind('${p.id}')">${ic('link','s')} ${t('ux_pay_bind')}</button>`:''}</div>`).join('')}</div>`:''}${other?`<p class="xs faint" style="margin:4px 0 0">${t('ux_pay_other')}: ${other}</p>`:''}`}
+function uxLinkPaint(){const el=document.getElementById('uxLink');if(el)el.innerHTML=uxLinkHtml()}
+const _exModalUX=A.exModal;A.exModal=function(id){const r=_exModalUX.apply(this,arguments);try{const s=document.getElementById('exPaySum');if(s&&!document.getElementById('uxLink'))s.insertAdjacentHTML('afterend','<div id="uxLink"></div>');uxLinkPaint()}catch(_){}return r};
+const _exTenderUX=A.exTender;A.exTender=function(tid){const r=_exTenderUX.apply(this,arguments);if(UI.exm){UI.exm.tenderId=tid||'';uxLinkPaint()}return r};
+A.uxBind=function(tpId){const M=UI.exm;const p=UX_TP.find(z=>z.id===tpId);if(!M||!p)return;M.payments=M.payments||[];M.payments.push({tpId:p.id,date:p.paid_on||'',amount:+p.amount,cur:p.currency,note:p.note||'',bind:true});exPaysPaint();uxLinkPaint();try{exPaysSum()}catch(_){}};
+A.exSave=async function(){if(!expEdit())return;const M=UI.exm,g=id=>(document.getElementById(id)||{}).value||'';
+ const tid=g('ex_t')||null;const id=M.id||crypto.randomUUID();const now=new Date().toISOString();
+ const pays=(M.payments||[]).filter(p=>p.date||p.amount);
+ const row={tender_id:tid,decl_no:g('ex_no').trim(),decl_date:g('ex_dt')||null,customs:g('ex_cs').trim(),amount:dbNum(g('ex_amt')),cur:g('ex_cur')||'EUR',
+  payments:tid?[]:pays.filter(p=>!p.tpId).map(p=>({date:p.date,amount:p.amount,cur:p.cur,note:p.note||''})),
+  ibkb:!!(document.getElementById('ex_ib')||{}).checked,ibkb_no:g('ex_ibn').trim(),ibkb_date:g('ex_ibd')||null,docs:M.docs||[],note:g('ex_nt').trim(),shipment_id:g('ex_sh')||null,updated_by:UI.uid,updated_at:now};
+ if(!row.decl_no){const e=document.getElementById('ex_no');if(e){e.classList.add('bad');e.focus()}return toast(t('required_missing'),'bad')}
+ try{if(M.id)await q(SB.from('export_decls').update(row).eq('id',M.id));else await q(SB.from('export_decls').insert(Object.assign(row,{id,created_by:UI.uid,created_at:now})))}catch(_){return}
+ // tahsilatları talebe yaz / bağla; listeden çıkarılanın bağı kopar (tahsilat talepte kalır)
+ try{if(tid){const keep=new Set();const tag=`${t('ux_decl')} ${row.decl_no}`;
+   for(const p of pays){const amt=+p.amount;if(!(amt>0))continue;const cur=p.cur||row.cur;
+    if(p.tpId){keep.add(p.tpId);await q(SB.from('tender_payments').update({tender_id:tid,amount:amt,currency:cur,paid_on:p.date||now.slice(0,10),note:p.note||'',export_id:id}).eq('id',p.tpId))}
+    else{const nid=crypto.randomUUID();keep.add(nid);const note=p.note?p.note+' · '+tag:tag;
+     await q(SB.from('tender_payments').insert({id:nid,tender_id:tid,direction:'in',amount:amt,currency:cur,paid_on:p.date||now.slice(0,10),method:'transfer',note,export_id:id,created_by:UI.uid}))}}
+   for(const p of uxTpOf(id))if(!keep.has(p.id))await q(SB.from('tender_payments').update({export_id:null}).eq('id',p.id))}}
+ catch(e){console.warn(e)}
+ closeModal();toast(t('ex_saved'),'ok');await reload();render()};
+// talepteki Ödemeler bölümünde beyannameye bağlı tahsilata rozet
+const _renderUXP=render;render=function(){const r=_renderUXP.apply(this,arguments);try{if(UI.route==='tender'){const sec=document.getElementById('sec-pay');if(sec){const by=new Map(UX_TP.filter(p=>p.export_id).map(p=>[p.id,p.export_id]));
+  sec.querySelectorAll('[onclick*="payModal"],[onclick*="payDel"]').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/'([0-9a-f-]{20,})'/g);if(!m)return;const pid=m.map(s=>s.slice(1,-1)).find(z=>by.has(z));if(!pid)return;const rowEl=b.closest('tr,.row,li,div');if(!rowEl||rowEl.querySelector('.ux-ex'))return;
+   const e=(S.exports||[]).find(z=>z.id===by.get(pid));rowEl.insertAdjacentHTML('beforeend',`<button class="tag tsm ux-ex" onclick="A.go('export');setTimeout(()=>A.exModal('${by.get(pid)}'),60)" title="${esc(t('nav_exp'))}">${ic('assignment_turned_in','s')} ${esc(e?e.declNo:t('ux_decl'))}</button>`)})}}}catch(_){}return r};
+
+// 2) Eksik takibi tek yerde: Talep eksikleri ↔ Kontrol listesi ↔ Görevler
+Object.assign(T,{
+ gp_c_tasks:['Açık kontrol listesi görevi','Open checklist task','Відкрите завдання'],
+ ux_gaps:['Eksik evrak ve bilgiler','Missing documents and data','Відсутні документи й дані'],
+ ux_gap_task:['Görev yap','Make task','Створити завдання'],
+ ux_gap_done:['Tamamlandı','Done','Готово'],
+ ux_gap_none:['Bu talepte eksik yok.','No gaps on this request.','Недоліків немає.'],
+ ux_gap_edit:['Eksikleri düzenle','Edit gaps','Редагувати'],
+ ux_gap_pre:['Eksik','Missing','Відсутнє'],
+ gp_rules_note2:['Kurallar herkes için ortaktır; yalnız yönetici değiştirebilir.','Rules are shared; only admins can change them.','Правила спільні; змінює лише адмін.'],
+});
+// kurallar ortak (page_access 'gaps' satırı), yalnız admin değiştirir
+let UX_GP=null;
+async function uxRow(id){try{const r=await SB.from('page_access').select('*');return(r.data||[]).find(x=>x.id===id)||null}catch(_){return null}}
+async function uxPut(id,data){const has=await uxRow(id);const body={id,data,updated_by:UI.uid,updated_at:new Date().toISOString()};
+ const r=has?await SB.from('page_access').update(body).eq('id',id):await SB.from('page_access').insert(body);if(r&&r.error)throw r.error}
+const _reloadUXG=reload;reload=async function(){const r=await _reloadUXG.apply(this,arguments);const row=await uxRow('gaps');UX_GP=row&&row.data||null;return r};
+GP_RULES.push({k:'tasks',g:'data',on:1,test:x=>(S.tasks||[]).some(k=>k.tenderId===x.id&&!k.done)});
+// talep belgelerinde dosya varsa elle seçilen eksik kendiliğinden kapanır; elle seçilenler de panele girsin
+const _gpCfgUX=gpCfg;gpCfg=function(){if(UX_GP&&typeof UX_GP==='object'){const on={};GP_RULES.forEach(r=>on[r.k]=UX_GP[r.k]===undefined?!!r.on:!!UX_GP[r.k]);return on}return _gpCfgUX()};
+A.gpSave=async function(){if(!isAdminUser())return toast(t('gp_rules_note2'),'bad');const c={};document.querySelectorAll('[data-gp]').forEach(e=>c[e.dataset.gp]=e.checked);
+ try{await uxPut('gaps',c);UX_GP=c}catch(_){return toast(t('pl_fail'),'bad')}closeModal();render()};
+const _gpRulesUX=A.gpRules;A.gpRules=function(){const r=_gpRulesUX.apply(this,arguments);try{const p=document.querySelector('.modal .mb p.xs.mut');if(p)p.textContent=t('gp_rules_note2');if(!isAdminUser())document.querySelectorAll('[data-gp]').forEach(e=>e.disabled=true)}catch(_){}return r};
+// bir talebin tüm açık eksikleri (kural + elle seçilen)
+function uxGaps(x){const on=gpCfg();const auto=GP_RULES.filter(r=>on[r.k]&&r.k!=='tasks'&&r.test(x)).map(r=>({k:r.k,g:r.g}));
+ let man=[];try{man=gsOpen(x)}catch(_){}const ks=new Set(auto.map(a=>a.k));return auto.concat(man.filter(m=>!ks.has(m.k)))}
+function uxGapName(x,g){if(g.k==='_other'){const r=gsRow(x.id);return(r&&r.other)||g.label||''}return t('gp_c_'+g.k)}
+function uxGapBlock(x){const G=uxGaps(x);const E=!isPartner();
+ return`<div class="ux-gaps"><div class="ux-gh">${ic('assignment_late','s')} <b>${t('ux_gaps')}</b>${G.length?` <span class="tag bad tsm">${G.length}</span>`:''}${E&&can('tender_edit')!==false?`<button class="btn sm ghost" style="margin-left:auto" onclick="A.editInfo&&A.editInfo('${x.id}')">${ic('edit','s')} ${t('ux_gap_edit')}</button>`:''}</div>
+ ${G.length?G.map(g=>{const man=!!g.manual;return`<div class="ux-gr"><span class="gp-chip ${g.g}">${ic(g.g==='doc'?'description':'error','s')}${esc(uxGapName(x,g))}</span><span class="grow"></span>
+  ${E&&can('task_manage')?`<button class="btn sm" onclick="A.uxGapTask('${x.id}','${g.k}')">${ic('add_task','s')} ${t('ux_gap_task')}</button>`:''}${E&&man?`<button class="btn sm ghost" onclick="A.gpDone('${x.id}','${g.k}')">${ic('check','s')} ${t('ux_gap_done')}</button>`:''}</div>`}).join(''):`<div class="xs mut">${ic('task_alt','s')} ${t('ux_gap_none')}</div>`}</div>`}
+A.uxGapTask=function(tid,k){const x=tenderById(tid);if(!x)return;const g=uxGaps(x).find(z=>z.k===k)||{k};const name=uxGapName(x,g);A.taskModal(null,tid);
+ setTimeout(()=>{const e=document.getElementById('km_t');if(e&&!e.value){e.value=t('ux_gap_pre')+': '+name;e.dispatchEvent(new Event('input'))}},30)};
+// Kontrol listesi bölümünün başına eksikler
+const _renderUXG=render;render=function(){const r=_renderUXG.apply(this,arguments);try{if(UI.route==='tender'){const s=document.getElementById('sec-check');const x=tenderById(UI.param);
+ if(s&&x&&!s.querySelector('.ux-gaps')&&!isPartner()){const ch=s.querySelector(':scope > .ch');(ch||s.firstElementChild).insertAdjacentHTML('afterend',uxGapBlock(x))}}}catch(e){console.warn('uxg',e)}return r};
+// panelde "Açık kontrol listesi görevi" çipi görev sayısıyla
+const _gpChipUX=gpChip;gpChip=function(r){return _gpChipUX(r)};
+
+// 3) Kontrol paneli kısıtlamaları gerçek kartlara bağlı
+const UX_DASH=[
+ ['k_active','Kutu: Aktif talepler','Активні запити','.kpi[onclick*="tPreset(\'active\')"]','tenders'],
+ ['k_new7','Kutu: Son 7 günde yeni','Нові за 7 днів','.kpi[onclick*="new7"]','tenders'],
+ ['k_due14','Kutu: 14 gün içinde son tarih','Термін за 14 днів','.kpi[onclick*="due14"]','tenders'],
+ ['k_late','Kutu: Geciken görevler','Прострочені завдання','.kpi[onclick*="kFilter(\'late\')"]','tasks'],
+ ['rem','Hatırlatmalar','Нагадування','.rm-card','tenders'],
+ ['gaps','Talep eksikleri','Недоліки запитів','.gp-card','tenders'],
+ ['fin','Finans özeti','Фінансовий підсумок','section.card.fin','cash'],
+ ['upcoming','Yaklaşan son tarihler','Найближчі терміни','.grid.g2 > section.card:not(:has([onclick*="kFilter"])):not(#dash-ship)','tenders'],
+ ['mytasks','Açık görevlerim','Мої завдання','.grid.g2 > section.card:has([onclick*="kFilter(\'mine\')"])','tasks'],
+ ['assigned','Atadığım görevler','Призначені мною','.grid.g2 > section.card:has([onclick*="kFilter(\'assigned\')"])','tasks'],
+ ['ship','Sevkiyat takibi','Відстеження відвантажень','#dash-ship','dispatch'],
+ ['recent','Son hareketler','Останні дії','section.card:has(> .li.click):not(.grid.g2 > section)',''],
+];
+const _pxDefsUX=pxDefs;pxDefs=function(){const L=_pxDefsUX().filter(d=>d.group!=='dash'||d.custom);
+ return UX_DASH.map(([k,n,uk,sel])=>({k:'d_'+k,n:px(n,uk),group:'dash',sel})).concat(L)};
+const _pxTieUX=pxTie;pxTie=function(k){const d=UX_DASH.find(z=>'d_'+z[0]===k);if(d)return d[4]||undefined;return _pxTieUX(k)};
+
+// 4) Sevkiyat ↔ İhracat ↔ Yükleme planı
+Object.assign(T,{
+ ux_batch:['Sevkiyat partisi','Shipment batch','Партія'],ux_batch_none:['Parti seçilmedi','No batch','Без партії'],
+ ux_decls:['Gümrük beyannameleri','Customs declarations','Митні декларації'],
+ ux_decl_add:['Beyanname ekle','Add declaration','Додати декларацію'],
+ ux_decl_none:['Bu talep için beyanname yok.','No declarations for this request.','Декларацій немає.'],
+});
+const _reloadUXS=reload;reload=async function(){const r=await _reloadUXS.apply(this,arguments);try{const res=await SB.from('export_decls').select('id,shipment_id');const m=new Map((res.data||[]).map(z=>[z.id,z.shipment_id||'']));(S.exports||[]).forEach(e=>e.shipId=m.get(e.id)||'')}catch(_){}return r};
+function uxBatchOpts(tid,cur){const x=tenderById(tid);const B=(x&&x.batches)||[];return`<option value="">${t('ux_batch_none')}</option>`+B.map(b=>`<option value="${b.id}" ${cur===b.id?'selected':''}>#${esc(String(b.no))} · ${t('sh_'+b.stage)}${b.eta?' · '+fd(b.eta):''}${b.plate?' · '+esc(b.plate):''}</option>`).join('')}
+const _exModalUXS=A.exModal;A.exModal=function(id){const r=_exModalUXS.apply(this,arguments);try{const sel=document.getElementById('ex_t');const lab=sel&&sel.closest('label');const M=UI.exm;
+ if(lab&&!document.getElementById('ex_sh'))lab.insertAdjacentHTML('afterend',`<label class="f w">${t('ux_batch')}<select class="in" id="ex_sh" ${expEdit()?'':'disabled'}>${uxBatchOpts(M.tenderId,M.shipId||'')}</select></label>`)}catch(_){}return r};
+const _exTenderUXS=A.exTender;A.exTender=function(tid){const r=_exTenderUXS.apply(this,arguments);const s=document.getElementById('ex_sh');if(s)s.innerHTML=uxBatchOpts(tid,'');return r};
+// ihracat satırında parti; talep Sevkiyat bölümünde beyannameler; Sevkiyatlar listesinde beyanname çipi
+const _exRowUXS=exRow;exRow=function(e){let h=_exRowUXS(e);const x=tenderById(e.tenderId);const b=e.shipId&&x?(x.batches||[]).find(z=>z.id===e.shipId):null;
+ if(b)h=h.replace('<span class="ex-t">',`<span class="ex-t"><span class="tag tsm ux-bt" title="${esc(t('ux_batch'))}">${ic('local_shipping','s')} #${esc(String(b.no))}</span>`);return h};
+function uxDeclBlock(x){const L=(S.exports||[]).filter(e=>e.tenderId===x.id);if(!L.length&&!expEdit())return'';
+ return`<div class="ux-decls"><div class="ux-gh">${ic('assignment_turned_in','s')} <b>${t('ux_decls')}</b>${L.length?` <span class="tag tsm">${L.length}</span>`:''}<span class="grow"></span>${expEdit()?`<button class="btn sm" onclick="A.uxDeclNew('${x.id}')">${ic('add','s')} ${t('ux_decl_add')}</button>`:''}<button class="btn sm ghost" onclick="UI.ex=UI.ex||{f:'',q:''};UI.ex.q='${esc(x.ref)}';UI.ex.f='';A.go('export')">${ic('open_in_new','s')} ${t('nav_exp')}</button></div>
+ ${L.length?L.map(e=>{const s=exSt(e);const b=e.shipId?(x.batches||[]).find(z=>z.id===e.shipId):null;return`<button class="ux-dr" onclick="A.exModal('${e.id}')"><b class="mono">${esc(e.declNo)}</b><span class="xs mut">${e.declDate?fd(e.declDate):''}${b?' · #'+esc(String(b.no)):''}</span><span class="grow"></span><span class="xs">${money(+e.amount||0,e.cur||'EUR')}</span><span class="tag tsm ${s.payOk?'ok':'warn'}">${s.payOk?t('ex_paid'):t('ex_left')+' '+money(s.left,e.cur||'EUR')}</span><span class="tag tsm ${e.ibkb?'ok':''}">İBKB${e.ibkb?' ✓':''}</span></button>`}).join(''):`<div class="xs mut">${t('ux_decl_none')}</div>`}</div>`}
+A.uxDeclNew=function(tid){A.exModal('');setTimeout(()=>{const s=document.getElementById('ex_t');if(s){s.value=tid;A.exTender(tid)}},20)};
+const _renderUXS=render;render=function(){const r=_renderUXS.apply(this,arguments);try{
+ if(UI.route==='tender'&&expCan()&&pxYes('export')){const s=document.getElementById('sec-ship');const x=tenderById(UI.param);if(s&&x&&!s.querySelector('.ux-decls')){const blk=uxDeclBlock(x);if(blk)s.insertAdjacentHTML('beforeend',`<div class="cp ux-cp">${blk}</div>`)}}
+ if(UI.route==='dispatch'&&expCan()&&pxYes('export')){document.querySelectorAll('#main .knBatch').forEach(btn=>{const m=(btn.getAttribute('onclick')||'').match(/knTrack\('([^']+)'/);if(!m||btn.querySelector('.ux-bt'))return;const tid=m[1];const no=((btn.querySelector('small')||{}).textContent||'').match(/#(\d+)/);
+   const x=tenderById(tid);const b=no&&x?(x.batches||[]).find(z=>String(z.no)===no[1]):null;const L=(S.exports||[]).filter(e=>e.tenderId===tid&&(b?e.shipId===b.id:!e.shipId));
+   if(L.length){const sp=btn.querySelector('span');if(sp)sp.insertAdjacentHTML('beforeend',`<small class="ux-bt">${ic('assignment_turned_in','s')} ${L.map(e=>esc(e.declNo)+(e.ibkb?' ✓':'')).join(', ')}</small>`)}});
+  const ph=document.querySelector('#main .ph .row');if(ph&&!ph.querySelector('.ux-expb'))ph.insertAdjacentHTML('afterbegin',`<button class="btn ux-expb" onclick="A.go('export')">${ic('assignment_turned_in')} ${t('nav_exp')}</button>`)}
+ }catch(e){console.warn('uxs',e)}return r};
+
+// 5) Talep bölümleri ↔ listeler: her bölümden ilgili listeye (bu talebe süzülmüş) geçiş
+Object.assign(T,{ux_inlist:['Listede gör','Show in list','У списку']});
+A.uxList=function(route,ref){if(route==='incoming'){UI.knQ=ref;UI.knIn='all';UI.knSid=''}else if(route==='quotes'){UI.qt=UI.qt||{};UI.qt.q=ref;UI.qt.st='';UI.qt.kind=''}else if(route==='contracts'){UI.awSearch=ref;UI.awFilter='';UI.awEntity=''}else if(route==='dispatch'){UI.knShipQ=ref;UI.knShip='all'}else if(route==='export'){UI.ex=UI.ex||{f:'',q:''};UI.ex.q=ref;UI.ex.f=''}A.go(route)};
+const UX_SECL=[['sec-cmp','incoming','nav_incoming',()=>foCan('incoming')],['sec-sup','incoming','nav_incoming',()=>foCan('incoming')],['sec-docgen','quotes','nav_qt',()=>qtCan()],['sec-award','contracts','nav_contracts',()=>!isPartner()],['sec-ship','dispatch','nav_dispatch',()=>!isPartner()]];
+const _renderUXL=render;render=function(){const r=_renderUXL.apply(this,arguments);try{if(UI.route==='tender'){const x=tenderById(UI.param);if(x)UX_SECL.forEach(([sid,route,lbl,ok])=>{const s=document.getElementById(sid);if(!s||!ok()||!pxYes(route)||s.querySelector('.ux-ll'))return;
+ const tb=s.querySelector(':scope > .ch .pl-tb, :scope > .ch .row, :scope > .ch');if(!tb)return;const b=`<button class="btn sm ghost ux-ll" title="${esc(t('ux_inlist'))}" onclick="event.stopPropagation();A.uxList('${route}','${esc(x.ref)}')">${ic('open_in_new','s')}<span class="hm"> ${t(lbl)}</span></button>`;
+ const h2=tb.querySelector(':scope > h2');if(h2&&tb===s.querySelector(':scope > .ch'))h2.insertAdjacentHTML('afterend',b);else tb.insertAdjacentHTML('afterbegin',b)})}}catch(e){console.warn('uxl',e)}return r};
+
+// 6) Tarih takibi tek takvimde: talep son tarihleri, sözleşme teslimi, sevkiyat varışı, teklif geçerliliği
+Object.assign(T,{
+ ux_ev:['Talep tarihleri','Request dates','Дати запитів'],
+ ux_ev_app:['Son başvuru','Application deadline','Кінцевий термін заявки'],
+ ux_ev_off:['Teklif son tarihi','Offer deadline','Термін пропозиції'],
+ ux_ev_due:['Son tarih','Deadline','Термін'],
+ ux_ev_aw:['Sözleşme teslim','Contract delivery','Поставка за контрактом'],
+ ux_ev_eta:['Sevkiyat varış','Shipment ETA','Прибуття партії'],
+ ux_ev_val:['Teklif geçerliliği bitiyor','Quote expires','Пропозиція спливає'],
+ ux_cal:['Takvimde gör','Show in calendar','У календарі'],
+});
+function uxEvents(){if(isPartner()&&!pxYes('tenders'))return[];const E=[];const add=(x,due,k,icon)=>{if(!due)return;E.push({id:'ev:'+x.id+':'+k+':'+due,ev:1,evIcon:icon,tenderId:x.id,title:{tr:t(k)+' · '+x.ref},desc:{tr:tx(x.title)},due:String(due).slice(0,10),done:false,assignerId:'ev'})};
+ (visTenders()||[]).forEach(x=>{if(ACTIVE.includes(x.status)){add(x,x.appDeadline,'ux_ev_app','flag');add(x,x.offerDeadline,'ux_ev_off','request_quote');if(!x.offerDeadline&&!x.appDeadline)add(x,x.deadline,'ux_ev_due','event')}
+  if(x.status==='won'&&x.award&&x.award.due_on&&pxYes('contracts'))add(x,x.award.due_on,'ux_ev_aw','p7contracts');
+  (pxYes('dispatch')&&!isPartner()?x.batches||[]:[]).forEach(b=>{if(b.eta&&b.stage!=='delivered')add(x,b.eta,'ux_ev_eta','local_shipping')})});
+ try{if(qtCan()&&pxYes('quotes'))qtRows().filter(r=>r.x&&r.left!==null&&r.left>=0&&!r.won&&!r.lost&&r.until).forEach(r=>add(r.x,r.until,'ux_ev_val','description'))}catch(_){}
+ return E}
+const _kcMainUX=kcMain;kcMain=function(a,byDay,f){const on=UI.kEv!==false;let B=byDay;if(on){B={};Object.keys(byDay).forEach(k=>B[k]=byDay[k].slice());uxEvents().forEach(e=>(B[e.due]=B[e.due]||[]).push(e))}
+ let h=_kcMainUX(a,B,f);const tg=`<button class="btn sm ${on?'pri':'ghost'} ux-evt" aria-pressed="${on}" onclick="UI.kEv=${on?'false':'true'};render()">${ic('event','s')} ${t('ux_ev')}</button>`;
+ return h.replace('<div class="tk-right">','<div class="tk-right">'+tg)};
+const _kcChipUX=kcChip;kcChip=function(k,mode){if(!k.ev)return _kcChipUX(k,mode);const full=mode==='full';
+ return`<div class="kc-t ux-ev ${kcCls(k)}${full?' kc-tf':''}" role="button" tabindex="0" aria-label="${esc(tx(k.title))}" onclick="event.stopPropagation();A.open('${k.tenderId}')"><b>${ic(k.evIcon||'event','s')} ${esc(tx(k.title))}</b>${full?`<small>${esc(tx(k.desc))}</small>`:''}</div>`};
+// Hatırlatmalar kartından takvime
+const _renderUXC=render;render=function(){const r=_renderUXC.apply(this,arguments);try{if(UI.route==='dash'){const c=document.querySelector('#main .rm-card > .ch');if(c&&!c.querySelector('.ux-calb')&&pxYes('tasks')){(c.querySelector('button')||c).insertAdjacentHTML('beforebegin',`<button class="btn sm ghost ux-calb" onclick="UI.kEv=true;UI.kf=UI.kf||{};UI.kf.z='month';A.go('tasks')">${ic('calendar_month','s')} ${t('ux_cal')}</button>`)}}}catch(_){}return r};
+const _exPaysPaintUX=exPaysPaint;exPaysPaint=function(){const r=_exPaysPaintUX.apply(this,arguments);try{uxLinkPaint();exPaysSum()}catch(_){}return r};
 
 
 // ---------- açılış ----------
