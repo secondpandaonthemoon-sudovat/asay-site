@@ -5412,6 +5412,25 @@ html[data-theme=dark] .px2-tg{background:#444a52}
 .qv-sum{font-size:13px;color:var(--mut,#6b7280)}.qv-sum b{color:var(--ink,#111);font-size:15px}
 .note.qv-bn{margin:0 0 12px}
 @media (max-width:820px){.qv-r{grid-template-columns:1fr auto;gap:6px}.qv-v,.qv-c{grid-column:1}.qv-amt{grid-column:2;grid-row:1}.qv-a{grid-column:1/-1;justify-content:flex-start}}
+/* Talep sayfası sade görünüm (prototip) */
+.tm-jump{width:auto;min-width:240px;max-width:320px;margin:4px 0 14px;font-size:13px}
+.tm-more{position:relative;display:inline-block}
+.tm-more>summary{list-style:none;cursor:pointer;padding-left:10px;padding-right:10px}
+.tm-more>summary::-webkit-details-marker{display:none}
+.tm-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:190px;padding:6px;border:1px solid var(--line,#e5e7eb);border-radius:12px;background:var(--card,#fff);box-shadow:0 10px 30px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:2px}
+.tm-menu .tm-mi{justify-content:flex-start;width:100%;border:0!important;background:none!important;box-shadow:none!important}
+.tm-menu .tm-mi:hover{background:var(--soft,#f4f5f7)!important}
+.ovm.tm-few .ovm-r:not(.tm-k){display:none}
+.tm-rows{margin-left:8px}
+#app .acc.shut>.acc-h>:not(h2):not(.p8-toggle){display:none!important}
+#app .acc.shut{padding-top:11px!important;padding-bottom:11px!important}
+#app .acc.shut>.acc-h{margin-bottom:0!important}
+#app .acc>.acc-h h2{font-size:15px}
+#app .acc{margin-bottom:8px}
+#sec-ovw .ovg>*{padding:8px 10px!important}
+#app .acc.shut>.acc-h{padding:0!important;min-height:30px;border:0!important}
+#app .acc.shut{padding:9px 16px!important}
+#app nav.tjump[data-tm]{display:none!important}
 </style>
 </head>
 <body>
@@ -16668,6 +16687,9 @@ const PM=[
  {id:'lgk',route:'ledger',src:'Düzeltme',icon:'account_balance',title:'Cari hesaplar: firma türleri ve toplu cari kayıt',
   desc:'Tedarikçi listesinde Tümü / Tedarikçi / Nakliye / Hizmet sekmeleri geri geldi. Kazanılmış talepte cari kaydı açılmamış alım varsa üstte uyarı ve "Toplu cari kayıt aç" düğmesi çıkar. Ödeme vadesi bölümü de geri geldi.',
   sel:'.lg-kf'},
+ {id:'tmin',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası sadeleşti',
+  desc:'17 bölüm düğmesi yerine tek "Bölüme git" seçimi; Excel indir ve Talebi sil "⋯" menüsünde; Özet tablosunda yalnız Toplam maliyet, Satış, Kâr (tümü "Tüm satırlar" ile); kapalı bölüm başlıkları ince, araç düğmeleri bölüm açılınca görünür.',
+  sel:'.tm-jump'},
  {id:'qv',route:'quotes',src:'İstek',icon:'visibility',title:'Verilen teklifler: önizleme ve sade liste',
   desc:'"Önizle" (veya satıra tıklama) kayıtlı belgenin yalnız önizlemesini açar; yazdır / PDF / e-posta oradan. Kaydedilmiş belgeyi yalnızca admin "Düzenle" ile değiştirebilir veya silebilir. Liste tek satırlık; tutar her satırda sağda, üstte kısa özet.',
   sel:'#qtList'},
@@ -17050,6 +17072,37 @@ const _vQuotesRO=vQuotes;vQuotes=function(){let h=_vQuotesRO.apply(this,argument
    g.outerHTML=`<div class="qv-ks">${chip(all.length,t('qt_k_cnt'),'')}${chip(money(qtSum(all.filter(r=>!r.lost)),b),t('qt_k_sum'),'')}${soon?chip(soon,t('qt_k_soon'),'soon','warn'):''}${exp?chip(exp,t('qt_k_exp'),'exp','bad'):''}</div>`}
   const note=[...c.querySelectorAll('p.xs.mut')].find(p=>p.textContent.includes('USD')||p.textContent.includes('kur'));if(note)note.remove();
   const d=document.createElement('div');d.appendChild(c.cloneNode(true));return d.innerHTML}catch(e){console.warn('qv',e);return h}};
+
+// ================= PROTOTİP: talep / ihale sayfası sade görünüm =================
+// 1) 17 bölüm düğmesi yerine tek "Bölüme git" seçimi  2) Excel indir ve Talebi sil "⋯" menüsünde
+// 3) Özet: varsayılan yalnız ana satırlar (Toplam maliyet, Satış, Kâr); "Tüm satırlar" ile açılır
+// 4) Kapalı bölümlerin başlığında araç düğmeleri gizli, başlıklar daha ince. Tüm işlevler yerinde.
+Object.assign(T,{
+ tm_go:['Bölüme git…','Go to section…','Перейти до розділу…'],
+ tm_more:['Diğer işlemler','More actions','Інші дії'],
+ tm_rows_all:['Tüm satırlar','All rows','Усі рядки'],
+ tm_rows_few:['Özet satırlar','Key rows','Основні рядки'],
+});
+UI.tmRows=UI.tmRows||false;
+function tmApply(){if(UI.route!=='tender')return;const app=document.getElementById('app');if(!app)return;
+ // 1) bölüm düğmeleri → seçim
+ const nav=app.querySelector('nav.tjump');if(nav&&!nav.dataset.tm){nav.dataset.tm='1';const bs=[...nav.querySelectorAll('button')];
+  const sel=document.createElement('select');sel.className='in tm-jump';sel.setAttribute('aria-label',t('tm_go'));
+  sel.innerHTML=`<option value="">${esc(t('tm_go'))}</option>`+bs.map((b,i)=>`<option value="${i}">${esc(b.textContent.trim())}</option>`).join('');
+  sel.onchange=()=>{const b=bs[+sel.value];sel.value='';if(b)b.click()};nav.hidden=true;nav.insertAdjacentElement('afterend',sel)}
+ // 2) üst işlemler: Excel indir + Talebi sil → ⋯ menü
+ const del=[...app.querySelectorAll('button')].find(b=>/A\.(delTender|tDel|deleteTender|tenderDel)\b|Talebi sil/.test((b.getAttribute('onclick')||'')+b.textContent));
+ const row=del&&del.parentElement;if(row&&!row.dataset.tm){row.dataset.tm='1';const xls=[...row.querySelectorAll('button')].find(b=>/exportTender/.test(b.getAttribute('onclick')||''));
+  const d=document.createElement('details');d.className='tm-more';d.innerHTML=`<summary class="btn" title="${esc(t('tm_more'))}" aria-label="${esc(t('tm_more'))}">${ic('more_horiz','s')}</summary><div class="tm-menu"></div>`;
+  const m=d.querySelector('.tm-menu');[xls,del].filter(Boolean).forEach(b=>{b.classList.add('tm-mi');m.appendChild(b)});row.appendChild(d);
+  }
+ // 3) özet satırları
+ const ovm=app.querySelector('#sec-ovw .ovm');if(ovm&&!ovm.dataset.tm){ovm.dataset.tm='1';ovm.classList.toggle('tm-few',!UI.tmRows);const R=[...ovm.querySelectorAll('.ovm-r')];R.forEach((r,i)=>{if(r.classList.contains('ovm-h')||r.classList.contains('tot')||r.classList.contains('ok')||(R[i-1]&&R[i-1].classList.contains('tot')))r.classList.add('tm-k')});
+  const b=document.createElement('button');b.className='lnk xs tm-rows';b.textContent=UI.tmRows?t('tm_rows_few'):t('tm_rows_all');b.onclick=()=>{UI.tmRows=!UI.tmRows;render()};
+  const tg=app.querySelector('#sec-ovw .ovm-tg');(tg||ovm).insertAdjacentElement('afterend',b)}}
+const _renderTM=render;render=function(){const r=_renderTM.apply(this,arguments);try{tmApply()}catch(e){console.warn('tm',e)}return r};
+
+document.addEventListener('click',e=>{document.querySelectorAll('details.tm-more[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
 
 
 // ---------- açılış ----------
