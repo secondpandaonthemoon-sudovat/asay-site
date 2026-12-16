@@ -5542,6 +5542,58 @@ html[data-theme=dark] .ex-okr,html[data-theme=dark] .ex-okb{background:#3a1d10!i
 [data-theme="dark"] .pl-sw{background:#3a3f47}
 [data-theme="dark"] .pl-sw i{background:#e5e7eb}
 @media(max-width:700px){.pl-tools{padding:0 12px 10px}.pl-list{padding:0 4px 6px}#pl-who{max-height:62vh;overflow:auto}}
+/* ===== Firma karşılaştırma: firma sütunları renk + çizgi ile ayrılır ===== */
+#sec-cmp .cm tr>:nth-child(8n+2){--sc:#2563eb}#sec-cmp .cm tr>:nth-child(8n+3){--sc:#059669}
+#sec-cmp .cm tr>:nth-child(8n+4){--sc:#7c3aed}#sec-cmp .cm tr>:nth-child(8n+5){--sc:#0891b2}
+#sec-cmp .cm tr>:nth-child(8n+6){--sc:#db2777}#sec-cmp .cm tr>:nth-child(8n+7){--sc:#ca8a04}
+#sec-cmp .cm tr>:nth-child(8n+8){--sc:#65a30d}#sec-cmp .cm tr>:nth-child(8n+9){--sc:#64748b}
+#sec-cmp .cm tr>:not(:first-child){border-inline-start:2px solid color-mix(in srgb,var(--sc,var(--line)) 35%,var(--line))}
+#sec-cmp .cm tbody td,#sec-cmp .cm tfoot td{background:color-mix(in srgb,var(--sc,transparent) 6%,var(--card))}
+#sec-cmp .cm tbody tr:nth-child(even)>td{background:color-mix(in srgb,var(--sc,transparent) 11%,var(--card))}
+#sec-cmp .cm tbody tr:nth-child(even)>th.cm-sticky{background:color-mix(in srgb,var(--bg2) 55%,var(--card))}
+#sec-cmp .cm tbody tr:hover>td{background:color-mix(in srgb,var(--sc,transparent) 18%,var(--card))}
+#sec-cmp .cm tbody tr:hover>th.cm-sticky{background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+#sec-cmp .cm thead th:not(:first-child){border-top:4px solid var(--sc);background:color-mix(in srgb,var(--sc) 12%,var(--card));vertical-align:bottom}
+#sec-cmp .cm thead th:not(:first-child) .lnk{color:var(--sc);font-weight:650;text-align:start;display:flex;gap:7px;align-items:flex-start}
+#sec-cmp .cm thead th:not(:first-child) .lnk::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--sc);margin-top:4px}
+#sec-cmp .cm tbody td b{color:color-mix(in srgb,var(--sc,currentColor) 55%,var(--ink,#111))}
+#sec-cmp .cm tfoot tr.cm-tot td{background:color-mix(in srgb,var(--sc,transparent) 16%,var(--bg2));border-top:2px solid color-mix(in srgb,var(--sc,var(--line)) 50%,var(--line))}
+#sec-cmp .cm tfoot tr.cm-tot td b{color:var(--sc)}
+#sec-cmp .cm td.cm-best{background:var(--ok-soft)!important}
+#sec-cmp .cm td.cm-best b{color:var(--ok)}
+#sec-cmp .cm tr.cm-xsep>th{border-inline-start:0}
+#sec-cmp .cm th,#sec-cmp .cm td{border-bottom-color:color-mix(in srgb,var(--line) 80%,var(--mut))}
+[data-theme="dark"] #sec-cmp .cm tbody td b{color:color-mix(in srgb,var(--sc,currentColor) 45%,#fff)}
+#sec-cmp .cm td[data-f]:not(.cm-empty)::before{content:attr(data-f);display:block;width:max-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--sc);background:color-mix(in srgb,var(--sc) 14%,transparent);border-radius:4px;padding:1px 5px;margin-bottom:3px}
+#sec-cmp .cm td.cm-xc[data-f]:not(.cm-empty)::before{margin-bottom:2px}
+/* ===== Gelen teklifler: taleplere göre gruplu ===== */
+.ig-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 16px 10px}
+.ig-g{margin:0 12px 12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.ig-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.ig-g.shut .ig-h{border-bottom:0}
+.ig-tg{flex:none;width:30px;height:30px;border-radius:8px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--mut)}
+.ig-tg:hover{background:var(--card)}
+.ig-t{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.ig-t b{font-size:14.5px;font-weight:650}.ig-t small{color:var(--mut);font-size:12px}
+.ig-t:hover b{color:var(--acc)}
+.ig-ref{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);padding:2px 7px;border-radius:6px}
+.ig-m{flex:none;display:flex;align-items:center;gap:10px}
+.ig-lw{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.ig-lw small{font-size:11px;color:var(--mut)}.ig-lw b{font-size:13.5px;color:var(--ok)}
+.ig-l .fo-pair{border-left:4px solid var(--sc)}
+.ig-l .fo-pair+.fo-pair{border-top:1px solid var(--line)}
+.ig-l .fo-pair:nth-child(even){background:color-mix(in srgb,var(--sc) 4%,var(--card))}
+.ig-b.knBatch{padding:12px 14px}
+.ig-f{flex-direction:row!important;align-items:flex-start;gap:9px!important}
+.ig-f>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ig-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--sc);margin-top:5px;display:inline-block}
+.ig-f b{color:color-mix(in srgb,var(--sc) 60%,var(--ink,#111))}
+[data-theme="dark"] .ig-f b{color:color-mix(in srgb,var(--sc) 45%,#fff)}
+.ig-p{font-size:14.5px}
+.ig-low{font-style:normal;display:inline-flex;align-items:center;gap:3px;width:max-content;font-size:11px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:1px 7px;border-radius:20px}
+.ig-mini{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 14px 10px 50px;font-size:12px;color:var(--mut)}
+.ig-mini span{display:inline-flex;align-items:center;gap:5px}.ig-mini .ig-dot{margin-top:0;width:8px;height:8px}
+@media(max-width:700px){.ig-g{margin:0 8px 10px}.ig-h{flex-wrap:wrap;padding:10px}.ig-m{width:100%;justify-content:space-between;padding-left:38px}.ig-mini{padding-left:14px}}
+@media(max-width:700px){.ig-b.knBatch{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px 12px;padding:11px 12px}.ig-b .ig-f{grid-column:1/-1}.ig-b>.ic{display:none}.ig-l .fo-pair{padding-bottom:4px}}
 </style>
 </head>
 <body>
@@ -10081,6 +10133,10 @@ Object.assign(A,{
   if(UI.px){UI.px.rows=[{name:f.name,spec:f.spec||'',qty:f.qty,unit:f.unit||'adet',price:null,cur:f.cur||''}];UI.px.cmpKey=f.cmpKey||'';pxPaint()}},
 });
 ['xMatch','xUnmatch','xSel'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
+// PROTOTİP: uzun listede firma karışmasın — her hücreye firmanın kısa adı (renkli küçük etiket)
+function cmShort(n){n=String(n||'?').replace(/[.,]/g,' ').trim().split(/\s+/);let s=n[0]||'?';if(s.length<4&&n[1])s+=' '+n[1];return s.length>14?s.slice(0,13)+'…':s}
+const _cmSectionF=cmSection;cmSection=function(x){const h=_cmSectionF(x);if(!h)return h;try{const D=cmData(x);const names=D.sids.map(sid=>cmShort((supById(sid)||{}).name));
+ const tp=document.createElement('template');tp.innerHTML=h;tp.content.querySelectorAll('.cm tbody tr, .cm tfoot tr.cm-tot').forEach(tr=>{const c=[...tr.children];if(c.length!==names.length+1)return;c.slice(1).forEach((td,j)=>td.setAttribute('data-f',names[j]))});return tp.innerHTML}catch(_){return h}};
 
 // ================= P2 · Belge oluşturucu: antet/logo, düzenlenebilir satır ve bölümler, kaşe ve imza — kısıtlı alan: doc =================
 Object.assign(T,{
@@ -16821,6 +16877,12 @@ const PM=[
  {id:'plock',route:'admin',src:'İstek',icon:'lock',title:'Sayfa erişimi: ortak sayfa kilidi',
   desc:'Yönetim › Sayfa erişimi: menüdeki her sayfa (yeni eklenenler kendiliğinden) listede. Anahtarla kilitle, "Kimler görebilir?" ile rol ve kişi seç. Kilit tüm kullanıcılarda ve cihazlarda geçerli; kilitli sayfa izinsiz kişinin menüsünde görünmez, açılmaz. Telefonda da kullanılır.',
   sel:'#pl-card'},
+ {id:'cmcol',route:'tender',src:'İstek',icon:'palette',title:'Firma karşılaştırma: renkli sütunlar',
+  desc:'Her firma kendi renginde: başlıkta renkli şerit ve nokta, sütun açık tonda, firmalar arasında dikey çizgi. Her dolu hücrede firmanın kısa adı küçük renkli etiketle yazar; uzun listede firmalar karışmaz.',
+  sel:'#sec-cmp .cm'},
+ {id:'igrp',route:'incoming',src:'İstek',icon:'request_quote',title:'Gelen teklifler: taleplere göre',
+  desc:'Teklifler artık her talep için ayrı kartta: talep no, başlık, teklif sayısı, en düşük toplam ve Karşılaştır. İçinde firmalar karşılaştırma tablosundaki renkleriyle; toplam, kapsam, şartlar, geçerlilik; en düşük teklif işaretli. Kartlar daraltılabilir.',
+  sel:'.ig-g'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17514,6 +17576,78 @@ const _vAdminPL=vAdmin;vAdmin=function(){if(!isAdminUser()||!adminOk()||!can('ro
  h=h.replace(/(<select class="in tabsel"[^>]*>)/,`$1<option value="pages" ${on?'selected':''}>${t('pl_tab')}</option>`);
  if(on)h=h.replace(/(<select class="in tabsel"[^>]*>[\s\S]*?)<option value="settings" selected>/,'$1<option value="settings">');
  return h};
+
+// ================= PROTOTİP: Gelen teklifler › taleplere göre gruplu =================
+// Her talep ayrı bir kart: başlıkta talep no, başlık, durum, teklif sayısı ve en düşük toplam;
+// içinde o talebe teklif veren firmalar (karşılaştırma tablosundaki renkleriyle), toplam, kapsam, şartlar, geçerlilik.
+const IG_C=['#2563eb','#059669','#7c3aed','#0891b2','#db2777','#ca8a04','#65a30d','#64748b'];
+Object.assign(T,{
+ ig_sub:['Teklifler taleplere göre gruplanır. Talep başlığına tıklayınca firma karşılaştırması açılır.','Offers grouped by request. Click a request to open the comparison.','Пропозиції згруповано за запитами.'],
+ ig_n:['{n} teklif','{n} offers','{n} пропозицій'],
+ ig_low:['En düşük','Lowest','Найнижча'],
+ ig_cmp:['Karşılaştır','Compare','Порівняти'],
+ ig_cov:['{a}/{b} kalem','{a}/{b} items','{a}/{b} позицій'],
+ ig_fold:['Tümünü daralt','Collapse all','Згорнути всі'],
+ ig_unfold:['Tümünü aç','Expand all','Розгорнути всі'],
+ ig_low_h:['Tüm kalemleri veren firmalar arasında en düşük toplam','Lowest total among full-coverage offers','Найнижча серед повних'],
+ ig_comb:['En iyi kombinasyon','Best combination','Найкраща комбінація'],
+ ig_reqs:['{n} talep','{n} requests','{n} запитів'],
+});
+function igRows(){const ts=new Map(visTenders().map(x=>[x.id,x])),groups=new Map(),parties=new Map();
+ function add(tid,sid,l){const x=ts.get(tid),s=supById(sid)||(l&&l.supplierName?{id:sid,name:l.supplierName}:null);if(!x||!s)return;
+  const key=tid+'|'+sid;parties.set(sid,s.name);if(!groups.has(key))groups.set(key,{x,s,q:cmQuote(x,sid),links:[]});if(l&&!l.placeholder)groups.get(key).links.push(l)}
+ for(const l of (spAllowed()||window.KN8_SAMPLE?S.itemSups:S.foLinks)||[])add(l.tenderId,l.supplierId,l);
+ for(const l of S.foLinks||[])if(!groups.has(l.tenderId+'|'+l.supplierId))add(l.tenderId,l.supplierId,l);
+ for(const q of S.quotes||[])add(q.tender_id,q.supplier_id);
+ return{rows:[...groups.values()],parties}}
+knIncoming=function(){
+ if(!foCan('incoming'))return shell(emptyBox('lock',t('no_access')));
+ const {rows,parties}=igRows();
+ const expired=r=>r.q.valid_until&&daysTo(r.q.valid_until)<0;
+ const filters=[['all',t('all'),()=>true],['active',knText('Açık işler','Активні'),r=>ACTIVE.includes(r.x.status)],['picked',knText('Seçim yapılan','З вибором'),r=>r.links.some(l=>l.sel)],['past',knText('Süresi dolan','Прострочені'),expired]];
+ const f=filters.find(([k])=>k===UI.knIn)||filters[0];
+ const search=(UI.knQ||'').toLocaleLowerCase(lang()).trim();
+ const visible=rows.filter(r=>f[2](r)&&(!UI.knSid||UI.knSid===r.s.id)&&[r.x.ref,tx(r.x.title),r.s.name,r.q.quote_no,r.q.incoterms].join(' ').toLocaleLowerCase(lang()).includes(search));
+ // talebe göre grupla
+ const G=new Map();visible.forEach(r=>{if(!G.has(r.x.id))G.set(r.x.id,{x:r.x,rows:[]});G.get(r.x.id).rows.push(r)});
+ const last=g=>g.rows.reduce((m,r)=>Math.max(m,r.q.quote_date?Date.parse(r.q.quote_date)||0:0),0)||g.x.createdAt||0;
+ const groups=[...G.values()].sort((a,b)=>last(b)-last(a));
+ UI.igShut=UI.igShut||{};
+ const hint=knText('Teklif no, firma, başlık veya referans','Номер пропозиції, компанія, назва або код');
+ const head=ph(knText('Tedarikçiler ve gelen teklifler','Постачальники та вхідні пропозиції'),t('ig_sub'),spAllowed()?`<button class="btn" onclick="UI.lg.sel=null;UI.lg.open=false;UI.lg.q='';UI.lg.k='';A.go('suppliers')">${ic('storefront')} ${t('lg_sup')}</button>${spCanEdit()?`<button class="btn pri" onclick="A.spModal('')">${ic('add')} ${t('lg_sup_new')}</button>`:''}`:'');
+ const allShut=groups.length&&groups.every(g=>UI.igShut[g.x.id]);
+ const body=groups.map(g=>{const x=g.x;let D=null;try{if(spAllowed())D=cmData(x)}catch(_){}
+  const sids=D?D.sids:[];const totOf=sid=>D?D.tot.find(z=>z.sid===sid):null;
+  // en düşük: tam kapsam varsa onlar arasında, yoksa toplamı olan herkes
+  const cand=g.rows.map(r=>({r,z:totOf(r.s.id)})).filter(o=>o.z&&o.z.sum!=null&&o.z.n>0);
+  const full=cand.filter(o=>o.z.n===D.N);const low=full.sort((a,b)=>a.z.sum-b.z.sum)[0]||null;const comb=!low&&D&&D.best>0&&cand.length>1?D.best:null;
+  g.rows.sort((a,b)=>{const ia=sids.indexOf(a.s.id),ib=sids.indexOf(b.s.id);return (ia<0?99:ia)-(ib<0?99:ib)||a.s.name.localeCompare(b.s.name,lang())});
+  const shut=!!UI.igShut[x.id];
+  const rowsH=g.rows.map(({s,q,links})=>{const ci=sids.indexOf(s.id);const col=IG_C[(ci<0?g.rows.findIndex(r=>r.s.id===s.id):ci)%IG_C.length];
+   const sums=curSums(links.filter(l=>!l.incl)),picked=links.filter(l=>l.sel).length;
+   const price=Object.entries(sums).map(([c,v])=>money(v,c)).join(' + ')||'—';const z=totOf(s.id);
+   const conv=z&&z.sum!=null&&Object.keys(sums).some(c=>c!==D.to)?`≈ ${money(z.sum,D.to)}`:'';
+   const isLow=low&&low.r.s.id===s.id&&g.rows.length>1;
+   return`<div class="fo-pair ig-r" style="--sc:${col}"><button class="knBatch knIncoming ig-b" onclick="A.knOpenQuote('${x.id}','${s.id}')">
+    <span class="ig-f"><i class="ig-dot"></i><span><b>${esc(s.name)}</b><small>${esc(q.quote_no||'—')}${q.quote_date?' · '+fd(q.quote_date):''}</small></span></span>
+    <span><b class="ig-p">${esc(price)}</b><small>${conv?esc(conv)+' · ':''}${z?t('ig_cov',{a:z.n,b:D.N}):picked+'/'+links.length+' '+knText('satır seçildi','рядків обрано')}</small>${isLow?`<em class="ig-low">✓ ${t('ig_low')}</em>`:''}</span>
+    <span><small>${t('cm_lead')} · ${t('cm_pay')}</small><b>${esc([q.lead_time,q.payment].filter(Boolean).join(' · ')||'—')}</b><small>${esc(q.incoterms||'')}</small></span>
+    <span><small>${t('cm_valid')}</small><b class="${expired({q})?'knLate':''}">${q.valid_until?fd(q.valid_until):'—'}</b>${picked?`<small>★ ${picked}/${links.length}</small>`:''}</span>${ic('chevron_right','s')}</button>${foBtn('incoming',x.id,s.id,[s.name,q.quote_no].filter(Boolean).join(' · '))}</div>`}).join('');
+  return`<section class="ig-g ${shut?'shut':''}"><div class="ig-h">
+   <button class="ig-tg" aria-expanded="${!shut}" onclick="A.igTog('${x.id}')" aria-label="${esc(x.ref)}">${ic(shut?'chevron_right':'expand_more','s')}</button>
+   <button class="ig-t" onclick="A.knOpenQuote('${x.id}')"><span class="ig-ref">${esc(x.ref)}</span><b>${esc(tx(x.title))}</b><small>${esc(custName(x.customerId)||x.institution||'')}</small></button>
+   <span class="ig-m"><span class="tag tsm">${t('ig_n',{n:g.rows.length})}</span>${low?`<span class="ig-lw" title="${esc(t('ig_low_h'))}"><small>${t('ig_low')} · ${esc(low.r.s.name.split(/\s+/)[0])}</small><b>${money(low.z.sum,D.to)}</b></span>`:comb?`<span class="ig-lw" title="${esc(t('cm_best'))}"><small>${t('ig_comb')}</small><b>${money(comb,D.to)}</b></span>`:''}
+   <button class="btn sm" onclick="A.knOpenQuote('${x.id}')">${ic('compare','s')}<span class="hm"> ${t('ig_cmp')}</span></button></span></div>
+   ${shut?`<div class="ig-mini">${g.rows.map(({s},i)=>{const ci=sids.indexOf(s.id);return`<span style="--sc:${IG_C[(ci<0?i:ci)%IG_C.length]}"><i class="ig-dot"></i>${esc(s.name.split(/\s+/)[0])}</span>`}).join('')}</div>`:`<div class="ig-l">${rowsH}</div>`}</section>`}).join('');
+ return shell(head+`<section class="card knShip ig-card">
+ <div class="knListBar">${knSwitch('knIn',filters.map(([k,l,match])=>[k,l+' · '+rows.filter(match).length]))}
+ <div class="knTools"><select class="in" aria-label="${t('lg_sup')}" onchange="UI.knSid=this.value;render()"><option value="">${knText('Tüm tedarikçiler','Усі постачальники')}</option>${[...parties].sort((a,b)=>a[1].localeCompare(b[1],lang())).map(([id,name])=>`<option value="${id}" ${UI.knSid===id?'selected':''}>${esc(name)}</option>`).join('')}</select>
+ <input type="search" id="knIncomingQ" class="in" aria-label="${hint}" placeholder="${hint}" value="${esc(UI.knQ||'')}" oninput="UI.knQ=this.value;render()"></div></div>
+ ${groups.length?`<div class="ig-bar"><span class="xs mut">${t('ig_reqs',{n:groups.length})} · ${t('ig_n',{n:visible.length})}</span><button class="btn sm ghost" onclick="A.igAll(${allShut?0:1})">${ic(allShut?'unfold_more':'unfold_less','s')} ${t(allShut?'ig_unfold':'ig_fold')}</button></div>`+body:emptyBox('request_quote',t('none'))}</section>`)};
+Object.assign(A,{
+ igTog(id){UI.igShut=UI.igShut||{};UI.igShut[id]=!UI.igShut[id];const y=window.scrollY;render();window.scrollTo(0,y)},
+ igAll(shut){UI.igShut={};if(shut)visTenders().forEach(x=>UI.igShut[x.id]=true);const y=window.scrollY;render();window.scrollTo(0,y)},
+});
 
 
 // ---------- açılış ----------
