@@ -5341,6 +5341,54 @@ html[data-theme=dark] .tf2-d.bad{background:#3b1414;color:#fca5a5}
 .tf2-main{grid-template-columns:minmax(0,1fr) 220px 200px}
 html[data-theme=dark] .tf2-wd{color:#7ee2a8!important}
 @media (max-width:820px){.tf2-main{grid-template-columns:1fr}}
+/* Erişim ekranı (prototip) */
+.px2{padding:0;overflow:hidden}
+.px2 .ch{padding:16px 18px 12px}
+.px2-set{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px 18px;border-top:1px solid var(--line,#eef0f3);border-bottom:1px solid var(--line,#eef0f3);background:var(--soft,#fafafa)}
+.px2-sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;user-select:none}
+.px2-sw input{position:absolute;opacity:0;width:0;height:0}
+.px2-tg{position:relative;width:32px;height:18px;border-radius:999px;background:#cfd4da;transition:background .15s;flex:none}
+.px2-tg::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.px2-sw input:checked+.px2-tg{background:var(--pri,#e8590c)}
+.px2-sw input:checked+.px2-tg::after{transform:translateX(14px)}
+.px2-sw input:focus-visible+.px2-tg{outline:2px solid var(--pri,#e8590c);outline-offset:2px}
+.px2-sw .ic{color:var(--faint,#9aa0a6);width:14px!important;height:14px!important}
+.px2-tw{overflow-x:auto}
+.px2-t{width:100%;border-collapse:collapse;font-size:13px}
+.px2-t th{position:sticky;top:0;text-align:left;font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.03em;color:var(--mut,#6b7280);padding:9px 10px;border-bottom:1px solid var(--line,#e5e7eb);white-space:nowrap;background:var(--card,#fff)}
+.px2-t td{padding:7px 10px;border-bottom:1px solid var(--line,#f0f1f3);vertical-align:middle}
+.px2-t tr:hover td{background:var(--soft,#fafafa)}
+.px2-t .px2-n{padding-left:18px;min-width:260px}
+td.px2-n{display:flex;align-items:center;gap:10px}
+.px2-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#fff3ec;color:#c2410c;flex:none}
+.px2-nm{display:flex;flex-direction:column;min-width:0}
+.px2-nm b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.px2-nm small{font-size:11.5px;color:var(--mut,#6b7280)}
+.px2-i{color:var(--faint,#9aa0a6);cursor:help;margin-left:auto}
+.px2-g td{padding:12px 18px 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pri,#c2410c);background:none!important;border-bottom:0}
+.px2-sel{appearance:none;-webkit-appearance:none;border:1px solid var(--line,#e2e5e9);border-radius:8px;padding:5px 26px 5px 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;min-width:108px;background:var(--card,#fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 9px center;color:var(--ink,#111)}
+.px2-sel.lv-off{color:var(--mut,#8a8f98);font-weight:500}
+.px2-sel.lv-view{background-color:#eef5ff;border-color:#c9dcff;color:#1d4ed8}
+.px2-sel.lv-edit{background-color:#e8f5ee;border-color:#bfe3cf;color:#1e7a4a}
+.px2-sel.lv-inherit{color:var(--mut,#6b7280);font-style:italic;font-weight:500}
+.px2-pp{display:inline-flex;align-items:center;gap:4px;border:1px dashed var(--line,#d5d9de);background:none;border-radius:999px;padding:3px 6px;cursor:pointer;min-height:30px}
+.px2-pp:hover{border-color:var(--pri,#e8590c)}
+.px2-chip{position:relative;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#eef0f3;font-size:10px;font-weight:700;color:#333}
+.px2-chip i{position:absolute;right:-3px;bottom:-3px;font-style:normal;font-size:8.5px;width:13px;height:13px;border-radius:50%;display:grid;place-items:center;background:#888;color:#fff}
+.px2-chip.lv-view i{background:#1d4ed8}.px2-chip.lv-edit i{background:#1e7a4a}.px2-chip.lv-off i{background:#b42318}
+.px2-plus{display:grid;place-items:center;width:22px;height:22px;color:var(--mut,#6b7280)}
+.px2-note{display:flex;gap:6px;align-items:flex-start;margin:0;padding:10px 18px 14px;font-size:12px;color:var(--mut,#6b7280)}
+.px2-pr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line,#f0f1f3)}
+.px2-av{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff1ea;color:#c2410c;font-size:11px;font-weight:700;flex:none}
+.px2-add{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.px2-add select:first-child{flex:1 1 200px}
+html[data-theme=dark] .px2-ic,html[data-theme=dark] .px2-av{background:#3a1d10;color:#fdba74}
+html[data-theme=dark] .px2-sel.lv-view{background-color:#14243f;border-color:#2a4a80;color:#93c5fd}
+html[data-theme=dark] .px2-sel.lv-edit{background-color:#123524;border-color:#1f5c3c;color:#7ee2a8}
+html[data-theme=dark] .px2-chip{background:#2a2d33;color:#ddd}
+html[data-theme=dark] .px2-tg{background:#444a52}
+.px2-add{flex-wrap:nowrap}.px2-add .in{width:auto!important;min-width:0}.px2-add select:first-child{flex:1 1 auto}
+.px2-t td{padding-top:5px;padding-bottom:5px}
+@media (max-width:640px){.px2-add{flex-wrap:wrap}.px2-t .px2-n{min-width:200px}}
 </style>
 </head>
 <body>
@@ -16597,6 +16645,9 @@ const PM=[
  {id:'lgk',route:'ledger',src:'Düzeltme',icon:'account_balance',title:'Cari hesaplar: firma türleri ve toplu cari kayıt',
   desc:'Tedarikçi listesinde Tümü / Tedarikçi / Nakliye / Hizmet sekmeleri geri geldi. Kazanılmış talepte cari kaydı açılmamış alım varsa üstte uyarı ve "Toplu cari kayıt aç" düğmesi çıkar. Ödeme vadesi bölümü de geri geldi.',
   sel:'.lg-kf'},
+ {id:'px2',route:'admin',src:'İstek',icon:'admin_panel_settings',title:'Roller ve yetkiler: sade erişim ekranı',
+  desc:'Teklif erişimi, Modüller, Çevrim içi görünürlük ve Kısıtlı alanlar tek kartta: üstte iki ayar anahtarı, altında bölüm × rol tablosu. Kişiye özel izinler son sütunda; tıklayınca küçük pencerede eklenir / değiştirilir.',
+  sel:'#px2-card'},
 ];
 Object.assign(T,{
  pm_new:['YENİ','NEW','НОВЕ'],
@@ -16845,6 +16896,79 @@ Object.assign(A,{
  tf2Save(){const e=document.getElementById('tfq');if(e)UI.tfd.q=e.value.trim();if(!UI.tfd.q)return toast(t('tf2_q'),'bad');A.tfSave()},
  tf2Clear(){const F=UI.tfd;F.q='';F.qFrom='';F.res=null;F.det={};F.qs='';F.err='';render()},
 });
+
+// ================= PROTOTİP: Roller ve yetkiler › sade erişim ekranı =================
+// "Teklif erişimi", "Modüller", "Çevrim içi görünürlük" ve "Kısıtlı alanlar" kartları tek kartta:
+// 1) üstte iki satır ayar anahtarı, 2) bölümler × roller tek tablo (hücrede küçük seçim),
+// 3) "Kişiye özel" sütununda kişi etiketleri + ekle; kişi düzenleme küçük pencerede.
+// Kayıt eylemleri aynı (A.areaRole / A.areaUser / A.foGrant / A.lndMod / A.lvcAdm).
+Object.assign(T,{
+ px2_title:['Erişim','Access','Доступ'],
+ px2_sub:['Hangi rol ve kişinin hangi bölümü görüp düzenleyeceğini seçin.','Choose which roles and people can view or edit each section.','Оберіть, хто бачить і редагує кожен розділ.'],
+ px2_set:['Ayarlar','Settings','Налаштування'],
+ px2_sec:['Bölüm','Section','Розділ'],
+ px2_people:['Kişiye özel','Per person','Персонально'],
+ px2_offers:['Teklifler','Offers','Пропозиції'],
+ px2_areas:['Kısıtlı alanlar','Restricted areas','Обмежені розділи'],
+ px2_def:['Varsayılan','Default','За замовч.'],
+ px2_none:['—','—','—'],
+ px2_add:['Kişi ekle','Add person','Додати особу'],
+ px2_note:['Admin her zaman tam yetkilidir · İş ortağı rollerine açılamaz · Kişi ayarı rolün önüne geçer · Teklif satırlarında "Varsayılan", tedarikçi (gelen) ve belge oluşturma (verilen) yetkisini izler.','Admins always have full access · Partner roles cannot be granted · Person settings override role · "Default" on offer rows follows supplier / document access.','Адміністратор має повний доступ · Партнерам не можна · Персональне має пріоритет.'],
+ px2_p_title:['{x} · kişiye özel','{x} · per person','{x} · персонально'],
+ px2_p_none:['Bu bölümde kişiye özel izin yok.','No per-person access here.','Немає персонального доступу.'],
+ px2_who:['Erişebilenler','Who has access','Хто має доступ'],
+ px2_lnd:['Kapı teslim maliyet herkese açık','Landed cost open to everyone','Собівартість відкрита для всіх'],
+ px2_lvc:['Yöneticiler çevrim içi listesinde görünsün','Show admins in the online list','Показувати адмінів онлайн'],
+ px2_remove:['Kaldır','Remove','Прибрати'],
+});
+function px2Roles(){return S.roles.filter(r=>r.id!=='admin'&&r.scope!=='partner'&&!r.perms.includes('admin_panel'))}
+function px2Users(){return S.users.filter(u=>u.active&&!isPartnerUser(u)&&!isAdminUser(u)).sort((a,b)=>a.name.localeCompare(b.name,LOC[lang()]))}
+// satırlar: teklif (gelen/verilen) + kısıtlı alanlar
+function px2Rows(){const R=[];
+ if(S.foReady)['incoming','outgoing'].forEach(k=>R.push({kind:'fo',k,icon:k==='incoming'?'storefront':'send',name:foLabel(k),desc:k==='incoming'?knText('Tedarikçiden gelen teklifler ve ekleri.','Вхідні пропозиції.'):knText('Müşteriye verilen teklif ve proformalar.','Вихідні пропозиції.'),grp:'px2_offers'}));
+ ADMIN_AREAS.forEach((a,ai)=>R.push({kind:'area',ai,a,icon:a.icon,name:tx3(a.name),desc:tx3(a.desc),grp:'px2_areas'}));return R}
+function px2Lv(row,type,id){if(row.kind==='fo')return foRule(type,id,row.k);
+ const perms=type==='role'?((roleById(id)||{}).perms||[]):userAreaPerms(userById(id));return areaLevelOf(perms,row.a)}
+function px2Grants(row){if(row.kind==='fo')return px2Users().filter(u=>foRule('user',u.id,row.k)!=='inherit').map(u=>({u,lv:foRule('user',u.id,row.k)}));
+ return S.users.filter(u=>!isPartnerUser(u)&&userAreaPerms(u).some(p=>p===row.a.view||p===row.a.edit)).map(u=>({u,lv:areaLevelOf(userAreaPerms(u),row.a)}))}
+function px2Who(row){if(row.kind==='fo')return S.users.filter(u=>u.active&&foLevel(row.k,u)!=='off').length;return S.users.filter(u=>areaUserLevel(u,row.a)).length}
+function px2Opts(row,cur){const L=row.kind==='fo'?['inherit','off','view','edit']:['off','view','edit'];
+ return L.map(v=>`<option value="${v}" ${cur===v?'selected':''}>${v==='inherit'?t('px2_def'):v==='off'?t('area_off'):t('area_'+v)}</option>`).join('')}
+function px2Sel(row,type,id,ri){const cur=px2Lv(row,type,id);
+ return`<select class="px2-sel lv-${cur}" aria-label="${esc(row.name)}" onchange="A.px2Set(${ri},'${type}','${id}',this)">${px2Opts(row,cur)}</select>`}
+function px2Chip(g){return`<span class="px2-chip lv-${g.lv}" title="${esc(g.u.name)} · ${g.lv==='inherit'?t('px2_def'):t('area_'+g.lv)}">${esc(initials(g.u.name))}<i>${g.lv==='edit'?'D':g.lv==='view'?'G':g.lv==='off'?'×':'·'}</i></span>`}
+function px2Card(){if(!isAdminUser())return'';const roles=px2Roles(),rows=px2Rows();let grp='';
+ const sw=(on,fn,lbl,hint)=>`<label class="px2-sw" title="${esc(hint)}"><input type="checkbox" ${on?'checked':''} onchange="${fn}(this.checked)"><span class="px2-tg"></span><span>${lbl}</span>${ic('info','s')}</label>`;
+ const set=`<div class="px2-set"><span class="xs mut">${t('px2_set')}</span>${typeof lndOn==='function'?sw(lndOn(),'A.lndMod',t('px2_lnd'),t('lnd_mod_h')):''}${typeof lvcAdminVisible==='function'?sw(lvcAdminVisible(),'A.lvcAdm',t('px2_lvc'),t('lvc_adm_h')+' '+t('lvc_priv_h')):''}</div>`;
+ const head=`<tr><th class="px2-n">${t('px2_sec')}</th>${roles.map(r=>`<th title="${esc(t('area_users',{n:S.users.filter(u=>u.roleId===r.id).length}))}">${esc(roleName(r))}</th>`).join('')}<th>${t('px2_people')}</th></tr>`;
+ const body=rows.map((row,ri)=>{let g='';if(row.grp!==grp){grp=row.grp;g=`<tr class="px2-g"><td colspan="${roles.length+2}">${t(grp)}</td></tr>`}
+  const gr=px2Grants(row);
+  return g+`<tr><td class="px2-n"><span class="px2-ic">${ic(row.icon,'s')}</span><span class="px2-nm"><b>${esc(row.name)}</b><small>${t('area_n',{n:px2Who(row)})}</small></span><span class="px2-i" title="${esc(row.desc)}">${ic('info','s')}</span></td>
+  ${roles.map(r=>`<td>${px2Sel(row,'role',r.id,ri)}</td>`).join('')}
+  <td><button class="px2-pp" onclick="A.px2People(${ri})" title="${esc(t('px2_add'))}">${gr.map(px2Chip).join('')}<span class="px2-plus">${ic(gr.length?'edit':'add','s')}</span></button></td></tr>`}).join('');
+ return`<section class="card px2" id="px2-card"><div class="ch"><div><h3>${ic('admin_panel_settings','s')} ${t('px2_title')}</h3><div class="xs mut" style="margin-top:2px">${t('px2_sub')}</div></div><span class="tag tsm">${ic('lock','s')} ${t('area_admin')}</span></div>
+ ${set}<div class="px2-tw"><table class="px2-t"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+ <p class="px2-note">${ic('info','s')} ${t('px2_note')}</p>${S.foReady?'':`<p class="px2-note">${esc(foMissing())}</p>`}</section>`}
+Object.assign(A,{
+ px2Set(ri,type,id,sel){const row=px2Rows()[ri];if(!row)return;const v=sel.value;
+  if(row.kind==='fo')return A.foGrant({dataset:{id},value:v},type,row.k);
+  return type==='role'?A.areaRole(id,row.ai,v):A.areaUser(id,row.ai,v)},
+ px2People(ri){const row=px2Rows()[ri];if(!row)return;UI.px2ri=ri;const gr=px2Grants(row),have=new Set(gr.map(g=>g.u.id));
+  const cand=px2Users().filter(u=>!have.has(u.id)&&!(row.kind==='area'&&can('admin_panel',u)));
+  openModal(mHead(t('px2_p_title',{x:row.name}))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${esc(row.desc)}</p>
+   ${gr.length?gr.map(g=>`<div class="px2-pr"><span class="px2-av">${esc(initials(g.u.name))}</span><span class="grow"><b class="sm">${esc(g.u.name)}</b> <span class="xs mut">· ${esc(roleName(roleById(g.u.roleId)||{}))}</span></span>
+    <select class="px2-sel lv-${g.lv}" onchange="A.px2Set(${ri},'user','${g.u.id}',this)">${px2Opts(row,g.lv)}</select>
+    <button class="btn sm ghost" title="${t('px2_remove')}" onclick="A.px2Set(${ri},'user','${g.u.id}',{value:'${row.kind==='fo'?'inherit':'off'}'})">${ic('close','s')}</button></div>`).join(''):`<p class="xs faint">${t('px2_p_none')}</p>`}
+   ${cand.length?`<div class="px2-add"><select class="in" id="px2_u"><option value="">${t('area_add_person')}</option>${cand.map(u=>`<option value="${u.id}">${esc(u.name)} · ${esc(roleName(roleById(u.roleId)||{}))}</option>`).join('')}</select>
+    <select class="in" id="px2_l">${px2Opts(row,'view').replace('value="inherit" ','value="inherit" disabled ')}</select><button class="btn pri" onclick="A.px2Add()">${ic('add','s')} ${t('area_add')}</button></div>`:''}</div>`,'nar')},
+ px2Add(){const ri=UI.px2ri,uid=v('px2_u'),lv=v('px2_l')||'view';if(!uid){const e=document.getElementById('px2_u');if(e)e.classList.add('bad');return}
+  A.px2Set(ri,'user',uid,{value:lv})},
+});
+// tüm eski kartlar yerine tek kart
+areaCard=function(){return px2Card()};
+// kişi penceresi açıkken kayıttan sonra pencereyi tazele
+const _renderPX2=render;render=function(){const r=_renderPX2.apply(this,arguments);try{if(UI.px2ri!=null&&document.querySelector('.modal .px2-pr, .modal .px2-add')){const ri=UI.px2ri;closeModal();A.px2People(ri)}}catch(_){}return r};
+const _closePX2=closeModal;closeModal=function(){const r=_closePX2.apply(this,arguments);if(!document.querySelector('.modal'))UI.px2ri=null;return r};
 
 
 // ---------- açılış ----------
