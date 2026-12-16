@@ -5609,6 +5609,15 @@ html[data-theme=dark] .ex-okr,html[data-theme=dark] .ex-okb{background:#3a1d10!i
 .ex-l .ig-g,.qt-l .ig-g{margin:0 0 12px}
 #app .awReg .ig-g{margin:0 12px 12px}
 #app .awReg .tg-bar{padding:4px 14px 10px}
+/* ===== Kısıtlı alan kilidi (yalnız yönetici görür) ===== */
+.lm-lock{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:color-mix(in srgb,#d97706 16%,transparent);color:#b45309;vertical-align:middle;flex:none;cursor:help}
+.lm-lock .ic,.lm-lock svg{width:12px!important;height:12px!important}
+.lm-lock.in{margin-inline-start:6px}
+.lm-lock.pg{width:24px;height:24px;border-radius:7px}.lm-lock.pg svg{width:14px!important;height:14px!important}
+.lm-rel{position:relative!important}
+.lm-lock.abs{position:absolute;top:6px;right:6px;z-index:5;box-shadow:0 0 0 2px var(--card)}
+[data-theme="dark"] .lm-lock{color:#fbbf24;background:color-mix(in srgb,#f59e0b 20%,transparent)}
+.pf-frame .p4-nav-lock{color:#b45309}
 </style>
 </head>
 <body>
@@ -15865,6 +15874,8 @@ function pxIdentify(el){
    const fun=e.getAttribute('onclick').match(/^A\.[\w]+\(/)?.[0];
    if(fun&&root.querySelectorAll('button[onclick^="'+fun+'"]').length===1)return 'button[onclick^="'+fun+'"]'
   }
+  const uc=Array.from(e.classList).find(c=>!['on','open','done','shut','card','sel','here','row','grow','cp','sb','acc','tag','btn','in','lm-rel','p4-restricted'].includes(c)&&!/^(lm-|pm-|p4-)/.test(c)&&root.querySelectorAll('.'+CSS.escape(c)).length===1);
+  if(uc)return '.'+CSS.escape(uc);
   const p=path(e.parentElement),tag=e.tagName.toLowerCase(),cl=Array.from(e.classList).find(c=>!['on','open','done','shut'].includes(c)),seg=tag+(cl?'.'+CSS.escape(cl):'');
   const peers=[...e.parentElement.children].filter(x=>x.matches(seg));
   return (p?p+' > ':'')+seg+(peers.length>1?':nth-of-type('+([...e.parentElement.children].filter(x=>x.tagName===e.tagName).indexOf(e)+1)+')':'')
@@ -16907,6 +16918,9 @@ const PM=[
  {id:'tgrp3',route:'contracts',src:'İstek',icon:'description',title:'Sözleşmeler: taleplere göre',
   desc:'Her sözleşme kendi talep kartında; başlıkta talep no, başlık, müşteri, sözleşme durumu ve teslim yüzdesi.',
   sel:'.tg-g'},
+ {id:'lkm',route:'tender',src:'İstek',icon:'lock',title:'Kısıtlı yerlerde kilit işareti',
+  desc:'Yönetici, kısıtladığı her yerde turuncu kilit görür: ekrandan "Alanı kısıtla" ile seçilen alanlar, Rol ve yetkilerdeki kısıtlı alanlar (fiyat, tedarikçi, ödeme, karşılaştırma…), kilitli / kısıtlı sayfalar (menüde ve sayfa başlığında). Kilidin üstüne gelince açıklama çıkar. Diğer kullanıcılar kilidi görmez.',
+  sel:'.lm-lock'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17728,6 +17742,39 @@ exPaint=function(){const el=document.getElementById('exList');if(!el)return;el.i
 // ---- Sözleşmeler (her talebin tek sözleşmesi: talep kartı içinde) ----
 const _awRowsTG=awRows;awRows=function(rows){if(UI.route!=='contracts'||!rows.length)return _awRowsTG(rows);
  return tgGroup('aw',rows,x=>x.id,x=>_awRowsTG([x]),{count:n=>t('tg_contract_n',{n}),extra:(x)=>{const ag=shipAgg(x);return`${awBadge(x)}<span class="ig-lw"><small>${knText('Teslim','Доставлено')}</small><b>%${ag.pct}</b></span>`}})};
+
+// ================= PROTOTİP: Kısıtladığım her yerde kilit işareti (yalnız yönetici görür) =================
+// Kaynaklar: (1) "Alanı kısıtla" ile ekrandan seçilen alanlar, (2) Rol ve yetkiler › kısıtlı alanlar
+// (fiyat, tedarikçi, ödeme, karşılaştırma vb.), (3) Sayfa erişimi kilitleri, (4) gelen/verilen teklif erişimi.
+Object.assign(T,{
+ lm_area:['Kısıtlı alan · bazı kullanıcılar göremez','Restricted area · hidden from some users','Обмежена область'],
+ lm_page:['Kilitli sayfa · yalnız yönetici ve izin verilenler görür','Locked page · admins and allowed people only','Заблокована сторінка'],
+ lm_pagex:['Kısıtlı sayfa · bazı kullanıcılar göremez','Restricted page · hidden from some users','Обмежена сторінка'],
+});
+function lmOn(){return !!me()&&isAdminUser()&&!UI.pxAs&&!UI.pxPicking}
+function lmBadge(title,cls){const b=document.createElement('span');b.className='lm-lock '+(cls||'');b.title=title;b.setAttribute('aria-label',title);b.innerHTML=ic('lock','s');return b}
+// başlıkta zaten kilit var mı
+function lmHas(el){return !!(el&&el.querySelector(':scope > .lm-lock, :scope > .p4-lock, :scope .tm-lock, :scope > .tag .ic-lock'))}
+function lmMark(root,modal){if(!root||!lmOn())return;const route=UI.route;
+ let defs=[];try{defs=pxDefs().filter(d=>d.sel&&d.group===route&&!!d.modal===!!modal&&p4Restricted(d.k))}catch(_){return}
+ defs.forEach(d=>{let nodes=[];try{nodes=root.querySelectorAll(d.sel)}catch(_){return}
+  nodes.forEach(node=>{let el=node.matches('input,select,textarea,img,br,hr')?(node.closest('label')||node.parentElement):node;if(!el)return;
+   // bölüm / kart: kilidi başlığın içine (satır içi) koy
+   const h=el.matches('section,.card,article,details')?el.querySelector(':scope > .ch h2, :scope > .ch h3, :scope > .ch, :scope > h2, :scope > h3, :scope > summary'):null;
+   if(h){if(!lmHas(h)&&!h.querySelector('.lm-lock'))h.appendChild(lmBadge(t('lm_area'),'in'));return}
+   if(el.querySelector(':scope > .lm-lock, :scope > .p4-lock'))return;
+   if(el.matches('th,td,button,.btn,label,a,span,b,small'))el.appendChild(lmBadge(t('lm_area'),'in'));
+   else{el.classList.add('lm-rel');el.appendChild(lmBadge(t('lm_area'),'abs'))}})});
+ // tüm sayfa kısıtlıysa başlığın yanına
+ if(!modal){const pr=pxRoute(route);const h1=root.querySelector('.ph h1, .ph h2');
+  if(h1&&!h1.querySelector('.lm-lock')&&pr!=='admin'&&pr!=='dash'){let r=false;try{r=p4Restricted(pr)}catch(_){}
+   if(r)h1.appendChild(lmBadge(p9Closed(pr)?t('lm_page'):t('lm_pagex'),'in pg'))}}}
+const _renderLM=render;render=function(){const r=_renderLM.apply(this,arguments);
+ try{if(me()&&!isAdminUser()){const m=document.querySelector('#main');if(m)pxCull(m)}}catch(e){console.warn('cull',e)}
+ try{lmMark(document.querySelector('#main'),false)}catch(e){console.warn('lm',e)}return r};
+const _openModalLM=openModal;openModal=function(){const r=_openModalLM.apply(this,arguments);try{if(me()&&!isAdminUser()){const m=document.querySelector('#modal .ov');if(m)pxCull(m,true)}}catch(_){}try{lmMark(document.querySelector('#modal .ov')||document.querySelector('#modal'),true)}catch(_){}return r};
+// eski işaretleyici de aynı kilidi kullansın (liste aramasında yeniden çizilen tablo)
+p4MarkRestricted=function(root,modal){lmMark(root,modal)};
 
 
 // ---------- açılış ----------
