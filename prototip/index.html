@@ -5431,6 +5431,37 @@ html[data-theme=dark] .px2-tg{background:#444a52}
 #app .acc.shut>.acc-h{padding:0!important;min-height:30px;border:0!important}
 #app .acc.shut{padding:9px 16px!important}
 #app nav.tjump[data-tm]{display:none!important}
+/* talep sayfası 2. tur (prototip) */
+#sec-load{display:none!important}
+.pl-tb .tag .hm,.fr-h .tag .hm,#sec-docgen .ch .tag .hm{display:none}
+.pl-tb .tag:has(.rsv),.pl-tb .tag:has(.ic){padding:2px 6px}
+.tm-lock{display:inline-grid;place-items:center;width:28px;height:28px;color:#b7791f;margin-right:2px;cursor:help}
+.tm-lock svg{width:13px;height:13px}
+/* firma karşılaştırma sade */
+#sec-cmp>.cp>p.xs.mut:first-child,#sec-cmp p.xs.mut.cm-intro{display:none}
+#sec-cmp .cm-sum>*{padding:8px 12px!important}
+#sec-cmp .cm thead th{max-width:190px;vertical-align:bottom}
+#sec-cmp .cm thead th .lnk{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left}
+#sec-cmp .cm td,#sec-cmp .cm th{padding-top:7px!important;padding-bottom:7px!important}
+#sec-cmp .cm td.cm-empty button{opacity:0;transition:opacity .12s}
+#sec-cmp .cm tr:hover td.cm-empty button,#sec-cmp .cm td.cm-empty button:focus-visible{opacity:1}
+#sec-cmp .cm-xr th .xs,#sec-cmp .cm-xr th small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+/* navlun sade */
+#frBlock .fr-ln{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:7px 0!important}
+#frBlock .fr-w .xs{display:inline;margin-left:6px}
+#frBlock .fr-a{display:flex;align-items:baseline;gap:6px;text-align:right}
+#frBlock .fr-a .fxeq{font-size:11.5px}
+#frBlock .pl-a{display:flex;gap:2px;opacity:.35;transition:opacity .12s}
+#frBlock .fr-ln:hover .pl-a,#frBlock .pl-a:focus-within{opacity:1}
+/* etiketler */
+.tm-tags .tag{display:inline-flex;align-items:center;gap:4px}
+.tm-tx{border:0;background:none;color:inherit;opacity:.55;cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
+.tm-tx:hover{opacity:1}
+.tm-tsel{width:auto!important;height:30px;font-size:12.5px;padding-top:2px;padding-bottom:2px}
+.tm-tnew{display:inline-flex;gap:4px;align-items:center}
+.tm-tnew .in{width:150px!important;height:30px;font-size:12.5px}
+#sec-cmp>p.xs.mut{display:none}
+#frBlock .fr-ln>.pl-a{width:auto!important;grid-column:3!important;grid-row:1!important;margin:0!important;flex-basis:auto!important}#frBlock .fr-ln>.fr-w{grid-column:1}#frBlock .fr-ln>.fr-a{grid-column:2;grid-row:1}
 </style>
 </head>
 <body>
@@ -16690,6 +16721,9 @@ const PM=[
  {id:'tmin',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası sadeleşti',
   desc:'17 bölüm düğmesi yerine tek "Bölüme git" seçimi; Excel indir ve Talebi sil "⋯" menüsünde; Özet tablosunda yalnız Toplam maliyet, Satış, Kâr (tümü "Tüm satırlar" ile); kapalı bölüm başlıkları ince, araç düğmeleri bölüm açılınca görünür.',
   sel:'.tm-jump'},
+ {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
+  desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
+  sel:'.tm-jump'},
  {id:'qv',route:'quotes',src:'İstek',icon:'visibility',title:'Verilen teklifler: önizleme ve sade liste',
   desc:'"Önizle" (veya satıra tıklama) kayıtlı belgenin yalnız önizlemesini açar; yazdır / PDF / e-posta oradan. Kaydedilmiş belgeyi yalnızca admin "Düzenle" ile değiştirebilir veya silebilir. Liste tek satırlık; tutar her satırda sağda, üstte kısa özet.',
   sel:'#qtList'},
@@ -17103,6 +17137,28 @@ function tmApply(){if(UI.route!=='tender')return;const app=document.getElementBy
 const _renderTM=render;render=function(){const r=_renderTM.apply(this,arguments);try{tmApply()}catch(e){console.warn('tm',e)}return r};
 
 document.addEventListener('click',e=>{document.querySelectorAll('details.tm-more[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
+// ---- 2. tur: kilit simgesi, yükleme planı yok, sade karşılaştırma/navlun, herkes etiket ekler ----
+Object.assign(T,{tm_tag_new:['Yeni etiket','New tag','Нова мітка'],tm_tag_ph:['Etiket adı…','Tag name…','Назва мітки…']});
+if(UI.cmXMin===undefined)UI.cmXMin=true;
+function tmApply2(){if(UI.route!=='tender')return;const app=document.getElementById('app');if(!app)return;
+ // ek ürün satırlarında "Kısıtlı alan" → düzenle düğmesinin yanında yalnız kilit
+ app.querySelectorAll('#sec-items .rtag').forEach(tg=>{const g=tg.closest('.grow');const row=g&&g.parentElement;if(!row)return;
+  const btn=[...row.querySelectorAll('button.btn')].find(b=>!g.contains(b));const lock=document.createElement('span');lock.className='tm-lock';lock.title=tg.title||t('sup_admin_only');lock.setAttribute('aria-label',lock.title);
+  const sv=tg.querySelector('svg');if(sv)lock.appendChild(sv.cloneNode(true));if(btn)btn.parentElement.insertBefore(lock,btn);else row.appendChild(lock);
+  const p=tg.parentElement;tg.remove();if(p&&p!==g&&!p.textContent.trim()&&!p.children.length)p.remove()});
+ // Bölüme git listesinden yükleme planı çıkar
+ const sel=app.querySelector('select.tm-jump');if(sel)[...sel.options].forEach(o=>{if(/Yükleme planı|Loading plan|План завантаження/i.test(o.textContent))o.remove()})}
+const _renderTM2=render;render=function(){const r=_renderTM2.apply(this,arguments);try{tmApply2()}catch(e){console.warn('tm2',e)}return r};
+// etiketler: iç kullanıcıların hepsi ekleyebilir ve yeni etiket oluşturabilir
+tagsBlock=function(x){const tg=S.tags||[];const ids=x.tagIds||[];const mine=tg.filter(g=>ids.includes(g.id));const rest=tg.filter(g=>!ids.includes(g.id));const add=!isPartner();
+ return `<div class="subh">${ic('label','s')} ${t('tags')}</div><div class="row tm-tags" style="flex-wrap:wrap;gap:6px;align-items:center">`+
+  (mine.map(g=>`<span class="tag ${esc(g.color)}">${esc(tx(g.name))}${canTag()?` <button class="tm-tx" title="${t('del')}" aria-label="${t('del')}" onclick="A.tagRemove('${x.id}','${g.id}')">×</button>`:''}</span>`).join('')||`<span class="xs faint">${t('none')}</span>`)+
+  (add&&rest.length?`<select class="in tm-tsel" aria-label="${t('tag_add')}" onchange="if(this.value)A.tagAdd('${x.id}',this.value)"><option value="">${t('tag_add')}</option>${rest.map(g=>`<option value="${g.id}">${esc(tx(g.name))}</option>`).join('')}</select>`:'')+
+  (add?`<form class="tm-tnew" onsubmit="event.preventDefault();A.tmTagNew('${x.id}',this.q.value)"><input class="in" name="q" maxlength="40" placeholder="${esc(t('tm_tag_ph'))}" aria-label="${esc(t('tm_tag_new'))}"><button class="btn sm" title="${esc(t('tm_tag_new'))}">${ic('add','s')} ${t('tm_tag_new')}</button></form>`:'')+`</div>`};
+A.tmTagNew=async function(tid,name){name=String(name||'').trim();if(!name||isPartner())return;const low=s=>String(s||'').toLocaleLowerCase('tr');
+ const ex=(S.tags||[]).find(g=>[g.name&&g.name.tr,g.name&&g.name.uk,g.name&&g.name.en].some(n=>n&&low(n)===low(name)));let gid=ex&&ex.id;
+ if(!gid){const uk=/[Ѐ-ӿ]/.test(name);let d=null;try{d=await q(SB.from('tags').insert({name:uk?{uk:name,_src:'uk'}:{tr:name,_src:'tr'},color:'acc'}).select('id').single())}catch(_){return}gid=d&&d.id;if(!gid)return;try{trn('tags',gid)}catch(_){}}
+ const x=tenderById(tid);if(x&&(x.tagIds||[]).includes(gid))return toast(t('tag_exists'),'ok');await A.tagAdd(tid,gid);toast(t('saved'),'ok')};
 
 
 // ---------- açılış ----------
