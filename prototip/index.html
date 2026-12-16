@@ -18,7 +18,7 @@
 // Kaydet / sil / düzenle işlemlerinin TAMAMI bu yerel kopyaya gider; canlı siteye hiçbir şey yazılmaz.
 (function(){
 const REAL=window.supabase;if(!REAL||!REAL.createClient)return;
-const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','pay_docs','bonds','purchase_orders','fin_log','push_subs','purchase_confirms','customer_notes','tender_extras','catalogs','offer_access','offer_mail_links','work_awards','watch_tenders','translation_usage','tender_gaps','export_decls'];
+const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','pay_docs','bonds','purchase_orders','fin_log','push_subs','purchase_confirms','customer_notes','tender_extras','catalogs','offer_access','offer_mail_links','work_awards','watch_tenders','translation_usage','tender_gaps','export_decls','page_access'];
 const ANON=['settings','geo_countries','geo_cities'];
 const KEY=u=>'proto_db_v2_'+u;
 let DB={},UID=null,real=null,READY=Promise.resolve();
@@ -5501,6 +5501,47 @@ html[data-theme=dark] .px2-tg{background:#444a52}
 .ex-drop input{display:none}.ex-drop.ov,.ex-drop:hover{border-color:var(--pri,#e8590c);color:var(--pri,#e8590c)}
 html[data-theme=dark] .ex-ib.on{background:#123524;border-color:#1f5c3c;color:#7ee2a8}
 @media (max-width:820px){.ex-r{grid-template-columns:1fr auto;gap:6px}.ex-t,.ex-v{grid-column:1/-1}.ex-mb .fg{grid-template-columns:1fr}.ex-pr{flex-wrap:wrap}}
+.ex-okr{background:#fff7ed;border-color:#fdba74;color:#c2410c;cursor:pointer;font:inherit;font-size:12px;font-weight:700}
+.ex-okr:hover{background:#c2410c;color:#fff}
+.ex-ib .ic{width:13px!important;height:13px!important}
+.ex-okw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;width:100%}
+.ex-okd{display:inline-flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#e8f5ee;color:#1e7a4a}
+.ex-okd span{display:flex;flex-direction:column}.ex-okd small{font-size:11.5px;color:#2f6b4c}
+.ex-okb{background:#fff7ed!important;border-color:#fdba74!important;color:#c2410c!important;font-weight:700}
+html[data-theme=dark] .ex-okd{background:#123524;color:#7ee2a8}html[data-theme=dark] .ex-okd small{color:#a7e8c3}
+html[data-theme=dark] .ex-okr,html[data-theme=dark] .ex-okb{background:#3a1d10!important;color:#fdba74!important;border-color:#7c3a12!important}
+@media (max-width:820px){.ex-okr{justify-self:start}}
+.ex-r{grid-template-columns:minmax(170px,1fr) minmax(150px,1fr) minmax(220px,1.3fr) 56px 128px}.ex-okr{white-space:nowrap}
+/* ===== Sayfa erişimi (ortak kilit) ===== */
+.pl-card .ch h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pl-tools{display:flex;gap:8px;padding:0 16px 10px;flex-wrap:wrap}
+.pl-q{flex:1;min-width:160px;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
+.pl-q input{border:0;background:transparent;outline:0;padding:9px 0;flex:1;font:inherit;color:inherit;min-width:0}
+.pl-list{display:flex;flex-direction:column;padding:0 8px 6px}
+.pl-row{display:flex;align-items:center;gap:10px;padding:9px 8px;border-top:1px solid var(--line);min-height:52px}
+.pl-row:first-child{border-top:0}
+.pl-row.sub{padding-left:26px}
+.pl-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--soft,rgba(0,0,0,.04));flex:none}
+.pl-ic .ic{width:17px;height:17px}
+.pl-nm{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:inherit;cursor:pointer;font:inherit}
+.pl-nm b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-nm small{display:block;font-size:12px;color:var(--mut)}
+.pl-row.on .pl-nm small{color:#b45309;font-weight:600}
+.pl-sw{flex:none;width:52px;height:30px;border-radius:30px;border:0;background:#d6d9de;position:relative;cursor:pointer;padding:0;transition:background .15s}
+.pl-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s;color:#6b7280}
+.pl-sw i .ic{width:13px;height:13px}
+.pl-sw[aria-checked="true"]{background:#d97706}
+.pl-sw[aria-checked="true"] i{left:25px;color:#d97706}
+.pl-ed{flex:none}
+.pl-cks{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+.pl-ck{display:flex;align-items:center;gap:10px;padding:9px 6px;border-radius:8px;cursor:pointer;min-height:44px}
+.pl-ck:hover{background:var(--soft,rgba(0,0,0,.04))}
+.pl-ck input{width:20px;height:20px;flex:none;accent-color:#d97706}
+.pl-ck b{display:block;font-size:14px;font-weight:600}
+.pl-ck small{display:block;font-size:12px;color:var(--mut)}
+[data-theme="dark"] .pl-sw{background:#3a3f47}
+[data-theme="dark"] .pl-sw i{background:#e5e7eb}
+@media(max-width:700px){.pl-tools{padding:0 12px 10px}.pl-list{padding:0 4px 6px}#pl-who{max-height:62vh;overflow:auto}}
 </style>
 </head>
 <body>
@@ -16774,6 +16815,12 @@ const PM=[
  {id:'exp',route:'export',src:'İstek',icon:'assignment_turned_in',title:'İhracat takibi',
   desc:'Yeni sayfa (Operasyon › İhracat takibi): her gümrük beyannamesi bir satır. Talep, beyanname no / tarihi, gümrük idaresi, ihracat bedeli, gelen ödemeler (tarih + tutar), İBKB kutucuğu ve beyanname / gümrük / fatura / CMR görselleri. Filtreler: İBKB bekleyen, bedeli bekleyen, beyannamesi eksik, tamamlanan.',
   sel:'#app .ph + *'},
+ {id:'ibkb',route:'export',src:'İstek',icon:'verified',title:'İBKB onayı (kayıttan sonra)',
+  desc:'Her beyannamenin sonunda "İBKB onayla": İBKB no + tarih girilir, bedelin tahsil edilmeyen kısmı varsa uyarı çıkar. Onaylayan kişi ve tarih kaydedilir; satırda yeşil "✓ İBKB". Onayı yalnız admin geri alabilir.',
+  sel:'.ex-okr, .ex-okd'},
+ {id:'plock',route:'admin',src:'İstek',icon:'lock',title:'Sayfa erişimi: ortak sayfa kilidi',
+  desc:'Yönetim › Sayfa erişimi: menüdeki her sayfa (yeni eklenenler kendiliğinden) listede. Anahtarla kilitle, "Kimler görebilir?" ile rol ve kişi seç. Kilit tüm kullanıcılarda ve cihazlarda geçerli; kilitli sayfa izinsiz kişinin menüsünde görünmez, açılmaz. Telefonda da kullanılır.',
+  sel:'#pl-card'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17316,6 +17363,157 @@ const _reloadEXP=reload;reload=async function(){const r=await _reloadEXP.apply(t
  try{const res=await SB.from('export_decls').select('*');S.exports=(res.data||[]).map(e=>({id:e.id,tenderId:e.tender_id||'',declNo:e.decl_no||'',declDate:e.decl_date||'',customs:e.customs||'',amount:e.amount,cur:e.cur||'EUR',payments:e.payments||[],ibkb:!!e.ibkb,ibkbNo:e.ibkb_no||'',ibkbDate:e.ibkb_date||'',docs:e.docs||[],note:e.note||'',at:e.created_at||''}))}catch(_){S.exports=[]}return r};
 // sayfa yönlendirme (bilinmeyen rota kontrol paneline düşer; landed ile aynı yöntem)
 const _vDashEXP=vDash;vDash=function(){if(UI.route==='export')return vExport();return _vDashEXP.apply(this,arguments)};
+// ---- İBKB onayı: kayıttan sonra ayrı bir onay işlemi (kim / ne zaman) ----
+Object.assign(T,{
+ ex_ok_btn:['İBKB onayla','Confirm İBKB','Підтвердити İBKB'],
+ ex_ok_t:['İhracat Bedeli Kabul Belgesi · onay','Export proceeds certificate · confirm','Підтвердження İBKB'],
+ ex_ok_h:['İhracat bedeli bankaya geldi ve İBKB düzenlendi olarak işaretlenecek.','This marks the export proceeds as received and İBKB issued.','Позначити як отримано та оформлено İBKB.'],
+ ex_ok_done:['İBKB onaylandı','İBKB confirmed','İBKB підтверджено'],
+ ex_ok_by:['{u} · {d}','{u} · {d}','{u} · {d}'],
+ ex_ok_undo:['Onayı geri al','Undo confirmation','Скасувати'],
+ ex_ok_undo_q:['İBKB onayı geri alınsın mı?','Undo the İBKB confirmation?','Скасувати підтвердження?'],
+ ex_ok_left:['Dikkat: ihracat bedelinin {x} kadarı henüz tahsil edilmemiş görünüyor.','Note: {x} of the export value is not yet collected.','Увага: {x} ще не отримано.'],
+ ex_ok_saved:['İBKB onaylandı.','İBKB confirmed.','İBKB підтверджено.'],
+});
+function exIbHtml(e,E){if(e&&e.ibkb){const who=e.ibkbBy?uName(e.ibkbBy):'',when=e.ibkbAt?fd(String(e.ibkbAt).slice(0,10)):(e.ibkbDate?fd(e.ibkbDate):'');
+  return`<div class="ex-okd">${ic('verified','s')}<span><b>${t('ex_ok_done')}</b><small>${[e.ibkbNo?'No '+esc(e.ibkbNo):'',e.ibkbDate?fd(e.ibkbDate):'',who?esc(who):''].filter(Boolean).join(' · ')||esc(when)}</small></span>${E&&isAdminUser()?`<button class="lnk xs" onclick="A.exUnok('${e.id}')">${t('ex_ok_undo')}</button>`:''}</div>`}
+ return E&&e&&e.id?`<button class="btn sm ex-okb" onclick="A.exOk('${e.id}')">${ic('verified','s')} ${t('ex_ok_btn')}</button>`:`<span class="ex-ib">İBKB —</span>`}
+// liste satırında kutucuk yerine durum / onay düğmesi
+const _exRowOK=exRow;exRow=function(e){let h=_exRowOK(e);const i=h.indexOf('<label class="ex-ib');if(i<0)return h;const j=h.indexOf('</label>',i)+8;
+ const cell=e.ibkb?`<span class="ex-ib on" title="${esc(t('ex_ok_done'))}${e.ibkbBy?' · '+esc(uName(e.ibkbBy)):''}">${ic('check','s')} İBKB</span>`:(expEdit()?`<button class="ex-ib ex-okr" onclick="A.exOk('${e.id}')">${ic('verified','s')} ${t('ex_ok_btn')}</button>`:`<span class="ex-ib">İBKB —</span>`);
+ return h.slice(0,i)+cell+h.slice(j)};
+Object.assign(A,{
+ exOk(id){if(!expEdit())return;const e=exRows().find(z=>z.id===id);if(!e)return;const s=exSt(e);
+  openModal(mHead(t('ex_ok_t'))+`<div class="mb"><p class="sm" style="margin:0 0 10px"><b class="mono">${esc(e.declNo)}</b> · ${money(+e.amount||0,e.cur||'EUR')}</p><p class="xs mut" style="margin:0 0 12px">${t('ex_ok_h')}</p>
+   ${s.left>0.005?`<div class="note warn" style="margin:0 0 12px">${ic('warning')}<div class="sm">${t('ex_ok_left',{x:money(s.left,e.cur||'EUR')})}</div></div>`:''}
+   <div class="fg"><label class="f">${t('ex_ibkb_no')}<input class="in mono" id="ok_no" value="${esc(e.ibkbNo||'')}"></label><label class="f">${t('ex_ibkb_date')}<input class="in" type="date" id="ok_dt" value="${esc(e.ibkbDate||new Date().toISOString().slice(0,10))}"></label></div></div>
+   <div class="mf"><button class="btn" onclick="closeModal()">${t('cancel')}</button><button class="btn pri" onclick="A.exOkSave('${id}')">${ic('verified','s')} ${t('ex_ok_btn')}</button></div>`,'nar')},
+ async exOkSave(id){if(!expEdit())return;const g=k=>(document.getElementById(k)||{}).value||'';
+  const patch={ibkb:true,ibkb_no:g('ok_no').trim(),ibkb_date:g('ok_dt')||new Date().toISOString().slice(0,10),ibkb_by:UI.uid,ibkb_at:new Date().toISOString(),updated_by:UI.uid,updated_at:new Date().toISOString()};
+  try{await q(SB.from('export_decls').update(patch).eq('id',id))}catch(_){return}closeModal();toast(t('ex_ok_saved'),'ok');await reload();render()},
+ exUnok(id){if(!isAdminUser())return;A.confirm(t('ex_ok_undo_q'),async()=>{try{await q(SB.from('export_decls').update({ibkb:false,ibkb_by:null,ibkb_at:null,updated_by:UI.uid,updated_at:new Date().toISOString()}).eq('id',id))}catch(_){return}closeModal();await reload();render()})},
+ // eski kutucuk çağrısı: işaretleme onay penceresine gider, kaldırma yalnız admin
+ exIbkb(id,on){if(on)return A.exOk(id);return A.exUnok(id)},
+});
+// kayıt penceresi: kayıtlı kayıtta kutucuk yerine onay durumu / düğmesi
+const _exModalOK=A.exModal;A.exModal=function(id){_exModalOK.call(A,id);const e=id?exRows().find(z=>z.id===id):null;if(!e)return;
+ const box=document.querySelector('.modal .ex-ibs');if(!box)return;const E=expEdit();
+ box.innerHTML=`<div class="ex-okw">${exIbHtml(e,E)}<span class="xs mut">${t('ex_ibkb_h')}</span></div><input type="checkbox" id="ex_ib" hidden ${e.ibkb?'checked':''}><input id="ex_ibn" hidden value="${esc(e.ibkbNo||'')}"><input id="ex_ibd" hidden value="${esc(e.ibkbDate||'')}">`};
+// veri: onaylayan / zaman
+const _reloadEXOK=reload;reload=async function(){const r=await _reloadEXOK.apply(this,arguments);try{const res=await SB.from('export_decls').select('id,ibkb_by,ibkb_at');const m=new Map((res.data||[]).map(z=>[z.id,z]));(S.exports||[]).forEach(e=>{const z=m.get(e.id);if(z){e.ibkbBy=z.ibkb_by||'';e.ibkbAt=z.ibkb_at||''}})}catch(_){}return r};
+
+// ================= PROTOTİP: Sayfa kilidi (ortak, tüm cihazlarda) =================
+// Sorunlar: (1) sayfa kuralları yalnız yöneticinin tarayıcısına yazılıyordu, yenileyince ve
+// başka kullanıcıda/başka cihazda geçersizdi; (2) sayfa listesi sabitti, yeni sayfalar yoktu ve
+// listede olmayan sayfalar yönetici dışındakilere kapanıyordu; (3) panel hiçbir sekmede açılmıyordu.
+// Çözüm: kurallar ortak prototip tablosu page_access'te (id 'px'); sayfa listesi menüden otomatik;
+// Yönetim paneline "Sayfa erişimi" sekmesi; kilitli sayfayı yalnız yönetici + izin verilen rol/kişi görür.
+Object.assign(T,{
+ pl_tab:['Sayfa erişimi','Page access','Доступ до сторінок'],
+ pl_sub:['Kilitlediğiniz sayfa, yönetici ve izin verdiğiniz rol ve kişiler dışında kimsenin menüsünde görünmez ve açılmaz. Ayar tüm cihazlarda ve tüm kullanıcılarda geçerlidir.','A locked page is hidden from everyone except admins and the roles and people you allow. Applies on all devices and users.','Заблоковану сторінку бачать лише адміністратори та дозволені ролі й особи.'],
+ pl_open:['Herkese açık (normal izinler)','Open (normal permissions)','Відкрито'],
+ pl_admin:['Kilitli · yalnız yönetici','Locked · admins only','Заблоковано · лише адмін'],
+ pl_some:['Kilitli · yönetici + {x}','Locked · admins + {x}','Заблоковано · адмін + {x}'],
+ pl_who:['Kimler görebilir?','Who can see it?','Хто бачить?'],
+ pl_who_h:['Yöneticiler her zaman görür. Hiçbirini seçmezseniz sayfa yalnız yöneticilere açık olur.','Admins always see it. Select none to keep it admins-only.','Адміністратори бачать завжди.'],
+ pl_roles:['Roller','Roles','Ролі'],
+ pl_people:['Kişiler','People','Особи'],
+ pl_lock:['Kilitle','Lock','Заблокувати'],
+ pl_save:['Kaydet','Save','Зберегти'],
+ pl_unlock:['Kilidi aç','Unlock','Розблокувати'],
+ pl_locked_t:['{x} kilitlendi','{x} locked','{x} заблоковано'],
+ pl_unlocked_t:['{x} herkese açıldı','{x} unlocked','{x} розблоковано'],
+ pl_n:['{n} / {m} kilitli','{n} / {m} locked','{n} / {m} заблоковано'],
+ pl_q:['Sayfa ara','Search pages','Пошук'],
+ pl_fail:['Kural kaydedilemedi','Could not save the rule','Не вдалося зберегти'],
+ pl_note:['Sayfa kilitlenince içindeki kısıtlı alanlar (fiyat, tedarikçi vb.) yine kişinin kendi izinlerine bağlıdır. Talep ve ihaleler kilitlenirse talep detayı da kapanır.','Restricted sections inside a page still follow each person\'s own permissions. Locking Requests also locks request details.','Обмежені розділи всередині сторінки залежать від особистих прав.'],
+ pl_person_n:['{n} kişi','{n} people','{n} осіб'],
+ pl_role_n:['{n} rol','{n} roles','{n} ролей'],
+});
+// ---- ortak saklama ----
+const PL_ROW='px';
+function plNorm(d){d=d&&typeof d==='object'?d:{};return{rules:d.rules&&typeof d.rules==='object'?d.rules:{},extra:Array.isArray(d.extra)?d.extra:[]}}
+async function plLoad(){try{const r=await SB.from('page_access').select('*');const row=(r.data||[]).find(x=>x.id===PL_ROW);
+ if(row){PX=plNorm(row.data);S.plAt=row.updated_at||'';S.plBy=row.updated_by||''}
+ else{let loc=null;try{loc=JSON.parse(localStorage.getItem(PXKEY)||'null')}catch(_){}
+  if(loc&&loc.rules&&Object.keys(loc.rules).length){PX=plNorm(loc);if(isAdminUser())plSave()}}
+}catch(e){console.warn('sayfa kuralları okunamadı',e)}}
+let _plSaving=null;
+async function plSave(){const body={id:PL_ROW,data:JSON.parse(JSON.stringify(PX)),updated_by:UI.uid,updated_at:new Date().toISOString()};
+ try{const ex=await SB.from('page_access').select('*');const has=(ex.data||[]).some(x=>x.id===PL_ROW);
+  const r=has?await SB.from('page_access').update(body).eq('id',PL_ROW):await SB.from('page_access').insert(body);
+  if(r&&r.error)throw r.error;try{localStorage.setItem(PXKEY,JSON.stringify(PX))}catch(_){}return true}
+ catch(e){console.warn(e);toast(t('pl_fail'),'bad');return false}}
+// eski yerel yazma artık ortak tabloya da yazar
+pxWrite=function(){_plSaving=plSave();return true};
+const _reloadPL=reload;reload=async function(){const r=await _reloadPL.apply(this,arguments);await plLoad();return r};
+
+// ---- sayfa listesi: menüden otomatik (yeni eklenen her sayfa kendiliğinden gelir) ----
+let _plCache={at:0,uid:null,list:[]},_plBusy=false;
+function plNav(){const now=Date.now();if(_plBusy||(_plCache.uid===UI.uid&&now-_plCache.at<800))return _plCache.list;_plBusy=true;
+ let list=[];try{const tp=document.createElement('template');tp.innerHTML=pfOldShell('');
+  const seen=new Set();tp.content.querySelectorAll('.snav button').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/A\.go\('(\w+)'\)/);if(!m||seen.has(m[1]))return;seen.add(m[1]);
+   list.push({k:m[1],n:b.title||(b.querySelector('.nl')||{}).textContent||m[1],svg:(b.querySelector('.ic')||{}).outerHTML||''})})}catch(e){}
+ _plBusy=false;_plCache={at:now,uid:UI.uid,list};return list}
+const _p9NamesPL=p9Names;p9Names=function(){const o=_p9NamesPL();plNav().forEach(p=>{if(!o[p.k])o[p.k]=p.n});return o};
+// yönetici için kalıcı sayfa listesi (yönetici menüsünde tüm sayfalar vardır)
+function plPages(){const nav=plNav().filter(p=>p.k!=='admin');const have=new Set(nav.map(p=>p.k));
+ const add=(k,n,i)=>{if(!have.has(k)){nav.push({k,n,svg:ic(i)});have.add(k)}};
+ const ti=nav.findIndex(p=>p.k==='tenders');if(ti>=0&&!have.has('tender')){nav.splice(ti+1,0,{k:'tender',n:px('Talep detayı','Деталі запиту'),svg:ic('description'),sub:1});have.add('tender')}
+ add('notifs',t('nav_notif'),'notifications');add('search',px('Genel arama','Пошук'),'search');return nav}
+
+// ---- kural: kilitli sayfa = yönetici + izinli rol/kişi ----
+const _pxRulePL=pxRule;pxRule=function(k,u){u=u||me();if(!u)return'off';if(isAdminUser(u))return'on';
+ const r=PX.rules[k];if(r&&r.closed===true){const al=Array.isArray(r.allow)?r.allow:[];return al.includes('u:'+u.id)||al.includes('r:'+u.roleId)?'on':'off'}
+ return _pxRulePL(k,u)};
+function plAllow(k){const r=PX.rules[k];return r&&Array.isArray(r.allow)?r.allow:[]}
+function plStatus(k){if(!p9Closed(k))return t('pl_open');const al=plAllow(k);if(!al.length)return t('pl_admin');
+ const nr=al.filter(a=>a.startsWith('r:')).length,nu=al.filter(a=>a.startsWith('u:')).length;
+ return t('pl_some',{x:[nr?t('pl_role_n',{n:nr}):'',nu?t('pl_person_n',{n:nu}):''].filter(Boolean).join(', ')})}
+function plRoles(){return S.roles.filter(r=>!r.perms.includes('admin_panel'))}
+function plUsers(){return S.users.filter(u=>u.active&&!isAdminUser(u)).sort((a,b)=>a.name.localeCompare(b.name,LOC[lang()]))}
+
+// ---- panel (mobil öncelikli liste) ----
+function plPanel(){if(!isAdminUser())return'';const pages=plPages(),q=(UI.plQ||'').toLocaleLowerCase('tr');
+ const shown=pages.filter(p=>(!q||p.n.toLocaleLowerCase('tr').includes(q))&&(!UI.plOnly||p9Closed(p.k)));
+ const locks=pages.filter(p=>p9Closed(p.k)).length;
+ return`<section class="card pl-card" id="pl-card"><div class="ch"><div><h3>${ic('lock','s')} ${t('pl_tab')} <span class="tag tsm ${locks?'warn':''}">${t('pl_n',{n:locks,m:pages.length})}</span></h3><div class="xs mut" style="margin-top:2px">${t('pl_sub')}</div></div></div>
+ <div class="pl-tools"><label class="pl-q">${ic('search','s')}<input type="search" placeholder="${t('pl_q')}" aria-label="${t('pl_q')}" value="${esc(UI.plQ||'')}" oninput="UI.plQ=this.value;A.plKeep()"></label>
+ <button class="btn sm ${UI.plOnly?'pri':''}" aria-pressed="${!!UI.plOnly}" onclick="UI.plOnly=!UI.plOnly;A.plKeep()">${ic('lock','s')} ${px('Yalnız kilitli','Лише заблоковані')}</button></div>
+ <div class="pl-list">${shown.map(p=>{const on=p9Closed(p.k);
+  return`<div class="pl-row ${on?'on':''} ${p.sub?'sub':''}"><span class="pl-ic">${p.svg}</span><button class="pl-nm" onclick="A.plWho('${p.k}')"><b>${esc(p.n)}</b><small>${esc(plStatus(p.k))}</small></button>
+  ${on?`<button class="btn sm ghost pl-ed" onclick="A.plWho('${p.k}')" title="${t('pl_who')}" aria-label="${t('pl_who')}">${ic('group','s')}</button>`:''}
+  <button role="switch" class="pl-sw" aria-checked="${on}" aria-label="${esc(p.n)} · ${on?t('pl_unlock'):t('pl_lock')}" onclick="A.plToggle('${p.k}')"><i>${ic(on?'lock':'lock_open','s')}</i></button></div>`}).join('')||`<p class="xs faint">${px('Uygun sayfa yok.','Немає сторінок.')}</p>`}</div>
+ <p class="px2-note">${ic('info','s')} ${t('pl_note')}</p></section>`}
+function plName(k){const p=plPages().find(x=>x.k===k);return p?p.n:k}
+Object.assign(A,{
+ plKeep(){const el=document.activeElement,id=el&&el.closest&&el.closest('.pl-q')?1:0,pos=el&&el.selectionStart;const y=window.scrollY;render();window.scrollTo(0,y);
+  if(id){const i=document.querySelector('.pl-q input');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}}},
+ plToggle(k){if(!isAdminUser())return;if(p9Closed(k))return A.plSet(k,false,[]);A.plWho(k,true)},
+ plWho(k,fresh){if(!isAdminUser())return;const al=fresh?[]:plAllow(k),on=p9Closed(k);
+  const box=(key,lbl,sub)=>`<label class="pl-ck"><input type="checkbox" value="${key}" ${al.includes(key)?'checked':''}><span><b>${esc(lbl)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></label>`;
+  openModal(mHead(plName(k)+' · '+t('pl_who'))+`<div class="mb" id="pl-who"><p class="xs mut" style="margin-top:0">${ic('admin_panel_settings','s')} ${t('pl_who_h')}</p>
+   <div class="sect">${ic('badge','s')} ${t('pl_roles')}</div><div class="pl-cks">${plRoles().map(r=>box('r:'+r.id,roleName(r),t('area_users',{n:S.users.filter(u=>u.active&&u.roleId===r.id).length}))).join('')}</div>
+   <div class="sect">${ic('person','s')} ${t('pl_people')}</div><div class="pl-cks">${plUsers().map(u=>box('u:'+u.id,u.name,roleName(roleById(u.roleId)||{}))).join('')}</div></div>
+   <div class="mf">${on?`<button class="btn dan" onclick="A.plSet('${k}',false,[])" style="margin-right:auto">${ic('lock_open','s')} ${t('pl_unlock')}</button>`:''}<button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" onclick="A.plSave('${k}')">${ic('lock','s')} ${on?t('pl_save'):t('pl_lock')}</button></div>`,'nar')},
+ plSave(k){const al=[...document.querySelectorAll('#pl-who input:checked')].map(i=>i.value);A.plSet(k,true,al)},
+ async plSet(k,lock,allow){if(!isAdminUser())return;const before=PX.rules[k]?JSON.parse(JSON.stringify(PX.rules[k])):null;
+  const r={...(PX.rules[k]||{})};if(lock){r.closed=true;r.allow=allow}else{delete r.closed;delete r.allow}
+  if(Object.keys(r).length)PX.rules[k]=r;else delete PX.rules[k];
+  if(!await plSave()){if(before)PX.rules[k]=before;else delete PX.rules[k];render();return}
+  closeModal();const y=window.scrollY;render();window.scrollTo(0,y);toast(t(lock?'pl_locked_t':'pl_unlocked_t',{x:plName(k)}),'ok')},
+ p9Admin(){if(!isAdminUser())return;UI.pfMenu='';UI.pxPicking=false;if(p7Mobile&&p7Mobile.matches)UI.p4Expanded=false;UI.adminTab='pages';A.go('admin')},
+ p9Ask(k){A.plToggle(k)},
+});
+// ---- Yönetim paneline "Sayfa erişimi" sekmesi ----
+const _vAdminPL=vAdmin;vAdmin=function(){if(!isAdminUser()||!adminOk()||!can('role_manage'))return _vAdminPL();
+ let h;if(UI.adminTab==='pages'){const s=admSettings;admSettings=()=>plPanel();try{h=_vAdminPL()}finally{admSettings=s}}else h=_vAdminPL();
+ const on=UI.adminTab==='pages';
+ const btn=`<button role="tab" aria-selected="${on}" class="${on?'on':''}" onclick="A.aTab('pages')">${ic('lock','s')} ${t('pl_tab')}</button>`;
+ h=h.replace(/(<div class="tabs" role="tablist">)/,'$1'+btn);
+ h=h.replace(/(<select class="in tabsel"[^>]*>)/,`$1<option value="pages" ${on?'selected':''}>${t('pl_tab')}</option>`);
+ if(on)h=h.replace(/(<select class="in tabsel"[^>]*>[\s\S]*?)<option value="settings" selected>/,'$1<option value="settings">');
+ return h};
 
 
 // ---------- açılış ----------
