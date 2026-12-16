@@ -5389,6 +5389,29 @@ html[data-theme=dark] .px2-tg{background:#444a52}
 .px2-add{flex-wrap:nowrap}.px2-add .in{width:auto!important;min-width:0}.px2-add select:first-child{flex:1 1 auto}
 .px2-t td{padding-top:5px;padding-bottom:5px}
 @media (max-width:640px){.px2-add{flex-wrap:wrap}.px2-t .px2-n{min-width:200px}}
+/* Belge oluşturucu: canlıdaki "Talep dışı alım kalemleri" kutusu P10 .db-ex ızgarasına sıkışıyordu */
+.db-ex:has(> .row.sb){display:block!important}
+/* Verilen teklifler: sade liste + önizleme (prototip) */
+.qv-ks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.qv-k{display:inline-flex;align-items:baseline;gap:6px;padding:7px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px;background:var(--card,#fff);font:inherit;font-size:13px;color:var(--mut,#6b7280);cursor:pointer}
+.qv-k b{font-size:15px;color:var(--ink,#111)}
+.qv-k.warn b{color:#a15c07}.qv-k.bad b{color:#b42318}
+.qv-r{display:grid;grid-template-columns:minmax(170px,1.1fr) minmax(150px,1.2fr) minmax(110px,.7fr) 150px auto;gap:14px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line,#eef0f3);cursor:pointer;border-radius:8px}
+.qv-r:hover{background:var(--soft,#f7f8fa)}
+.qv-r.exp .qv-no b{color:#b42318}
+.qv-no,.qv-c{display:flex;flex-direction:column;min-width:0}
+.qv-no b{font-size:13px}.qv-no small,.qv-c small{font-size:11.5px;color:var(--mut,#6b7280)}
+.qv-c b{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qv-amt{text-align:right;font-size:14.5px;white-space:nowrap}
+.qv-a{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.qv-mb{background:var(--soft,#eef0f3);padding:14px!important}
+.qv-ro{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:12.5px;color:var(--mut,#6b7280)}
+.qv-prev{overflow:auto;max-height:70vh;display:flex;justify-content:center}
+.qv-fit{transform-origin:top center}
+.qv-mf{flex-wrap:wrap;align-items:center}
+.qv-sum{font-size:13px;color:var(--mut,#6b7280)}.qv-sum b{color:var(--ink,#111);font-size:15px}
+.note.qv-bn{margin:0 0 12px}
+@media (max-width:820px){.qv-r{grid-template-columns:1fr auto;gap:6px}.qv-v,.qv-c{grid-column:1}.qv-amt{grid-column:2;grid-row:1}.qv-a{grid-column:1/-1;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -16645,6 +16668,9 @@ const PM=[
  {id:'lgk',route:'ledger',src:'Düzeltme',icon:'account_balance',title:'Cari hesaplar: firma türleri ve toplu cari kayıt',
   desc:'Tedarikçi listesinde Tümü / Tedarikçi / Nakliye / Hizmet sekmeleri geri geldi. Kazanılmış talepte cari kaydı açılmamış alım varsa üstte uyarı ve "Toplu cari kayıt aç" düğmesi çıkar. Ödeme vadesi bölümü de geri geldi.',
   sel:'.lg-kf'},
+ {id:'qv',route:'quotes',src:'İstek',icon:'visibility',title:'Verilen teklifler: önizleme ve sade liste',
+  desc:'"Önizle" (veya satıra tıklama) kayıtlı belgenin yalnız önizlemesini açar; yazdır / PDF / e-posta oradan. Kaydedilmiş belgeyi yalnızca admin "Düzenle" ile değiştirebilir veya silebilir. Liste tek satırlık; tutar her satırda sağda, üstte kısa özet.',
+  sel:'#qtList'},
  {id:'px2',route:'admin',src:'İstek',icon:'admin_panel_settings',title:'Roller ve yetkiler: sade erişim ekranı',
   desc:'Teklif erişimi, Modüller, Çevrim içi görünürlük ve Kısıtlı alanlar tek kartta: üstte iki ayar anahtarı, altında bölüm × rol tablosu. Kişiye özel izinler son sütunda; tıklayınca küçük pencerede eklenir / değiştirilir.',
   sel:'#px2-card'},
@@ -16969,6 +16995,61 @@ areaCard=function(){return px2Card()};
 // kişi penceresi açıkken kayıttan sonra pencereyi tazele
 const _renderPX2=render;render=function(){const r=_renderPX2.apply(this,arguments);try{if(UI.px2ri!=null&&document.querySelector('.modal .px2-pr, .modal .px2-add')){const ri=UI.px2ri;closeModal();A.px2People(ri)}}catch(_){}return r};
 const _closePX2=closeModal;closeModal=function(){const r=_closePX2.apply(this,arguments);if(!document.querySelector('.modal'))UI.px2ri=null;return r};
+
+// ================= PROTOTİP: Verilen teklifler · salt önizleme, kayıttan sonra yalnız admin değiştirir, sade liste =================
+Object.assign(T,{
+ qv_preview:['Önizle','Preview','Перегляд'],
+ qv_edit:['Düzenle','Edit','Редагувати'],
+ qv_ro:['Kaydedilmiş belge. Değişikliği yalnızca admin yapabilir.','Saved document. Only an admin can change it.','Збережений документ. Змінювати може лише адміністратор.'],
+ qv_locked:['Kaydedilmiş belgeyi yalnızca admin değiştirebilir.','Only an admin can change a saved document.','Змінювати збережений документ може лише адміністратор.'],
+ qv_print:['Yazdır','Print','Друк'],
+ qv_pdf:['PDF indir','Download PDF','Завантажити PDF'],
+ qv_sub:['Kaydedilen teklif, proforma ve sipariş belgeleri. Satıra tıklayınca belge önizlenir.','Saved quotes, proformas and order documents. Click a row to preview.','Збережені документи. Натисніть рядок для перегляду.'],
+ qv_total:['Toplam','Total','Разом'],
+ qv_doc:['Belge','Document','Документ'],
+});
+function qvDraft(id){return(S.docDrafts||[]).find(z=>z.id===id)}
+function qvD(d){return Object.assign(JSON.parse(JSON.stringify(d.data||{})),{id:d.id,tid:d.tender_id,kind:d.kind})}
+const _dbOpenRO=A.dbOpen;
+Object.assign(A,{
+ // "Belgeyi aç" ve belge numarası: yalnız önizleme
+ dbOpen(id){A.qtView(id)},
+ qtView(id){const d=qvDraft(id);if(!d)return;const D=qvD(d);UI.db=D;UI.qvId=id;const r=qtRow(d);
+  let paper='';try{paper=dbPreview(D)}catch(e){paper=`<p class="sm" style="color:var(--bad)">${esc(String(e.message||e))}</p>`}
+  openModal(mHead(`${esc(r.no||t('qv_doc'))} <span class="tag tsm">${t('db_k_'+r.kind)}</span>`)+`<div class="mb qv-mb"><p class="qv-ro">${ic('lock','s')} ${t('qv_ro')}</p><div id="dbPrev" class="qv-prev"><div id="dbFit" class="qv-fit">${paper}</div></div></div>
+  <div class="mf qv-mf"><span class="qv-sum">${t('qv_total')}: <b>${money(r.total,r.cur)}</b></span><span class="grow"></span>
+   <button class="btn" onclick="A.dbPrint()">${ic('print','s')} ${t('qv_print')}</button><button class="btn" onclick="A.dbPdf()">${ic('download','s')} ${t('qv_pdf')}</button>
+   ${foKinds.includes(r.kind)&&r.x&&typeof foBtn==='function'?foBtn('outgoing',r.x.id,r.id,r.no+' · '+r.cust):''}
+   ${isAdminUser()?`<button class="btn pri" onclick="A.qtEdit('${id}')">${ic('edit','s')} ${t('qv_edit')}</button>`:''}</div>`,'wide')},
+ qtEdit(id){if(!isAdminUser())return toast(t('qv_locked'),'bad');closeModal();_dbOpenRO.call(A,id)},
+});
+// kaydedilmiş belgeyi değiştirme / silme yalnız admin
+const _dbSaveRO=A.dbSave;A.dbSave=async function(){const D=UI.db;if(D&&D.id&&!isAdminUser())return toast(t('qv_locked'),'bad');
+ const wasNew=!(D&&D.id);const r=await _dbSaveRO.apply(this,arguments);
+ if(wasNew&&UI.db&&UI.db.id&&!isAdminUser()){const id=UI.db.id,tid=UI.db.tid;A.open(tid);setTimeout(()=>A.qtView(id),60)}return r};
+const _dbDelRO=A.dbDel;A.dbDel=function(id){if(!isAdminUser())return toast(t('qv_locked'),'bad');return _dbDelRO.apply(this,arguments)};
+// belge oluşturucuda kayıtlı belge açıksa (admin dışı) uyarı
+const _renderRO=render;render=function(){const r=_renderRO.apply(this,arguments);
+ try{if(UI.route==='docb'&&UI.db&&UI.db.id&&!isAdminUser()&&!document.querySelector('.qv-bn')){const h=document.querySelector('#app .ph');if(h)h.insertAdjacentHTML('afterend',`<div class="note warn qv-bn">${ic('lock')}<div class="sm">${t('qv_locked')}</div></div>`)}}catch(_){}return r};
+// ---- sade liste: tek satır ----
+qtCard=function(r){const E=isAdminUser();
+ return`<div class="qv-r ${r.left!==null&&r.left<0&&!r.won?'exp':''}" onclick="if(!event.target.closest('button,a'))A.qtView('${r.id}')" role="button" tabindex="0">
+ <span class="qv-no"><b class="mono">${esc(r.no||'—')}</b><small>${t('db_k_'+r.kind)} · ${esc(String(r.lang).toUpperCase())}${r.date?' · '+fd(r.date):''}</small></span>
+ <span class="qv-c"><b>${esc(r.cust||'—')}</b><small>${r.x?`<button class="lnk" onclick="A.open('${r.x.id}')">${esc(r.x.ref)}</button>`:'—'}</small></span>
+ <span class="qv-v">${r.won?stTag('won'):r.lost?stTag('lost'):(qtValTag(r)||(r.val?`<span class="xs mut">${esc(r.val)}</span>`:''))}</span>
+ <b class="qv-amt">${money(r.total,r.cur)}</b>
+ <span class="qv-a"><button class="btn sm" onclick="A.qtView('${r.id}')">${ic('visibility','s')} ${t('qv_preview')}</button>${foKinds.includes(r.kind)&&r.x&&typeof foBtn==='function'?foBtn('outgoing',r.x.id,r.id,r.no+' · '+r.cust):''}${E?`<button class="btn sm ghost dan" title="${esc(t('remove'))}" onclick="A.dbDel('${r.id}')">${ic('delete','s')}</button>`:''}</span></div>`};
+const _vQuotesRO=vQuotes;vQuotes=function(){let h=_vQuotesRO.apply(this,arguments);
+ try{const tp=document.createElement('template');tp.innerHTML=h;const c=tp.content;
+  // alt başlık kısalt
+  const sub=c.querySelector('.ph .sub, .ph p, .ph .mut');if(sub)sub.textContent=t('qv_sub');
+  // 4 büyük kutu yerine tek satır özet
+  const g=c.querySelector('.grid.g4');if(g){const all=qtRows().filter(r=>r.kind==='quote'||r.kind==='proforma');const b=fxBase();
+   const soon=all.filter(r=>r.left!==null&&r.left>=0&&r.left<=7&&!r.won&&!r.lost).length,exp=all.filter(r=>r.left!==null&&r.left<0&&!r.won&&!r.lost).length;
+   const chip=(n,l,st,cls)=>`<button class="qv-k ${cls||''}" onclick="UI.qt.st='${st}';UI.qt.kind='quote';UI.qt.q='';render()"><b>${n}</b> ${l}</button>`;
+   g.outerHTML=`<div class="qv-ks">${chip(all.length,t('qt_k_cnt'),'')}${chip(money(qtSum(all.filter(r=>!r.lost)),b),t('qt_k_sum'),'')}${soon?chip(soon,t('qt_k_soon'),'soon','warn'):''}${exp?chip(exp,t('qt_k_exp'),'exp','bad'):''}</div>`}
+  const note=[...c.querySelectorAll('p.xs.mut')].find(p=>p.textContent.includes('USD')||p.textContent.includes('kur'));if(note)note.remove();
+  const d=document.createElement('div');d.appendChild(c.cloneNode(true));return d.innerHTML}catch(e){console.warn('qv',e);return h}};
 
 
 // ---------- açılış ----------
