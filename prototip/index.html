@@ -5594,6 +5594,21 @@ html[data-theme=dark] .ex-okr,html[data-theme=dark] .ex-okb{background:#3a1d10!i
 .ig-mini span{display:inline-flex;align-items:center;gap:5px}.ig-mini .ig-dot{margin-top:0;width:8px;height:8px}
 @media(max-width:700px){.ig-g{margin:0 8px 10px}.ig-h{flex-wrap:wrap;padding:10px}.ig-m{width:100%;justify-content:space-between;padding-left:38px}.ig-mini{padding-left:14px}}
 @media(max-width:700px){.ig-b.knBatch{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px 12px;padding:11px 12px}.ig-b .ig-f{grid-column:1/-1}.ig-b>.ic{display:none}.ig-l .fo-pair{padding-bottom:4px}}
+/* ===== Taleplere göre gruplu listeler (sözleşme / verilen teklif / ihracat) ===== */
+.tg-g{border-left:4px solid var(--gc)}
+.tg-g .ig-ref{color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,transparent)}
+.tg-g .ig-h{background:color-mix(in srgb,var(--gc) 6%,var(--bg2))}
+.tg-l>*+*{border-top:1px solid var(--line)}
+.tg-l>*:nth-child(even){background:color-mix(in srgb,var(--gc) 3%,var(--card))}
+.tg-l .qv-r,.tg-l .ex-r{border:0!important;border-radius:0!important;margin:0!important}
+.ig-lw.ok b{color:var(--ok)}.tg-g .ig-lw b{color:inherit}.tg-g .ig-lw.ok b{color:var(--ok)}
+.tg-aw .awRow>span:first-child>small:first-child,.tg-aw .awRow>span:first-child>b{display:none}
+.tg-aw .awRow>span:first-child>small:last-child::before{content:"Sorumlu · "}
+.tg-bar{padding:4px 2px 10px}
+.ex-l>.ig-bar,.qt-l>.ig-bar{padding-left:0;padding-right:0}
+.ex-l .ig-g,.qt-l .ig-g{margin:0 0 12px}
+#app .awReg .ig-g{margin:0 12px 12px}
+#app .awReg .tg-bar{padding:4px 14px 10px}
 </style>
 </head>
 <body>
@@ -16883,6 +16898,15 @@ const PM=[
  {id:'igrp',route:'incoming',src:'İstek',icon:'request_quote',title:'Gelen teklifler: taleplere göre',
   desc:'Teklifler artık her talep için ayrı kartta: talep no, başlık, teklif sayısı, en düşük toplam ve Karşılaştır. İçinde firmalar karşılaştırma tablosundaki renkleriyle; toplam, kapsam, şartlar, geçerlilik; en düşük teklif işaretli. Kartlar daraltılabilir.',
   sel:'.ig-g'},
+ {id:'tgrp',route:'quotes',src:'İstek',icon:'request_quote',title:'Verilen teklifler: taleplere göre',
+  desc:'Teklif ve proformalar her talep için ayrı kartta; başlıkta talep no, başlık, müşteri, belge sayısı ve son teklif tutarı. Kartlar daraltılabilir.',
+  sel:'.tg-g'},
+ {id:'tgrp2',route:'export',src:'İstek',icon:'assignment_turned_in',title:'İhracat takibi: taleplere göre',
+  desc:'Beyannameler her talep için ayrı kartta; başlıkta beyanname sayısı, tahsil edilen / toplam bedel ve İBKB durumu (örn. 1/2).',
+  sel:'.tg-g'},
+ {id:'tgrp3',route:'contracts',src:'İstek',icon:'description',title:'Sözleşmeler: taleplere göre',
+  desc:'Her sözleşme kendi talep kartında; başlıkta talep no, başlık, müşteri, sözleşme durumu ve teslim yüzdesi.',
+  sel:'.tg-g'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17648,6 +17672,62 @@ Object.assign(A,{
  igTog(id){UI.igShut=UI.igShut||{};UI.igShut[id]=!UI.igShut[id];const y=window.scrollY;render();window.scrollTo(0,y)},
  igAll(shut){UI.igShut={};if(shut)visTenders().forEach(x=>UI.igShut[x.id]=true);const y=window.scrollY;render();window.scrollTo(0,y)},
 });
+
+// ================= PROTOTİP: Sözleşmeler, Verilen teklifler, İhracat takibi › taleplere göre =================
+// Gelen tekliflerdeki gibi: her talep ayrı kart (renkli şerit, talep no, başlık, müşteri, özet, aç / daralt).
+Object.assign(T,{
+ tg_none:['Talebe bağlı olmayan','Not linked to a request','Без запиту'],
+ tg_open:['Talebi aç','Open request','Відкрити запит'],
+ tg_last:['Son','Latest','Остання'],
+ tg_rec:['{n} kayıt','{n} records','{n} записів'],
+ tg_doc:['{n} belge','{n} documents','{n} документів'],
+ tg_decl:['{n} beyanname','{n} declarations','{n} декларацій'],
+ tg_contract_n:['{n} sözleşme','{n} contracts','{n} контрактів'],
+ tg_owner:['Sorumlu','Owner','Відповідальний'],
+});
+// items: sırası korunur (liste zaten sıralı); tidOf(item) → tender id; rowFn(item) → satır HTML
+function tgGroup(key,items,tidOf,rowFn,o){o=o||{};UI.tgShut=UI.tgShut||{};const G=new Map();
+ items.forEach(it=>{const id=tidOf(it)||'_';if(!G.has(id))G.set(id,[]);G.get(id).push(it)});
+ const gs=[...G.entries()];const allShut=gs.length&&gs.every(([id])=>UI.tgShut[key+id]);
+ const bar=`<div class="ig-bar tg-bar"><span class="xs mut">${t('ig_reqs',{n:gs.filter(([id])=>id!=='_').length})} · ${(o.count||(n=>t('tg_rec',{n})))(items.length)}</span>${gs.length>1?`<button class="btn sm ghost" onclick="A.tgAll('${key}',${allShut?0:1})">${ic(allShut?'unfold_more':'unfold_less','s')} ${t(allShut?'ig_unfold':'ig_fold')}</button>`:''}</div>`;
+ return bar+gs.map(([id,list],gi)=>{const x=id==='_'?null:tenderById(id);const shut=!!UI.tgShut[key+id];const col=IG_C[gi%IG_C.length];
+  const cust=x?(custName(x.customerId)||x.institution||''):'';
+  return`<section class="ig-g tg-g tg-${key} ${shut?'shut':''}" style="--gc:${col}"><div class="ig-h">
+   <button class="ig-tg" aria-expanded="${!shut}" onclick="A.tgTog('${key}','${id}')" aria-label="${esc(x?x.ref:t('tg_none'))}">${ic(shut?'chevron_right':'expand_more','s')}</button>
+   ${x?`<button class="ig-t" onclick="A.open('${x.id}')" title="${esc(t('tg_open'))}"><span class="ig-ref">${esc(x.ref)}</span><b>${esc(tx(x.title))}</b><small>${esc(cust)}</small></button>`:`<span class="ig-t"><b>${t('tg_none')}</b></span>`}
+   <span class="ig-m"><span class="tag tsm">${(o.count||(n=>t('tg_rec',{n})))(list.length)}</span>${o.extra&&x?o.extra(x,list):''}</span></div>
+   ${shut?'':`<div class="ig-l tg-l">${list.map(rowFn).join('')}</div>`}</section>`}).join('')}
+Object.assign(A,{
+ tgTog(k,id){UI.tgShut=UI.tgShut||{};UI.tgShut[k+id]=!UI.tgShut[k+id];const y=window.scrollY;render();window.scrollTo(0,y)},
+ tgAll(k,shut){UI.tgShut=UI.tgShut||{};Object.keys(UI.tgShut).filter(z=>z.startsWith(k)).forEach(z=>delete UI.tgShut[z]);
+  if(shut){const ids=k==='qt'?qtFiltered().map(r=>r.x&&r.x.id||'_'):k==='ex'?exFiltered().map(e=>e.tenderId||'_'):awAll().map(x=>x.id);ids.forEach(id=>UI.tgShut[k+id]=true)}
+  const y=window.scrollY;render();window.scrollTo(0,y)},
+});
+const tgLw=(lbl,val,cls)=>`<span class="ig-lw ${cls||''}"><small>${lbl}</small><b>${val}</b></span>`;
+
+// ---- Verilen teklifler ----
+function qtGrouped(){const L=qtFiltered();if(!L.length)return emptyBox('description',t('qt_none'));
+ return tgGroup('qt',L,r=>r.x&&r.x.id,qtCard,{count:n=>t('tg_doc',{n}),extra:(x,list)=>{const r=list[0];return r?tgLw(t('tg_last')+' · '+esc(r.no||''),money(r.total,r.cur)):''}})}
+const _vQuotesTG=vQuotes;vQuotes=function(){const h=_vQuotesTG.apply(this,arguments);
+ try{const tp=document.createElement('template');tp.innerHTML=h;const el=tp.content.querySelector('#qtList');if(!el)return h;el.innerHTML=qtGrouped();
+  const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(e){console.warn('tg qt',e);return h}};
+qtPaintList=function(){const el=document.getElementById('qtList');if(!el)return;el.innerHTML=qtGrouped();try{qtPaintDom()}catch(_){}};
+
+// ---- İhracat takibi ----
+function exGrouped(){const L=exFiltered();if(!L.length)return emptyBox('assignment_turned_in',t('ex_none'));
+ return tgGroup('ex',L,e=>e.tenderId,exRow,{count:n=>t('tg_decl',{n}),extra:(x,list)=>{const cur=list[0].cur||'EUR';
+  const amt=list.reduce((a,e)=>a+((e.cur||'EUR')===cur?+e.amount||0:(fxConv(+e.amount||0,e.cur,cur)||0)),0);
+  const paid=list.reduce((a,e)=>a+((e.cur||'EUR')===cur?exPaid(e):(fxConv(exPaid(e),e.cur,cur)||0)),0);
+  const ib=list.filter(e=>e.ibkb).length;
+  return tgLw(t('ex_k_col'),`${money(paid,cur)} / ${money(amt,cur)}`,paid>=amt*0.999&&amt>0?'ok':'')+`<span class="tag tsm ${ib===list.length?'ok':'warn'}">İBKB ${ib}/${list.length}</span>`}})}
+const _vExportTG=vExport;vExport=function(){const h=_vExportTG.apply(this,arguments);
+ try{const tp=document.createElement('template');tp.innerHTML=h;const el=tp.content.querySelector('#exList');if(!el)return h;el.innerHTML=exGrouped();
+  const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(e){console.warn('tg ex',e);return h}};
+exPaint=function(){const el=document.getElementById('exList');if(!el)return;el.innerHTML=exGrouped()};
+
+// ---- Sözleşmeler (her talebin tek sözleşmesi: talep kartı içinde) ----
+const _awRowsTG=awRows;awRows=function(rows){if(UI.route!=='contracts'||!rows.length)return _awRowsTG(rows);
+ return tgGroup('aw',rows,x=>x.id,x=>_awRowsTG([x]),{count:n=>t('tg_contract_n',{n}),extra:(x)=>{const ag=shipAgg(x);return`${awBadge(x)}<span class="ig-lw"><small>${knText('Teslim','Доставлено')}</small><b>%${ag.pct}</b></span>`}})};
 
 
 // ---------- açılış ----------
