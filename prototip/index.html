@@ -5838,6 +5838,20 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 .rmx-r.rmx-0{display:grid;place-items:center;padding:2px 5px}.rmx-r.rmx-0 .ic{width:12px;height:12px}
 @media(max-width:600px){.rm-min>.ch{flex-wrap:nowrap}.rm-min .ux-calb{font-size:0!important;padding:0 8px!important}.rm-min .ux-calb .ic{margin:0!important}.rm-min>.ch h3{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 #main .dash-ship-top{margin:0 0 16px!important}
+/* ===== Kutu taşmaları: talep özeti kaydırmalı şerit yerine sığan ızgara ===== */
+#sec-ovw .ovg{display:grid!important;grid-auto-flow:row!important;grid-template-rows:none!important;grid-auto-columns:auto!important;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important;overflow:visible!important;scroll-snap-type:none!important;padding:0 14px 14px!important;gap:8px!important;width:100%;box-sizing:border-box}
+#sec-ovw .ovg>*{min-width:0;box-sizing:border-box}
+#sec-ovw .ovb-s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+@media(max-width:600px){#sec-ovw .ovg{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:0 10px 10px!important}}
+/* talep bölümleri döşemesi (telefon) */
+.tgrid .tg-t .ic,.tg-sheet .tg-t .ic{width:22px;height:22px;color:var(--acc)}
+.tg-fab .ic{width:18px;height:18px}
+.tg-t{min-width:0;overflow:hidden}.tg-l{overflow-wrap:anywhere}
+.ct-chips{flex-wrap:wrap!important;overflow:visible!important}
+@media(max-width:420px){.cf-t th,.cf-t td{padding-left:6px!important;padding-right:6px!important;font-size:12px}}
+.pf-frame #main #sec-ovw .ovg:has(>.ovb:nth-child(9):last-child){padding:0 14px 14px!important}
+.pf-frame #main #sec-ovw .ovg:not(:has(>.ovb:nth-child(9):last-child)){grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}
+@media(max-width:600px){.pf-frame #main #sec-ovw .ovg{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>
@@ -17194,6 +17208,9 @@ const PM=[
  {id:'rmmin',route:'dash',src:'İstek',icon:'notifications',title:'Hatırlatmalar sade, Açık görevlerim yanında',
   desc:'Her talep tek satır: talep no, başlık, en yakın tarih (+ diğerlerinin sayısı) ve gecikme / kalan gün rozeti; üzerine gelince tüm tarihler görünür. İlk 5 talep, "Tümü" ile hepsi. Kart, Açık görevlerim ile yan yana; hemen altında Sevkiyat takibi.',
   sel:'.rm-min'},
+ {id:'fixbox',route:'tender',src:'Düzeltme',icon:'check',title:'Kutu taşmaları ve yazı olarak görünen simgeler',
+  desc:'Talep özetindeki kutular artık kaydırmalı şerit değil, karta sığan ızgara: sağda da kenar boşluğu var, kesilmiyor. Telefondaki "Bölüme git" kutularında ve "Bölümler" düğmesinde simge yerine yazı ("inf", "toc") çıkıyordu; çizim simgeler kondu, "&amp;" düzeldi. Tüm sayfalar 4 ekran genişliğinde tarandı.',
+  sel:'#sec-ovw'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17264,6 +17281,7 @@ const PM_ROUNDS=[
  {n:16,d:'17 Ara', t:'Marka ikonu ve Sistem ayarları', c:'#0369a1', ids:['brand','stui']},
  {n:17,d:'17 Ara', t:'Ana ekrana ekle', c:'#be185d', ids:['inst']},
  {n:18,d:'17 Ara', t:'Hatırlatmalar ve görevler yan yana', c:'#4d7c0f', ids:['rmmin']},
+ {n:19,d:'17 Ara', t:'Kutu taşmaları düzeltildi', c:'#7e22ce', ids:['fixbox']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -18648,6 +18666,16 @@ function inPaint(){
 }
 const _renderIN=render;render=function(){const r=_renderIN.apply(this,arguments);try{inPaint()}catch(e){console.warn('in',e)}return r};
 try{if(typeof knPath==='function'){if(!knPaths.add_to_home_screen)knPath('add_to_home_screen','M7 2h10v20H7zM10 19h4M12 7v6M9 10h6');if(!knPaths.install_desktop)knPath('install_desktop','M3 4h18v12H3zM8 20h8M12 16v4M12 7v5M9.5 9.5 12 12l2.5-2.5');if(!knPaths.add_box)knPath('add_box','M4 4h16v16H4zM12 8v8M8 12h8')}}catch(_){}
+
+// ================= PROTOTİP: kutu taşmaları ve yazı olarak görünen simgeler =================
+// 1) Canlıdan gelen bazı bölümler simgeyi yazı tipi adıyla yazıyor ("info", "toc"…); prototipte bu yazı tipi yok → çizim simgeye çevir.
+function fxIcons(root){(root||document).querySelectorAll('span.ic:not(.knsvg), span.material-symbols-outlined, span.msi').forEach(s=>{if(s.firstElementChild)return;const n=(s.textContent||'').trim();if(!/^[a-z][a-z0-9_]*$/.test(n))return;
+ const tmp=document.createElement('span');tmp.innerHTML=ic(n,s.classList.contains('s')?'s':'');const e=tmp.firstElementChild;if(!e)return;if(s.getAttribute('aria-hidden'))e.setAttribute('aria-hidden','true');s.replaceWith(e)})}
+// 2) Talep bölümleri döşemesinde "&amp;" çift kaçış
+const _tgTilesFX=tgTiles;tgTiles=function(L){return _tgTilesFX(L.map(([id,l])=>{const d=document.createElement('textarea');d.innerHTML=l;let v=d.value;d.innerHTML=v;v=d.value;return[id,esc(v)]}))};
+const _renderFX=render;render=function(){const r=_renderFX.apply(this,arguments);try{fxIcons(document.getElementById('app')||document)}catch(e){console.warn('fx',e)}return r};
+const _openModalFX=openModal;openModal=function(){const r=_openModalFX.apply(this,arguments);try{fxIcons(document.getElementById('modal')||document)}catch(_){}return r};
+try{if(typeof knPath==='function'){const P={conveyor_belt:'M2 15h20M4 15a2 2 0 1 0 .1 0M12 15a2 2 0 1 0 .1 0M20 15a2 2 0 1 0 .1 0M6 11h5V6H6zM13 11h5V8h-5z',compare_arrows:'M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3',checklist:'M10 6h10M10 12h10M10 18h10M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17',segment:'M4 6h16M4 12h12M4 18h8',toc:'M4 6h11M4 12h11M4 18h7M18 6h2M18 12h2M18 18h2',vertical_align_top:'M5 3h14M12 21V8M7 12l5-5 5 5',trending_up:'M3 17l6-6 4 4 8-8M15 7h6v6',verified_user:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5',forum:'M4 4h12v9H8l-4 3zM8 16v2h8l4 3V8h-2'};for(const k in P)if(!knPaths[k])knPath(k,P[k])}}catch(_){}
 
 
 // ---------- açılış ----------
