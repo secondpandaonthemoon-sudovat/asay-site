@@ -5768,6 +5768,28 @@ button.fs-c:hover{background:var(--card2,rgba(0,0,0,.02))}
 .pk-ph.pk-cat~.kt-tools,.pk-ph.pk-cat~* .kt-tools{border-top:3px solid #d97706}
 @media(max-width:860px){.pl-r>span.ic:last-child,.pl-r>.knsvg:last-child{display:none!important}}
 .pk-sw.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* telefonda alt menüde Yeni talep */
+.pf-bottom .pf-add{background:var(--acc,#ff5a1f)!important;color:#fff!important;box-shadow:0 4px 14px color-mix(in srgb,var(--acc,#ff5a1f) 45%,transparent);transform:translateY(-6px);border-radius:50%!important}
+.pf-bottom .pf-add .ic,.pf-bottom .pf-add svg{color:#fff!important;stroke:#fff}
+.pf-bottom .pf-add:active{transform:translateY(-4px) scale(.96)}
+.pf-bottom .pf-add::after{color:var(--acc,#ff5a1f)!important;font-weight:700}
+.pf-frame .pf-bottom .pf-add{flex:none!important;width:52px!important;height:52px!important;min-width:52px!important;padding:0!important;display:grid!important;place-items:center!important;align-self:center;margin:0 2px}
+.pf-frame .pf-bottom .pf-add:after{content:none!important;display:none!important}
+.pf-frame .pf-bottom .pf-add .ic{width:26px!important;height:26px!important;margin:0!important}
+.pf-frame .pf-bottom .pf-add svg{width:26px;height:26px;stroke-width:2.4}
+/* marka: yüklenen ikon */
+.p7-home>span.has-img{background:#fff!important;padding:0!important;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.p7-home>span.has-img img.p7-logo{width:100%;height:100%;object-fit:contain;display:block}
+/* Sistem ayarları: iki sütun */
+.st-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.st-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.st-card{margin:0!important;max-width:none!important}
+.st-h{margin:0 0 12px}.st-h h3{margin:0 0 2px;display:flex;align-items:center;gap:6px}.st-h p{margin:0}
+#appIconCard .aiprev{transform:scale(.72);transform-origin:top right;margin:-6px -6px -30px 0}
+#appIconCard .fg{margin-top:6px!important}
+.st-login{margin-bottom:16px!important}
+@media(min-width:1200px){.st-login .fg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:980px){.st-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -17109,6 +17131,15 @@ const PM=[
  {id:'pkmod',route:'catalog',src:'İstek',icon:'inventory_2',title:'Ürünler ve kataloglar: ayrı bölümler',
   desc:'Ürünler ve Kataloglar üstte iki renkli bölüm kartıyla ayrıldı (Ürünler mavi, Kataloglar turuncu), her birinde sayı ve kısa açıklama; düğmeler yalnız o bölüme ait. Ürün ağacında boş ürün çeşitleri gizli ("Boş çeşitleri göster").',
   sel:'.pk-sw'},
+ {id:'mbadd',route:'dash',src:'İstek',icon:'add',title:'Telefonda alt menüde "Yeni talep"',
+  desc:'Telefonda alttaki menüde Talepler ile Takvim arasında turuncu "+" düğmesi: dokununca yeni talep penceresi açılır. Talep ekleme yetkisi olanlarda görünür.',
+  sel:'.pf-add',global:true},
+ {id:'brand',route:'dash',src:'İstek',icon:'image',title:'Sol üstte kendi ikonunuz',
+  desc:'Sol üstteki turuncu ok yerine Sistem ayarlarında yüklediğiniz ana ekran ikonu (yoksa şirket logosu) görünür; yeni ikon yükleyince kendiliğinden değişir.',
+  sel:'.p7-home',global:true},
+ {id:'stui',route:'admin',src:'İstek',icon:'tune',title:'Sistem ayarları sadeleşti',
+  desc:'Kartlar iki sütunda: solda Genel (şirket adı, logo, dil, sınırlar) ve Hatırlatma ayarları; sağda Ana ekran ikonu ve Döviz kurları; altta tam genişlikte Giriş ekranı görünümü. Boş alanlar kalktı.',
+  sel:'.st-grid'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17175,6 +17206,8 @@ const PM_ROUNDS=[
  {n:12,d:'17 Ara', t:'Genel denetim düzeltmeleri', c:'#9333ea', ids:['audfl','audall']},
  {n:13,d:'17 Ara', t:'Finans özeti ve Son hareketler', c:'#0f766e', ids:['dfin','drec']},
  {n:14,d:'17 Ara', t:'Ürünler ve kataloglar ayrı bölümler', c:'#1d4ed8', ids:['pkmod']},
+ {n:15,d:'17 Ara', t:'Telefonda Yeni talep düğmesi', c:'#c2410c', ids:['mbadd']},
+ {n:16,d:'17 Ara', t:'Marka ikonu ve Sistem ayarları', c:'#0369a1', ids:['brand','stui']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -18251,6 +18284,13 @@ const _vDashMin=vDash;vDash=function(){const h=_vDashMin.apply(this,arguments);i
  try{const tp=document.createElement('template');tp.innerHTML=h;const c=tp.content;const sec=c.querySelector('section.knRecent')||[...c.querySelectorAll('section.card')].find(s=>{const x=s.querySelector(':scope > .ch h3');return x&&x.textContent.trim().endsWith(t('recent'))});
   if(!sec)return h;rcMin(sec);const d=document.createElement('div');d.appendChild(c.cloneNode(true));return d.innerHTML}catch(e){console.warn('rc',e);return h}};
 
+// ================= Telefonda alt menüde "Yeni talep" düğmesi =================
+Object.assign(T,{mb_new:['Yeni talep','New request','Новий запит'],mb_new_s:['Ekle','Add','Додати']});
+function mbAddOk(){return !!me()&&can('tender_create')&&pxYes('tenders')&&typeof A.newTender==='function'}
+const _renderMB=render;render=function(){const r=_renderMB.apply(this,arguments);try{const nav=document.querySelector('.pf-bottom');if(nav){const has=nav.querySelector('.pf-add');
+ if(mbAddOk()&&!has){const tb=nav.querySelector('[onclick*="pfGo(\'tenders\')"]');const b=document.createElement('button');b.className='pf-icon pf-add';b.type='button';b.setAttribute('aria-label',t('mb_new'));b.title=t('mb_new');b.dataset.name=t('mb_new_s');b.innerHTML=ic('add');b.onclick=e=>{e.stopPropagation();A.newTender()};
+  if(tb)tb.insertAdjacentElement('afterend',b);else nav.prepend(b)}else if(!mbAddOk()&&has)has.remove()}}catch(e){console.warn('mb',e)}return r};
+
 // ================= PROTOTİP: Ürünler · Kataloglar · Fiyat listeleri (üç ayrı bölüm) =================
 // Fiyat listeleri: satış (müşteriye) ve alış (tedarikçiden) listeleri; kalemler kayıtlı ürünlere bağlanabilir.
 // Kayıt: price_lists (prototip tablosu). Alış listelerini yalnız tedarikçi alanını görebilenler görür.
@@ -18447,6 +18487,26 @@ const _pkProdViewPLM=pkProdView;pkProdView=function(){UI.ct._hid=0;let h=_pkProd
  if(!UI.ct.showEmpty){try{const tp=document.createElement('template');tp.innerHTML=h;tp.content.querySelectorAll('.ct-tree > .ct-tn').forEach(b=>{const c=b.querySelector(':scope > .xs.mut');if(c&&c.textContent.trim()==='0'&&!b.classList.contains('on')){b.remove();UI.ct._hid++}});const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));h=d.innerHTML}catch(_){}}
  const n=UI.ct._hid;
  if(n||UI.ct.showEmpty)h=h.replace('</nav>',`<button class="ct-tn pl-emp" onclick="UI.ct.showEmpty=!UI.ct.showEmpty;render()">${ic(UI.ct.showEmpty?'visibility_off':'visibility','s')} <span class="grow xs">${UI.ct.showEmpty?t('pl_empty_hide'):t('pl_empty_cat',{n})}</span></button></nav>`);return h};
+
+// ================= PROTOTİP: marka logosu + sade Sistem ayarları =================
+Object.assign(T,{st_general:['Genel','General','Загальні'],st_general_s:['Şirket adı, logo, dil ve sınırlar','Company, logo, language and limits','Компанія, логотип, мова']});
+// sol üst marka: yüklenen ana ekran ikonu, yoksa şirket logosu
+function brandImg(){const ai=S.settings&&S.settings.appIcon;return(ai&&(ai.u192||ai.u512||ai.u180))||(S.settings&&S.settings.logo)||''}
+function brandPaint(){const src=brandImg();document.querySelectorAll('.p7-home > span:first-child').forEach(sp=>{if(!src){sp.classList.remove('has-img');return}
+ if(sp.querySelector('img.p7-logo')&&sp.querySelector('img.p7-logo').getAttribute('src')===src)return;sp.classList.add('has-img');sp.innerHTML=`<img class="p7-logo" src="${esc(src)}" alt="">`;
+ const im=sp.querySelector('img');im.onerror=()=>{sp.classList.remove('has-img');sp.innerHTML=ic('p1logo')}})}
+// Sistem ayarları: iki sütunlu düzen
+function stLayout(){if(UI.route!=='admin'||UI.adminTab!=='settings')return;const m=document.querySelector('#main');if(!m||m.querySelector('.st-grid'))return;
+ const cards=[...m.querySelectorAll(':scope .card.cp.col, :scope #appIconCard, :scope #fxCard, :scope #remCard')].filter(c=>!c.parentElement.closest('.card'));
+ const gen=cards.find(c=>c.querySelector('#st_co'));const login=cards.find(c=>c!==gen&&c.classList.contains('col')&&!c.id);
+ const icon=m.querySelector('#appIconCard'),fx=m.querySelector('#fxCard'),rem=m.querySelector('#remCard');if(!gen)return;
+ const grid=document.createElement('div');grid.className='st-grid';const L=document.createElement('div'),R=document.createElement('div');L.className=R.className='st-col';grid.append(L,R);
+ gen.parentElement.insertBefore(grid,gen);
+ if(!gen.querySelector('.st-h'))gen.insertAdjacentHTML('afterbegin',`<div class="st-h"><h3>${ic('tune','s')} ${t('st_general')}</h3><p class="sm mut">${t('st_general_s')}</p></div>`);
+ [gen,rem].filter(Boolean).forEach(c=>L.appendChild(c));[icon,fx].filter(Boolean).forEach(c=>R.appendChild(c));
+ [gen,icon,fx,rem,login].filter(Boolean).forEach(c=>{c.style.maxWidth='';c.style.marginTop='';c.classList.add('st-card')});
+ if(login){grid.insertAdjacentElement('afterend',login);login.classList.add('st-login')}}
+const _renderBR=render;render=function(){const r=_renderBR.apply(this,arguments);try{brandPaint();stLayout()}catch(e){console.warn('st',e)}return r};
 
 
 // ---------- açılış ----------
