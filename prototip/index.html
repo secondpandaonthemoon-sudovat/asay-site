@@ -5914,6 +5914,11 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 .pl-row.part{border-left:3px solid #f59e0b}.pl-who{display:block;text-align:left}
 .px2-t tr.lk-on>td:first-child{box-shadow:inset 3px 0 0 #dc2626}
 @media (max-width:700px){.lk-r{flex-wrap:wrap}.lk-a{width:100%;justify-content:flex-start}}
+.lk-u.ar{border-style:dashed}.lk-u em{font-style:normal;font-size:10px;font-weight:700;opacity:.8;margin-left:2px;padding:0 4px;border-radius:4px;background:rgba(185,28,28,.1)}
+.pl-card .pl-row{display:flex!important;grid-template-columns:none!important;align-items:center}
+.pl-card .pl-nm{flex:1;min-width:0;text-align:left;display:block}
+.lk-ar{color:#b91c1c}.lk-anote{margin:12px 0 0;padding:8px 10px;border-radius:8px;background:#fffbeb;color:#92400e;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.lk-ck-all{margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:8px}
 </style>
 </head>
 <body>
@@ -17303,6 +17308,12 @@ const PM=[
  {id:'lkview',route:'admin',src:'İstek',icon:'lock',title:'Kilitler tek mantıkta: kim görür / kim göremez',
   desc:'Erişim\'in ilk sekmesi "Tüm kilitler": sayfa kilitleri, kişiye özel sayfa kuralları, rolden kapatılan alanlar ve ekrandan seçilen alanlar tek listede. Her satırda kilit ve isim isim "Göremez" (kırmızı) / "Görür" (yeşil); isme basınca o kişinin gördüğü ekranı önizlersiniz. Sayfalar ve Kısıtlı alanlar sekmelerinde de "1 kişi" yerine isimler ve kilit işareti var; kişiye özel kapalı sayfalar artık kilitsiz görünmez. Ayrıca metin çakışmaları düzeldi: Sayfalar kartı "Fiyat listeleri" yazıyordu, vade planı penceresi fiyat listesi metinleri gösteriyordu, genel arama ipucu bozuktu.',
   sel:'.lk-card'},
+ {id:'lkfix',route:'admin',src:'Düzeltme',icon:'lock_open',title:'Sayfa kilidi: tek anahtar, kim görebilir listesi',
+  desc:'Sayfalar sekmesinde anahtar artık sayfanın HER kuralını gösterir: kişiye özel kapalı sayfa da "kilitli". Anahtarı kapatınca o sayfanın bütün kuralları kalkar; açınca "Kim görebilir?" listesinden kişileri işaretlersiniz (Herkes = kilit yok). Bir kişi rolünde yetki olmadığı için göremiyorsa etiketinde "rol" yazar; o Kısıtlı alanlardan açılır. Kişi etiketleri satırı bozuyordu (düğme içinde düğme); düzeldi.',
+  sel:'.pl-card'},
+ {id:'lkone',route:'admin',src:'İstek',icon:'lock',title:'Kilit işareti = yönetim panelindeki kilit',
+  desc:'Ekrandaki her kilit artık tek kaynaktan gelir: Yönetim › Erişim › Tüm kilitler. Orada kilitli olan her yerde (menü, sayfa başlığı, talep bölümleri, kısayollar, özet kutuları, navlun, kur düğmesi, genel arama) kilit çıkar; kilidi kaldırınca hepsi kalkar. Canlıdan gelen ve kilit olmasa da hep görünen sabit "Kısıtlı alan" işaretleri kaldırıldı.',
+  sel:'.lk-card'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17382,6 +17393,8 @@ const PM_ROUNDS=[
  {n:23,d:'17 Ara', t:'Sabitleme: Acil / Normal (ortak)', c:'#6d28d9', ids:['pins']},
  {n:24,d:'17 Ara', t:'Pencere içi kilitler', c:'#047857', ids:['lkmod']},
  {n:25,d:'17 Ara', t:'Kilitler: kim görür / göremez', c:'#b91c1c', ids:['lkview']},
+ {n:26,d:'17 Ara', t:'Sayfa kilidi tek anahtar', c:'#0369a1', ids:['lkfix']},
+ {n:27,d:'17 Ara', t:'Kilit işareti = paneldeki kilit', c:'#9d174d', ids:['lkone']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -18965,15 +18978,19 @@ function lkPageSees(k,u){if(isAdminUser(u))return true;if(k==='admin'||k==='finl
 function lkAreaSees(a,u){return isAdminUser(u)||!!areaUserLevel(u,a)}
 function lkDefSees(k,u){if(isAdminUser(u))return true;try{if(pxRule(k,u)==='off')return false}catch(_){}
  const pair=Object.entries({...pxAreas,bond:'sec-bond'}).find(([,id])=>id===k);if(pair){const a=ADMIN_AREAS.find(z=>z.key===pair[0]);if(a)return !!areaUserLevel(u,a)}return true}
+function lkPageWhy(k,u){if(isAdminUser(u))return'';if(k==='admin'||k==='finlog')return'admin';try{if(pxRule(k,u)==='off')return'page'}catch(_){}
+ if(k==='incoming'||k==='quotes'){try{if(foLevel(k==='incoming'?'incoming':'outgoing',u)==='off')return'area'}catch(_){}return''}
+ const ak=LK_PAGE_AREA[k];if(ak){const a=ADMIN_AREAS.find(z=>z.key===ak);if(a&&!areaUserLevel(u,a))return'area'}return''}
+function lkPageSplit(k){const sp=lkSplit(u=>!lkPageWhy(k,u));sp.why={};sp.no.forEach(u=>sp.why[u.id]=lkPageWhy(k,u));return sp}
 function lkSplit(fn){const see=[],no=[];lkUsers().forEach(u=>(fn(u)?see:no).push(u));return{see,no}}
 // kişi etiketi: basınca o kişi olarak önizle
-function lkChip(u,ok){return`<button class="lk-u ${ok?'ok':'no'}" title="${esc(t('lk_prev',{u:u.name}))}" onclick="event.stopPropagation();A.pxPreview('${tcCode(u.id)}')">${ic(ok?'visibility':'visibility_off','s')}${esc(u.name)}</button>`}
+function lkChip(u,ok,why){const tip=t('lk_prev',{u:u.name})+(why==='area'?' · '+t('lk_why_area'):'');return`<span role="button" tabindex="0" class="lk-u ${ok?'ok':'no'} ${why==='area'?'ar':''}" title="${esc(tip)}" onclick="event.stopPropagation();event.preventDefault();A.pxPreview('${tcCode(u.id)}')" onkeydown="if(event.key==='Enter'){event.stopPropagation();event.preventDefault();A.pxPreview('${tcCode(u.id)}')}">${ic(ok?'visibility':'visibility_off','s')}${esc(u.name)}${why==='area'?`<em>${t('lk_role')}</em>`:''}</span>`}
 function lkWho(sp){if(!sp.no.length)return`<span class="lk-who"><span class="lk-all">${ic('lock_open','s')} ${t('lk_everyone')}</span></span>`;
- return`<span class="lk-who"><span class="lk-l no">${t('lk_blocked')}:</span>${sp.no.map(u=>lkChip(u,false)).join('')}<span class="lk-l ok">${t('lk_sees')}:</span>${sp.see.length?sp.see.map(u=>lkChip(u,true)).join(''):`<span class="lk-adm">${t('lk_nobody')}</span>`}</span>`}
+ return`<span class="lk-who"><span class="lk-l no">${t('lk_blocked')}:</span>${sp.no.map(u=>lkChip(u,false,sp.why&&sp.why[u.id])).join('')}<span class="lk-l ok">${t('lk_sees')}:</span>${sp.see.length?sp.see.map(u=>lkChip(u,true)).join(''):`<span class="lk-adm">${t('lk_nobody')}</span>`}</span>`}
 function lkIcon(on){return`<span class="lk-ic ${on?'on':''}" title="${on?t('lk_blocked'):t('lk_everyone')}">${ic(on?'lock':'lock_open','s')}</span>`}
 // ---- tüm kilitler listesi ----
 function lkAll(){const L=[];
- plPages().forEach(p=>{const sp=lkSplit(u=>lkPageSees(p.k,u));if(sp.no.length||p9Closed(p.k))L.push({type:'page',k:p.k,name:p.n,where:t('lk_t_page'),sp,go:`UI.accSub='pages';UI.plQ='';A.accKeep()`})});
+ plPages().forEach(p=>{const sp=lkPageSplit(p.k);if(sp.no.length||p9Closed(p.k))L.push({type:'page',k:p.k,name:p.n,where:t('lk_t_page'),sp,go:`UI.accSub='pages';UI.plQ='';A.accKeep()`})});
  if(S.foReady)['incoming','outgoing'].forEach(k=>{const sp=lkSplit(u=>{try{return foLevel(k,u)!=='off'}catch(_){return true}});if(sp.no.length)L.push({type:'offer',k,name:foLabel(k),where:t('lk_t_offer'),sp,go:`UI.accSub='areas';A.accKeep()`})});
  ADMIN_AREAS.forEach(a=>{const sp=lkSplit(u=>lkAreaSees(a,u));if(sp.no.length)L.push({type:'area',k:a.key,name:tx3(a.name),where:t('lk_t_area'),sp,go:`UI.accSub='areas';A.accKeep()`})});
  pxDefs().filter(d=>d.sel&&d.group!=='pages').forEach(d=>{const r=PX.rules[d.k];if(!r)return;const has=r.closed||r.private||Object.entries(r).some(([a,v])=>a!=='private'&&v==='off');if(!has)return;
@@ -18998,10 +19015,10 @@ A.pxAccess=function(){if(!isAdminUser())return;UI.pfMenu='';UI.pxPicking=false;U
 const _plPanelLK=plPanel;plPanel=function(){let h=_plPanelLK.apply(this,arguments);if(!h)return h;
  try{const tp=document.createElement('template');tp.innerHTML=h;let part=0;
   const pgs=plPages();let lockedN=0;tp.content.querySelectorAll('.pl-row').forEach(row=>{const b=row.querySelector('.pl-nm');const m=(b&&b.getAttribute('onclick')||'').match(/plWho\('([^']+)'/);if(!m)return;const k=m[1];
-   const sp=lkSplit(u=>lkPageSees(k,u));const closed=p9Closed(k);if(sp.no.length&&!closed){row.classList.add('part');part++}if(closed||sp.no.length)row.classList.add('lk-any');
+   const sp=lkPageSplit(k);const closed=p9Closed(k);if(sp.no.length&&!closed){row.classList.add('part');part++}if(closed||sp.no.length)row.classList.add('lk-any');
    const who=document.createElement('div');who.className='pl-who';who.innerHTML=closed?`<span class="lk-who"><span class="lk-l no">${ic('lock','s')} ${t('lk_nobody')}</span>${sp.see.length?`<span class="lk-l ok">${t('lk_sees')}:</span>`+sp.see.map(u=>lkChip(u,true)).join(''):''}</span>`:lkWho(sp);
    b.appendChild(who);if(sp.no.length&&!closed){const ic0=row.querySelector('.pl-ic');if(ic0&&!ic0.querySelector('.lk-mini'))ic0.insertAdjacentHTML('beforeend',`<i class="lk-mini" title="${esc(t('lk_blocked'))}">${ic('lock','s')}</i>`)}});
-  lockedN=pgs.filter(p=>p9Closed(p.k)||lkSplit(u=>lkPageSees(p.k,u)).no.length).length;const tg=tp.content.querySelector('.pl-card h3 .tag');if(tg){tg.textContent=t('pl_n',{n:lockedN,m:pgs.length});tg.classList.toggle('warn',lockedN>0)}
+  lockedN=pgs.filter(p=>p9Closed(p.k)||lkPageSplit(p.k).no.length).length;const tg=tp.content.querySelector('.pl-card h3 .tag');if(tg){tg.textContent=t('pl_n',{n:lockedN,m:pgs.length});tg.classList.toggle('warn',lockedN>0)}
   const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(e){console.warn('lk pl',e);return h}};
 // ---- Kısıtlı alanlar tablosu: "1 kişi" yerine kim görür / göremez, kısıtlı satırda kilit ----
 const _px2CardLK=px2Card;px2Card=function(){let h=_px2CardLK.apply(this,arguments);if(!h)return h;
@@ -19015,6 +19032,84 @@ const _px2CardLK=px2Card;px2Card=function(){let h=_px2CardLK.apply(this,argument
 
 const _plPanelLK2=plPanel;plPanel=function(){if(!UI.plOnly)return _plPanelLK2.apply(this,arguments);UI.plOnly=false;let h;try{h=_plPanelLK2.apply(this,arguments)}finally{UI.plOnly=true}
  try{const tp=document.createElement('template');tp.innerHTML=h;tp.content.querySelectorAll('.pl-row:not(.lk-any)').forEach(r=>r.remove());const b=tp.content.querySelector('.pl-tools .btn');if(b){b.classList.add('pri');b.setAttribute('aria-pressed','true')}const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(_){return h}};
+// ===== Sayfa kilidi: tek anahtar, tek "Kim görebilir?" listesi =====
+// Anahtar açık = sayfada HERHANGİ bir sayfa kuralı var (herkese kapalı, kişiye/role kapalı).
+// Anahtarı kapatmak = o sayfanın bütün sayfa kurallarını kaldırır. Rol yetkisinden gelen engel ("rol") Kısıtlı alanlardan değişir.
+Object.assign(T,{lk_why_area:['rolünde bu alanın yetkisi yok (Kısıtlı alanlar)','no role permission for this area (Restricted areas)','немає прав ролі'],lk_role:['rol','role','роль'],
+ lk_who_t:['{x} · kim görebilir?','{x} · who can see?','{x} · хто бачить?'],lk_who_h:['İşaretlediğiniz kişiler sayfayı görür, diğerleri göremez. Herkesi işaretlerseniz kilit kalkar. Yöneticiler her zaman görür.','Checked people can see the page; others cannot. Check everyone to remove the lock.','Позначені бачать сторінку.'],
+ lk_all_ck:['Herkes','Everyone','Усі'],lk_save:['Kaydet','Save','Зберегти'],lk_cleared:['{x} · kilit kaldırıldı, herkes görür','{x} · unlocked','{x} · розблоковано'],lk_set:['{x} · kilitlendi','{x} · locked','{x} · заблоковано'],
+ lk_area_note:['{n} kişi rol yetkisi olmadığı için göremiyor; bunu "Kısıtlı alanlar" sekmesinden açabilirsiniz.','{n} people lack the role permission; change it under "Restricted areas".','{n} осіб без прав ролі.'],lk_go_areas:['Kısıtlı alanlara git','Go to restricted areas','До обмежених розділів']});
+function lkPageRule(k){const r=PX.rules[k];if(!r)return false;return r.closed===true||r.private===true||Object.entries(r).some(([a,v])=>/^[ur]:/.test(a)&&v==='off')}
+function lkPageClean(k){const r={...(PX.rules[k]||{})};delete r.closed;delete r.allow;delete r.private;Object.keys(r).forEach(a=>{if(/^[ur]:/.test(a))delete r[a]});return r}
+Object.assign(A,{
+ plToggle(k){if(!isAdminUser())return;if(lkPageRule(k))return A.lkPageSet(k,null);A.plWho(k,true)},
+ plWho(k){if(!isAdminUser())return;const users=lkUsers();const sees=new Set(users.filter(u=>{try{return pxRule(k,u)!=='off'}catch(_){return true}}).map(u=>u.id));
+  const fresh=!lkPageRule(k);if(fresh)sees.clear();
+  const sp=lkPageSplit(k);const areaN=Object.values(sp.why||{}).filter(w=>w==='area').length;
+  openModal(mHead(t('lk_who_t',{x:plName(k)}))+`<div class="mb" id="lk-who"><p class="xs mut" style="margin-top:0">${ic('info','s')} ${t('lk_who_h')}</p>
+   <label class="pl-ck lk-ck-all"><input type="checkbox" id="lk_all" ${users.length&&users.every(u=>sees.has(u.id))?'checked':''} onchange="document.querySelectorAll('#lk-who .lk-ck input').forEach(i=>i.checked=this.checked)"><span><b>${t('lk_all_ck')}</b></span></label>
+   <div class="pl-cks">${users.map(u=>{const why=sp.why&&sp.why[u.id];return`<label class="pl-ck lk-ck"><input type="checkbox" value="${u.id}" ${sees.has(u.id)?'checked':''} onchange="const a=[...document.querySelectorAll('#lk-who .lk-ck input')];document.getElementById('lk_all').checked=a.every(i=>i.checked)"><span><b>${esc(u.name)}</b><small>${esc(roleName(roleById(u.roleId)||{}))}${why==='area'?` · <span class="lk-ar">${t('lk_role')}: ${t('lk_why_area')}</span>`:''}</small></span></label>`}).join('')}</div>
+   ${areaN?`<p class="xs lk-anote">${ic('admin_panel_settings','s')} ${t('lk_area_note',{n:areaN})} <button class="lnk" onclick="A.close();UI.accSub='areas';A.accKeep()">${t('lk_go_areas')}</button></p>`:''}</div>
+   <div class="mf">${lkPageRule(k)?`<button class="btn dan" onclick="A.lkPageSet('${k}',null)" style="margin-right:auto">${ic('lock_open','s')} ${t('pl_unlock')}</button>`:''}<button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" onclick="A.lkPageSave('${k}')">${ic('check','s')} ${t('lk_save')}</button></div>`,'nar')},
+ lkPageSave(k){const all=lkUsers();const ids=[...document.querySelectorAll('#lk-who .lk-ck input:checked')].map(i=>i.value);A.lkPageSet(k,all.every(u=>ids.includes(u.id))?null:ids)},
+ // allowIds=null → kilidi tamamen kaldır; dizi → yalnız bu kişiler (ve yöneticiler) görür
+ async lkPageSet(k,allowIds){if(!isAdminUser())return;const before=PX.rules[k]?JSON.parse(JSON.stringify(PX.rules[k])):null;const r=lkPageClean(k);
+  if(allowIds){r.closed=true;r.allow=allowIds.map(id=>'u:'+id)}
+  if(Object.keys(r).length)PX.rules[k]=r;else delete PX.rules[k];
+  if(!await plSave()){if(before)PX.rules[k]=before;else delete PX.rules[k];render();return}
+  closeModal();const y=window.scrollY;render();window.scrollTo(0,y);toast(t(allowIds?'lk_set':'lk_cleared',{x:plName(k)}),'ok')},
+});
+A.plSet=function(k,lock,allow){if(!lock)return A.lkPageSet(k,null);const ids=(allow||[]).filter(a=>a.startsWith('u:')).map(a=>a.slice(2));
+ // rol işaretlenmişse o roldeki kişiler
+ (allow||[]).filter(a=>a.startsWith('r:')).forEach(a=>lkUsers().filter(u=>u.roleId===a.slice(2)).forEach(u=>{if(!ids.includes(u.id))ids.push(u.id)}));return A.lkPageSet(k,ids)};
+// anahtar ve satır: herhangi bir sayfa kuralı varsa açık (kilitli)
+const _plPanelLK3=plPanel;plPanel=function(){let h=_plPanelLK3.apply(this,arguments);if(!h)return h;
+ try{const tp=document.createElement('template');tp.innerHTML=h;tp.content.querySelectorAll('.pl-row').forEach(row=>{const b=row.querySelector('.pl-nm');const m=(b&&b.getAttribute('onclick')||'').match(/plWho\('([^']+)'/);if(!m)return;const k=m[1];const on=lkPageRule(k);
+  row.classList.toggle('on',on);const sw=row.querySelector('.pl-sw');if(sw){sw.setAttribute('aria-checked',on);const i=sw.querySelector('i');if(i)i.innerHTML=ic(on?'lock':'lock_open','s')}
+  const st=b.querySelector('small');if(st)st.textContent=on?(p9Closed(k)&&!plAllow(k).length?t('lk_nobody'):px('Sayfa kilitli · yalnız seçilen kişiler','Заблоковано · лише вибрані')):(lkPageSplit(k).no.length?px('Sayfa kuralı yok · rol yetkisi engelliyor (Kısıtlı alanlar)','Без правил · обмежено правами ролі'):px('Sayfa kuralı yok','Без правил сторінки'));
+  if(on&&!row.querySelector('.pl-ed')){const s=row.querySelector('.pl-sw');if(s)s.insertAdjacentHTML('beforebegin',`<button class="btn sm ghost pl-ed" onclick="A.plWho('${k}')" title="${t('pl_who')}" aria-label="${t('pl_who')}">${ic('group','s')}</button>`)}
+  if(!on){const e=row.querySelector('.pl-ed');if(e)e.remove()}});
+  const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(e){console.warn('lk pl3',e);return h}};
+
+// PROTOTİP: KİLİT İŞARETİ = YÖNETİM PANELİNDEKİ KİLİT (tek kaynak)
+// Kural: Yönetim › Erişim › "Tüm kilitler" listesinde olan her şeyin ekranda kilidi var; listede olmayanın yok.
+// - Canlıdan gelen SABİT işaretler (rTag/rLk/lockTag: her zaman "Kısıtlı alan") kaldırıldı; yerine durumu kontrol eden işaretler.
+// - Menü, sayfa başlığı, talep bölümleri, bölüm kısayolları, özet kutuları, navlun / kur / genel arama aynı hesaptan.
+// - Kilit yalnız yöneticiye görünür (yetkisiz kişide o alan zaten gizli).
+function lkPageLocked(k){try{return p9Closed(k)||lkPageSplit(k).no.length>0}catch(_){return false}}
+function lkDefLocked(k){try{return lkSplit(u=>lkDefSees(k,u)).no.length>0}catch(_){return false}}
+function lkAreaLocked(key){try{const a=ADMIN_AREAS.find(z=>z.key===key);return !!a&&lkSplit(u=>lkAreaSees(a,u)).no.length>0}catch(_){return false}}
+// tek karar fonksiyonu (menü kilidi, sayfa başlığı, bölüm kilitleri bunu kullanır)
+const _p4RestrictedONE=p4Restricted;p4Restricted=function(k){if(!k)return false;
+ try{if(plPages().some(p=>p.k===k))return lkPageLocked(k)}catch(_){}
+ if(k==='admin')return true;
+ try{if(pxDefs().some(d=>d.k===k&&d.group!=='pages'))return lkDefLocked(k)}catch(_){}
+ return _p4RestrictedONE.apply(this,arguments)};
+// sabit işaretler kapalı
+rTag=function(){return''};rLk=function(){return''};
+rMark=function(){};
+// lockTag() sabit etiketi ("Kısıtlı alan", her zaman) — const olduğu için çıktıdan silinir
+function lkStripStatic(root){if(!root)return;const tt=t('sup_admin_only');root.querySelectorAll('.tag.tsm[title]').forEach(e=>{if(e.getAttribute('title')===tt&&!e.classList.contains('lm-lock'))e.remove()});root.querySelectorAll('.rtag,.rlk').forEach(e=>e.remove())}
+// talep bölümü → alan; kısayol / özet kutusu / bölüm başlığı için
+const LK_SEC_AREA={'sec-sup':'sup','sec-profit':'prf','sec-cmp':'cmp','sec-pay':'pay','sec-docgen':'doc','sec-bond':'bond'};
+function lkSecLocked(id){return lkDefLocked(id)||(LK_SEC_AREA[id]?lkAreaLocked(LK_SEC_AREA[id]):false)}
+function lkBadge(cls){const b=document.createElement('span');b.className='lm-lock '+(cls||'in');b.title=t('lm_area');b.setAttribute('aria-label',t('lm_area'));b.innerHTML=ic('lock','s');return b}
+function lkMarkExtra(root){if(!root||!me()||!isAdminUser()||UI.pxAs)return;
+ const put=(el,cls)=>{if(el&&!el.querySelector(':scope > .lm-lock'))el.appendChild(lkBadge(cls))};
+ // talep sayfası: bölüm kısayolları, özet kutuları, telefondaki bölüm kutuları
+ if(UI.route==='tender'){
+  root.querySelectorAll('.tjump button,.tgrid .tg-t,.tg-sheet .tg-t,#sec-ovw .ovb').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/sec-[a-z]+/);if(m&&lkSecLocked(m[0]))put(b.querySelector('.ovb-l')||b)});
+  root.querySelectorAll('.tjump-m option').forEach(o=>{const lock=lkSecLocked(o.value);const has=/^🔒 /.test(o.textContent);if(lock&&!has)o.textContent='🔒 '+o.textContent;if(!lock&&has)o.textContent=o.textContent.slice(3)});
+  Object.keys(LK_SEC_AREA).forEach(id=>{const s=root.querySelector('#'+id);if(!s||!lkSecLocked(id))return;const h=s.querySelector(':scope > .ch h2, :scope > .ch h3, :scope > .ch');if(h&&!s.querySelector(':scope > .ch .lm-lock'))h.appendChild(lkBadge('in'))});
+  if(lkAreaLocked('frt'))put(root.querySelector('#frBlock .fr-h b'))}
+ // kur ayarı düğmeleri
+ if(lkAreaLocked('fx'))root.querySelectorAll('[onclick^="A.fxModal("]').forEach(b=>put(b));
+}
+function lkMarkSearch(){if(!me()||!isAdminUser()||UI.pxAs)return;const lock=lkAreaLocked('srch');
+ document.querySelectorAll('.gsearch,.p7-search,[onclick^="A.gsOpen("]').forEach(el=>{const has=el.querySelector(':scope > .lm-lock');if(lock&&!has)el.appendChild(lkBadge('in'));if(!lock&&has)has.remove()})}
+const _renderONE=render;render=function(){const r=_renderONE.apply(this,arguments);
+ try{const m=document.querySelector('#main');if(m){lkStripStatic(m);lkMarkExtra(m)}lkMarkSearch()}catch(e){console.warn('lk one',e)}return r};
+const _openModalONE=openModal;openModal=function(){const r=_openModalONE.apply(this,arguments);try{const md=document.querySelector('#modal');lkStripStatic(md);lkMarkExtra(md)}catch(_){}return r};
 
 
 // ---------- açılış ----------
