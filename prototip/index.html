@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" id="lnk_ati">
 <link rel="icon" type="image/png" href="/favicon-32.png" id="lnk_fav">
-<link rel="manifest" href="/api/manifest" id="lnk_man">
+<link rel="manifest" href="/api/manifest-proto" id="lnk_man">
 <meta name="theme-color" content="#0f6cbd">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,400..600,0..1,0&display=block">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
@@ -5790,6 +5790,24 @@ button.fs-c:hover{background:var(--card2,rgba(0,0,0,.02))}
 .st-login{margin-bottom:16px!important}
 @media(min-width:1200px){.st-login .fg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:980px){.st-grid{grid-template-columns:minmax(0,1fr)}}
+/* Ana ekrana ekle */
+.in-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:0 0 14px;border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--acc) 7%,var(--card))}
+.in-banner .grow{min-width:160px}
+.in-logo{flex:none;width:40px;height:40px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 1px var(--line);color:var(--acc)}
+.in-logo img{width:100%;height:100%;object-fit:contain}
+.in-hero{display:flex;align-items:center;gap:12px;margin:0 0 14px}.in-hero>div{display:flex;flex-direction:column}
+.in-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.in-steps li{display:flex;gap:10px;align-items:flex-start}
+.in-n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center}
+.in-tx{font-size:14px;line-height:1.45;padding-top:2px}
+.in-ic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--bg2);margin-right:6px;vertical-align:middle;color:#0a84ff}
+.pf-links .in-mbtn{color:var(--acc)!important;font-weight:600}
+/* alt menü: Görevler + ortada yükseltilmiş "+" */
+.pf-frame .pf-bottom.mb-has-add{overflow:visible}
+.pf-frame .pf-bottom .pf-add{width:58px!important;height:58px!important;min-width:58px!important;transform:translateY(-18px)!important;box-shadow:0 0 0 5px var(--card,#fff),0 8px 20px color-mix(in srgb,var(--acc,#ff5a1f) 45%,transparent)!important}
+.pf-frame .pf-bottom .pf-add:active{transform:translateY(-16px) scale(.96)!important}
+.pf-frame .pf-bottom .pf-add .ic,.pf-frame .pf-bottom .pf-add svg{width:28px!important;height:28px!important}
+@media(max-width:380px){.pf-frame .pf-bottom .pf-icon:not(.pf-add){padding-left:4px!important;padding-right:4px!important;min-width:0!important}.pf-frame .pf-bottom button:after{font-size:9.5px!important}}
 </style>
 </head>
 <body>
@@ -17140,6 +17158,9 @@ const PM=[
  {id:'stui',route:'admin',src:'İstek',icon:'tune',title:'Sistem ayarları sadeleşti',
   desc:'Kartlar iki sütunda: solda Genel (şirket adı, logo, dil, sınırlar) ve Hatırlatma ayarları; sağda Ana ekran ikonu ve Döviz kurları; altta tam genişlikte Giriş ekranı görünümü. Boş alanlar kalktı.',
   sel:'.st-grid'},
+ {id:'inst',route:'dash',src:'İstek',icon:'add_to_home_screen',title:'Ana ekrana ekle',
+  desc:'Telefonda Kontrol panelinin üstünde "Ana ekrana ekle" şeridi; profil menüsünde ve Sistem ayarları › Ana ekran ikonu kartında da düğme. Android / bilgisayarda (Chrome, Edge, Samsung) tek dokunuşla cihazın "Yükle" penceresi açılır; iPhone\'da Apple izin vermediği için 3 adımlı rehber çıkar. Uygulama zaten ekliyse düğme görünmez.',
+  sel:'.in-banner',global:true},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17208,6 +17229,7 @@ const PM_ROUNDS=[
  {n:14,d:'17 Ara', t:'Ürünler ve kataloglar ayrı bölümler', c:'#1d4ed8', ids:['pkmod']},
  {n:15,d:'17 Ara', t:'Telefonda Yeni talep düğmesi', c:'#c2410c', ids:['mbadd']},
  {n:16,d:'17 Ara', t:'Marka ikonu ve Sistem ayarları', c:'#0369a1', ids:['brand','stui']},
+ {n:17,d:'17 Ara', t:'Ana ekrana ekle', c:'#be185d', ids:['inst']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -18287,9 +18309,15 @@ const _vDashMin=vDash;vDash=function(){const h=_vDashMin.apply(this,arguments);i
 // ================= Telefonda alt menüde "Yeni talep" düğmesi =================
 Object.assign(T,{mb_new:['Yeni talep','New request','Новий запит'],mb_new_s:['Ekle','Add','Додати']});
 function mbAddOk(){return !!me()&&can('tender_create')&&pxYes('tenders')&&typeof A.newTender==='function'}
-const _renderMB=render;render=function(){const r=_renderMB.apply(this,arguments);try{const nav=document.querySelector('.pf-bottom');if(nav){const has=nav.querySelector('.pf-add');
- if(mbAddOk()&&!has){const tb=nav.querySelector('[onclick*="pfGo(\'tenders\')"]');const b=document.createElement('button');b.className='pf-icon pf-add';b.type='button';b.setAttribute('aria-label',t('mb_new'));b.title=t('mb_new');b.dataset.name=t('mb_new_s');b.innerHTML=ic('add');b.onclick=e=>{e.stopPropagation();A.newTender()};
-  if(tb)tb.insertAdjacentElement('afterend',b);else nav.prepend(b)}else if(!mbAddOk()&&has)has.remove()}}catch(e){console.warn('mb',e)}return r};
+Object.assign(T,{mb_tasks:['Görevler','Tasks','Завдання'],mb_cal:['Takvim','Calendar','Календар']});
+function mbBtn(cls,label,name,icon,on,click){const b=document.createElement('button');b.type='button';b.className='pf-icon '+cls+(on?' sel':'');b.setAttribute('aria-label',label);b.title=label;b.dataset.name=name;b.innerHTML=ic(icon);b.setAttribute('onclick',click);return b}
+const _renderMB=render;render=function(){const r=_renderMB.apply(this,arguments);try{const nav=document.querySelector('.pf-bottom');if(nav&&!nav.dataset.mb){nav.dataset.mb='1';
+ const q=k=>nav.querySelector(`[onclick*="pfGo('${k}')"]`);const dash=q('dash'),ten=q('tenders'),cal=q('tasks'),dis=q('dispatch'),menu=nav.querySelector('[onclick*="p4Side"]');
+ const tv=UI.route==='tasks'?((UI.kf&&UI.kf.v)==='list'?'list':'cal'):'';let gor=null;
+ if(cal){cal.setAttribute('onclick',"UI.kf=UI.kf||{};A.kView?(UI.route==='tasks'?A.kView('cal'):(UI.kf.v='cal',pfGo('tasks'))):pfGo('tasks')");cal.dataset.name=t('mb_cal');cal.classList.toggle('sel',tv==='cal');
+  gor=mbBtn('pf-tk',t('mb_tasks'),t('mb_tasks'),'task_alt',tv==='list',"UI.kf=UI.kf||{};A.kView?(UI.route==='tasks'?A.kView('list'):(UI.kf.v='list',pfGo('tasks'))):pfGo('tasks')")}
+ const add=mbAddOk()?mbBtn('pf-add',t('mb_new'),t('mb_new_s'),'add',false,'event.stopPropagation();A.newTender()'):null;
+ const order=[dash,ten,gor,add,cal,dis,menu].filter(Boolean);order.forEach(b=>nav.appendChild(b));nav.classList.toggle('mb-has-add',!!add)}}catch(e){console.warn('mb',e)}return r};
 
 // ================= PROTOTİP: Ürünler · Kataloglar · Fiyat listeleri (üç ayrı bölüm) =================
 // Fiyat listeleri: satış (müşteriye) ve alış (tedarikçiden) listeleri; kalemler kayıtlı ürünlere bağlanabilir.
@@ -18507,6 +18535,68 @@ function stLayout(){if(UI.route!=='admin'||UI.adminTab!=='settings')return;const
  [gen,icon,fx,rem,login].filter(Boolean).forEach(c=>{c.style.maxWidth='';c.style.marginTop='';c.classList.add('st-card')});
  if(login){grid.insertAdjacentElement('afterend',login);login.classList.add('st-login')}}
 const _renderBR=render;render=function(){const r=_renderBR.apply(this,arguments);try{brandPaint();stLayout()}catch(e){console.warn('st',e)}return r};
+
+// ================= PROTOTİP: "Ana ekrana ekle" =================
+// Android ve bilgisayarda (Chrome / Edge / Samsung) tek dokunuşla cihazın kendi "Yükle" penceresi açılır.
+// iPhone / iPad'de Apple otomatik eklemeye izin vermez: adım adım yol gösterilir. Zaten eklenmişse düğme gizlenir.
+Object.assign(T,{
+ in_btn:['Ana ekrana ekle','Add to home screen','На головний екран'],
+ in_banner:['Uygulamayı telefonunuzun ana ekranına ekleyin; tek dokunuşla açılır, tam ekran çalışır.','Add the app to your home screen.','Додайте застосунок на головний екран.'],
+ in_later:['Daha sonra','Later','Пізніше'],
+ in_done:['Uygulama ana ekrana eklendi.','App added to the home screen.','Додано на головний екран.'],
+ in_already:['Uygulama bu cihazda zaten yüklü.','Already installed on this device.','Вже встановлено.'],
+ in_ios_t:['iPhone / iPad\'de ana ekrana ekleme','Add to home screen on iPhone / iPad','Додати на iPhone / iPad'],
+ in_ios_1:['Safari\'nin altındaki (ya da üstündeki) Paylaş düğmesine dokunun','Tap the Share button in Safari','Натисніть «Поділитися» в Safari'],
+ in_ios_2:['Listeyi aşağı kaydırıp "Ana Ekrana Ekle"yi seçin','Choose "Add to Home Screen"','Оберіть «На початковий екран»'],
+ in_ios_3:['Sağ üstteki "Ekle"ye dokunun','Tap "Add"','Натисніть «Додати»'],
+ in_ios_n:['Apple, sitelerin kendiliğinden ana ekrana eklenmesine izin vermiyor; bu üç adım bir kez yapılır. Chrome kullanıyorsanız adres çubuğundaki Paylaş düğmesinden aynı adımlar geçerlidir.','Apple does not allow automatic adding; these steps are done once.','Apple не дозволяє автоматичне додавання.'],
+ in_and_t:['Ana ekrana ekleme','Add to home screen','Додати на головний екран'],
+ in_and_1:['Tarayıcının sağ üstündeki ⋮ menüsüne dokunun','Tap the ⋮ menu','Натисніть меню ⋮'],
+ in_and_2:['"Ana ekrana ekle" ya da "Uygulamayı yükle"yi seçin','Choose "Add to Home screen" or "Install app"','Оберіть «Додати на головний екран»'],
+ in_and_3:['Açılan pencerede "Ekle" / "Yükle"ye dokunun','Confirm with "Add" / "Install"','Підтвердіть'],
+ in_and_n:['Tek dokunuşla ekleme Chrome, Edge ve Samsung Internet\'te çalışır. Başka bir tarayıcıdaysanız sayfayı Chrome\'da açın.','One-tap install works in Chrome, Edge and Samsung Internet.','Працює в Chrome, Edge, Samsung Internet.'],
+ in_app_n:['WhatsApp / Instagram gibi bir uygulamanın içindeki tarayıcıdasınız. Sağ üstteki menüden "Tarayıcıda aç"ı seçip tekrar deneyin.','You are in an in-app browser; open the page in your browser first.','Відкрийте сторінку у браузері.'],
+ in_pc_t:['Bu bilgisayara yükle','Install on this computer','Встановити на компʼютер'],
+ in_pc_1:['Adres çubuğunun sağındaki "Yükle" simgesine tıklayın (Chrome / Edge)','Click the install icon in the address bar','Натисніть значок встановлення'],
+ in_pc_2:['Açılan pencerede "Yükle"yi seçin','Choose "Install"','Оберіть «Встановити»'],
+});
+let IN_EVT=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();IN_EVT=e;try{if(typeof render==='function'&&me())inPaint()}catch(_){}});
+window.addEventListener('appinstalled',()=>{IN_EVT=null;try{toast(t('in_done'),'ok');inPaint()}catch(_){}});
+function inInstalled(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(_){return false}}
+function inIOS(){const u=navigator.userAgent||'';return /iphone|ipad|ipod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)}
+function inInApp(){return /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|Telegram/i.test(navigator.userAgent||'')}
+function inMobile(){return /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent||'')||inIOS()}
+function inShow(){return !!me()&&!inInstalled()}
+// prototipin kendi bildirimi (canlıya dokunmadan); sayfa bildirimi canlıya geri çevirirse düzelt
+const _setHeadLinkIN=setHeadLink;setHeadLink=function(id,rel,href,extra){if(id==='lnk_man'&&String(href).startsWith('/api/manifest')&&!String(href).startsWith('/api/manifest-proto'))href=String(href).replace('/api/manifest','/api/manifest-proto');return _setHeadLinkIN.call(this,id,rel,href,extra)};
+try{const l=document.getElementById('lnk_man');if(l&&l.getAttribute('href').indexOf('manifest-proto')<0)l.setAttribute('href','/api/manifest-proto')}catch(_){}
+A.inInstall=async function(){if(inInstalled())return toast(t('in_already'),'ok');
+ if(IN_EVT){const e=IN_EVT;IN_EVT=null;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted'){toast(t('in_done'),'ok')}}catch(_){}inPaint();return}
+ const step=(n,txt,icon)=>`<li><span class="in-n">${n}</span><span class="in-tx">${icon?`<span class="in-ic">${icon}</span>`:''}${txt}</span></li>`;
+ const share=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></svg>`;
+ let title,body;
+ if(inInApp()){title=t('in_and_t');body=`<p class="note" style="margin:0">${ic('info','s')} <span class="sm">${t('in_app_n')}</span></p>`}
+ else if(inIOS()){title=t('in_ios_t');body=`<ol class="in-steps">${step(1,t('in_ios_1'),share)}${step(2,t('in_ios_2'),ic('add_box','s'))}${step(3,t('in_ios_3'))}</ol><p class="xs mut" style="margin:10px 0 0">${t('in_ios_n')}</p>`}
+ else if(inMobile()){title=t('in_and_t');body=`<ol class="in-steps">${step(1,t('in_and_1'))}${step(2,t('in_and_2'),ic('add_to_home_screen','s'))}${step(3,t('in_and_3'))}</ol><p class="xs mut" style="margin:10px 0 0">${t('in_and_n')}</p>`}
+ else{title=t('in_pc_t');body=`<ol class="in-steps">${step(1,t('in_pc_1'),ic('install_desktop','s'))}${step(2,t('in_pc_2'))}</ol><p class="xs mut" style="margin:10px 0 0">${t('in_and_n')}</p>`}
+ openModal(mHead(title)+`<div class="mb"><div class="in-hero">${inIcon()}<div><b>${esc(inName())}</b><small class="xs mut">${location.host}/prototip</small></div></div>${body}</div><div class="mf"><button class="btn pri" onclick="A.close()">${t('close')}</button></div>`,'nar')};
+function inName(){const a=S.settings&&S.settings.appIcon;return(a&&a.name)||'ASAY'}
+function inIcon(){const src=typeof brandImg==='function'?brandImg():'';return`<span class="in-logo">${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:ic('p1logo')}</span>`}
+A.inLater=function(){try{localStorage.setItem('asay.proto.inst.later',String(Date.now()))}catch(_){}inPaint()};
+function inLaterOn(){try{const v=+localStorage.getItem('asay.proto.inst.later')||0;return Date.now()-v<7*864e5}catch(_){return false}}
+function inPaint(){
+ // profil menüsünde
+ document.querySelectorAll('.pf-popup.profile .pf-links').forEach(L=>{const b=L.querySelector('.in-mbtn');if(inShow()&&!b)L.insertAdjacentHTML('afterbegin',`<button class="in-mbtn" onclick="UI.pfMenu='';A.inInstall()">${ic('add_to_home_screen')}${t('in_btn')}</button>`);else if(!inShow()&&b)b.remove()});
+ // telefonda kontrol panelinin üstünde bir kez (7 gün "Daha sonra")
+ const ex=document.querySelector('.in-banner');const want=inShow()&&inMobile()&&UI.route==='dash'&&!inLaterOn();
+ if(want&&!ex){const ph=document.querySelector('#main .ph');if(ph)ph.insertAdjacentHTML('afterend',`<div class="in-banner">${inIcon()}<span class="grow sm">${t('in_banner')}</span><button class="btn sm pri" onclick="A.inInstall()">${ic('add_to_home_screen','s')} ${t('in_btn')}</button><button class="btn sm ghost" onclick="A.inLater()">${t('in_later')}</button></div>`)}
+ else if(!want&&ex)ex.remove();
+ // Sistem ayarları › Ana ekran ikonu kartında
+ const card=document.getElementById('appIconCard');if(card&&!card.querySelector('.in-cbtn')&&inShow()){const row=card.querySelector('.row[style*="margin-top:12px"]');if(row)row.insertAdjacentHTML('beforeend',`<button class="btn sm in-cbtn" onclick="A.inInstall()">${ic('add_to_home_screen','s')} ${t('in_btn')}</button>`)}
+}
+const _renderIN=render;render=function(){const r=_renderIN.apply(this,arguments);try{inPaint()}catch(e){console.warn('in',e)}return r};
+try{if(typeof knPath==='function'){if(!knPaths.add_to_home_screen)knPath('add_to_home_screen','M7 2h10v20H7zM10 19h4M12 7v6M9 10h6');if(!knPaths.install_desktop)knPath('install_desktop','M3 4h18v12H3zM8 20h8M12 16v4M12 7v5M9.5 9.5 12 12l2.5-2.5');if(!knPaths.add_box)knPath('add_box','M4 4h16v16H4zM12 8v8M8 12h8')}}catch(_){}
 
 
 // ---------- açılış ----------
