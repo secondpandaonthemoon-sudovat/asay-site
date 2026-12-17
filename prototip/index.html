@@ -5837,6 +5837,7 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 .rmx.soon .rmx-w{background:color-mix(in srgb,#d97706 14%,transparent);color:#b45309}
 .rmx-r.rmx-0{display:grid;place-items:center;padding:2px 5px}.rmx-r.rmx-0 .ic{width:12px;height:12px}
 @media(max-width:600px){.rm-min>.ch{flex-wrap:nowrap}.rm-min .ux-calb{font-size:0!important;padding:0 8px!important}.rm-min .ux-calb .ic{margin:0!important}.rm-min>.ch h3{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+#main .dash-ship-top{margin:0 0 16px!important}
 </style>
 </head>
 <body>
@@ -17191,7 +17192,7 @@ const PM=[
   desc:'Telefonda Kontrol panelinin üstünde "Ana ekrana ekle" şeridi; profil menüsünde ve Sistem ayarları › Ana ekran ikonu kartında da düğme. Android / bilgisayarda (Chrome, Edge, Samsung) tek dokunuşla cihazın "Yükle" penceresi açılır; iPhone\'da Apple izin vermediği için 3 adımlı rehber çıkar. Uygulama zaten ekliyse düğme görünmez.',
   sel:'.in-banner',global:true},
  {id:'rmmin',route:'dash',src:'İstek',icon:'notifications',title:'Hatırlatmalar sade, Açık görevlerim yanında',
-  desc:'Her talep tek satır: talep no, başlık, en yakın tarih (+ diğerlerinin sayısı) ve gecikme / kalan gün rozeti; üzerine gelince tüm tarihler görünür. İlk 5 talep, "Tümü" ile hepsi. Kart, Açık görevlerim ile yan yana.',
+  desc:'Her talep tek satır: talep no, başlık, en yakın tarih (+ diğerlerinin sayısı) ve gecikme / kalan gün rozeti; üzerine gelince tüm tarihler görünür. İlk 5 talep, "Tümü" ile hepsi. Kart, Açık görevlerim ile yan yana; hemen altında Sevkiyat takibi.',
   sel:'.rm-min'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
@@ -18364,7 +18365,8 @@ function rmMin(c){const card=c.querySelector('section.rm-card');if(!card||card.c
  if(gs.length>5){const h=card.querySelector(':scope > .ch');if(h)h.insertAdjacentHTML('beforeend',`<button class="btn sm ghost rmx-more" onclick="UI.rmAll=!UI.rmAll;const y=scrollY;render();scrollTo(0,y)">${UI.rmAll?t('rmx_less'):t('rmx_all',{n:gs.length})}</button>`)}
  // "Açık görevlerim" ile yan yana
  const mine=[...c.querySelectorAll('.grid.g2 > section.card')].find(s=>s.querySelector('[onclick*="kFilter(\'mine\')"]'));
- const pair=document.createElement('div');pair.className='grid dash-pair';card.parentNode.insertBefore(pair,card);pair.appendChild(card);if(mine)pair.appendChild(mine);else pair.classList.add('one')}
+ const pair=document.createElement('div');pair.className='grid dash-pair';card.parentNode.insertBefore(pair,card);pair.appendChild(card);if(mine)pair.appendChild(mine);else pair.classList.add('one');
+ const ship=c.querySelector('#dash-ship');if(ship){ship.style.marginTop='';ship.classList.add('dash-ship-top');pair.insertAdjacentElement('afterend',ship)}}
 const _vDashRM=vDash;vDash=function(){const h=_vDashRM.apply(this,arguments);if(UI.route!=='dash'||typeof h!=='string')return h;
  try{const tp=document.createElement('template');tp.innerHTML=h;rmMin(tp.content);const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(e){console.warn('rm',e);return h}};
 
