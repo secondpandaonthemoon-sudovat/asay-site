@@ -5895,6 +5895,25 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 #main .tcard.pn-row-u{border-left:3px solid #dc2626}#main .tcard.pn-row-n{border-left:3px solid #f59e0b}
 .pn-tab svg{color:#dc2626}
 .pn-w{font-size:11px;color:var(--mut,#6b7280);padding:0 8px 6px}
+/* kilit görünümü: kim görür / göremez */
+.lk-who{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:4px;font-size:11.5px;font-weight:400}
+.lk-l{font-size:11px;font-weight:600;margin-left:2px;display:inline-flex;align-items:center;gap:3px}.lk-l.no{color:#b91c1c}.lk-l.ok{color:#15803d;margin-left:6px}
+.lk-u{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;border:1px solid;font:inherit;font-size:11.5px;cursor:pointer;background:#fff;white-space:nowrap}
+.lk-u.no{border-color:#fecaca;background:#fef2f2;color:#b91c1c}.lk-u.ok{border-color:#bbf7d0;background:#f0fdf4;color:#15803d}.lk-u:hover{filter:brightness(.96);text-decoration:underline}
+.lk-u svg,.lk-u .ic{width:13px;height:13px}
+.lk-all{display:inline-flex;align-items:center;gap:4px;color:#15803d;font-size:11.5px}.lk-adm{font-size:11.5px;color:var(--mut,#6b7280)}
+.lk-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;flex:none;background:var(--bg2,#f3f4f6);color:var(--mut)}.lk-ic.on{background:#fef2f2;color:#dc2626}
+.lk-card .cp{display:flex;flex-direction:column;gap:6px}
+.lk-gh{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut,#6b7280);margin:10px 0 2px}
+.lk-r{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-left:3px solid #dc2626;border-radius:10px;background:var(--card,#fff)}
+.lk-m{flex:1;min-width:0}.lk-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}.lk-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.lk-tn{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#dc2626;color:#fff;font-size:10.5px;font-weight:700;margin-left:2px}
+.lk-mini{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#dc2626;color:#fff;box-shadow:0 0 0 2px var(--card,#fff)}
+.lk-mini svg,.lk-mini .ic{width:10px;height:10px}
+.pl-ic,.px2-ic{position:relative}
+.pl-row.part{border-left:3px solid #f59e0b}.pl-who{display:block;text-align:left}
+.px2-t tr.lk-on>td:first-child{box-shadow:inset 3px 0 0 #dc2626}
+@media (max-width:700px){.lk-r{flex-wrap:wrap}.lk-a{width:100%;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -17281,6 +17300,9 @@ const PM=[
  {id:'lkmod',route:'admin',src:'Düzeltme',icon:'lock',title:'Pencere içinde kısıtlanan alanlara da kilit',
   desc:'Bir pencerenin (ör. kayıt penceresi) içinden seçip kısıtladığınız öğe, pencere başka bir sayfadan açılınca kilitsiz görünüyor ve yetkisiz kullanıcıdan gizlenmiyordu. Artık pencere hangi sayfadan açılırsa açılsın kilit çıkar ve gizlenir. Tüm sayfa, bölüm ve alan kısıtlamaları gerçek ayarlarınızla tek tek tarandı.',
   sel:'#main .ph'},
+ {id:'lkview',route:'admin',src:'İstek',icon:'lock',title:'Kilitler tek mantıkta: kim görür / kim göremez',
+  desc:'Erişim\'in ilk sekmesi "Tüm kilitler": sayfa kilitleri, kişiye özel sayfa kuralları, rolden kapatılan alanlar ve ekrandan seçilen alanlar tek listede. Her satırda kilit ve isim isim "Göremez" (kırmızı) / "Görür" (yeşil); isme basınca o kişinin gördüğü ekranı önizlersiniz. Sayfalar ve Kısıtlı alanlar sekmelerinde de "1 kişi" yerine isimler ve kilit işareti var; kişiye özel kapalı sayfalar artık kilitsiz görünmez. Ayrıca metin çakışmaları düzeldi: Sayfalar kartı "Fiyat listeleri" yazıyordu, vade planı penceresi fiyat listesi metinleri gösteriyordu, genel arama ipucu bozuktu.',
+  sel:'.lk-card'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17359,6 +17381,7 @@ const PM_ROUNDS=[
  {n:22,d:'17 Ara', t:'Telefon düzeni ve kilit düzeltmeleri', c:'#be123c', ids:['mobfix']},
  {n:23,d:'17 Ara', t:'Sabitleme: Acil / Normal (ortak)', c:'#6d28d9', ids:['pins']},
  {n:24,d:'17 Ara', t:'Pencere içi kilitler', c:'#047857', ids:['lkmod']},
+ {n:25,d:'17 Ara', t:'Kilitler: kim görür / göremez', c:'#b91c1c', ids:['lkview']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -17464,7 +17487,7 @@ const _vDashGap=vDash;vDash=function(){const h=_vDashGap.apply(this,arguments);i
 // diğerleri panelde etikete tıklanarak veya formdan işaret kaldırılarak kapatılır.
 Object.assign(T,{
  gs_sec:['Eksik evraklar','Missing documents','Відсутні документи'],
- gs_hint:['Talepte henüz olmayan evrakları işaretleyin; kontrol panelinde "Talep eksikleri" bölümünde görünür.','Tick documents not yet available; they appear under "Request gaps" on the dashboard.','Позначте документи, яких ще немає; вони з’являться в «Недоліки запитів» на панелі.'],
+ gps_hint:['Talepte henüz olmayan evrakları işaretleyin; kontrol panelinde "Talep eksikleri" bölümünde görünür.','Tick documents not yet available; they appear under "Request gaps" on the dashboard.','Позначте документи, яких ще немає; вони з’являться в «Недоліки запитів» на панелі.'],
  gs_other:['Diğer eksik (serbest metin)','Other missing (free text)','Інше (довільний текст)'],
  gs_other_ph:['Örn. ithalat izni, numune onayı','e.g. import permit, sample approval','напр. дозвіл на імпорт'],
  gs_auto:['Dosyası yüklenince kendiliğinden kapanır','Closes automatically when the file is uploaded','Закривається автоматично після завантаження файлу'],
@@ -17485,7 +17508,7 @@ function gsOpen(x){const g=gsRow(x.id);if(!g)return[];
  const out=keys.map(k=>({k,g:'doc',manual:1}));if(g.other&&!(g.done||[]).includes('_other'))out.push({k:'_other',g:'doc',manual:1,label:g.other});return out}
 function gsSection(){const N=UI.nt;if(!N)return'';if(!N.gaps){const g=N.mode==='edit'?gsRow(N.tid):null;N.gaps={keys:g?[...(g.keys||[])].filter(k=>!(g.done||[]).includes(k)):[],other:g&&!(g.done||[]).includes('_other')?g.other||'':''}}
  const box=d=>`<label class="chk gs-chk"><input type="checkbox" class="nt_gap" value="${d.k}" ${N.gaps.keys.includes(d.k)?'checked':''} onchange="A.gsSync()"> ${t('gp_c_'+d.k)}${d.file?` <span class="gs-auto" title="${esc(t('gs_auto'))}">${ic('upload_file','s')}</span>`:''}</label>`;
- return`<div class="sect">${ic('assignment_late','s')} ${t('gs_sec')}</div><p class="xs mut" style="margin:-2px 0 8px">${t('gs_hint')}</p>
+ return`<div class="sect">${ic('assignment_late','s')} ${t('gs_sec')}</div><p class="xs mut" style="margin:-2px 0 8px">${t('gps_hint')}</p>
  <div class="gs-grid">${GS_KEYS.map(box).join('')}</div>
  <label class="f w" style="margin-top:10px">${t('gs_other')}<input class="in" id="nt_gap_other" value="${esc(N.gaps.other)}" placeholder="${esc(t('gs_other_ph'))}" oninput="A.gsSync()"></label>`}
 const _ntHtmlGS=A.ntHtml;
@@ -17935,7 +17958,7 @@ Object.assign(T,{
  pl_n:['{n} / {m} kilitli','{n} / {m} locked','{n} / {m} заблоковано'],
  pl_q:['Sayfa ara','Search pages','Пошук'],
  pl_fail:['Kural kaydedilemedi','Could not save the rule','Не вдалося зберегти'],
- pl_note:['Sayfa kilitlenince içindeki kısıtlı alanlar (fiyat, tedarikçi vb.) yine kişinin kendi izinlerine bağlıdır. Talep ve ihaleler kilitlenirse talep detayı da kapanır.','Restricted sections inside a page still follow each person\'s own permissions. Locking Requests also locks request details.','Обмежені розділи всередині сторінки залежать від особистих прав.'],
+ plk_note:['Sayfa kilitlenince içindeki kısıtlı alanlar (fiyat, tedarikçi vb.) yine kişinin kendi izinlerine bağlıdır. Talep ve ihaleler kilitlenirse talep detayı da kapanır.','Restricted sections inside a page still follow each person\'s own permissions. Locking Requests also locks request details.','Обмежені розділи всередині сторінки залежать від особистих прав.'],
  pl_person_n:['{n} kişi','{n} people','{n} осіб'],
  pl_role_n:['{n} rol','{n} roles','{n} ролей'],
 });
@@ -17993,7 +18016,7 @@ function plPanel(){if(!isAdminUser())return'';const pages=plPages(),q=(UI.plQ||'
   return`<div class="pl-row ${on?'on':''} ${p.sub?'sub':''}"><span class="pl-ic">${p.svg}</span><button class="pl-nm" onclick="A.plWho('${p.k}')"><b>${esc(p.n)}</b><small>${esc(plStatus(p.k))}</small></button>
   ${on?`<button class="btn sm ghost pl-ed" onclick="A.plWho('${p.k}')" title="${t('pl_who')}" aria-label="${t('pl_who')}">${ic('group','s')}</button>`:''}
   <button role="switch" class="pl-sw" aria-checked="${on}" aria-label="${esc(p.n)} · ${on?t('pl_unlock'):t('pl_lock')}" onclick="A.plToggle('${p.k}')"><i>${ic(on?'lock':'lock_open','s')}</i></button></div>`}).join('')||`<p class="xs faint">${px('Uygun sayfa yok.','Немає сторінок.')}</p>`}</div>
- <p class="px2-note">${ic('info','s')} ${t('pl_note')}</p></section>`}
+ <p class="px2-note">${ic('info','s')} ${t('plk_note')}</p></section>`}
 function plName(k){const p=plPages().find(x=>x.k===k);return p?p.n:k}
 Object.assign(A,{
  plKeep(){const el=document.activeElement,id=el&&el.closest&&el.closest('.pl-q')?1:0,pos=el&&el.selectionStart;const y=window.scrollY;render();window.scrollTo(0,y);
@@ -18477,41 +18500,41 @@ Object.assign(T,{
  pk_s_prod:['Kayıtlı ürünler, sektör ve ürün çeşidine göre','Registered products by sector and type','Товари за сектором і типом'],
  pk_s_cat:['Genel katalog, teknik çizim, veri sayfası, sertifika…','Brochures, drawings, datasheets, certificates…','Каталоги, креслення, сертифікати…'],
  pk_s_price:['Satış ve alış fiyat listeleri, geçerlilik ve kalemler','Sales and purchase price lists','Прайс-листи продажу та закупівлі'],
- pl_tab:['Fiyat listeleri','Price lists','Прайс-листи'],
- pl_add:['Fiyat listesi ekle','Add price list','Додати прайс-лист'],pl_edit:['Fiyat listesini düzenle','Edit price list','Редагувати прайс-лист'],
- pl_name:['Liste adı','List name','Назва'],pl_kind:['Liste türü','List type','Тип'],
- pl_sale:['Satış','Sales','Продаж'],pl_buy:['Alış','Purchase','Закупівля'],
- pl_sale_h:['Müşterilere verdiğimiz fiyatlar','Prices we quote to customers','Ціни для клієнтів'],pl_buy_h:['Tedarikçinin bize verdiği fiyatlar','Prices from a supplier','Ціни постачальника'],
- pl_sup:['Tedarikçi','Supplier','Постачальник'],pl_cust:['Müşteri (isteğe bağlı)','Customer (optional)','Клієнт (необовʼязково)'],pl_general:['Genel (tüm müşteriler)','General (all customers)','Загальний'],
- pl_cur:['Para birimi','Currency','Валюта'],pl_from:['Geçerlilik başlangıcı','Valid from','Діє з'],pl_to:['Geçerlilik bitişi','Valid until','Діє до'],
- pl_note:['Not','Note','Примітка'],pl_sec:['Sektör','Sector','Сектор'],
- pl_need:['Liste adını yazın.','Enter a list name.','Введіть назву.'],pl_need_sup:['Alış listesi için tedarikçi seçin.','Choose a supplier for a purchase list.','Оберіть постачальника.'],
- pl_saved:['Fiyat listesi kaydedildi.','Price list saved.','Збережено.'],pl_del_q:['"{x}" fiyat listesi silinsin mi? Kalemleri ve dosyaları da silinir; ürünler silinmez.','Delete price list "{x}"?','Видалити прайс-лист «{x}»?'],
- pl_none:['Henüz fiyat listesi yok.','No price lists yet.','Прайс-листів ще немає.'],pl_none_f:['Bu filtreye uyan liste yok.','No lists match.','Немає списків.'],
- pl_q:['Liste, firma veya ürün ara…','Search lists, companies or products…','Пошук…'],
- pl_all:['Tümü','All','Усі'],pl_valid:['Geçerli','Valid','Чинні'],pl_exp:['Süresi dolan','Expired','Прострочені'],pl_soon:['Yakında başlıyor','Starts soon','Скоро'],pl_open:['Süresiz','Open-ended','Безстроково'],
- pl_ends:['{n} gün kaldı','{n} days left','{n} дн.'],
- pl_lines:['Kalemler','Items','Позиції'],pl_nl:['{n} kalem','{n} items','{n} позицій'],pl_nf:['{n} dosya','{n} files','{n} файлів'],
- pl_l_prod:['Ürün','Product','Товар'],pl_l_spec:['Açıklama / özellik','Description / spec','Опис'],pl_l_unit:['Birim','Unit','Од.'],pl_l_price:['Fiyat','Price','Ціна'],pl_l_moq:['Min. adet','Min. qty','Мін. к-сть'],
- pl_l_add:['Kalem ekle','Add item','Додати позицію'],pl_l_edit:['Kalemi düzenle','Edit item','Редагувати'],pl_l_free:['Katalogda olmayan ürün (serbest ad)','Product not in catalog (free name)','Товар не в каталозі'],
- pl_l_pick:['Ürün seç','Choose product','Оберіть товар'],pl_l_need:['Ürün seçin ya da ad yazın, fiyat girin.','Choose a product or type a name, and a price.','Оберіть товар і ціну.'],
- pl_l_none:['Bu listede kalem yok. "Kalem ekle" ya da "Excel\'den al" ile başlayın.','No items yet.','Позицій немає.'],
- pl_l_q:['Kalem ara…','Search items…','Пошук позицій…'],
- pl_imp:['Excel\'den al','Import from Excel','Імпорт з Excel'],pl_imp_h:['İlk satır başlık olmalı. Tanınan sütunlar: "Ürün adı", "Fiyat", "Birim", "Açıklama", "Min. adet". Ürün adı katalogdaki bir ürünle aynıysa otomatik bağlanır.','First row is the header. Columns: product name, price, unit, description, min qty.','Перший рядок — заголовки.'],
- pl_imp_paste:['ya da tablodan kopyalayıp buraya yapıştırın (ad ⇥ fiyat ⇥ birim)','or paste rows here (name ⇥ price ⇥ unit)','або вставте рядки'],
- pl_imp_prev:['{n} satır okundu · {m} tanesi katalogdaki ürüne bağlandı','{n} rows · {m} linked to products','{n} рядків · {m} привʼязано'],
- pl_imp_do:['{n} kalemi ekle','Add {n} items','Додати {n}'],pl_imp_repl:['Mevcut kalemleri sil, bunlarla değiştir','Replace existing items','Замінити наявні'],
- pl_files:['Orijinal dosyalar','Original files','Оригінальні файли'],pl_files_h:['Tedarikçinin / bizim gönderdiğimiz PDF veya Excel (dosya başına en fazla 3 MB).','PDF or Excel as sent (max 3 MB each).','PDF або Excel (до 3 МБ).'],
- pl_big:['Dosya 3 MB\'tan büyük.','File is larger than 3 MB.','Файл більший за 3 МБ.'],
- pl_back:['Fiyat listelerine dön','Back to price lists','До прайс-листів'],
- pl_upd:['Son güncelleme','Last update','Оновлено'],
- pl_in:['Fiyat listelerinde','In price lists','У прайс-листах'],pl_in_none:['Bu ürün hiçbir fiyat listesinde yok.','Not in any price list.','Немає в прайс-листах.'],
- pl_chip:['{n} fiyat listesi','{n} price lists','{n} прайс-листів'],
- pl_lock:['Alış listeleri yalnız tedarikçi bilgisini görebilenlere açıktır.','Purchase lists are visible only to users who can see supplier data.','Закупівельні списки бачать лише уповноважені.'],
- pl_drop:['PDF, Excel veya görseli buraya sürükleyin ya da tıklayıp seçin','Drop PDF, Excel or image here, or click to choose','Перетягніть PDF, Excel або зображення'],
- pl_xl:['Excel indir','Download Excel','Завантажити Excel'],
- pl_empty_cat:['Boş sektör ve çeşitleri göster ({n})','Show empty sectors and types ({n})','Показати порожні ({n})'],pl_empty_hide:['Boş sektör ve çeşitleri gizle','Hide empty sectors and types','Сховати порожні'],
- pl_cov:['{a} / {b} kalem katalogdaki ürüne bağlı','{a} / {b} items linked to catalog products','{a} / {b} привʼязано'],
+ plx_tab:['Fiyat listeleri','Price lists','Прайс-листи'],
+ plx_add:['Fiyat listesi ekle','Add price list','Додати прайс-лист'],plx_edit:['Fiyat listesini düzenle','Edit price list','Редагувати прайс-лист'],
+ plx_name:['Liste adı','List name','Назва'],plx_kind:['Liste türü','List type','Тип'],
+ plx_sale:['Satış','Sales','Продаж'],plx_buy:['Alış','Purchase','Закупівля'],
+ plx_sale_h:['Müşterilere verdiğimiz fiyatlar','Prices we quote to customers','Ціни для клієнтів'],plx_buy_h:['Tedarikçinin bize verdiği fiyatlar','Prices from a supplier','Ціни постачальника'],
+ plx_sup:['Tedarikçi','Supplier','Постачальник'],plx_cust:['Müşteri (isteğe bağlı)','Customer (optional)','Клієнт (необовʼязково)'],plx_general:['Genel (tüm müşteriler)','General (all customers)','Загальний'],
+ plx_cur:['Para birimi','Currency','Валюта'],plx_from:['Geçerlilik başlangıcı','Valid from','Діє з'],plx_to:['Geçerlilik bitişi','Valid until','Діє до'],
+ plx_note:['Not','Note','Примітка'],plx_sec:['Sektör','Sector','Сектор'],
+ plx_need:['Liste adını yazın.','Enter a list name.','Введіть назву.'],plx_need_sup:['Alış listesi için tedarikçi seçin.','Choose a supplier for a purchase list.','Оберіть постачальника.'],
+ plx_saved:['Fiyat listesi kaydedildi.','Price list saved.','Збережено.'],plx_del_q:['"{x}" fiyat listesi silinsin mi? Kalemleri ve dosyaları da silinir; ürünler silinmez.','Delete price list "{x}"?','Видалити прайс-лист «{x}»?'],
+ plx_none:['Henüz fiyat listesi yok.','No price lists yet.','Прайс-листів ще немає.'],plx_none_f:['Bu filtreye uyan liste yok.','No lists match.','Немає списків.'],
+ plx_q:['Liste, firma veya ürün ara…','Search lists, companies or products…','Пошук…'],
+ plx_all:['Tümü','All','Усі'],plx_valid:['Geçerli','Valid','Чинні'],plx_exp:['Süresi dolan','Expired','Прострочені'],plx_soon:['Yakında başlıyor','Starts soon','Скоро'],plx_open:['Süresiz','Open-ended','Безстроково'],
+ plx_ends:['{n} gün kaldı','{n} days left','{n} дн.'],
+ plx_lines:['Kalemler','Items','Позиції'],plx_nl:['{n} kalem','{n} items','{n} позицій'],plx_nf:['{n} dosya','{n} files','{n} файлів'],
+ plx_l_prod:['Ürün','Product','Товар'],plx_l_spec:['Açıklama / özellik','Description / spec','Опис'],plx_l_unit:['Birim','Unit','Од.'],plx_l_price:['Fiyat','Price','Ціна'],plx_l_moq:['Min. adet','Min. qty','Мін. к-сть'],
+ plx_l_add:['Kalem ekle','Add item','Додати позицію'],plx_l_edit:['Kalemi düzenle','Edit item','Редагувати'],plx_l_free:['Katalogda olmayan ürün (serbest ad)','Product not in catalog (free name)','Товар не в каталозі'],
+ plx_l_pick:['Ürün seç','Choose product','Оберіть товар'],plx_l_need:['Ürün seçin ya da ad yazın, fiyat girin.','Choose a product or type a name, and a price.','Оберіть товар і ціну.'],
+ plx_l_none:['Bu listede kalem yok. "Kalem ekle" ya da "Excel\'den al" ile başlayın.','No items yet.','Позицій немає.'],
+ plx_l_q:['Kalem ara…','Search items…','Пошук позицій…'],
+ plx_imp:['Excel\'den al','Import from Excel','Імпорт з Excel'],plx_imp_h:['İlk satır başlık olmalı. Tanınan sütunlar: "Ürün adı", "Fiyat", "Birim", "Açıklama", "Min. adet". Ürün adı katalogdaki bir ürünle aynıysa otomatik bağlanır.','First row is the header. Columns: product name, price, unit, description, min qty.','Перший рядок — заголовки.'],
+ plx_imp_paste:['ya da tablodan kopyalayıp buraya yapıştırın (ad ⇥ fiyat ⇥ birim)','or paste rows here (name ⇥ price ⇥ unit)','або вставте рядки'],
+ plx_imp_prev:['{n} satır okundu · {m} tanesi katalogdaki ürüne bağlandı','{n} rows · {m} linked to products','{n} рядків · {m} привʼязано'],
+ plx_imp_do:['{n} kalemi ekle','Add {n} items','Додати {n}'],plx_imp_repl:['Mevcut kalemleri sil, bunlarla değiştir','Replace existing items','Замінити наявні'],
+ plx_files:['Orijinal dosyalar','Original files','Оригінальні файли'],plx_files_h:['Tedarikçinin / bizim gönderdiğimiz PDF veya Excel (dosya başına en fazla 3 MB).','PDF or Excel as sent (max 3 MB each).','PDF або Excel (до 3 МБ).'],
+ plx_big:['Dosya 3 MB\'tan büyük.','File is larger than 3 MB.','Файл більший за 3 МБ.'],
+ plx_back:['Fiyat listelerine dön','Back to price lists','До прайс-листів'],
+ plx_upd:['Son güncelleme','Last update','Оновлено'],
+ plx_in:['Fiyat listelerinde','In price lists','У прайс-листах'],plx_in_none:['Bu ürün hiçbir fiyat listesinde yok.','Not in any price list.','Немає в прайс-листах.'],
+ plx_chip:['{n} fiyat listesi','{n} price lists','{n} прайс-листів'],
+ plx_lock:['Alış listeleri yalnız tedarikçi bilgisini görebilenlere açıktır.','Purchase lists are visible only to users who can see supplier data.','Закупівельні списки бачать лише уповноважені.'],
+ plx_drop:['PDF, Excel veya görseli buraya sürükleyin ya da tıklayıp seçin','Drop PDF, Excel or image here, or click to choose','Перетягніть PDF, Excel або зображення'],
+ plx_xl:['Excel indir','Download Excel','Завантажити Excel'],
+ plx_empty_cat:['Boş sektör ve çeşitleri göster ({n})','Show empty sectors and types ({n})','Показати порожні ({n})'],plx_empty_hide:['Boş sektör ve çeşitleri gizle','Hide empty sectors and types','Сховати порожні'],
+ plx_cov:['{a} / {b} kalem katalogdaki ürüne bağlı','{a} / {b} items linked to catalog products','{a} / {b} привʼязано'],
 });
 // ---------- veri ----------
 function plmRow(r){return{id:r.id,name:r.name||'',kind:r.kind==='buy'?'buy':'sale',supId:r.supplier_id||'',custId:r.customer_id||'',cur:r.currency||'EUR',from:r.valid_from||'',to:r.valid_to||'',secId:r.sector_id||'',note:r.note||'',
@@ -18524,16 +18547,16 @@ function plmCan(){return PLM_ON&&!isPartner()&&(isAdminUser()||can('price_view')
 function plmEdit(l){if(isPartner())return false;if(l&&l.kind==='buy')return isAdminUser()||(areaEdit('sup')&&can('catalog_manage'));return isAdminUser()||can('catalog_manage')}
 function plmAll(){return(S.priceLists||[]).filter(plmCanSee).sort((a,b)=>String(b.upAt).localeCompare(String(a.upAt)))}
 function plmById(id){return(S.priceLists||[]).find(l=>l.id===id)}
-function plmSt(l){const today=new Date().toISOString().slice(0,10);if(l.from&&l.from>today)return{k:'soon',cls:'info',txt:t('pl_soon')};if(l.to&&l.to<today)return{k:'exp',cls:'bad',txt:t('pl_exp')};
- if(l.to){const d=daysTo(l.to);return{k:'ok',cls:d<=14?'warn':'ok',txt:d<=14?t('pl_ends',{n:d}):t('pl_valid')}}return{k:'ok',cls:'ok',txt:t('pl_open')}}
-function plmParty(l){if(l.kind==='buy'){const s=supById(l.supId);return s?s.name:''}return l.custId?(custName(l.custId)||''):t('pl_general')}
+function plmSt(l){const today=new Date().toISOString().slice(0,10);if(l.from&&l.from>today)return{k:'soon',cls:'info',txt:t('plx_soon')};if(l.to&&l.to<today)return{k:'exp',cls:'bad',txt:t('plx_exp')};
+ if(l.to){const d=daysTo(l.to);return{k:'ok',cls:d<=14?'warn':'ok',txt:d<=14?t('plx_ends',{n:d}):t('plx_valid')}}return{k:'ok',cls:'ok',txt:t('plx_open')}}
+function plmParty(l){if(l.kind==='buy'){const s=supById(l.supId);return s?s.name:''}return l.custId?(custName(l.custId)||''):t('plx_general')}
 function plmProdName(pid){const p=(S.products||[]).find(z=>z.id===pid);return p?tx(p.name):''}
 function plmLinesOf(pid){const out=[];plmAll().forEach(l=>l.lines.forEach(x=>{if(x.pid===pid)out.push({l,x})}));return out}
 async function plmSaveRow(id,patch){const now=new Date().toISOString();const body=Object.assign({},patch,{updated_by:UI.uid,updated_at:now});
  try{if(id)await q(SB.from('price_lists').update(body).eq('id',id));else{id=crypto.randomUUID();await q(SB.from('price_lists').insert(Object.assign(body,{id,created_by:UI.uid,created_at:now})))}}catch(_){return null}return id}
 function plmLinesPatch(l){return{lines:l.lines.map(x=>({id:x.id,pid:x.pid||'',name:x.name||'',spec:x.spec||'',unit:x.unit||'',price:x.price==null?null:+x.price,moq:x.moq||''}))}}
 // ---------- bölüm seçici (üç ayrı bölüm) ----------
-const PK_SECS=[['prod','inventory_2','pk_prod','pk_s_prod','#2563eb'],['cat','menu_book','pk_cat','pk_s_cat','#d97706'],['price','sell','pl_tab','pk_s_price','#059669']];
+const PK_SECS=[['prod','inventory_2','pk_prod','pk_s_prod','#2563eb'],['cat','menu_book','pk_cat','pk_s_cat','#d97706'],['price','sell','plx_tab','pk_s_price','#059669']];
 ktTabs=function(){const tb=UI.ct.tab||'prod';const n={prod:pkProds().length,cat:ktAll().length,price:plmAll().length};
  return`<nav class="pk-sw ${plmCan()?'':'n2'}" role="tablist" aria-label="${esc(t('pk_title2'))}">${PK_SECS.filter(s=>s[0]!=='price'||plmCan()).map(([k,i,l,sub,c])=>`<button role="tab" aria-selected="${tb===k}" class="pk-s ${tb===k?'on':''}" style="--sc:${c}" onclick="A.pkTab('${k}')"><span class="pk-si">${ic(i)}</span><span class="pk-st"><b>${t(l)}</b><small>${t(sub)}</small></span><span class="pk-sn">${n[k]}</span></button>`).join('')}</nav>`};
 const _vCatalogPLM=vCatalog;vCatalog=function(){const f=UI.ct;if(!f.sel&&f.tab==='price'){if(!plmCan()){f.tab='prod';return _vCatalogPLM.apply(this,arguments)}return shell(plmPage())}
@@ -18548,91 +18571,91 @@ function plmFiltered(){const f=UI.plm;const q=(f.q||'').toLocaleLowerCase(lang()
  if(f.f==='sale'&&l.kind!=='sale')return false;if(f.f==='buy'&&l.kind!=='buy')return false;if(f.f==='valid'&&st.k!=='ok')return false;if(f.f==='exp'&&st.k!=='exp')return false;
  if(!q)return true;return[l.name,plmParty(l),l.note,...l.lines.map(x=>x.name||plmProdName(x.pid))].join(' ').toLocaleLowerCase(lang()).includes(q)})}
 function plmPage(){const f=UI.ct;if(f.pl){const l=plmById(f.pl);if(l&&plmCanSee(l))return plmDetail(l);f.pl=''}
- const acts=plmEdit()||plmEdit({kind:'buy'})?`<button class="btn pri" onclick="A.plmModal('')">${ic('add')} ${t('pl_add')}</button>`:'';
+ const acts=plmEdit()||plmEdit({kind:'buy'})?`<button class="btn pri" onclick="A.plmModal('')">${ic('add')} ${t('plx_add')}</button>`:'';
  return ph(t('pk_title2'),'',acts).replace('<div class="ph">','<div class="ph pk-ph pk-price">')+ktTabs()+`<section class="card pl-sec">${plmBar()}<div id="plmBody">${plmBody()}</div></section>`}
-function plmBar(){const A0=plmAll();const fs=[['all',t('pl_all'),A0.length],['sale',t('pl_sale'),A0.filter(l=>l.kind==='sale').length],['buy',t('pl_buy'),A0.filter(l=>l.kind==='buy').length],['valid',t('pl_valid'),A0.filter(l=>plmSt(l).k==='ok').length],['exp',t('pl_exp'),A0.filter(l=>plmSt(l).k==='exp').length]];
- return`<div class="pl-bar"><label class="pl-srch">${ic('search','s')}<input type="search" class="in" placeholder="${t('pl_q')}" aria-label="${t('pl_q')}" value="${esc(UI.plm.q)}" oninput="UI.plm.q=this.value;A.plmPaint()"></label>
+function plmBar(){const A0=plmAll();const fs=[['all',t('plx_all'),A0.length],['sale',t('plx_sale'),A0.filter(l=>l.kind==='sale').length],['buy',t('plx_buy'),A0.filter(l=>l.kind==='buy').length],['valid',t('plx_valid'),A0.filter(l=>plmSt(l).k==='ok').length],['exp',t('plx_exp'),A0.filter(l=>plmSt(l).k==='exp').length]];
+ return`<div class="pl-bar"><label class="pl-srch">${ic('search','s')}<input type="search" class="in" placeholder="${t('plx_q')}" aria-label="${t('plx_q')}" value="${esc(UI.plm.q)}" oninput="UI.plm.q=this.value;A.plmPaint()"></label>
  <div class="pl-chips" role="tablist">${fs.filter(z=>z[0]!=='buy'||plmCanBuy()).map(([k,l,n])=>`<button role="tab" aria-pressed="${UI.plm.f===k}" class="pl-chip ${UI.plm.f===k?'on':''}" onclick="UI.plm.f='${k}';A.plmPaint()">${l} <span>${n}</span></button>`).join('')}</div></div>
- ${plmCanBuy()?'':`<p class="xs faint pl-lockn">${ic('lock','s')} ${t('pl_lock')}</p>`}`}
-function plmBody(){const L=plmFiltered();if(!L.length)return`<div class="pl-empty">${emptyBox('sell',plmAll().length?t('pl_none_f'):t('pl_none'))}${!plmAll().length&&(plmEdit()||plmEdit({kind:'buy'}))?`<button class="btn pri" onclick="A.plmModal('')">${ic('add','s')} ${t('pl_add')}</button>`:''}</div>`;
- return`<div class="pl-head" aria-hidden="true"><span>${t('pl_name')}</span><span>${t('pl_sup')} / ${t('pl_cust').split(' (')[0]}</span><span>${t('pl_cur')}</span><span>${t('pl_to')}</span><span>${t('pl_lines')}</span><span></span></div>`+L.map(plmRowH).join('')}
+ ${plmCanBuy()?'':`<p class="xs faint pl-lockn">${ic('lock','s')} ${t('plx_lock')}</p>`}`}
+function plmBody(){const L=plmFiltered();if(!L.length)return`<div class="pl-empty">${emptyBox('sell',plmAll().length?t('plx_none_f'):t('plx_none'))}${!plmAll().length&&(plmEdit()||plmEdit({kind:'buy'}))?`<button class="btn pri" onclick="A.plmModal('')">${ic('add','s')} ${t('plx_add')}</button>`:''}</div>`;
+ return`<div class="pl-head" aria-hidden="true"><span>${t('plx_name')}</span><span>${t('plx_sup')} / ${t('plx_cust').split(' (')[0]}</span><span>${t('plx_cur')}</span><span>${t('plx_to')}</span><span>${t('plx_lines')}</span><span></span></div>`+L.map(plmRowH).join('')}
 function plmRowH(l){const st=plmSt(l);const linked=l.lines.filter(x=>x.pid).length;
- return`<button class="pl-r ${l.kind}" onclick="A.plmOpen('${l.id}')"><span class="pl-n"><span class="pl-ki ${l.kind}">${ic(l.kind==='buy'?'shopping_cart':'sell','s')}</span><span><b>${esc(l.name)}</b><small><span class="pl-kt ${l.kind}">${l.kind==='buy'?t('pl_buy'):t('pl_sale')}</span>${l.note?' · '+esc(l.note.slice(0,60)):''}</small></span></span>
+ return`<button class="pl-r ${l.kind}" onclick="A.plmOpen('${l.id}')"><span class="pl-n"><span class="pl-ki ${l.kind}">${ic(l.kind==='buy'?'shopping_cart':'sell','s')}</span><span><b>${esc(l.name)}</b><small><span class="pl-kt ${l.kind}">${l.kind==='buy'?t('plx_buy'):t('plx_sale')}</span>${l.note?' · '+esc(l.note.slice(0,60)):''}</small></span></span>
  <span class="pl-p">${esc(plmParty(l)||'—')}</span><span class="pl-c mono">${esc(l.cur)}</span>
  <span class="pl-v"><span class="tag tsm ${st.cls}">${st.txt}</span><small>${l.from?fd(l.from):''}${l.from||l.to?' – ':''}${l.to?fd(l.to):''}</small></span>
  <span class="pl-l"><b>${l.lines.length}</b><small>${[l.files.length?ic('attach_file','s')+l.files.length:'',l.lines.length?`${linked}/${l.lines.length} ${ic('link','s')}`:''].filter(Boolean).join(' · ')}</small></span>${ic('chevron_right','s')}</button>`}
 // ---------- detay ----------
 UI.plq=UI.plq||'';
 function plmDetail(l){const st=plmSt(l);const E=plmEdit(l);const up=S.users.find(u=>u.id===l.upBy);const linked=l.lines.filter(x=>x.pid).length;
- return`<div class="pl-det"><button class="btn ghost sm" onclick="UI.ct.pl='';render()">${ic('arrow_back','s')} ${t('pl_back')}</button>
+ return`<div class="pl-det"><button class="btn ghost sm" onclick="UI.ct.pl='';render()">${ic('arrow_back','s')} ${t('plx_back')}</button>
  <section class="card pl-hero ${l.kind}"><span class="pl-ki big ${l.kind}">${ic(l.kind==='buy'?'shopping_cart':'sell')}</span><div class="pl-hi">
-  <div class="row" style="gap:6px;flex-wrap:wrap"><span class="pl-kt ${l.kind}">${l.kind==='buy'?t('pl_buy'):t('pl_sale')}</span><span class="tag tsm ${st.cls}">${st.txt}</span><span class="tag tsm mono">${esc(l.cur)}</span>${l.secId&&sectorById(l.secId)?`<span class="tag tsm">${esc(tx(sectorById(l.secId).name))}</span>`:''}</div>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><span class="pl-kt ${l.kind}">${l.kind==='buy'?t('plx_buy'):t('plx_sale')}</span><span class="tag tsm ${st.cls}">${st.txt}</span><span class="tag tsm mono">${esc(l.cur)}</span>${l.secId&&sectorById(l.secId)?`<span class="tag tsm">${esc(tx(sectorById(l.secId).name))}</span>`:''}</div>
   <h1 class="ct-h1">${esc(l.name)}</h1>
-  <dl class="pl-meta"><div><dt>${l.kind==='buy'?t('pl_sup'):t('pl_cust').split(' (')[0]}</dt><dd>${esc(plmParty(l)||'—')}</dd></div><div><dt>${t('pl_from')}</dt><dd>${l.from?fd(l.from):'—'}</dd></div><div><dt>${t('pl_to')}</dt><dd>${l.to?fd(l.to):t('pl_open')}</dd></div><div><dt>${t('pl_lines')}</dt><dd>${l.lines.length} <small class="mut">· ${t('pl_cov',{a:linked,b:l.lines.length})}</small></dd></div><div><dt>${t('pl_upd')}</dt><dd>${l.upAt?fd(l.upAt.slice(0,10)):'—'}${up?' · '+esc(up.name):''}</dd></div></dl>
+  <dl class="pl-meta"><div><dt>${l.kind==='buy'?t('plx_sup'):t('plx_cust').split(' (')[0]}</dt><dd>${esc(plmParty(l)||'—')}</dd></div><div><dt>${t('plx_from')}</dt><dd>${l.from?fd(l.from):'—'}</dd></div><div><dt>${t('plx_to')}</dt><dd>${l.to?fd(l.to):t('plx_open')}</dd></div><div><dt>${t('plx_lines')}</dt><dd>${l.lines.length} <small class="mut">· ${t('plx_cov',{a:linked,b:l.lines.length})}</small></dd></div><div><dt>${t('plx_upd')}</dt><dd>${l.upAt?fd(l.upAt.slice(0,10)):'—'}${up?' · '+esc(up.name):''}</dd></div></dl>
   ${l.note?`<p class="ct-desc">${esc(l.note)}</p>`:''}</div>
-  <div class="pl-ha">${E?`<button class="btn" onclick="A.plmModal('${l.id}')">${ic('edit','s')} ${t('edit')}</button>`:''}${l.lines.length?`<button class="btn" onclick="A.plmXl('${l.id}')">${ic('download','s')} ${t('pl_xl')}</button>`:''}${E?`<button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.plmDel('${l.id}')">${ic('delete','s')}</button>`:''}</div></section>
- <section class="card pl-lines"><div class="pl-lh"><h2 class="ct-h2">${ic('list','s')} ${t('pl_lines')} <span class="xs mut">${l.lines.length}</span></h2>
-  <div class="row" style="gap:6px;flex-wrap:wrap">${l.lines.length>6?`<label class="pl-srch sm">${ic('search','s')}<input type="search" class="in" placeholder="${t('pl_l_q')}" value="${esc(UI.plq)}" oninput="UI.plq=this.value;A.plmLinesPaint('${l.id}')"></label>`:''}${E?`<button class="btn sm" onclick="A.plmImp('${l.id}')">${ic('upload_file','s')} ${t('pl_imp')}</button><button class="btn sm pri" onclick="A.plmLine('${l.id}','')">${ic('add','s')} ${t('pl_l_add')}</button>`:''}</div></div>
+  <div class="pl-ha">${E?`<button class="btn" onclick="A.plmModal('${l.id}')">${ic('edit','s')} ${t('edit')}</button>`:''}${l.lines.length?`<button class="btn" onclick="A.plmXl('${l.id}')">${ic('download','s')} ${t('plx_xl')}</button>`:''}${E?`<button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.plmDel('${l.id}')">${ic('delete','s')}</button>`:''}</div></section>
+ <section class="card pl-lines"><div class="pl-lh"><h2 class="ct-h2">${ic('list','s')} ${t('plx_lines')} <span class="xs mut">${l.lines.length}</span></h2>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${l.lines.length>6?`<label class="pl-srch sm">${ic('search','s')}<input type="search" class="in" placeholder="${t('plx_l_q')}" value="${esc(UI.plq)}" oninput="UI.plq=this.value;A.plmLinesPaint('${l.id}')"></label>`:''}${E?`<button class="btn sm" onclick="A.plmImp('${l.id}')">${ic('upload_file','s')} ${t('plx_imp')}</button><button class="btn sm pri" onclick="A.plmLine('${l.id}','')">${ic('add','s')} ${t('plx_l_add')}</button>`:''}</div></div>
   <div id="plmLines">${plmLinesH(l)}</div></section>
- <section class="card cp pl-files"><h2 class="ct-h2">${ic('attach_file','s')} ${t('pl_files')} <span class="xs mut">${l.files.length}</span></h2><p class="xs mut" style="margin:0 0 8px">${t('pl_files_h')}</p>
+ <section class="card cp pl-files"><h2 class="ct-h2">${ic('attach_file','s')} ${t('plx_files')} <span class="xs mut">${l.files.length}</span></h2><p class="xs mut" style="margin:0 0 8px">${t('plx_files_h')}</p>
   <div class="pl-fl">${l.files.map(fl=>`<div class="pl-f"><span class="pl-fi">${ic(/pdf/.test(fl.type)?'picture_as_pdf':/sheet|excel|csv/.test(fl.type+fl.name)?'table_rows':'description','s')}</span><span class="grow"><b class="sm">${esc(fl.name)}</b><small class="xs mut">${fl.at?fd(fl.at.slice(0,10)):''}</small></span><a class="btn sm ghost" href="${fl.data}" download="${esc(fl.name)}">${ic('download','s')}</a>${E?`<button class="btn sm ghost dan" aria-label="${t('del')}" onclick="A.plmFileDel('${l.id}','${fl.id}')">${ic('delete','s')}</button>`:''}</div>`).join('')||`<p class="xs faint" style="margin:0">${t('none')}</p>`}</div>
-  ${E?`<label class="ex-drop pl-drop" ondragover="event.preventDefault();this.classList.add('ov')" ondragleave="this.classList.remove('ov')" ondrop="event.preventDefault();this.classList.remove('ov');A.plmFiles('${l.id}',event.dataTransfer.files)"><input type="file" multiple accept=".pdf,.xls,.xlsx,.csv,image/*" onchange="A.plmFiles('${l.id}',this.files)">${ic('upload_file','s')} ${t('pl_drop')}</label>`:''}</section></div>`}
+  ${E?`<label class="ex-drop pl-drop" ondragover="event.preventDefault();this.classList.add('ov')" ondragleave="this.classList.remove('ov')" ondrop="event.preventDefault();this.classList.remove('ov');A.plmFiles('${l.id}',event.dataTransfer.files)"><input type="file" multiple accept=".pdf,.xls,.xlsx,.csv,image/*" onchange="A.plmFiles('${l.id}',this.files)">${ic('upload_file','s')} ${t('plx_drop')}</label>`:''}</section></div>`}
 function plmLinesH(l){const E=plmEdit(l);const q=(UI.plq||'').toLocaleLowerCase(lang()).trim();
  const L=l.lines.filter(x=>!q||[x.name,plmProdName(x.pid),x.spec].join(' ').toLocaleLowerCase(lang()).includes(q));
- if(!l.lines.length)return`<p class="sm mut pl-l0">${t('pl_l_none')}</p>`;if(!L.length)return`<p class="sm mut pl-l0">${t('none')}</p>`;
- return`<div class="pl-t"><div class="pl-tr pl-th"><span>${t('pl_l_prod')}</span><span>${t('pl_l_spec')}</span><span>${t('pl_l_unit')}</span><span>${t('pl_l_moq')}</span><span class="r">${t('pl_l_price')}</span><span></span></div>
+ if(!l.lines.length)return`<p class="sm mut pl-l0">${t('plx_l_none')}</p>`;if(!L.length)return`<p class="sm mut pl-l0">${t('none')}</p>`;
+ return`<div class="pl-t"><div class="pl-tr pl-th"><span>${t('plx_l_prod')}</span><span>${t('plx_l_spec')}</span><span>${t('plx_l_unit')}</span><span>${t('plx_l_moq')}</span><span class="r">${t('plx_l_price')}</span><span></span></div>
  ${L.map(x=>{const pn=x.pid?plmProdName(x.pid):'';const p=x.pid?ctAll().find(z=>z.pid===x.pid):null;return`<div class="pl-tr"><span class="pl-tn">${p?`<button class="lnk" onclick="A.ctOpen('${esc(p.key)}')">${ic('inventory_2','s')} ${esc(pn)}</button>`:`<b>${esc(x.name||pn||'—')}</b>`}</span><span class="xs mut">${esc(x.spec||'')}</span><span class="xs">${esc(x.unit||'')}</span><span class="xs">${esc(x.moq||'')}</span><span class="r pl-pr">${x.price==null?'—':money(+x.price,l.cur)}</span>
- <span class="pl-ta">${E?`<button class="btn ico ghost sm" aria-label="${t('pl_l_edit')}" title="${t('pl_l_edit')}" onclick="A.plmLine('${l.id}','${x.id}')">${ic('edit','s')}</button><button class="btn ico ghost sm dan" aria-label="${t('del')}" onclick="A.plmLineDel('${l.id}','${x.id}')">${ic('delete','s')}</button>`:''}</span></div>`}).join('')}</div>`}
+ <span class="pl-ta">${E?`<button class="btn ico ghost sm" aria-label="${t('plx_l_edit')}" title="${t('plx_l_edit')}" onclick="A.plmLine('${l.id}','${x.id}')">${ic('edit','s')}</button><button class="btn ico ghost sm dan" aria-label="${t('del')}" onclick="A.plmLineDel('${l.id}','${x.id}')">${ic('delete','s')}</button>`:''}</span></div>`}).join('')}</div>`}
 Object.assign(A,{
  plmPaint(){const b=document.getElementById('plmBody');if(!b)return render();b.innerHTML=plmBody();document.querySelectorAll('.pl-chip').forEach(c=>{const on=c.getAttribute('onclick').includes(`'${UI.plm.f}'`);c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)})},
  plmLinesPaint(id){const l=plmById(id);const b=document.getElementById('plmLines');if(l&&b)b.innerHTML=plmLinesH(l)},
  plmOpen(id){UI.ct.tab='price';UI.ct.sel='';UI.ct.pl=id;UI.plq='';if(UI.route!=='catalog')A.go('catalog');else render();window.scrollTo(0,0)},
  plmModal(id,pre){const l=id?plmById(id):null;pre=pre||{};if(l?!plmEdit(l):!(plmEdit()||plmEdit({kind:'buy'})))return;const kind=l?l.kind:(pre.kind||(plmEdit()?'sale':'buy'));UI.plmm={id:id||'',kind};
   const sups=(S.suppliers||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,lang()));const custs=(S.customers||[]).slice().sort((a,b)=>String(custName(a.id)||'').localeCompare(String(custName(b.id)||''),lang()));
-  openModal(mHead(l?t('pl_edit'):t('pl_add'))+`<div class="mb"><div class="fg">
-  <label class="f w">${t('pl_name')} *<input class="in" id="plm_n" value="${esc(l?l.name:'')}" placeholder="${esc(px('Örn. 2027 Kazan satış listesi','Напр. Прайс 2027'))}"></label>
-  <div class="f w"><span>${t('pl_kind')}</span><div class="pl-kseg">${[['sale','sell'],['buy','shopping_cart']].filter(([k])=>k==='sale'?plmEdit():plmEdit({kind:'buy'})).map(([k,i])=>`<button type="button" class="pl-ks ${k} ${kind===k?'on':''}" onclick="A.plmKind('${k}')">${ic(i,'s')}<span><b>${t(k==='buy'?'pl_buy':'pl_sale')}</b><small>${t(k==='buy'?'pl_buy_h':'pl_sale_h')}</small></span></button>`).join('')}</div></div>
-  <label class="f w" id="plm_supw" ${kind==='buy'?'':'hidden'}>${t('pl_sup')} *<select class="in" id="plm_sup"><option value="">—</option>${sups.map(s=>`<option value="${s.id}" ${l&&l.supId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
-  <label class="f w" id="plm_custw" ${kind==='sale'?'':'hidden'}>${t('pl_cust')}<select class="in" id="plm_cust"><option value="">${t('pl_general')}</option>${custs.map(c=>`<option value="${c.id}" ${l&&l.custId===c.id?'selected':''}>${esc(custName(c.id)||'')}</option>`).join('')}</select></label>
-  <label class="f">${t('pl_cur')}<select class="in" id="plm_cur">${['EUR','USD','TRY','UAH','GBP'].map(c=>`<option ${(l?l.cur:'EUR')===c?'selected':''}>${c}</option>`).join('')}</select></label>
-  <label class="f">${t('pl_sec')}<select class="in" id="plm_sec"><option value="">—</option>${S.sectors.map(s=>`<option value="${s.id}" ${l&&l.secId===s.id?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select></label>
-  <label class="f">${t('pl_from')}<input type="date" class="in" id="plm_from" value="${l?l.from:new Date().toISOString().slice(0,10)}"></label>
-  <label class="f">${t('pl_to')}<input type="date" class="in" id="plm_to" value="${l?l.to:''}"></label>
-  <label class="f w">${t('pl_note')}<textarea class="in" id="plm_note" rows="2">${esc(l?l.note:'')}</textarea></label></div></div>
+  openModal(mHead(l?t('plx_edit'):t('plx_add'))+`<div class="mb"><div class="fg">
+  <label class="f w">${t('plx_name')} *<input class="in" id="plm_n" value="${esc(l?l.name:'')}" placeholder="${esc(px('Örn. 2027 Kazan satış listesi','Напр. Прайс 2027'))}"></label>
+  <div class="f w"><span>${t('plx_kind')}</span><div class="pl-kseg">${[['sale','sell'],['buy','shopping_cart']].filter(([k])=>k==='sale'?plmEdit():plmEdit({kind:'buy'})).map(([k,i])=>`<button type="button" class="pl-ks ${k} ${kind===k?'on':''}" onclick="A.plmKind('${k}')">${ic(i,'s')}<span><b>${t(k==='buy'?'plx_buy':'plx_sale')}</b><small>${t(k==='buy'?'plx_buy_h':'plx_sale_h')}</small></span></button>`).join('')}</div></div>
+  <label class="f w" id="plm_supw" ${kind==='buy'?'':'hidden'}>${t('plx_sup')} *<select class="in" id="plm_sup"><option value="">—</option>${sups.map(s=>`<option value="${s.id}" ${l&&l.supId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+  <label class="f w" id="plm_custw" ${kind==='sale'?'':'hidden'}>${t('plx_cust')}<select class="in" id="plm_cust"><option value="">${t('plx_general')}</option>${custs.map(c=>`<option value="${c.id}" ${l&&l.custId===c.id?'selected':''}>${esc(custName(c.id)||'')}</option>`).join('')}</select></label>
+  <label class="f">${t('plx_cur')}<select class="in" id="plm_cur">${['EUR','USD','TRY','UAH','GBP'].map(c=>`<option ${(l?l.cur:'EUR')===c?'selected':''}>${c}</option>`).join('')}</select></label>
+  <label class="f">${t('plx_sec')}<select class="in" id="plm_sec"><option value="">—</option>${S.sectors.map(s=>`<option value="${s.id}" ${l&&l.secId===s.id?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select></label>
+  <label class="f">${t('plx_from')}<input type="date" class="in" id="plm_from" value="${l?l.from:new Date().toISOString().slice(0,10)}"></label>
+  <label class="f">${t('plx_to')}<input type="date" class="in" id="plm_to" value="${l?l.to:''}"></label>
+  <label class="f w">${t('plx_note')}<textarea class="in" id="plm_note" rows="2">${esc(l?l.note:'')}</textarea></label></div></div>
   <div class="mf"><button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" onclick="A.plmSave()">${ic('check','s')} ${t('save')}</button></div>`,'nar');setTimeout(()=>{const e=document.getElementById('plm_n');if(e&&!l)e.focus()},30)},
  plmKind(k){UI.plmm.kind=k;document.querySelectorAll('.pl-ks').forEach(b=>b.classList.toggle('on',b.classList.contains(k)));const a=document.getElementById('plm_supw'),b=document.getElementById('plm_custw');if(a)a.hidden=k!=='buy';if(b)b.hidden=k!=='sale'},
- async plmSave(){const M=UI.plmm;const g=i=>(document.getElementById(i)||{}).value||'';const name=g('plm_n').trim();if(!name){const e=document.getElementById('plm_n');e&&e.classList.add('bad');return toast(t('pl_need'),'bad')}
-  if(M.kind==='buy'&&!g('plm_sup'))return toast(t('pl_need_sup'),'bad');
+ async plmSave(){const M=UI.plmm;const g=i=>(document.getElementById(i)||{}).value||'';const name=g('plm_n').trim();if(!name){const e=document.getElementById('plm_n');e&&e.classList.add('bad');return toast(t('plx_need'),'bad')}
+  if(M.kind==='buy'&&!g('plm_sup'))return toast(t('plx_need_sup'),'bad');
   const row={name,kind:M.kind,supplier_id:M.kind==='buy'?g('plm_sup'):null,customer_id:M.kind==='sale'?(g('plm_cust')||null):null,currency:g('plm_cur')||'EUR',sector_id:g('plm_sec')||null,valid_from:g('plm_from')||null,valid_to:g('plm_to')||null,note:g('plm_note').trim()};
-  if(!M.id){row.lines=[];row.files=[]}const id=await plmSaveRow(M.id,row);if(!id)return;closeModal();toast(t('pl_saved'),'ok');await reload();UI.ct.tab='price';UI.ct.pl=id;render()},
- plmDel(id){const l=plmById(id);if(!l||!plmEdit(l))return;A.confirm(t('pl_del_q',{x:l.name}),async()=>{try{await q(SB.from('price_lists').delete().eq('id',id))}catch(_){return}closeModal();UI.ct.pl='';await reload();render()})},
+  if(!M.id){row.lines=[];row.files=[]}const id=await plmSaveRow(M.id,row);if(!id)return;closeModal();toast(t('plx_saved'),'ok');await reload();UI.ct.tab='price';UI.ct.pl=id;render()},
+ plmDel(id){const l=plmById(id);if(!l||!plmEdit(l))return;A.confirm(t('plx_del_q',{x:l.name}),async()=>{try{await q(SB.from('price_lists').delete().eq('id',id))}catch(_){return}closeModal();UI.ct.pl='';await reload();render()})},
  plmLine(id,lid){const l=plmById(id);if(!l||!plmEdit(l))return;const x=lid?l.lines.find(z=>z.id===lid):null;const P=pkProds().filter(p=>p.pid).sort((a,b)=>a.name.localeCompare(b.name,lang()));UI.plml={id,lid:lid||''};
-  openModal(mHead(x?t('pl_l_edit'):t('pl_l_add'))+`<div class="mb"><div class="fg">
-  <label class="f w">${t('pl_l_pick')}<input class="in" id="pll_q" list="pll_dl" placeholder="${t('wz_cat_ph')}" value="${esc(x?(x.pid?plmProdName(x.pid):x.name):'')}" oninput="A.plmLPick(this.value)"><datalist id="pll_dl">${P.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist><small class="xs mut" id="pll_st">${x&&x.pid?ic('link','s')+' '+t('ct_src_p'):x?t('pl_l_free'):''}</small></label>
-  <label class="f w">${t('pl_l_spec')}<input class="in" id="pll_s" value="${esc(x?x.spec:'')}"></label>
-  <label class="f">${t('pl_l_unit')}<input class="in" id="pll_u" value="${esc(x?x.unit:px('adet','шт'))}"></label>
-  <label class="f">${t('pl_l_moq')}<input class="in" id="pll_m" value="${esc(x?x.moq:'')}"></label>
-  <label class="f w">${t('pl_l_price')} (${esc(l.cur)}) *<input class="in" id="pll_p" inputmode="decimal" value="${x&&x.price!=null?String(x.price).replace('.',','):''}"></label></div></div>
+  openModal(mHead(x?t('plx_l_edit'):t('plx_l_add'))+`<div class="mb"><div class="fg">
+  <label class="f w">${t('plx_l_pick')}<input class="in" id="pll_q" list="pll_dl" placeholder="${t('wz_cat_ph')}" value="${esc(x?(x.pid?plmProdName(x.pid):x.name):'')}" oninput="A.plmLPick(this.value)"><datalist id="pll_dl">${P.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist><small class="xs mut" id="pll_st">${x&&x.pid?ic('link','s')+' '+t('ct_src_p'):x?t('plx_l_free'):''}</small></label>
+  <label class="f w">${t('plx_l_spec')}<input class="in" id="pll_s" value="${esc(x?x.spec:'')}"></label>
+  <label class="f">${t('plx_l_unit')}<input class="in" id="pll_u" value="${esc(x?x.unit:px('adet','шт'))}"></label>
+  <label class="f">${t('plx_l_moq')}<input class="in" id="pll_m" value="${esc(x?x.moq:'')}"></label>
+  <label class="f w">${t('plx_l_price')} (${esc(l.cur)}) *<input class="in" id="pll_p" inputmode="decimal" value="${x&&x.price!=null?String(x.price).replace('.',','):''}"></label></div></div>
   <div class="mf"><button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" onclick="A.plmLineSave()">${ic('check','s')} ${t('save')}</button></div>`,'nar');UI.plml.pid=x?x.pid:'';setTimeout(()=>{const e=document.getElementById('pll_q');e&&e.focus()},30)},
- plmLPick(v){const p=pkProds().find(z=>z.pid&&z.name.toLocaleLowerCase(lang())===String(v).trim().toLocaleLowerCase(lang()));UI.plml.pid=p?p.pid:'';const s=document.getElementById('pll_st');if(s)s.innerHTML=p?ic('link','s')+' '+t('ct_src_p'):(v.trim()?t('pl_l_free'):'')},
+ plmLPick(v){const p=pkProds().find(z=>z.pid&&z.name.toLocaleLowerCase(lang())===String(v).trim().toLocaleLowerCase(lang()));UI.plml.pid=p?p.pid:'';const s=document.getElementById('pll_st');if(s)s.innerHTML=p?ic('link','s')+' '+t('ct_src_p'):(v.trim()?t('plx_l_free'):'')},
  async plmLineSave(){const M=UI.plml;const l=plmById(M.id);if(!l)return;const g=i=>(document.getElementById(i)||{}).value||'';const nm=g('pll_q').trim();const price=dbNum(g('pll_p'));
-  if(!nm||price==null||isNaN(price))return toast(t('pl_l_need'),'bad');
+  if(!nm||price==null||isNaN(price))return toast(t('plx_l_need'),'bad');
   const ln={id:M.lid||crypto.randomUUID(),pid:M.pid||'',name:M.pid?'':nm,spec:g('pll_s').trim(),unit:g('pll_u').trim(),moq:g('pll_m').trim(),price};
   const lines=l.lines.slice();const i=lines.findIndex(z=>z.id===ln.id);if(i>=0)lines[i]=ln;else lines.push(ln);
   if(!await plmSaveRow(l.id,plmLinesPatch({lines})))return;closeModal();await reload();render()},
  plmLineDel(id,lid){const l=plmById(id);if(!l||!plmEdit(l))return;A.confirm(t('del')+'?',async()=>{if(!await plmSaveRow(l.id,plmLinesPatch({lines:l.lines.filter(z=>z.id!==lid)})))return;closeModal();await reload();render()})},
  async plmFiles(id,files){const l=plmById(id);if(!l||!plmEdit(l))return;const add=[];
-  for(const f of Array.from(files||[])){if(f.size>3*1024*1024){toast(t('pl_big'),'bad');continue}const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r('');fr.readAsDataURL(f)});if(data)add.push({id:crypto.randomUUID(),name:f.name,type:f.type||'',data,at:new Date().toISOString(),by:UI.uid})}
+  for(const f of Array.from(files||[])){if(f.size>3*1024*1024){toast(t('plx_big'),'bad');continue}const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r('');fr.readAsDataURL(f)});if(data)add.push({id:crypto.randomUUID(),name:f.name,type:f.type||'',data,at:new Date().toISOString(),by:UI.uid})}
   if(!add.length)return;if(!await plmSaveRow(l.id,{files:l.files.concat(add)}))return;toast(t('uploaded_n',{n:add.length}),'ok');await reload();render()},
  plmFileDel(id,fid){const l=plmById(id);if(!l||!plmEdit(l))return;A.confirm(t('del')+'?',async()=>{if(!await plmSaveRow(l.id,{files:l.files.filter(f=>f.id!==fid)}))return;closeModal();await reload();render()})},
- async plmXl(id){const l=plmById(id);if(!l)return;const rows=[[t('pl_l_prod'),t('pl_l_spec'),t('pl_l_unit'),t('pl_l_moq'),t('pl_l_price'),t('pl_cur')],...l.lines.map(x=>[x.pid?plmProdName(x.pid):x.name,x.spec||'',x.unit||'',x.moq||'',x.price==null?'':+x.price,l.cur])];
-  try{await xlsxDownload((l.name||'fiyat_listesi').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g,'').slice(0,40),[{name:t('pl_tab').slice(0,31),rows,widths:[36,32,10,10,14,8]}])}catch(_){toast(t('err_generic'),'bad')}},
+ async plmXl(id){const l=plmById(id);if(!l)return;const rows=[[t('plx_l_prod'),t('plx_l_spec'),t('plx_l_unit'),t('plx_l_moq'),t('plx_l_price'),t('plx_cur')],...l.lines.map(x=>[x.pid?plmProdName(x.pid):x.name,x.spec||'',x.unit||'',x.moq||'',x.price==null?'':+x.price,l.cur])];
+  try{await xlsxDownload((l.name||'fiyat_listesi').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g,'').slice(0,40),[{name:t('plx_tab').slice(0,31),rows,widths:[36,32,10,10,14,8]}])}catch(_){toast(t('err_generic'),'bad')}},
  plmImp(id){const l=plmById(id);if(!l||!plmEdit(l))return;UI.plmi={id,rows:[]};
-  openModal(mHead(t('pl_imp')+' · '+l.name)+`<div class="mb"><p class="xs mut" style="margin-top:0">${t('pl_imp_h')}</p>
+  openModal(mHead(t('plx_imp')+' · '+l.name)+`<div class="mb"><p class="xs mut" style="margin-top:0">${t('plx_imp_h')}</p>
   <label class="btn sm">${ic('upload_file','s')} ${t('pb_pick')}<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="A.plmImpFile(this.files[0])"></label>
-  <p class="xs mut" style="margin:10px 0 4px">${t('pl_imp_paste')}</p><textarea class="in" id="plmi_t" rows="5" style="width:100%;font-family:ui-monospace,monospace;font-size:12px" oninput="A.plmImpText(this.value)"></textarea>
+  <p class="xs mut" style="margin:10px 0 4px">${t('plx_imp_paste')}</p><textarea class="in" id="plmi_t" rows="5" style="width:100%;font-family:ui-monospace,monospace;font-size:12px" oninput="A.plmImpText(this.value)"></textarea>
   <div id="plmi_p" class="pl-ip"></div></div>
-  <div class="mf"><label class="xs row" style="gap:6px;margin-right:auto;align-items:center"><input type="checkbox" id="plmi_r"> ${t('pl_imp_repl')}</label><button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" id="plmi_go" disabled onclick="A.plmImpDo()">${ic('check','s')} ${t('pl_imp_do',{n:0})}</button></div>`)},
+  <div class="mf"><label class="xs row" style="gap:6px;margin-right:auto;align-items:center"><input type="checkbox" id="plmi_r"> ${t('plx_imp_repl')}</label><button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" id="plmi_go" disabled onclick="A.plmImpDo()">${ic('check','s')} ${t('plx_imp_do',{n:0})}</button></div>`)},
  async plmImpFile(f){if(!f)return;try{await loadLib(XLSX_URL);const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];A.plmImpRows(XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}))}catch(e){console.warn(e);toast(t('err_generic'),'bad')}},
  plmImpText(v){A.plmImpRows(String(v||'').split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split(/\t|;/)))},
  plmImpRows(R){const norm=s=>String(s||'').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]/g,'');let h=-1,col={};
@@ -18643,20 +18666,20 @@ Object.assign(A,{
   const rows=R.slice(h+1).map(r=>{const nm=String(r[col.n]||'').trim();let pr=r[col.p];pr=typeof pr==='number'?pr:dbNum(String(pr||'').replace(/[^\d.,-]/g,''));if(!nm||pr==null||isNaN(pr))return null;const pid=byN.get(norm(nm))||'';
    return{id:crypto.randomUUID(),pid,name:pid?'':nm,spec:col.s>=0?String(r[col.s]||'').trim():'',unit:col.u>=0?String(r[col.u]||'').trim():'',moq:col.m>=0?String(r[col.m]||'').trim():'',price:+pr,_n:nm}}).filter(Boolean);
   UI.plmi.rows=rows;const l=plmById(UI.plmi.id);const pv=document.getElementById('plmi_p');const go=document.getElementById('plmi_go');
-  if(pv)pv.innerHTML=rows.length?`<p class="xs" style="margin:10px 0 6px"><b>${t('pl_imp_prev',{n:rows.length,m:rows.filter(r=>r.pid).length})}</b></p><div class="pl-ipl">${rows.slice(0,8).map(r=>`<div><span>${r.pid?ic('link','s'):''} ${esc(r._n)}</span><b>${money(r.price,l.cur)}</b></div>`).join('')}${rows.length>8?`<div class="xs mut">… +${rows.length-8}</div>`:''}</div>`:'';
-  if(go){go.disabled=!rows.length;go.innerHTML=`${ic('check','s')} ${t('pl_imp_do',{n:rows.length})}`}},
+  if(pv)pv.innerHTML=rows.length?`<p class="xs" style="margin:10px 0 6px"><b>${t('plx_imp_prev',{n:rows.length,m:rows.filter(r=>r.pid).length})}</b></p><div class="pl-ipl">${rows.slice(0,8).map(r=>`<div><span>${r.pid?ic('link','s'):''} ${esc(r._n)}</span><b>${money(r.price,l.cur)}</b></div>`).join('')}${rows.length>8?`<div class="xs mut">… +${rows.length-8}</div>`:''}</div>`:'';
+  if(go){go.disabled=!rows.length;go.innerHTML=`${ic('check','s')} ${t('plx_imp_do',{n:rows.length})}`}},
  async plmImpDo(){const M=UI.plmi;const l=plmById(M.id);if(!l||!M.rows.length)return;const repl=(document.getElementById('plmi_r')||{}).checked;
   const lines=(repl?[]:l.lines.slice()).concat(M.rows.map(r=>{const z=Object.assign({},r);delete z._n;return z}));
-  if(!await plmSaveRow(l.id,plmLinesPatch({lines})))return;closeModal();toast(t('pl_saved'),'ok');await reload();render()},
+  if(!await plmSaveRow(l.id,plmLinesPatch({lines})))return;closeModal();toast(t('plx_saved'),'ok');await reload();render()},
 });
 // ---------- Ürünler bölümüyle bağlantı ----------
 // ürün kartında: kaç fiyat listesinde
 const _ctCardPLM=ctCard;ctCard=function(p){let h=_ctCardPLM(p);if(!p.pid||!plmCan())return h;const n=new Set(plmLinesOf(p.pid).map(z=>z.l.id)).size;if(!n)return h;
- const i=h.indexOf('class="ct-body"');const j=i<0?-1:h.indexOf('</b>',i);if(j<0)return h;return h.slice(0,j+4)+`<span class="pl-pchip">${ic('sell','s')} ${t('pl_chip',{n})}</span>`+h.slice(j+4)};
+ const i=h.indexOf('class="ct-body"');const j=i<0?-1:h.indexOf('</b>',i);if(j<0)return h;return h.slice(0,j+4)+`<span class="pl-pchip">${ic('sell','s')} ${t('plx_chip',{n})}</span>`+h.slice(j+4)};
 // ürün detayında: fiyat listelerindeki fiyatlar
 const _ctDetailPLM=ctDetail;ctDetail=function(p){let h=_ctDetailPLM(p);if(!p.pid||!plmCan())return h;const L=plmLinesOf(p.pid);const E=plmEdit()||plmEdit({kind:'buy'});
- const sec=`<section class="card cp pl-inprod"><div class="row sb" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 class="ct-h2" style="margin:0">${ic('sell','s')} ${t('pl_in')} (${L.length})</h2></div>
- ${L.length?`<div class="pl-ipr">${L.map(({l,x})=>{const st=plmSt(l);return`<button class="pl-ir" onclick="A.plmOpen('${l.id}')"><span class="pl-ki ${l.kind}">${ic(l.kind==='buy'?'shopping_cart':'sell','s')}</span><span class="grow"><b class="sm">${esc(l.name)}</b><small class="xs mut">${l.kind==='buy'?t('pl_buy'):t('pl_sale')} · ${esc(plmParty(l)||'')}${x.spec?' · '+esc(x.spec):''}</small></span><span class="tag tsm ${st.cls}">${st.txt}</span><b class="pl-pr">${x.price==null?'—':money(+x.price,l.cur)}</b>${ic('chevron_right','s')}</button>`}).join('')}</div>`:`<p class="sm mut" style="margin:0">${t('pl_in_none')}</p>`}</section>`;
+ const sec=`<section class="card cp pl-inprod"><div class="row sb" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 class="ct-h2" style="margin:0">${ic('sell','s')} ${t('plx_in')} (${L.length})</h2></div>
+ ${L.length?`<div class="pl-ipr">${L.map(({l,x})=>{const st=plmSt(l);return`<button class="pl-ir" onclick="A.plmOpen('${l.id}')"><span class="pl-ki ${l.kind}">${ic(l.kind==='buy'?'shopping_cart':'sell','s')}</span><span class="grow"><b class="sm">${esc(l.name)}</b><small class="xs mut">${l.kind==='buy'?t('plx_buy'):t('plx_sale')} · ${esc(plmParty(l)||'')}${x.spec?' · '+esc(x.spec):''}</small></span><span class="tag tsm ${st.cls}">${st.txt}</span><b class="pl-pr">${x.price==null?'—':money(+x.price,l.cur)}</b>${ic('chevron_right','s')}</button>`}).join('')}</div>`:`<p class="sm mut" style="margin:0">${t('plx_in_none')}</p>`}</section>`;
  return h+sec};
 // ürün ağacında boş ürün çeşitleri varsayılan gizli
 const _ctSubTreePLM=ctSubTree;ctSubTree=function(s,inS,f){const h=_ctSubTreePLM.apply(this,arguments);if(UI.ct.showEmpty)return h;
@@ -18664,7 +18687,7 @@ const _ctSubTreePLM=ctSubTree;ctSubTree=function(s,inS,f){const h=_ctSubTreePLM.
 const _pkProdViewPLM=pkProdView;pkProdView=function(){UI.ct._hid=0;let h=_pkProdViewPLM.apply(this,arguments);
  if(!UI.ct.showEmpty){try{const tp=document.createElement('template');tp.innerHTML=h;tp.content.querySelectorAll('.ct-tree > .ct-tn').forEach(b=>{const c=b.querySelector(':scope > .xs.mut');if(c&&c.textContent.trim()==='0'&&!b.classList.contains('on')){b.remove();UI.ct._hid++}});const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));h=d.innerHTML}catch(_){}}
  const n=UI.ct._hid;
- if(n||UI.ct.showEmpty)h=h.replace('</nav>',`<button class="ct-tn pl-emp" onclick="UI.ct.showEmpty=!UI.ct.showEmpty;render()">${ic(UI.ct.showEmpty?'visibility_off':'visibility','s')} <span class="grow xs">${UI.ct.showEmpty?t('pl_empty_hide'):t('pl_empty_cat',{n})}</span></button></nav>`);return h};
+ if(n||UI.ct.showEmpty)h=h.replace('</nav>',`<button class="ct-tn pl-emp" onclick="UI.ct.showEmpty=!UI.ct.showEmpty;render()">${ic(UI.ct.showEmpty?'visibility_off':'visibility','s')} <span class="grow xs">${UI.ct.showEmpty?t('plx_empty_hide'):t('plx_empty_cat',{n})}</span></button></nav>`);return h};
 
 // ================= PROTOTİP: marka logosu + sade Sistem ayarları =================
 Object.assign(T,{st_general:['Genel','General','Загальні'],st_general_s:['Şirket adı, logo, dil ve sınırlar','Company, logo, language and limits','Компанія, логотип, мова']});
@@ -18917,6 +18940,81 @@ const _renderPN=render;render=function(){const r=_renderPN.apply(this,arguments)
  return r};
 // açılışta ve "Canlıdan yenile"de diğer cihazlardaki sabitlemeleri al
 const _reloadPN=reload;reload=async function(){const r=await _reloadPN.apply(this,arguments);try{if(UI.uid)await pnPull()}catch(_){}return r};
+
+// PROTOTİP: Erişim ekranında kilitler tek mantıkla — kim görür / kim göremez her satırda, kısıtlı olan her şeyde kilit.
+// Üç kilit türü vardı ve yalnız "herkese kapalı sayfa" kilitli görünüyordu:
+//  1) sayfa kilidi (herkese kapalı)  2) kişiye/role özel sayfa kuralı  3) rol yetkisiyle kapalı alan.
+// Bu modül hepsini aynı "Görür / Göremez" hesabıyla gösterir; "Tüm kilitler" sekmesi hepsini tek listede toplar.
+Object.assign(T,{
+ lk_all:['Tüm kilitler','All locks','Усі обмеження'],lk_sees:['Görür','Can see','Бачить'],lk_blocked:['Göremez','Cannot see','Не бачить'],
+ lk_everyone:['Herkes görür','Everyone can see','Бачать усі'],lk_nobody:['Yalnız yöneticiler','Admins only','Лише адміністратори'],
+ lk_admins:['Yöneticiler her zaman görür.','Admins always see everything.','Адміністратори бачать усе.'],
+ lk_t_page:['Sayfa','Page','Сторінка'],lk_t_area:['Alan (rol yetkisi)','Area (role permission)','Розділ (права ролі)'],lk_t_pick:['Seçili alan','Picked area','Вибрана область'],lk_t_sec:['Talep bölümü','Request section','Розділ запиту'],lk_t_offer:['Teklifler','Offers','Пропозиції'],
+ lk_where:['Yer','Where','Де'],lk_edit:['Düzenle','Edit','Змінити'],lk_open:['Kilidi kaldır','Remove lock','Зняти'],lk_none:['Hiç kilit yok — herkes her şeyi görüyor (rol yetkileri hariç).','No locks.','Обмежень немає.'],
+ lk_sub:['Kısıtlı olan her şey burada: sayfa kilitleri, kişiye özel sayfa kuralları, rol yetkisiyle kapanan alanlar ve ekrandan seçtiğiniz alanlar. Kişi adına basınca o kişinin gördüğü ekranı önizlersiniz.','Everything restricted, in one list. Click a person to preview what they see.','Усі обмеження в одному списку.'],
+ lk_prev:['{u} ne görüyor? (önizle)','What does {u} see? (preview)','Що бачить {u}?'],
+ lk_n:['{n} kilit','{n} locks','{n} обмежень'],
+});
+// ---- kimin gördüğü ----
+function lkUsers(){return S.users.filter(u=>u.active&&!isPartnerUser(u)&&!isAdminUser(u)).sort((a,b)=>a.name.localeCompare(b.name,'tr'))}
+const LK_PAGE_AREA={cash:'cash',ledger:'acc',reports:'rpt',search:'srch',bonds:'bond',export:'pay',paydocs:'pay'};
+function lkPageSees(k,u){if(isAdminUser(u))return true;if(k==='admin'||k==='finlog')return false;
+ try{if(pxRule(k,u)==='off')return false}catch(_){}
+ if(k==='incoming'||k==='quotes'){try{return foLevel(k==='incoming'?'incoming':'outgoing',u)!=='off'}catch(_){return true}}
+ const ak=LK_PAGE_AREA[k];if(ak){const a=ADMIN_AREAS.find(z=>z.key===ak);if(a)return !!areaUserLevel(u,a)}return true}
+function lkAreaSees(a,u){return isAdminUser(u)||!!areaUserLevel(u,a)}
+function lkDefSees(k,u){if(isAdminUser(u))return true;try{if(pxRule(k,u)==='off')return false}catch(_){}
+ const pair=Object.entries({...pxAreas,bond:'sec-bond'}).find(([,id])=>id===k);if(pair){const a=ADMIN_AREAS.find(z=>z.key===pair[0]);if(a)return !!areaUserLevel(u,a)}return true}
+function lkSplit(fn){const see=[],no=[];lkUsers().forEach(u=>(fn(u)?see:no).push(u));return{see,no}}
+// kişi etiketi: basınca o kişi olarak önizle
+function lkChip(u,ok){return`<button class="lk-u ${ok?'ok':'no'}" title="${esc(t('lk_prev',{u:u.name}))}" onclick="event.stopPropagation();A.pxPreview('${tcCode(u.id)}')">${ic(ok?'visibility':'visibility_off','s')}${esc(u.name)}</button>`}
+function lkWho(sp){if(!sp.no.length)return`<span class="lk-who"><span class="lk-all">${ic('lock_open','s')} ${t('lk_everyone')}</span></span>`;
+ return`<span class="lk-who"><span class="lk-l no">${t('lk_blocked')}:</span>${sp.no.map(u=>lkChip(u,false)).join('')}<span class="lk-l ok">${t('lk_sees')}:</span>${sp.see.length?sp.see.map(u=>lkChip(u,true)).join(''):`<span class="lk-adm">${t('lk_nobody')}</span>`}</span>`}
+function lkIcon(on){return`<span class="lk-ic ${on?'on':''}" title="${on?t('lk_blocked'):t('lk_everyone')}">${ic(on?'lock':'lock_open','s')}</span>`}
+// ---- tüm kilitler listesi ----
+function lkAll(){const L=[];
+ plPages().forEach(p=>{const sp=lkSplit(u=>lkPageSees(p.k,u));if(sp.no.length||p9Closed(p.k))L.push({type:'page',k:p.k,name:p.n,where:t('lk_t_page'),sp,go:`UI.accSub='pages';UI.plQ='';A.accKeep()`})});
+ if(S.foReady)['incoming','outgoing'].forEach(k=>{const sp=lkSplit(u=>{try{return foLevel(k,u)!=='off'}catch(_){return true}});if(sp.no.length)L.push({type:'offer',k,name:foLabel(k),where:t('lk_t_offer'),sp,go:`UI.accSub='areas';A.accKeep()`})});
+ ADMIN_AREAS.forEach(a=>{const sp=lkSplit(u=>lkAreaSees(a,u));if(sp.no.length)L.push({type:'area',k:a.key,name:tx3(a.name),where:t('lk_t_area'),sp,go:`UI.accSub='areas';A.accKeep()`})});
+ pxDefs().filter(d=>d.sel&&d.group!=='pages').forEach(d=>{const r=PX.rules[d.k];if(!r)return;const has=r.closed||r.private||Object.entries(r).some(([a,v])=>a!=='private'&&v==='off');if(!has)return;
+  const sp=lkSplit(u=>lkDefSees(d.k,u));const grp=d.group==='tender'?t('lk_t_sec'):(plName(d.group)||d.group);
+  L.push({type:'pick',k:d.k,name:d.n,where:t('lk_t_pick')+' · '+grp+(d.modal?' · '+px('pencere','вікно'):''),sp,go:`UI.accSub='people';A.accKeep()`,custom:d.custom})});
+ return L}
+function lkPanel(){const L=lkAll();const by={page:[],offer:[],area:[],pick:[]};L.forEach(x=>by[x.type].push(x));
+ const sec=(k,lbl,ico)=>by[k].length?`<div class="lk-gh">${ic(ico,'s')} ${lbl} <span class="tag tsm">${by[k].length}</span></div>`+by[k].map(x=>`<div class="lk-r">${lkIcon(true)}<div class="lk-m"><div class="lk-t"><b>${esc(x.name)}</b><span class="xs mut">${esc(x.where)}</span></div>${lkWho(x.sp)}</div>
+  <div class="lk-a">${x.type==='pick'&&x.custom?`<button class="btn sm ghost" onclick="A.lkUnpick('${x.k}')">${ic('lock_open','s')} ${t('lk_open')}</button>`:''}<button class="btn sm" onclick="${x.go}">${ic('tune','s')} ${t('lk_edit')}</button></div></div>`).join(''):'';
+ return`<section class="card lk-card"><div class="ch"><div><h3>${ic('lock','s')} ${t('lk_all')} <span class="tag tsm ${L.length?'warn':''}">${t('lk_n',{n:L.length})}</span></h3><div class="xs mut" style="margin-top:2px">${t('lk_sub')}</div></div></div>
+ <div class="cp">${L.length?sec('page',t('acc_pages'),'description')+sec('offer',t('lk_t_offer'),'request_quote')+sec('area',t('acc_areas'),'admin_panel_settings')+sec('pick',px('Ekrandan seçilen alanlar','Вибрані області'),'ads_click'):`<p class="sm mut">${t('lk_none')}</p>`}
+ <p class="px2-note">${ic('info','s')} ${t('lk_admins')}</p></div></section>`}
+A.lkUnpick=function(k){if(!isAdminUser())return;A.confirm(px('Bu alanın kısıtlaması kaldırılsın mı? Herkes görebilir.','Зняти обмеження?'),async()=>{const r=PX.rules[k]||{};delete r.private;delete r.closed;Object.keys(r).forEach(a=>{if(r[a]==='off')delete r[a]});PX.rules[k]=r;await plSave();render()})};
+// ---- Erişim sekmeleri: "Tüm kilitler" ilk sekme ----
+const _accPanelLK=accPanel;accPanel=function(){const sub=UI.accSub||'all';if(sub!=='all'){return _accPanelLK.apply(this,arguments).replace(/<span class="rm-sw acc-sw" role="tablist">/,`<span class="rm-sw acc-sw" role="tablist"><button role="tab" aria-pressed="false" onclick="UI.accSub='all';A.accKeep()">${ic('lock','s')} ${t('lk_all')} <span class="lk-tn">${lkAll().length}</span></button>`)}
+ UI.accSub='pages';let h=_accPanelLK.apply(this,arguments);UI.accSub='all';
+ h=h.replace(/<span class="rm-sw acc-sw" role="tablist">/,`<span class="rm-sw acc-sw" role="tablist"><button role="tab" aria-pressed="true" onclick="UI.accSub='all';A.accKeep()">${ic('lock','s')} ${t('lk_all')} <span class="lk-tn">${lkAll().length}</span></button>`).replace(/aria-pressed="true" onclick="UI.accSub='pages'/,`aria-pressed="false" onclick="UI.accSub='pages'`);
+ const i=h.indexOf('<section class="card pl-card"');return i<0?h+lkPanel():h.slice(0,i)+lkPanel()}
+// pxAccess (menüdeki "Erişim") doğrudan "Tüm kilitler"e açılsın
+A.pxAccess=function(){if(!isAdminUser())return;UI.pfMenu='';UI.pxPicking=false;UI.adminTab='pages';UI.accSub='all';A.go('admin')};
+// ---- Sayfalar listesi: kişiye özel kurallar da kilit sayılsın, kim görür yazsın ----
+const _plPanelLK=plPanel;plPanel=function(){let h=_plPanelLK.apply(this,arguments);if(!h)return h;
+ try{const tp=document.createElement('template');tp.innerHTML=h;let part=0;
+  const pgs=plPages();let lockedN=0;tp.content.querySelectorAll('.pl-row').forEach(row=>{const b=row.querySelector('.pl-nm');const m=(b&&b.getAttribute('onclick')||'').match(/plWho\('([^']+)'/);if(!m)return;const k=m[1];
+   const sp=lkSplit(u=>lkPageSees(k,u));const closed=p9Closed(k);if(sp.no.length&&!closed){row.classList.add('part');part++}if(closed||sp.no.length)row.classList.add('lk-any');
+   const who=document.createElement('div');who.className='pl-who';who.innerHTML=closed?`<span class="lk-who"><span class="lk-l no">${ic('lock','s')} ${t('lk_nobody')}</span>${sp.see.length?`<span class="lk-l ok">${t('lk_sees')}:</span>`+sp.see.map(u=>lkChip(u,true)).join(''):''}</span>`:lkWho(sp);
+   b.appendChild(who);if(sp.no.length&&!closed){const ic0=row.querySelector('.pl-ic');if(ic0&&!ic0.querySelector('.lk-mini'))ic0.insertAdjacentHTML('beforeend',`<i class="lk-mini" title="${esc(t('lk_blocked'))}">${ic('lock','s')}</i>`)}});
+  lockedN=pgs.filter(p=>p9Closed(p.k)||lkSplit(u=>lkPageSees(p.k,u)).no.length).length;const tg=tp.content.querySelector('.pl-card h3 .tag');if(tg){tg.textContent=t('pl_n',{n:lockedN,m:pgs.length});tg.classList.toggle('warn',lockedN>0)}
+  const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(e){console.warn('lk pl',e);return h}};
+// ---- Kısıtlı alanlar tablosu: "1 kişi" yerine kim görür / göremez, kısıtlı satırda kilit ----
+const _px2CardLK=px2Card;px2Card=function(){let h=_px2CardLK.apply(this,arguments);if(!h)return h;
+ try{const rows=px2Rows();const tp=document.createElement('template');tp.innerHTML=h;let ri=0;
+  tp.content.querySelectorAll('tbody tr:not(.px2-g)').forEach(tr=>{const row=rows[ri++];if(!row)return;
+   const sp=row.kind==='fo'?lkSplit(u=>{try{return foLevel(row.k,u)!=='off'}catch(_){return true}}):lkSplit(u=>lkAreaSees(row.a,u));
+   const nm=tr.querySelector('.px2-nm');if(!nm)return;const sm=nm.querySelector('small');if(sm)sm.outerHTML=lkWho(sp);
+   const ico=tr.querySelector('.px2-ic');if(ico&&sp.no.length)ico.insertAdjacentHTML('beforeend',`<i class="lk-mini">${ic('lock','s')}</i>`);
+   if(sp.no.length)tr.classList.add('lk-on')});
+  const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(e){console.warn('lk px2',e);return h}};
+
+const _plPanelLK2=plPanel;plPanel=function(){if(!UI.plOnly)return _plPanelLK2.apply(this,arguments);UI.plOnly=false;let h;try{h=_plPanelLK2.apply(this,arguments)}finally{UI.plOnly=true}
+ try{const tp=document.createElement('template');tp.innerHTML=h;tp.content.querySelectorAll('.pl-row:not(.lk-any)').forEach(r=>r.remove());const b=tp.content.querySelector('.pl-tools .btn');if(b){b.classList.add('pri');b.setAttribute('aria-pressed','true')}const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(_){return h}};
 
 
 // ---------- açılış ----------
