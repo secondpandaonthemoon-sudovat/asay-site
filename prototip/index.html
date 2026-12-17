@@ -5878,6 +5878,23 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 /* Verilen teklifler satırı: kartın kendi genişliğine göre daralsın (menü açıkken) */
 #qtList,.tgx-l{container-type:inline-size}
 @container (max-width:760px){.qv-r{grid-template-columns:minmax(0,1fr) auto;gap:6px}.qv-v,.qv-c{grid-column:1}.qv-amt{grid-column:2;grid-row:1}.qv-a{grid-column:1/-1;justify-content:flex-start}}
+/* talep sabitleme: Acil / Normal */
+.knStar.pn-normal svg{fill:#fbc250;stroke:#b8780b}
+.knStar.pn-urgent{color:#dc2626;background:#fef2f2}.knStar.pn-urgent svg{fill:#dc2626;stroke:#b91c1c}
+.pn-chip{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:5px;background:#dc2626;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;flex:none;align-self:center}
+.knRef{align-items:center}
+.pn-pop{position:fixed;z-index:300;width:230px;background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.18);padding:6px}
+.pn-h{font:600 11px/1.2 ui-monospace,monospace;color:var(--mut,#6b7280);padding:6px 8px 4px}
+.pn-o{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;background:none;border-radius:8px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.pn-o:hover,.pn-o:focus-visible{background:var(--bg2,#f3f4f6);outline:none}.pn-o>span{flex:1;display:flex;flex-direction:column;min-width:0}.pn-o b{font-size:13px}.pn-o small{font-size:11px;color:var(--mut,#6b7280)}
+.pn-o-urgent>.ic:first-child,.pn-o-urgent>svg:first-child{color:#dc2626}.pn-o-urgent svg:first-child{fill:#dc2626}
+.pn-o-normal svg:first-child{fill:#fbc250;stroke:#b8780b}.pn-o.on{background:var(--acc-soft,#fff1ea)}
+.pn-o-x{border-top:1px solid var(--line,#eef0f3);border-radius:0 0 8px 8px;margin-top:4px;color:var(--mut,#6b7280)}
+#main tr.pn-row-u>td:first-child{box-shadow:inset 3px 0 0 #dc2626}#main tr.pn-row-n>td:first-child{box-shadow:inset 3px 0 0 #f59e0b}
+#main tr.pn-row-u{background:color-mix(in srgb,#dc2626 4%,transparent)}
+#main .tcard.pn-row-u{border-left:3px solid #dc2626}#main .tcard.pn-row-n{border-left:3px solid #f59e0b}
+.pn-tab svg{color:#dc2626}
+.pn-w{font-size:11px;color:var(--mut,#6b7280);padding:0 8px 6px}
 </style>
 </head>
 <body>
@@ -17258,6 +17275,12 @@ const PM=[
  {id:'mobfix',route:'quotes',src:'Düzeltme',icon:'smartphone',title:'Telefonda taşan ve harf harf kırılan yazılar',
   desc:'Verilen teklifler, Sözleşmeler ve İhracat takibindeki talep kartları telefonda üç sütuna bölünüp yazıyı harf harf kırıyordu (canlıdaki "Bölüme git" kutularıyla sınıf adı çakışması); düzeldi. YENİ açıklama kutuları artık hiçbir yerde sütun gibi daralmaz. Süzgeç düğmeleri dar ekranda alt satıra geçer; Raporlar tablosunda talep sütunu sıkışmaz. Teminat, İhracat ve Ödeme planı sayfaları Alanlar\'dan kısıtlanınca menüde kilit çıkar.',
   sel:'#qtList'},
+ {id:'pins',route:'tenders',src:'İstek',icon:'flag',title:'Sabitleme: Acil / Normal',
+  desc:'Yıldıza basınca iki seçenek: Acil (kırmızı bayrak, en üstte) veya Normal (sarı yıldız). Sabitlenen talepler her görünümde listenin üstünde durur. "Sabitler" sekmesi artık gerçekten süzüyor (önce tüm talepleri gösteriyordu); yanında "Acil" sekmesi var. Sabitlemeler ORTAK: tüm ekip aynı Acil/Normal işaretlerini görür; yıldızın üstünde kim ve ne zaman sabitlediği yazar.',
+  sel:'.knListBar'},
+ {id:'lkmod',route:'admin',src:'Düzeltme',icon:'lock',title:'Pencere içinde kısıtlanan alanlara da kilit',
+  desc:'Bir pencerenin (ör. kayıt penceresi) içinden seçip kısıtladığınız öğe, pencere başka bir sayfadan açılınca kilitsiz görünüyor ve yetkisiz kullanıcıdan gizlenmiyordu. Artık pencere hangi sayfadan açılırsa açılsın kilit çıkar ve gizlenir. Tüm sayfa, bölüm ve alan kısıtlamaları gerçek ayarlarınızla tek tek tarandı.',
+  sel:'#main .ph'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17334,6 +17357,8 @@ const PM_ROUNDS=[
  {n:20,d:'17 Ara', t:'Teminat mektupları takibi', c:'#b45309', ids:['bonds']},
  {n:21,d:'17 Ara', t:'Teminat kayıt geçmişi, menü açık', c:'#0e7490', ids:['bdlog']},
  {n:22,d:'17 Ara', t:'Telefon düzeni ve kilit düzeltmeleri', c:'#be123c', ids:['mobfix']},
+ {n:23,d:'17 Ara', t:'Sabitleme: Acil / Normal (ortak)', c:'#6d28d9', ids:['pins']},
+ {n:24,d:'17 Ara', t:'Pencere içi kilitler', c:'#047857', ids:['lkmod']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -18159,7 +18184,7 @@ function lmBadge(title,cls){const b=document.createElement('span');b.className='
 // başlıkta zaten kilit var mı
 function lmHas(el){if(!el)return false;const sec=el.closest('section,.card');return !!(el.querySelector(':scope > .lm-lock, :scope > .p4-lock, :scope .tm-lock')||(sec&&sec.querySelector(':scope > .ch .rlk, :scope > .ch .lm-lock')))}
 function lmMark(root,modal){if(!root||!lmOn())return;const route=UI.route;
- let defs=[];try{defs=pxDefs().filter(d=>d.sel&&d.group===route&&!!d.modal===!!modal&&p4Restricted(d.k))}catch(_){return}
+ let defs=[];try{defs=pxDefs().filter(d=>d.sel&&(d.group===route||(modal&&d.modal&&d.custom))&&!!d.modal===!!modal&&p4Restricted(d.k))}catch(_){return}
  defs.forEach(d=>{let nodes=[];try{nodes=root.querySelectorAll(d.sel)}catch(_){return}
   nodes.forEach(node=>{let el=node.matches('input,select,textarea,img,br,hr')?(node.closest('label')||node.parentElement):node;if(!el)return;
    // bölüm / kart: kilidi başlığın içine (satır içi) koy
@@ -18178,6 +18203,10 @@ const _renderLM=render;render=function(){const r=_renderLM.apply(this,arguments)
 const _openModalLM=openModal;openModal=function(){const r=_openModalLM.apply(this,arguments);try{if(me()&&!isAdminUser()){const m=document.querySelector('#modal .ov');if(m)pxCull(m,true)}}catch(_){}try{lmMark(document.querySelector('#modal .ov')||document.querySelector('#modal'),true)}catch(_){}return r};
 // eski işaretleyici de aynı kilidi kullansın (liste aramasında yeniden çizilen tablo)
 p4MarkRestricted=function(root,modal){lmMark(root,modal)};
+
+// pencere (modal) içinden seçilip kısıtlanan öğe: pencere hangi sayfadan açılırsa açılsın yetkisizden gizlensin
+const _pxCullLM=pxCull;pxCull=function(node,modal){const r=_pxCullLM.apply(this,arguments);if(!modal||!node)return r;
+ try{pxDefs().filter(d=>d.sel&&d.modal&&d.custom&&d.group!==UI.route&&!pxVisible(d.k)).forEach(d=>{try{node.querySelectorAll(d.sel).forEach(e=>e.remove())}catch(_){}})}catch(_){}return r};
 
 // ================= PROTOTİP: Benzer bölümlerin birleştirilmesi =================
 // 1) İhracat tahsilatı = talepteki tahsilat (tender_payments, direction 'in', export_id ile beyannameye bağlı)
@@ -18822,6 +18851,72 @@ const _vBondsLog=vBonds;vBonds=function(){const h=_vBondsLog.apply(this,argument
 const P9_PAGE_AREA={bonds:'bond',export:'pay',paydocs:'pay'};
 const _p4RestrictedBDT=p4Restricted;p4Restricted=function(k){if(_p4RestrictedBDT.apply(this,arguments))return true;const a=P9_PAGE_AREA[k];if(!a)return false;
  try{const ar=ADMIN_AREAS.find(z=>z.key===a);if(!ar)return false;return S.users.filter(u=>u.active&&!isAdminUser(u)).some(u=>!can(ar.view,u)&&!can(ar.edit,u))}catch(_){return false}};
+
+// PROTOTİP: Talep sabitleme — iki seçenek: Acil / Normal
+// - Sabitlenen talepler listenin en üstünde (önce Acil, sonra Normal); "Sabitler" ve "Acil" sekmeleri gerçekten süzer.
+// - ORTAK: tüm ekip aynı sabitlemeleri görür; kimin ne zaman sabitlediği tutulur.
+Object.assign(T,{
+ pn_urgent:['Acil','Urgent','Терміново'],pn_normal:['Normal','Normal','Звичайний'],pn_remove:['Sabitlemeyi kaldır','Unpin','Відкріпити'],
+ pn_pin:['Sabitle','Pin','Закріпити'],pn_title:['Sabitle · {r}','Pin · {r}','Закріпити · {r}'],pn_hint:['Sabitlenen talepler listenin en üstünde durur.','Pinned requests stay at the top.','Закріплені запити вгорі списку.'],
+ pn_u_desc:['Kırmızı, en üstte','Red, at the very top','Червоний, найвище'],pn_n_desc:['Sarı yıldız, acillerin altında','Yellow star, below urgent','Жовта зірка'],
+ pn_tab_u:['Acil','Urgent','Термінові'],pn_shared:['herkes görür','visible to everyone','бачать усі'],pn_none:['Sabitlenmiş talep yok. Yıldıza basıp Acil ya da Normal seçin.','No pinned requests. Tap the star and choose Urgent or Normal.','Немає закріплених запитів.'],
+});
+// ORTAK: tek kayıt (page_access 'pins'): { pins: { <talepId>: {lv:'urgent'|'normal', by:<uid>, at:<iso>} } }
+const PN_ID='pins',PN_LK='asay.proto.pins.shared';
+let PN=null;
+function pnMapFull(){if(!PN){try{PN=JSON.parse(localStorage.getItem(PN_LK)||'null')}catch(_){PN=null}if(!PN||typeof PN!=='object')PN={}}return PN}
+function pnMap(){const o={},m=pnMapFull();for(const id in m)if(m[id]&&m[id].lv)o[id]=m[id].lv;return o}
+function pnLevel(id){const r=pnMapFull()[id];return r&&r.lv||''}
+function pnWho(id){const r=pnMapFull()[id];return r?[r.by?uName(r.by):'',r.at?fdt(Date.parse(r.at)):''].filter(Boolean).join(' · '):''}
+function pnCanEdit(){try{return !!me()&&!isPartner()}catch(_){return false}}
+// eski kişisel sabitlemeler (bu cihaz) bir kez ortak kayda "Normal" olarak aktarılır
+function pnLegacy(){const out={};try{const k='asay.proto.pins2.'+(UI.uid||'');const a=JSON.parse(localStorage.getItem(k)||'null');if(a&&typeof a==='object')Object.entries(a).forEach(([id,lv])=>{if(lv)out[id]=lv})}catch(_){}
+ try{const old=JSON.parse(localStorage.getItem('asay.p1.'+knKey())||'[]');(Array.isArray(old)?old:[]).forEach(id=>{if(!out[id])out[id]='normal'})}catch(_){}return out}
+async function pnPull(){try{const r=await SB.from('page_access').select('*');const row=(r.data||[]).find(x=>x.id===PN_ID);
+ PN=row&&row.data&&row.data.pins&&typeof row.data.pins==='object'?Object.assign({},row.data.pins):(PN||{});
+ const mk='asay.proto.pins.migrated.'+(UI.uid||'');if(UI.uid&&!localStorage.getItem(mk)&&pnCanEdit()){const L=pnLegacy();let ch=false;Object.entries(L).forEach(([id,lv])=>{if(!PN[id]&&tenderById(id)){PN[id]={lv,by:UI.uid,at:new Date().toISOString()};ch=true}});try{localStorage.setItem(mk,'1')}catch(_){}if(ch)await pnPush(true)}
+ try{localStorage.setItem(PN_LK,JSON.stringify(PN))}catch(_){}}catch(_){}}
+async function pnPush(skipPull){const body={id:PN_ID,data:{pins:pnMapFull()},updated_by:UI.uid,updated_at:new Date().toISOString()};
+ try{localStorage.setItem(PN_LK,JSON.stringify(pnMapFull()))}catch(_){}
+ try{const ex=await SB.from('page_access').select('*');const has=(ex.data||[]).some(x=>x.id===PN_ID);has?await SB.from('page_access').update(body).eq('id',PN_ID):await SB.from('page_access').insert(body)}catch(e){console.warn('sabitleme kaydedilemedi',e)}}
+// eski "knPins" (yıldız seti) yerine: tüm sabitler (panel takvimi vb. kullanmaya devam eder)
+knPins=function(){const m=pnMap();return new Set(Object.keys(m).filter(id=>m[id]))};
+knStar=function(x){const lv=pnLevel(x.id);const who=lv?pnWho(x.id):'';const lbl=(lv?t(lv==='urgent'?'pn_urgent':'pn_normal')+' · '+x.ref+(who?' · '+who:''):t('pn_title',{r:x.ref}));if(!pnCanEdit()&&!lv)return'';
+ return`<button class="knStar pn-b ${lv?'isPinned pn-'+lv:''}" onclick="event.stopPropagation();${pnCanEdit()?`A.pnMenu(this,'${x.id}')`:''}" aria-haspopup="menu" aria-label="${esc(lbl)}" title="${esc(lbl)}" aria-pressed="${!!lv}">${ic(lv==='urgent'?'flag':'star','s')}</button>${lv==='urgent'?`<span class="pn-chip">${t('pn_urgent')}</span>`:''}`};
+A.knPin=function(id){A.pnSet(id,pnLevel(id)?'':'normal')};
+Object.assign(A,{
+ pnMenu(btn,id){document.querySelectorAll('.pn-pop').forEach(e=>e.remove());const x=tenderById(id);if(!x)return;const lv=pnLevel(id);
+  const it=(k,icn,lbl,desc)=>`<button role="menuitemradio" aria-checked="${lv===k}" class="pn-o pn-o-${k||'x'} ${lv===k?'on':''}" onclick="event.stopPropagation();A.pnSet('${id}','${k}')">${ic(icn,'s')}<span><b>${lbl}</b>${desc?`<small>${desc}</small>`:''}</span>${lv===k&&k?ic('check','s'):''}</button>`;
+  const d=document.createElement('div');d.className='pn-pop';d.setAttribute('role','menu');
+  const who=pnWho(id);d.innerHTML=`<div class="pn-h">${esc(x.ref)}</div>${lv&&who?`<div class="pn-w">${esc(t(lv==='urgent'?'pn_urgent':'pn_normal'))} · ${esc(who)}</div>`:''}${it('urgent','flag',t('pn_urgent'),t('pn_u_desc'))}${it('normal','star',t('pn_normal'),t('pn_n_desc'))}${lv?it('','close',t('pn_remove'),''):''}`;
+  document.body.appendChild(d);const r=btn.getBoundingClientRect(),w=230;let left=Math.min(window.innerWidth-w-8,Math.max(8,r.left));let top=r.bottom+6;
+  d.style.left=left+'px';d.style.top=top+'px';const h=d.offsetHeight;if(top+h>window.innerHeight-8)d.style.top=Math.max(8,r.top-h-6)+'px';
+  setTimeout(()=>{const close=e=>{if(!d.contains(e.target)){d.remove();document.removeEventListener('click',close,true);window.removeEventListener('scroll',sc,true)}};const sc=()=>{d.remove();document.removeEventListener('click',close,true);window.removeEventListener('scroll',sc,true)};document.addEventListener('click',close,true);window.addEventListener('scroll',sc,true)},0);
+  const f=d.querySelector('.pn-o.on')||d.querySelector('.pn-o');if(f)f.focus()},
+ pnSet(id,lv){if(!pnCanEdit()||!visTenders().some(x=>x.id===id))return;const m=pnMapFull();if(lv)m[id]={lv,by:UI.uid,at:new Date().toISOString()};else delete m[id];
+  document.querySelectorAll('.pn-pop').forEach(e=>e.remove());if(UI.route==='tenders'&&UI.tf.pinned)UI.tf.page=1;
+  toast(lv?t('pn_pin')+' · '+t(lv==='urgent'?'pn_urgent':'pn_normal')+' · '+t('pn_shared'):t('pn_remove'),'ok');pnPush();render()},
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.pn-pop').forEach(d=>d.remove())});
+// liste: "Sabitler" / "Acil" sekmesi süzer; sabitler her görünümde en üstte (önce Acil)
+const _filteredTendersPN=filteredTenders;filteredTenders=function(){let a=_filteredTendersPN.apply(this,arguments);const f=UI.tf||{};const m=pnMap();
+ if(f.pinned)a=a.filter(x=>m[x.id]&&(f.pinned!=='urgent'||m[x.id]==='urgent'));
+ const rank=x=>m[x.id]==='urgent'?0:m[x.id]==='normal'?1:2;return a.map((x,i)=>[x,i]).sort((p,q)=>rank(p[0])-rank(q[0])||p[1]-q[1]).map(p=>p[0])};
+const _p10TabPN=A.p10Tab;A.p10Tab=function(k){if(k==='urgent'){_p10TabPN.call(this,'pins');UI.tf.pinned='urgent';return render()}return _p10TabPN.apply(this,arguments)};
+const _knListBarPN=knListBar;knListBar=function(){let h=_knListBarPN.apply(this,arguments);const m=pnMap(),vis=new Set(visTenders().map(x=>x.id));
+ const nu=Object.keys(m).filter(id=>m[id]==='urgent'&&vis.has(id)).length;const f=UI.tf||{};
+ // "Sabitler" seçiliyken Acil sekmesi seçiliyse doğru düğme işaretlensin
+ if(f.pinned==='urgent')h=h.replace('aria-pressed="true" onclick="A.p10Tab(\'pins\')"','aria-pressed="false" onclick="A.p10Tab(\'pins\')"');
+ const btn=`<button class="pn-tab" aria-pressed="${f.pinned==='urgent'}" onclick="A.p10Tab('urgent')" data-view="urgent">${ic('flag','s')} ${t('pn_tab_u')}<small>${nu}</small></button>`;
+ const k='data-view="pins">';const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</button>',i);return j<0?h:h.slice(0,j+9)+btn+h.slice(j+9)};
+// boş "Sabitler" görünümü: yol gösteren metin
+const _tListPN=tList;tList=function(){const f=UI.tf||{};if(f.pinned&&!filteredTenders().length)return emptyBox(f.pinned==='urgent'?'flag':'star',t('pn_none'))+`<div class="p10empty"><button class="btn sm" onclick="A.knList('')">${px('Tüm talepler','Усі запити')}</button></div>`;return _tListPN.apply(this,arguments)};
+// satır vurgusu: acil talepler kırmızı şerit, normal sabitler sarı şerit
+const _renderPN=render;render=function(){const r=_renderPN.apply(this,arguments);
+ try{if(UI.route==='tenders'){const m=pnMap();document.querySelectorAll('#main tr.click,#main .tcard').forEach(el=>{const oc=(el.getAttribute('onclick')||el.querySelector('[onclick^="A.open("]')?.getAttribute('onclick')||'');const mm=oc.match(/A\.open\('([^']+)'/);if(!mm)return;const lv=m[mm[1]]||'';el.classList.toggle('pn-row-u',lv==='urgent');el.classList.toggle('pn-row-n',lv==='normal')})}}catch(_){}
+ return r};
+// açılışta ve "Canlıdan yenile"de diğer cihazlardaki sabitlemeleri al
+const _reloadPN=reload;reload=async function(){const r=await _reloadPN.apply(this,arguments);try{if(UI.uid)await pnPull()}catch(_){}return r};
 
 
 // ---------- açılış ----------
