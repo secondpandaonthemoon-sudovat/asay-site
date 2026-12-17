@@ -5934,6 +5934,16 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
  table.tbl-cards td:first-child .xs{-webkit-line-clamp:unset!important;display:block!important}
  table.tbl-cards td[data-l=""]::before{display:none}
 }
+/* birleşik sayfalar: üst sekme şeridi */
+.hub-tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:6px 6px 6px 12px;border:1px solid var(--line,#e5e7eb);border-radius:12px;background:var(--card,#fff)}
+.hub-t{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut,#6b7280);white-space:nowrap}.hub-t b{color:var(--ink);font-weight:600}
+.hub-t svg,.hub-t .ic{color:var(--acc)}
+.hub-sw{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.hub-sw button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:0;border-radius:9px;background:none;font:inherit;font-size:13.5px;font-weight:500;color:var(--mut,#6b7280);cursor:pointer;white-space:nowrap}
+.hub-sw button:hover{background:var(--bg2,#f3f4f6);color:var(--ink)}
+.hub-sw button.on{background:var(--acc-soft,#fff1ea);color:var(--acc,#ea580c);font-weight:600}
+@media (max-width:700px){.hub-tabs{padding:6px;gap:6px}.hub-t{width:100%;padding:2px 4px}.hub-sw{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.hub-sw button{flex:1 0 auto;justify-content:center;padding:0 10px;font-size:13px}}
+@media (max-width:700px){.hub-sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));overflow:visible}.hub-sw button{height:auto;min-height:38px;padding:6px 6px;white-space:normal;line-height:1.2;text-align:center;font-size:12.5px;flex-wrap:wrap;gap:3px}.hub-sw .lm-lock{flex:none}}
 </style>
 </head>
 <body>
@@ -17339,6 +17349,9 @@ const PM=[
  {id:'fin30',route:'bonds',src:'İstek',icon:'task_alt',title:'Kalan eksikler tamamlandı',
   desc:'Teminat mektupları sayfası kilitlenince talep içindeki Teminat bölümü, kasadaki teminat listesi, hatırlatma ve bildirimler de kapanır. Sayfa kuralı artık yetki VERMEZ: "Kim görebilir?" listesindeki kişi, rolünde yetkisi yoksa sayfayı görmez (yetkisiz kişi listede işaretlenemez). Ukraynaca: katalog terimleri ve Kapı teslim maliyet mevzuat listesi çevrildi. Telefonda Raporlar ve Banka-kasa tabloları kart olarak. Teminat bildirimlerinin okundu bilgisi tüm cihazlarda aynı.',
   sel:'.bdt-l'},
+ {id:'hubs',route:'dispatch',src:'İstek',icon:'tab',title:'Birleşik sayfalar',
+  desc:'Menüde iki yeni satır: "Teklifler ve sözleşmeler" (Gelen teklifler · Verilen teklifler · Sözleşmeler) ve "Sevkiyat ve lojistik" (Sevkiyatlar · Yükleme planı · Kapı teslim maliyet). Sayfanın üstünde sekmeler; her sekme kendi kilidini ve yetkisini korur — görülemeyen sekme çıkmaz, kilitli sekmede yöneticiye kilit görünür. Menü satırı en son açtığınız sekmeye gider.',
+  sel:'.hub-tabs'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17423,6 +17436,7 @@ const PM_ROUNDS=[
  {n:28,d:'17 Ara', t:'Kilidi kaldır = herkes görür', c:'#15803d', ids:['lkopen']},
  {n:29,d:'17 Ara', t:'Seçili alanlar başlıkla', c:'#c2410c', ids:['pxh']},
  {n:30,d:'17 Ara', t:'Kalan eksikler', c:'#0f766e', ids:['fin30']},
+ {n:31,d:'17 Ara', t:'Birleşik sayfalar', c:'#7c3aed', ids:['hubs']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -19254,6 +19268,38 @@ async function bdnfPull(){if(!UI.uid||!bdtNotifyMe())return;try{const r=await SB
  const loc=bdtNS(),rem=row.data.st;let ch=false;Object.entries(rem).forEach(([k,v])=>{const l=loc[k]||{};const m={at:Math.min(l.at||v.at||Date.now(),v.at||l.at||Date.now()),r:(l.r||v.r)?1:0,x:(l.x||v.x)?1:0};if(JSON.stringify(m)!==JSON.stringify(l)){loc[k]=m;ch=true}});
  if(ch){try{localStorage.setItem(BDT_NK(),JSON.stringify(loc))}catch(_){}bdtMerge()}}catch(_){}}
 const _reloadFIN=reload;reload=async function(){const r=await _reloadFIN.apply(this,arguments);try{await bdnfPull()}catch(_){}return r};
+
+// PROTOTİP: Birleşik sayfalar (menüde tek satır, sayfada sekmeler)
+//  · Teklifler ve sözleşmeler = Gelen teklifler + Verilen teklifler + Sözleşmeler
+//  · Sevkiyat ve lojistik     = Sevkiyatlar + Yükleme planı + Kapı teslim maliyet
+// Her sekme kendi sayfası olarak kalır: kendi kilidi, kendi yetkisi, kendi adresi. Yetkisi olmayan sekme görünmez;
+// yöneticiye kilitli sekmede kilit işareti çıkar. Menü satırı, kişinin görebildiği ilk sekmeye (ya da en son açtığına) gider.
+Object.assign(T,{hub_offers:['Teklifler ve sözleşmeler','Offers and contracts','Пропозиції та контракти'],hub_log:['Sevkiyat ve lojistik','Shipping and logistics','Відвантаження та логістика']});
+const HUBS=[{id:'offers',lbl:'hub_offers',icon:'request_quote',members:['incoming','quotes','contracts']},
+ {id:'log',lbl:'hub_log',icon:'local_shipping',members:['dispatch','load','landed']}];
+UI.hubLast=UI.hubLast||{};
+function hubOf(route){const r=route==='tender'?null:route;return HUBS.find(h=>h.members.includes(r))||null}
+const hubLab=b=>[...b.children].find(e=>e.tagName==='SPAN'&&!e.classList.contains('ic')&&!e.querySelector('svg')&&!e.classList.contains('pm-dot'));
+function hubCollapse(box,vis){if(!box)return;HUBS.forEach(h=>{const btns=h.members.map(k=>box.querySelector(`[data-p4-route="${k}"]`)).filter(Boolean);if(!btns.length)return;
+  if(vis&&!vis[h.id])vis[h.id]=btns.map(b=>({k:b.dataset.p4Route,n:(hubLab(b)||{}).textContent||b.dataset.p4Route,lock:!!b.querySelector('.p4-nav-lock')}));
+  const first=btns[0],on=h.members.includes(UI.route),locked=btns.some(b=>b.querySelector('.p4-nav-lock'));const go=(UI.hubLast[h.id]&&btns.some(b=>b.dataset.p4Route===UI.hubLast[h.id]))?UI.hubLast[h.id]:first.dataset.p4Route;
+  first.dataset.hub=h.id;first.setAttribute('onclick',`pfGo('${go}')`);first.setAttribute('aria-label',t(h.lbl));first.title=t(h.lbl);
+  const sp=hubLab(first);if(sp)sp.textContent=t(h.lbl);
+  const icn=first.firstElementChild;if(icn&&icn!==sp){const tmp=document.createElement('span');tmp.innerHTML=ic(h.icon);const ni=tmp.firstElementChild;if(ni){ni.classList.add('hub-ic');icn.replaceWith(ni)}}
+  first.classList.toggle('sel',on);if(on)first.setAttribute('aria-current','page');else first.removeAttribute('aria-current');
+  if(locked&&!first.querySelector('.p4-nav-lock')){const l=btns.find(b=>b.querySelector('.p4-nav-lock'));if(l)first.appendChild(l.querySelector('.p4-nav-lock').cloneNode(true))}
+  btns.slice(1).forEach(b=>b.remove())})}
+function hubTabs(vis){const h=hubOf(UI.route);const m=document.querySelector('#main');if(!h||!m)return;UI.hubLast[h.id]=UI.route;
+ const L=(vis&&vis[h.id])||[];if(L.length<2&&!L.some(x=>x.k!==UI.route)){/* tek sekme: yine de başlık şeridi */}
+ const old=m.querySelector(':scope > .hub-tabs');if(old)old.remove();
+ const nav=document.createElement('nav');nav.className='hub-tabs';nav.setAttribute('aria-label',t(h.lbl));
+ nav.innerHTML=`<span class="hub-t">${ic(h.icon,'s')}<b>${esc(t(h.lbl))}</b></span><span class="hub-sw" role="tablist">${L.map(x=>`<button role="tab" aria-selected="${x.k===UI.route}" class="${x.k===UI.route?'on':''}" onclick="pfGo('${x.k}')">${esc(x.n)}${x.lock?`<span class="lm-lock in" title="${esc(t('lm_area'))}">${ic('lock','s')}</span>`:''}</button>`).join('')}</span>`;
+ m.insertBefore(nav,m.firstChild)}
+const _renderHUB=render;render=function(){const r=_renderHUB.apply(this,arguments);
+ try{const vis={};document.querySelectorAll('.pf-rail, .pf-popup, .p7-rail, nav.p4-rail').forEach(b=>hubCollapse(b,vis));
+  // menü kabı bulunamadıysa sayfadaki tüm menü düğmeleri
+  if(!Object.keys(vis).length)hubCollapse(document.body,vis);
+  hubTabs(vis)}catch(e){console.warn('hub',e)}return r};
 
 
 // ---------- açılış ----------
