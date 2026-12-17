@@ -5953,6 +5953,9 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 .pk-fbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
 .ct-tn .pk-tt{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;color:var(--mut,#6b7280);flex:none;margin-left:2px}
 .ct-tn .pk-tt:hover{background:var(--bg2,#e5e7eb);color:var(--ink)}
+.ct-tn.pk-shut{opacity:.8}.ct-tn .pk-tt{pointer-events:none}
+.cg-chip.pk-chip .pk-cv{display:inline-flex;margin-left:2px;opacity:.7}.cg-chip.pk-chip .pk-cv svg,.cg-chip.pk-chip .pk-cv .ic{width:14px;height:14px}
+.cg-chip.pk-chip.pk-shut{opacity:.75;border-style:dashed}
 </style>
 </head>
 <body>
@@ -17362,8 +17365,11 @@ const PM=[
   desc:'Menüde iki yeni satır: "Teklifler ve sözleşmeler" (Gelen teklifler · Verilen teklifler · Sözleşmeler) ve "Sevkiyat ve lojistik" (Sevkiyatlar · Yükleme planı · Kapı teslim maliyet). Sayfanın üstünde sekmeler; her sekme kendi kilidini ve yetkisini korur — görülemeyen sekme çıkmaz, kilitli sekmede yöneticiye kilit görünür. Menü satırı en son açtığınız sekmeye gider.',
   sel:'.hub-tabs'},
  {id:'pkfold',route:'catalog',src:'İstek',icon:'unfold_less',title:'Sektörler açılır / kapanır',
-  desc:'Ürünlerde her sektör ve her ürün çeşidi (Jeneratör, Kazan, Katı yakıtlı…) başlığına basınca küçülür; yalnız başlık ve ürün sayısı kalır. Soldaki ağaçta sektör satırındaki okla da küçültülür. Üstte "Tümünü daralt / aç". Durum hatırlanır; arama yaparken hepsi açık gösterilir.',
+  desc:'Ürünlerde her sektör ve her ürün çeşidi (Jeneratör, Kazan, Katı yakıtlı…) başlığına basınca küçülür; yalnız başlık ve ürün sayısı kalır. Soldaki listede sektör satırına, telefonda üstteki sektör düğmesine (ör. Enerji) basınca da açılır / kapanır. Üstte "Tümünü daralt / aç". Durum hatırlanır; arama yaparken hepsi açık gösterilir.',
   sel:'.pk-fbar'},
+ {id:'mbtf',route:'tfind',src:'İstek',icon:'travel_explore',title:'Telefonda alt menüde İhale bul',
+  desc:'Telefonun alt menüsünde Takvim yerine "İhale bul" var. Takvime Görevler sayfasındaki görünüm düğmesinden ulaşılır. İhale bul\'u göremeyen kişide Takvim yerinde kalır.',
+  sel:'.pf-bottom'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17450,6 +17456,7 @@ const PM_ROUNDS=[
  {n:30,d:'17 Ara', t:'Kalan eksikler', c:'#0f766e', ids:['fin30']},
  {n:31,d:'17 Ara', t:'Birleşik sayfalar', c:'#7c3aed', ids:['hubs']},
  {n:32,d:'17 Ara', t:'Sektörler açılır kapanır', c:'#b45309', ids:['pkfold']},
+ {n:33,d:'17 Ara', t:'Alt menüde İhale bul', c:'#0e7490', ids:['mbtf']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -18541,7 +18548,10 @@ const _renderMB=render;render=function(){const r=_renderMB.apply(this,arguments)
  if(cal){cal.setAttribute('onclick',"UI.kf=UI.kf||{};A.kView?(UI.route==='tasks'?A.kView('cal'):(UI.kf.v='cal',pfGo('tasks'))):pfGo('tasks')");cal.dataset.name=t('mb_cal');cal.classList.toggle('sel',tv==='cal');
   gor=mbBtn('pf-tk',t('mb_tasks'),t('mb_tasks'),'task_alt',tv==='list',"UI.kf=UI.kf||{};A.kView?(UI.route==='tasks'?A.kView('list'):(UI.kf.v='list',pfGo('tasks'))):pfGo('tasks')")}
  const add=mbAddOk()?mbBtn('pf-add',t('mb_new'),t('mb_new_s'),'add',false,'event.stopPropagation();A.newTender()'):null;
- const order=[dash,ten,gor,add,cal,dis,menu].filter(Boolean);order.forEach(b=>nav.appendChild(b));nav.classList.toggle('mb-has-add',!!add)}}catch(e){console.warn('mb',e)}return r};
+ // Takvim yerine İhale bul (görebilen kişide); takvim Görevler sayfasındaki görünüm düğmesinden açılır
+ const tfOk=!!document.querySelector('.pf-rail [data-p4-route="tfind"]');let tf=null;
+ if(tfOk){tf=mbBtn('pf-tf',t('nav_tfind'),t('nav_tfind'),'travel_explore',UI.route==='tfind',"pfGo('tfind')");if(cal)cal.remove()}
+ const order=[dash,ten,gor,add,tf||cal,dis,menu].filter(Boolean);order.forEach(b=>nav.appendChild(b));nav.classList.toggle('mb-has-add',!!add)}}catch(e){console.warn('mb',e)}return r};
 
 // ================= Kontrol paneli: sade Hatırlatmalar + "Açık görevlerim" yan yana =================
 Object.assign(T,{rmx_more:['+{n}','+{n}','+{n}'],rmx_all:['Tümü ({n})','All ({n})','Усі ({n})'],rmx_less:['Daha az','Less','Менше']});
@@ -19343,10 +19353,24 @@ Object.assign(A,{
 const _ctSubTreePK=ctSubTree;ctSubTree=function(s,inS,f){if(pkIsShut('s:'+(s&&s.id||'_'))&&!(f&&f.sec===s.id))return'';return _ctSubTreePK.apply(this,arguments)};
 const _pkProdViewPK=pkProdView;pkProdView=function(){let h=_pkProdViewPK.apply(this,arguments);
  try{const tp=document.createElement('template');tp.innerHTML=h;tp.content.querySelectorAll('.ct-tree > .ct-tn').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/A\.ctF\('([^']+)',''\)/);if(!m||m[1]==='_none')return;const k='s:'+m[1];const shut=pkIsShut(k);
+  b.setAttribute('onclick',`A.pkTreeSec('${m[1]}')`);b.setAttribute('aria-expanded',String(!shut));b.classList.toggle('pk-shut',shut);
   const g=document.createElement('span');g.className='pk-tt';g.setAttribute('role','button');g.tabIndex=0;g.title=shut?t('pk_open_t'):t('pk_fold_t');g.setAttribute('onclick',`event.stopPropagation();A.pkFold('${k}')`);g.setAttribute('onkeydown',`if(event.key==='Enter'){event.stopPropagation();event.preventDefault();A.pkFold('${k}')}`);g.innerHTML=ic(shut?'chevron_right':'expand_more','s');b.appendChild(g)});
   const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(e){console.warn('pk tree',e);return h}};
 // ağaçta bir sektör / çeşit seçilince küçültülmüşse açılsın
 const _ctFPK=A.ctF;A.ctF=function(sec,cat){try{const s=pkShut();if(sec&&s['s:'+sec]){delete s['s:'+sec];pkShutSave()}if(sec&&cat&&s['c:'+sec+':'+cat]){delete s['c:'+sec+':'+cat];pkShutSave()}}catch(_){}return _ctFPK.apply(this,arguments)};
+
+// soldaki listede sektör satırı = aç / kapa (akordeon). Açılınca tüm ürünler görünümünde o sektöre kaydırılır.
+A.pkTreeSec=function(sid){const k='s:'+sid;const s=pkShut();const wasShut=!!s[k];if(wasShut)delete s[k];else s[k]=1;pkShutSave();
+ if(UI.ct.sec&&UI.ct.sec!==sid){UI.ct.sec='';UI.ct.cat=''}
+ if(UI.ct.sec===sid&&!wasShut){UI.ct.sec='';UI.ct.cat=''}
+ const y=window.scrollY;render();
+ if(wasShut){setTimeout(()=>{const h=[...document.querySelectorAll('.pk-sg .pk-tg-s')].find(b=>(b.getAttribute('onclick')||'').includes("'"+k+"'"));if(h)h.scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo(0,y)},30)}else window.scrollTo(0,y)};
+// telefondaki sektör düğmeleri (Tümü · Enerji · …): ürünü olan sektörde aç / kapa
+const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,arguments);
+ try{if(UI.route==='catalog'){const have=new Set((UI.pkKeys||[]).filter(k=>k.startsWith('s:')).map(k=>k.slice(2)));
+  document.querySelectorAll('#main .cg-chip').forEach(c=>{const m=(c.getAttribute('onclick')||'').match(/A\.ctF\('([^']+)',''\)/);if(!m||!have.has(m[1]))return;const k='s:'+m[1],shut=pkIsShut(k);
+   c.setAttribute('onclick',`A.pkTreeSec('${m[1]}')`);c.setAttribute('aria-expanded',String(!shut));c.classList.toggle('pk-shut',shut);c.classList.add('pk-chip');
+   if(!c.querySelector('.pk-cv')){c.insertAdjacentHTML('beforeend',`<span class="pk-cv">${ic(shut?'chevron_right':'expand_more','s')}</span>`)}})}}catch(e){console.warn('pk chip',e)}return r};
 
 
 // ---------- açılış ----------
