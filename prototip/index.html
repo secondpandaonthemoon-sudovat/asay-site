@@ -5860,6 +5860,7 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 .qv-k.bdt-w{border-color:#f59e0b;color:#92400e;background:#fffbeb}.qv-k.bdt-x{border-color:#ef4444;color:#991b1b;background:#fef2f2}
 .bdt-who{margin:12px 0 0;display:flex;gap:6px;align-items:flex-start}
 @media (max-width:600px){.bdt-r{flex-wrap:wrap}.bdt-a{order:3}.bdt-r .btn.ico{margin-left:auto}}
+.bdt-log{margin-top:14px}.bdt-log .ch{display:flex;align-items:center;justify-content:space-between;gap:8px}
 </style>
 </head>
 <body>
@@ -17234,6 +17235,9 @@ const PM=[
  {id:'bonds',route:'bonds',src:'İstek',icon:'verified_user',title:'Teminat mektupları takibi',
   desc:'Finans menüsünde yeni sayfa: tüm taleplerdeki teminat mektupları tek listede (Dikkat / Aktif / Kapanan). Bitişe 30 ve 7 gün kala, süre dolunca ve iade beklenirken yöneticilere bildirim düşer; panelde de tek satır uyarı çıkar. Kayıtlar talep içindeki Teminat mektupları bölümüyle aynıdır.',
   sel:'.bdt-l'},
+ {id:'bdlog',route:'bonds',src:'İstek',icon:'history',title:'Teminat kayıt geçmişi · menü açık açılır',
+  desc:'Teminat mektupları sayfasında "Kayıt geçmişi": her ekleme, düzenleme ve silme kim yaptı / ne zaman / ne değişti ile görünür; silinen teminat geri getirilebilir. Bilgisayarda sol menü artık her açılışta açık gelir.',
+  sel:'.bdt-log'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17306,6 +17310,7 @@ const PM_ROUNDS=[
  {n:18,d:'17 Ara', t:'Hatırlatmalar ve görevler yan yana', c:'#4d7c0f', ids:['rmmin']},
  {n:19,d:'17 Ara', t:'Kutu taşmaları düzeltildi', c:'#7e22ce', ids:['fixbox']},
  {n:20,d:'17 Ara', t:'Teminat mektupları takibi', c:'#b45309', ids:['bonds']},
+ {n:21,d:'17 Ara', t:'Teminat kayıt geçmişi, menü açık', c:'#0e7490', ids:['bdlog']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -18700,6 +18705,8 @@ const _tgTilesFX=tgTiles;tgTiles=function(L){return _tgTilesFX(L.map(([id,l])=>{
 const _renderFX=render;render=function(){const r=_renderFX.apply(this,arguments);try{fxIcons(document.getElementById('app')||document)}catch(e){console.warn('fx',e)}return r};
 const _openModalFX=openModal;openModal=function(){const r=_openModalFX.apply(this,arguments);try{fxIcons(document.getElementById('modal')||document)}catch(_){}return r};
 try{if(typeof knPath==='function'){const P={conveyor_belt:'M2 15h20M4 15a2 2 0 1 0 .1 0M12 15a2 2 0 1 0 .1 0M20 15a2 2 0 1 0 .1 0M6 11h5V6H6zM13 11h5V8h-5z',compare_arrows:'M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3',checklist:'M10 6h10M10 12h10M10 18h10M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17',segment:'M4 6h16M4 12h12M4 18h8',toc:'M4 6h11M4 12h11M4 18h7M18 6h2M18 12h2M18 18h2',vertical_align_top:'M5 3h14M12 21V8M7 12l5-5 5 5',trending_up:'M3 17l6-6 4 4 8-8M15 7h6v6',verified_user:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5',forum:'M4 4h12v9H8l-4 3zM8 16v2h8l4 3V8h-2'};for(const k in P)if(!knPaths[k])knPath(k,P[k])}}catch(_){}
+// menü: bilgisayarda her açılışta açık (genişletilmiş) gelsin; telefonda kapalı çekmece olarak kalır
+try{if(window.innerWidth>700)UI.p4Expanded=true}catch(_){}
 
 // PROTOTİP: Teminat mektupları takip sayfası + bildirimler
 // Veri: mevcut "bonds" tablosu (talep içindeki Teminat mektupları bölümü). Yeni tablo yok.
@@ -18778,6 +18785,16 @@ Object.assign(A,{
   // tümünü temizle: onaydan sonra uygulansın diye kaydı A.confirm içinde yap
   const _c=A.confirm;A.confirm=(q,go)=>{A.confirm=_c;return _c(q,async()=>{bdtNSave(st);return go()})};const r=_nfClearBDT.apply(this,arguments);A.confirm=_c;return r},
 });
+// ---- kayıt geçmişi: teminat ekleme / düzenleme / silme (finans işlem geçmişinden) ----
+Object.assign(T,{bdt_log:['Kayıt geçmişi','Change history','Історія змін'],bdt_log_all:['Tümünü gör','See all','Усі'],bdt_log_none:['Henüz teminat kaydı yapılmadı.','No guarantee changes yet.','Змін ще немає.'],
+ bdt_log_hint:['Her ekleme, düzenleme ve silme kimin yaptığıyla birlikte kaydedilir; silinen teminat buradan geri getirilebilir.','Every change is recorded with who made it; deleted guarantees can be restored here.','Кожна зміна записується; видалені гарантії можна відновити.']});
+function bdtLog(){const L=(S.finLog||[]).filter(l=>l.tb==='bonds').sort((a,b)=>String(b.at).localeCompare(String(a.at)));const adm=isAdminUser(me())||areaEdit('acc');
+ const kind=r=>r&&r.kind?t('bd_k_'+r.kind):'';
+ const rows=L.slice(0,8).map(l=>{const r=l.after||l.before||{};return`<div class="fl-r ${l.op}"><span class="fl-op">${ic(l.op==='ins'?'add_circle':l.op==='del'?'delete':'edit','s')}</span><div class="grow" style="min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><b class="sm">${esc(kind(r)||t('fl_t_bonds'))}</b><span class="tag tsm ${l.op==='del'?'bad':''}">${t('fl_'+l.op)}</span><span class="xs mut">${fdt(l.at)} · ${esc(uName(l.by))}</span>${l.restored?`<span class="tag tsm ok">${t('fl_restored')}</span>`:''}</div>
+  <div class="xs">${esc(flSummary(r))}</div>${l.op==='upd'?`<div class="fl-ds">${flDiff(l.before,l.after)}</div>`:''}</div>${adm&&!l.restored&&l.op!=='ins'?`<button class="btn sm ghost" onclick="A.flRestore('${l.id}')">${ic('undo','s')} ${l.op==='del'?t('fl_restore'):t('fl_revert')}</button>`:''}</div>`}).join('');
+ const all=(isAdminUser(me())||areaOk('acc'))&&L.length>8?`<button class="btn sm ghost" onclick="UI.fl={tb:'bonds',op:'',u:''};A.go('finlog')">${t('bdt_log_all')} (${L.length}) ${ic('arrow_forward','s')}</button>`:'';
+ return`<section class="card bdt-log"><div class="ch"><h2>${ic('history','s')} ${t('bdt_log')}</h2>${all}</div><div class="cp">${rows||`<p class="sm mut" style="margin:0">${t('bdt_log_none')}</p>`}<p class="xs mut" style="margin:10px 0 0">${t('bdt_log_hint')}</p></div></section>`}
+const _vBondsLog=vBonds;vBonds=function(){const h=_vBondsLog.apply(this,arguments);if(!bdtCan())return h;const k='<p class="xs mut bdt-who">';const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</div></div>',i);return j<0?h:h.slice(0,j+12)+bdtLog()+h.slice(j+12)};
 
 
 // ---------- açılış ----------
