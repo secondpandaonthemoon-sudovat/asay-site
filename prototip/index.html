@@ -18,7 +18,7 @@
 // Kaydet / sil / düzenle işlemlerinin TAMAMI bu yerel kopyaya gider; canlı siteye hiçbir şey yazılmaz.
 (function(){
 const REAL=window.supabase;if(!REAL||!REAL.createClient)return;
-const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','pay_docs','bonds','purchase_orders','fin_log','push_subs','purchase_confirms','customer_notes','tender_extras','catalogs','offer_access','offer_mail_links','work_awards','watch_tenders','translation_usage','tender_gaps','export_decls','page_access'];
+const TABLES=['settings','geo_countries','geo_cities','roles','departments','companies','company_contacts','profiles','sectors','categories','customers','tags','tenders','tender_tags','items','files','activity','messages','message_reads','tasks','notifications','products','tender_shipments','shipments','shipment_items','suppliers','tender_suppliers','item_suppliers','user_perms','audit_log','item_sales','tender_freight','tender_payments','ledger_entries','supplier_quotes','doc_drafts','cash_accounts','cash_moves','cash_transfers','invoices','pay_plans','pay_docs','bonds','purchase_orders','fin_log','push_subs','purchase_confirms','customer_notes','tender_extras','catalogs','offer_access','offer_mail_links','work_awards','watch_tenders','translation_usage','tender_gaps','export_decls','page_access','price_lists'];
 const ANON=['settings','geo_countries','geo_cities'];
 const KEY=u=>'proto_db_v2_'+u;
 let DB={},UID=null,real=null,READY=Promise.resolve();
@@ -5682,6 +5682,91 @@ button.fs-c:hover{background:var(--card2,rgba(0,0,0,.02))}
 .rc-w{flex:none;font-size:12px;color:var(--mut)}
 .rc-min time{flex:none;font-size:11.5px;color:var(--quiet,#8a8f98);font-variant-numeric:tabular-nums;min-width:74px;text-align:right}
 @media(max-width:600px){.rc-w{display:none}.rc-min>.li{padding:7px 12px!important;gap:8px}.rc-min time{min-width:0}}
+/* ===== Ürünler · Kataloglar · Fiyat listeleri ===== */
+.pk-ph h1{letter-spacing:-.02em}
+.pk-ph>div:first-child>p.mut:empty{display:none}
+.pk-tabs{display:none!important}
+.pk-sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 16px}
+.pk-s{position:relative;display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;cursor:pointer;color:inherit;font:inherit;transition:border-color .15s,box-shadow .15s,background .15s}
+.pk-s:hover{border-color:color-mix(in srgb,var(--sc) 45%,var(--line))}
+.pk-s.on{border-color:var(--sc);background:color-mix(in srgb,var(--sc) 6%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 14%,transparent)}
+.pk-s.on::after{content:"";position:absolute;left:16px;right:16px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--sc)}
+.pk-si{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 12%,transparent);color:var(--sc)}
+.pk-si .ic{width:20px;height:20px}
+.pk-st{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pk-st b{font-size:15px;font-weight:650}
+.pk-st small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-sn{flex:none;font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--sc)}
+.pk-s:not(.on) .pk-sn{color:var(--mut)}
+@media(max-width:860px){.pk-sw{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pk-s{flex-direction:column;align-items:flex-start;gap:6px;padding:10px}.pk-st small{display:none}.pk-sn{position:absolute;top:10px;right:10px;font-size:15px}.pk-si{width:32px;height:32px}.pk-st b{font-size:13px}}
+.ct-tn.pl-emp{color:var(--mut);border-top:1px dashed var(--line);margin-top:6px;border-radius:0}
+/* liste */
+.pl-sec{padding:0;overflow:hidden;border-top:3px solid #059669}
+.pl-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.pl-srch{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
+.pl-srch .in{border:0!important;background:transparent!important;box-shadow:none!important;padding:9px 0!important;flex:1;min-width:0}
+.pl-srch.sm{min-width:180px;flex:0 1 240px}.pl-srch.sm .in{padding:6px 0!important}
+.pl-chips{display:flex;gap:6px;flex-wrap:wrap}
+.pl-chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:inherit;display:inline-flex;gap:6px;align-items:center}
+.pl-chip span{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.pl-chip.on{background:#059669;border-color:#059669;color:#fff}.pl-chip.on span{color:#d1fae5}
+.pl-lockn{margin:0;padding:8px 16px;border-bottom:1px solid var(--line)}
+.pl-head,.pl-r{display:grid;grid-template-columns:minmax(220px,2.2fr) minmax(140px,1.4fr) 70px minmax(150px,1.2fr) 90px 18px;gap:14px;align-items:center;padding:12px 16px}
+.pl-head{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:var(--bg2);padding-top:8px;padding-bottom:8px}
+.pl-r{width:100%;background:none;border:0;border-top:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer}
+.pl-r:hover{background:color-mix(in srgb,#059669 4%,var(--card))}
+.pl-r.buy:hover{background:color-mix(in srgb,#2563eb 4%,var(--card))}
+.pl-n{display:flex;align-items:center;gap:10px;min-width:0}.pl-n>span:last-child{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pl-n b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl-n small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-ki{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center}
+.pl-ki.sale{background:#ecfdf5;color:#059669}.pl-ki.buy{background:#eff6ff;color:#2563eb}
+.pl-ki.big{width:52px;height:52px;border-radius:14px}.pl-ki.big .ic{width:24px;height:24px}
+[data-theme="dark"] .pl-ki.sale{background:#064e3b}[data-theme="dark"] .pl-ki.buy{background:#1e3a8a}
+.pl-kt{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:5px}
+.pl-kt.sale{background:#d1fae5;color:#065f46}.pl-kt.buy{background:#dbeafe;color:#1e40af}
+.pl-p{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-c{font-size:12.5px;color:var(--mut)}
+.pl-v{display:flex;flex-direction:column;gap:3px;align-items:flex-start}.pl-v small{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.pl-l{display:flex;flex-direction:column;gap:2px}.pl-l b{font-variant-numeric:tabular-nums}.pl-l small{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--mut)}.pl-l small .ic{width:12px;height:12px}
+.pl-empty{padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+@media(max-width:860px){.pl-head{display:none}.pl-r{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px}.pl-n{grid-column:1/-1}.pl-p{grid-column:1}.pl-c{display:none}.pl-v{grid-column:1;flex-direction:row;align-items:center;gap:6px}.pl-l{grid-column:2;grid-row:2/4;align-items:flex-end}.pl-r>.ic:last-child{display:none}}
+/* detay */
+.pl-det{display:flex;flex-direction:column;gap:14px}.pl-det>.btn{align-self:flex-start}
+.pl-hero{display:flex;gap:16px;align-items:flex-start;padding:20px;border-top:3px solid #059669}.pl-hero.buy{border-top-color:#2563eb}
+.pl-hi{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.pl-hi .ct-h1{margin:2px 0 0}
+.pl-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 18px;margin:6px 0 0}
+.pl-meta div{min-width:0}.pl-meta dt{font-size:11.5px;color:var(--mut);margin:0}.pl-meta dd{margin:2px 0 0;font-size:13.5px;font-weight:550;overflow:hidden;text-overflow:ellipsis}
+.pl-ha{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+@media(max-width:700px){.pl-hero{flex-wrap:wrap;padding:14px}.pl-ha{width:100%}}
+.pl-lines{padding:0;overflow:hidden}
+.pl-lh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}.pl-lh .ct-h2{margin:0}
+.pl-t{display:flex;flex-direction:column}
+.pl-tr{display:grid;grid-template-columns:minmax(180px,2fr) minmax(140px,2fr) 70px 80px 120px 64px;gap:12px;align-items:center;padding:9px 16px;border-top:1px solid var(--line);font-size:13px}
+.pl-tr:first-child{border-top:0}.pl-tr:nth-child(odd):not(.pl-th){background:color-mix(in srgb,var(--bg2) 40%,transparent)}
+.pl-th{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:var(--bg2)}
+.pl-tr .r{text-align:right}.pl-pr{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl-tn{min-width:0;overflow:hidden;text-overflow:ellipsis}.pl-tn .lnk{display:inline-flex;align-items:center;gap:5px;font-weight:600;text-align:left}.pl-tn .lnk .ic{width:13px;height:13px;color:#2563eb}
+.pl-ta{display:flex;gap:2px;justify-content:flex-end}
+.pl-l0{padding:18px 16px;margin:0}
+@media(max-width:860px){.pl-th{display:none}.pl-tr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px}.pl-tr>span:nth-child(2){grid-column:1}.pl-tr>span:nth-child(3),.pl-tr>span:nth-child(4){display:none}.pl-tr .pl-pr{grid-column:2;grid-row:1}.pl-ta{grid-column:2;grid-row:2}}
+.pl-fl{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.pl-f{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.pl-f .grow{display:flex;flex-direction:column;min-width:0}.pl-f b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-fi{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--bg2);flex:none}
+.pl-drop{display:flex}
+/* kalem/tür seçimi */
+.pl-kseg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.pl-ks{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);cursor:pointer;font:inherit;color:inherit}
+.pl-ks span{display:flex;flex-direction:column;gap:2px}.pl-ks small{font-size:11.5px;color:var(--mut)}
+.pl-ks.sale.on{border-color:#059669;background:#ecfdf5}.pl-ks.buy.on{border-color:#2563eb;background:#eff6ff}
+[data-theme="dark"] .pl-ks.sale.on{background:#064e3b}[data-theme="dark"] .pl-ks.buy.on{background:#1e3a8a}
+.pl-ipl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden}.pl-ipl>div{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-top:1px solid var(--line);font-size:12.5px}.pl-ipl>div:first-child{border-top:0}
+/* ürünle bağlantı */
+.pl-pchip{display:inline-flex;align-items:center;gap:4px;width:max-content;font-size:11px;font-weight:600;color:#059669;background:#ecfdf5;padding:2px 7px;border-radius:6px;margin-top:4px}.pl-pchip .ic{width:12px;height:12px}
+.pl-ipr{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.pl-ir{display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}.pl-ir:first-child{border-top:0}.pl-ir:hover{background:var(--bg2)}.pl-ir .grow{display:flex;flex-direction:column;min-width:0}
+/* katalog ve ürün bölümleri de kendi renginde */
+.pk-ph.pk-cat~.kt-tools,.pk-ph.pk-cat~* .kt-tools{border-top:3px solid #d97706}
+@media(max-width:860px){.pl-r>span.ic:last-child,.pl-r>.knsvg:last-child{display:none!important}}
 </style>
 </head>
 <body>
@@ -17020,6 +17105,12 @@ const PM=[
  {id:'drec',route:'dash',src:'İstek',icon:'history',title:'Son hareketler: sade',
   desc:'Her hareket tek satır: kişi baş harfi, talep no, ne yapıldığı, kişi ve saat. İlk 6 hareket görünür, "Tümü" ile hepsi açılır. Kart eskisinin yaklaşık üçte biri kadar yer kaplar.',
   sel:'.rc-min'},
+ {id:'pkmod',route:'catalog',src:'İstek',icon:'inventory_2',title:'Ürünler · Kataloglar · Fiyat listeleri',
+  desc:'Sayfa üç ayrı bölüme ayrıldı: üstte renkli bölüm kartları (Ürünler mavi, Kataloglar turuncu, Fiyat listeleri yeşil), her birinde sayı ve kısa açıklama; düğmeler yalnız o bölüme ait. Ürün ağacında boş ürün çeşitleri gizli ("Boş çeşitleri göster").',
+  sel:'.pk-sw'},
+ {id:'pklist',route:'catalog',src:'İstek',icon:'sell',title:'Yeni: Fiyat listeleri',
+  desc:'Satış ve alış fiyat listeleri: firma / müşteri, para birimi, geçerlilik (Geçerli / Süresi dolan / Yakında), kalemler (katalogdaki ürüne bağlı ya da serbest ad), Excel\'den al / yapıştır, Excel indir, orijinal PDF / Excel dosyaları. Ürün kartında "n fiyat listesi", ürün detayında "Fiyat listelerinde". Alış listelerini yalnız tedarikçi bilgisini görebilenler görür.',
+  sel:'.pk-s[style*="059669"]'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17085,6 +17176,7 @@ const PM_ROUNDS=[
  {n:11,d:'17 Ara', t:'Benzer bölümlerin birleştirilmesi', c:'#e11d48', ids:['uacc','uexp','utnd','ucal','udash']},
  {n:12,d:'17 Ara', t:'Genel denetim düzeltmeleri', c:'#9333ea', ids:['audfl','audall']},
  {n:13,d:'17 Ara', t:'Finans özeti ve Son hareketler', c:'#0f766e', ids:['dfin','drec']},
+ {n:14,d:'17 Ara', t:'Ürünler, kataloglar ve fiyat listeleri', c:'#1d4ed8', ids:['pkmod','pklist']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -18160,6 +18252,202 @@ function rcMin(sec){if(!sec||sec.classList.contains('rc-min'))return;sec.classLi
 const _vDashMin=vDash;vDash=function(){const h=_vDashMin.apply(this,arguments);if(UI.route!=='dash'||typeof h!=='string')return h;
  try{const tp=document.createElement('template');tp.innerHTML=h;const c=tp.content;const sec=c.querySelector('section.knRecent')||[...c.querySelectorAll('section.card')].find(s=>{const x=s.querySelector(':scope > .ch h3');return x&&x.textContent.trim().endsWith(t('recent'))});
   if(!sec)return h;rcMin(sec);const d=document.createElement('div');d.appendChild(c.cloneNode(true));return d.innerHTML}catch(e){console.warn('rc',e);return h}};
+
+// ================= PROTOTİP: Ürünler · Kataloglar · Fiyat listeleri (üç ayrı bölüm) =================
+// Fiyat listeleri: satış (müşteriye) ve alış (tedarikçiden) listeleri; kalemler kayıtlı ürünlere bağlanabilir.
+// Kayıt: price_lists (prototip tablosu). Alış listelerini yalnız tedarikçi alanını görebilenler görür.
+Object.assign(T,{
+ pk_title2:['Ürünler, kataloglar ve fiyat listeleri','Products, catalogs and price lists','Товари, каталоги та прайс-листи'],
+ pk_s_prod:['Kayıtlı ürünler, sektör ve ürün çeşidine göre','Registered products by sector and type','Товари за сектором і типом'],
+ pk_s_cat:['Genel katalog, teknik çizim, veri sayfası, sertifika…','Brochures, drawings, datasheets, certificates…','Каталоги, креслення, сертифікати…'],
+ pk_s_price:['Satış ve alış fiyat listeleri, geçerlilik ve kalemler','Sales and purchase price lists','Прайс-листи продажу та закупівлі'],
+ pl_tab:['Fiyat listeleri','Price lists','Прайс-листи'],
+ pl_add:['Fiyat listesi ekle','Add price list','Додати прайс-лист'],pl_edit:['Fiyat listesini düzenle','Edit price list','Редагувати прайс-лист'],
+ pl_name:['Liste adı','List name','Назва'],pl_kind:['Liste türü','List type','Тип'],
+ pl_sale:['Satış','Sales','Продаж'],pl_buy:['Alış','Purchase','Закупівля'],
+ pl_sale_h:['Müşterilere verdiğimiz fiyatlar','Prices we quote to customers','Ціни для клієнтів'],pl_buy_h:['Tedarikçinin bize verdiği fiyatlar','Prices from a supplier','Ціни постачальника'],
+ pl_sup:['Tedarikçi','Supplier','Постачальник'],pl_cust:['Müşteri (isteğe bağlı)','Customer (optional)','Клієнт (необовʼязково)'],pl_general:['Genel (tüm müşteriler)','General (all customers)','Загальний'],
+ pl_cur:['Para birimi','Currency','Валюта'],pl_from:['Geçerlilik başlangıcı','Valid from','Діє з'],pl_to:['Geçerlilik bitişi','Valid until','Діє до'],
+ pl_note:['Not','Note','Примітка'],pl_sec:['Sektör','Sector','Сектор'],
+ pl_need:['Liste adını yazın.','Enter a list name.','Введіть назву.'],pl_need_sup:['Alış listesi için tedarikçi seçin.','Choose a supplier for a purchase list.','Оберіть постачальника.'],
+ pl_saved:['Fiyat listesi kaydedildi.','Price list saved.','Збережено.'],pl_del_q:['"{x}" fiyat listesi silinsin mi? Kalemleri ve dosyaları da silinir; ürünler silinmez.','Delete price list "{x}"?','Видалити прайс-лист «{x}»?'],
+ pl_none:['Henüz fiyat listesi yok.','No price lists yet.','Прайс-листів ще немає.'],pl_none_f:['Bu filtreye uyan liste yok.','No lists match.','Немає списків.'],
+ pl_q:['Liste, firma veya ürün ara…','Search lists, companies or products…','Пошук…'],
+ pl_all:['Tümü','All','Усі'],pl_valid:['Geçerli','Valid','Чинні'],pl_exp:['Süresi dolan','Expired','Прострочені'],pl_soon:['Yakında başlıyor','Starts soon','Скоро'],pl_open:['Süresiz','Open-ended','Безстроково'],
+ pl_ends:['{n} gün kaldı','{n} days left','{n} дн.'],
+ pl_lines:['Kalemler','Items','Позиції'],pl_nl:['{n} kalem','{n} items','{n} позицій'],pl_nf:['{n} dosya','{n} files','{n} файлів'],
+ pl_l_prod:['Ürün','Product','Товар'],pl_l_spec:['Açıklama / özellik','Description / spec','Опис'],pl_l_unit:['Birim','Unit','Од.'],pl_l_price:['Fiyat','Price','Ціна'],pl_l_moq:['Min. adet','Min. qty','Мін. к-сть'],
+ pl_l_add:['Kalem ekle','Add item','Додати позицію'],pl_l_edit:['Kalemi düzenle','Edit item','Редагувати'],pl_l_free:['Katalogda olmayan ürün (serbest ad)','Product not in catalog (free name)','Товар не в каталозі'],
+ pl_l_pick:['Ürün seç','Choose product','Оберіть товар'],pl_l_need:['Ürün seçin ya da ad yazın, fiyat girin.','Choose a product or type a name, and a price.','Оберіть товар і ціну.'],
+ pl_l_none:['Bu listede kalem yok. "Kalem ekle" ya da "Excel\'den al" ile başlayın.','No items yet.','Позицій немає.'],
+ pl_l_q:['Kalem ara…','Search items…','Пошук позицій…'],
+ pl_imp:['Excel\'den al','Import from Excel','Імпорт з Excel'],pl_imp_h:['İlk satır başlık olmalı. Tanınan sütunlar: "Ürün adı", "Fiyat", "Birim", "Açıklama", "Min. adet". Ürün adı katalogdaki bir ürünle aynıysa otomatik bağlanır.','First row is the header. Columns: product name, price, unit, description, min qty.','Перший рядок — заголовки.'],
+ pl_imp_paste:['ya da tablodan kopyalayıp buraya yapıştırın (ad ⇥ fiyat ⇥ birim)','or paste rows here (name ⇥ price ⇥ unit)','або вставте рядки'],
+ pl_imp_prev:['{n} satır okundu · {m} tanesi katalogdaki ürüne bağlandı','{n} rows · {m} linked to products','{n} рядків · {m} привʼязано'],
+ pl_imp_do:['{n} kalemi ekle','Add {n} items','Додати {n}'],pl_imp_repl:['Mevcut kalemleri sil, bunlarla değiştir','Replace existing items','Замінити наявні'],
+ pl_files:['Orijinal dosyalar','Original files','Оригінальні файли'],pl_files_h:['Tedarikçinin / bizim gönderdiğimiz PDF veya Excel (dosya başına en fazla 3 MB).','PDF or Excel as sent (max 3 MB each).','PDF або Excel (до 3 МБ).'],
+ pl_big:['Dosya 3 MB\'tan büyük.','File is larger than 3 MB.','Файл більший за 3 МБ.'],
+ pl_back:['Fiyat listelerine dön','Back to price lists','До прайс-листів'],
+ pl_upd:['Son güncelleme','Last update','Оновлено'],
+ pl_in:['Fiyat listelerinde','In price lists','У прайс-листах'],pl_in_none:['Bu ürün hiçbir fiyat listesinde yok.','Not in any price list.','Немає в прайс-листах.'],
+ pl_chip:['{n} fiyat listesi','{n} price lists','{n} прайс-листів'],
+ pl_lock:['Alış listeleri yalnız tedarikçi bilgisini görebilenlere açıktır.','Purchase lists are visible only to users who can see supplier data.','Закупівельні списки бачать лише уповноважені.'],
+ pl_drop:['PDF, Excel veya görseli buraya sürükleyin ya da tıklayıp seçin','Drop PDF, Excel or image here, or click to choose','Перетягніть PDF, Excel або зображення'],
+ pl_xl:['Excel indir','Download Excel','Завантажити Excel'],
+ pl_empty_cat:['Boş sektör ve çeşitleri göster ({n})','Show empty sectors and types ({n})','Показати порожні ({n})'],pl_empty_hide:['Boş sektör ve çeşitleri gizle','Hide empty sectors and types','Сховати порожні'],
+ pl_cov:['{a} / {b} kalem katalogdaki ürüne bağlı','{a} / {b} items linked to catalog products','{a} / {b} привʼязано'],
+});
+// ---------- veri ----------
+function plmRow(r){return{id:r.id,name:r.name||'',kind:r.kind==='buy'?'buy':'sale',supId:r.supplier_id||'',custId:r.customer_id||'',cur:r.currency||'EUR',from:r.valid_from||'',to:r.valid_to||'',secId:r.sector_id||'',note:r.note||'',
+ lines:Array.isArray(r.lines)?r.lines:[],files:Array.isArray(r.files)?r.files:[],by:r.created_by||'',at:r.created_at||'',upBy:r.updated_by||'',upAt:r.updated_at||r.created_at||''}}
+const _reloadPLM=reload;reload=async function(){const r=await _reloadPLM.apply(this,arguments);try{const res=await SB.from('price_lists').select('*');S.priceLists=(res.data||[]).map(plmRow)}catch(_){S.priceLists=[]}return r};
+function plmCanBuy(){return isAdminUser()||areaOk('sup')}
+function plmCanSee(l){if(isPartner())return false;return l.kind==='buy'?plmCanBuy():(isAdminUser()||can('price_view')||can('catalog_manage'))}
+function plmCan(){return !isPartner()&&(isAdminUser()||can('price_view')||can('catalog_manage')||areaOk('sup'))}
+function plmEdit(l){if(isPartner())return false;if(l&&l.kind==='buy')return isAdminUser()||(areaEdit('sup')&&can('catalog_manage'));return isAdminUser()||can('catalog_manage')}
+function plmAll(){return(S.priceLists||[]).filter(plmCanSee).sort((a,b)=>String(b.upAt).localeCompare(String(a.upAt)))}
+function plmById(id){return(S.priceLists||[]).find(l=>l.id===id)}
+function plmSt(l){const today=new Date().toISOString().slice(0,10);if(l.from&&l.from>today)return{k:'soon',cls:'info',txt:t('pl_soon')};if(l.to&&l.to<today)return{k:'exp',cls:'bad',txt:t('pl_exp')};
+ if(l.to){const d=daysTo(l.to);return{k:'ok',cls:d<=14?'warn':'ok',txt:d<=14?t('pl_ends',{n:d}):t('pl_valid')}}return{k:'ok',cls:'ok',txt:t('pl_open')}}
+function plmParty(l){if(l.kind==='buy'){const s=supById(l.supId);return s?s.name:''}return l.custId?(custName(l.custId)||''):t('pl_general')}
+function plmProdName(pid){const p=(S.products||[]).find(z=>z.id===pid);return p?tx(p.name):''}
+function plmLinesOf(pid){const out=[];plmAll().forEach(l=>l.lines.forEach(x=>{if(x.pid===pid)out.push({l,x})}));return out}
+async function plmSaveRow(id,patch){const now=new Date().toISOString();const body=Object.assign({},patch,{updated_by:UI.uid,updated_at:now});
+ try{if(id)await q(SB.from('price_lists').update(body).eq('id',id));else{id=crypto.randomUUID();await q(SB.from('price_lists').insert(Object.assign(body,{id,created_by:UI.uid,created_at:now})))}}catch(_){return null}return id}
+function plmLinesPatch(l){return{lines:l.lines.map(x=>({id:x.id,pid:x.pid||'',name:x.name||'',spec:x.spec||'',unit:x.unit||'',price:x.price==null?null:+x.price,moq:x.moq||''}))}}
+// ---------- bölüm seçici (üç ayrı bölüm) ----------
+const PK_SECS=[['prod','inventory_2','pk_prod','pk_s_prod','#2563eb'],['cat','menu_book','pk_cat','pk_s_cat','#d97706'],['price','sell','pl_tab','pk_s_price','#059669']];
+ktTabs=function(){const tb=UI.ct.tab||'prod';const n={prod:pkProds().length,cat:ktAll().length,price:plmAll().length};
+ return`<nav class="pk-sw" role="tablist" aria-label="${esc(t('pk_title2'))}">${PK_SECS.filter(s=>s[0]!=='price'||plmCan()).map(([k,i,l,sub,c])=>`<button role="tab" aria-selected="${tb===k}" class="pk-s ${tb===k?'on':''}" style="--sc:${c}" onclick="A.pkTab('${k}')"><span class="pk-si">${ic(i)}</span><span class="pk-st"><b>${t(l)}</b><small>${t(sub)}</small></span><span class="pk-sn">${n[k]}</span></button>`).join('')}</nav>`};
+const _vCatalogPLM=vCatalog;vCatalog=function(){const f=UI.ct;if(!f.sel&&f.tab==='price'){if(!plmCan()){f.tab='prod';return _vCatalogPLM.apply(this,arguments)}return shell(plmPage())}
+ let h=_vCatalogPLM.apply(this,arguments);
+ // başlık ve alt yazı: hangi bölümde olunduğu belli olsun
+ if(!f.sel&&!(f.tab==='cat'&&f.cg)){h=h.replace(`<h1>${t('pk_title')}`,`<h1>${t('pk_title2')}`).replace(t('pk_sub'),'');h=h.replace('<div class="ph">','<div class="ph pk-ph pk-'+(f.tab==='cat'?'cat':'prod')+'">')}
+ return h};
+const _pkTabPLM=A.pkTab;A.pkTab=function(tb){UI.ct.pl='';return _pkTabPLM.apply(this,arguments)};
+// ---------- Fiyat listeleri sayfası ----------
+UI.plm=UI.plm||{q:'',f:'all'};
+function plmFiltered(){const f=UI.plm;const q=(f.q||'').toLocaleLowerCase(lang()).trim();return plmAll().filter(l=>{const st=plmSt(l);
+ if(f.f==='sale'&&l.kind!=='sale')return false;if(f.f==='buy'&&l.kind!=='buy')return false;if(f.f==='valid'&&st.k!=='ok')return false;if(f.f==='exp'&&st.k!=='exp')return false;
+ if(!q)return true;return[l.name,plmParty(l),l.note,...l.lines.map(x=>x.name||plmProdName(x.pid))].join(' ').toLocaleLowerCase(lang()).includes(q)})}
+function plmPage(){const f=UI.ct;if(f.pl){const l=plmById(f.pl);if(l&&plmCanSee(l))return plmDetail(l);f.pl=''}
+ const acts=plmEdit()||plmEdit({kind:'buy'})?`<button class="btn pri" onclick="A.plmModal('')">${ic('add')} ${t('pl_add')}</button>`:'';
+ return ph(t('pk_title2'),'',acts).replace('<div class="ph">','<div class="ph pk-ph pk-price">')+ktTabs()+`<section class="card pl-sec">${plmBar()}<div id="plmBody">${plmBody()}</div></section>`}
+function plmBar(){const A0=plmAll();const fs=[['all',t('pl_all'),A0.length],['sale',t('pl_sale'),A0.filter(l=>l.kind==='sale').length],['buy',t('pl_buy'),A0.filter(l=>l.kind==='buy').length],['valid',t('pl_valid'),A0.filter(l=>plmSt(l).k==='ok').length],['exp',t('pl_exp'),A0.filter(l=>plmSt(l).k==='exp').length]];
+ return`<div class="pl-bar"><label class="pl-srch">${ic('search','s')}<input type="search" class="in" placeholder="${t('pl_q')}" aria-label="${t('pl_q')}" value="${esc(UI.plm.q)}" oninput="UI.plm.q=this.value;A.plmPaint()"></label>
+ <div class="pl-chips" role="tablist">${fs.filter(z=>z[0]!=='buy'||plmCanBuy()).map(([k,l,n])=>`<button role="tab" aria-pressed="${UI.plm.f===k}" class="pl-chip ${UI.plm.f===k?'on':''}" onclick="UI.plm.f='${k}';A.plmPaint()">${l} <span>${n}</span></button>`).join('')}</div></div>
+ ${plmCanBuy()?'':`<p class="xs faint pl-lockn">${ic('lock','s')} ${t('pl_lock')}</p>`}`}
+function plmBody(){const L=plmFiltered();if(!L.length)return`<div class="pl-empty">${emptyBox('sell',plmAll().length?t('pl_none_f'):t('pl_none'))}${!plmAll().length&&(plmEdit()||plmEdit({kind:'buy'}))?`<button class="btn pri" onclick="A.plmModal('')">${ic('add','s')} ${t('pl_add')}</button>`:''}</div>`;
+ return`<div class="pl-head" aria-hidden="true"><span>${t('pl_name')}</span><span>${t('pl_sup')} / ${t('pl_cust').split(' (')[0]}</span><span>${t('pl_cur')}</span><span>${t('pl_to')}</span><span>${t('pl_lines')}</span><span></span></div>`+L.map(plmRowH).join('')}
+function plmRowH(l){const st=plmSt(l);const linked=l.lines.filter(x=>x.pid).length;
+ return`<button class="pl-r ${l.kind}" onclick="A.plmOpen('${l.id}')"><span class="pl-n"><span class="pl-ki ${l.kind}">${ic(l.kind==='buy'?'shopping_cart':'sell','s')}</span><span><b>${esc(l.name)}</b><small><span class="pl-kt ${l.kind}">${l.kind==='buy'?t('pl_buy'):t('pl_sale')}</span>${l.note?' · '+esc(l.note.slice(0,60)):''}</small></span></span>
+ <span class="pl-p">${esc(plmParty(l)||'—')}</span><span class="pl-c mono">${esc(l.cur)}</span>
+ <span class="pl-v"><span class="tag tsm ${st.cls}">${st.txt}</span><small>${l.from?fd(l.from):''}${l.from||l.to?' – ':''}${l.to?fd(l.to):''}</small></span>
+ <span class="pl-l"><b>${l.lines.length}</b><small>${[l.files.length?ic('attach_file','s')+l.files.length:'',l.lines.length?`${linked}/${l.lines.length} ${ic('link','s')}`:''].filter(Boolean).join(' · ')}</small></span>${ic('chevron_right','s')}</button>`}
+// ---------- detay ----------
+UI.plq=UI.plq||'';
+function plmDetail(l){const st=plmSt(l);const E=plmEdit(l);const up=S.users.find(u=>u.id===l.upBy);const linked=l.lines.filter(x=>x.pid).length;
+ return`<div class="pl-det"><button class="btn ghost sm" onclick="UI.ct.pl='';render()">${ic('arrow_back','s')} ${t('pl_back')}</button>
+ <section class="card pl-hero ${l.kind}"><span class="pl-ki big ${l.kind}">${ic(l.kind==='buy'?'shopping_cart':'sell')}</span><div class="pl-hi">
+  <div class="row" style="gap:6px;flex-wrap:wrap"><span class="pl-kt ${l.kind}">${l.kind==='buy'?t('pl_buy'):t('pl_sale')}</span><span class="tag tsm ${st.cls}">${st.txt}</span><span class="tag tsm mono">${esc(l.cur)}</span>${l.secId&&sectorById(l.secId)?`<span class="tag tsm">${esc(tx(sectorById(l.secId).name))}</span>`:''}</div>
+  <h1 class="ct-h1">${esc(l.name)}</h1>
+  <dl class="pl-meta"><div><dt>${l.kind==='buy'?t('pl_sup'):t('pl_cust').split(' (')[0]}</dt><dd>${esc(plmParty(l)||'—')}</dd></div><div><dt>${t('pl_from')}</dt><dd>${l.from?fd(l.from):'—'}</dd></div><div><dt>${t('pl_to')}</dt><dd>${l.to?fd(l.to):t('pl_open')}</dd></div><div><dt>${t('pl_lines')}</dt><dd>${l.lines.length} <small class="mut">· ${t('pl_cov',{a:linked,b:l.lines.length})}</small></dd></div><div><dt>${t('pl_upd')}</dt><dd>${l.upAt?fd(l.upAt.slice(0,10)):'—'}${up?' · '+esc(up.name):''}</dd></div></dl>
+  ${l.note?`<p class="ct-desc">${esc(l.note)}</p>`:''}</div>
+  <div class="pl-ha">${E?`<button class="btn" onclick="A.plmModal('${l.id}')">${ic('edit','s')} ${t('edit')}</button>`:''}${l.lines.length?`<button class="btn" onclick="A.plmXl('${l.id}')">${ic('download','s')} ${t('pl_xl')}</button>`:''}${E?`<button class="btn ico ghost dan" title="${t('del')}" aria-label="${t('del')}" onclick="A.plmDel('${l.id}')">${ic('delete','s')}</button>`:''}</div></section>
+ <section class="card pl-lines"><div class="pl-lh"><h2 class="ct-h2">${ic('list','s')} ${t('pl_lines')} <span class="xs mut">${l.lines.length}</span></h2>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${l.lines.length>6?`<label class="pl-srch sm">${ic('search','s')}<input type="search" class="in" placeholder="${t('pl_l_q')}" value="${esc(UI.plq)}" oninput="UI.plq=this.value;A.plmLinesPaint('${l.id}')"></label>`:''}${E?`<button class="btn sm" onclick="A.plmImp('${l.id}')">${ic('upload_file','s')} ${t('pl_imp')}</button><button class="btn sm pri" onclick="A.plmLine('${l.id}','')">${ic('add','s')} ${t('pl_l_add')}</button>`:''}</div></div>
+  <div id="plmLines">${plmLinesH(l)}</div></section>
+ <section class="card cp pl-files"><h2 class="ct-h2">${ic('attach_file','s')} ${t('pl_files')} <span class="xs mut">${l.files.length}</span></h2><p class="xs mut" style="margin:0 0 8px">${t('pl_files_h')}</p>
+  <div class="pl-fl">${l.files.map(fl=>`<div class="pl-f"><span class="pl-fi">${ic(/pdf/.test(fl.type)?'picture_as_pdf':/sheet|excel|csv/.test(fl.type+fl.name)?'table_rows':'description','s')}</span><span class="grow"><b class="sm">${esc(fl.name)}</b><small class="xs mut">${fl.at?fd(fl.at.slice(0,10)):''}</small></span><a class="btn sm ghost" href="${fl.data}" download="${esc(fl.name)}">${ic('download','s')}</a>${E?`<button class="btn sm ghost dan" aria-label="${t('del')}" onclick="A.plmFileDel('${l.id}','${fl.id}')">${ic('delete','s')}</button>`:''}</div>`).join('')||`<p class="xs faint" style="margin:0">${t('none')}</p>`}</div>
+  ${E?`<label class="ex-drop pl-drop" ondragover="event.preventDefault();this.classList.add('ov')" ondragleave="this.classList.remove('ov')" ondrop="event.preventDefault();this.classList.remove('ov');A.plmFiles('${l.id}',event.dataTransfer.files)"><input type="file" multiple accept=".pdf,.xls,.xlsx,.csv,image/*" onchange="A.plmFiles('${l.id}',this.files)">${ic('upload_file','s')} ${t('pl_drop')}</label>`:''}</section></div>`}
+function plmLinesH(l){const E=plmEdit(l);const q=(UI.plq||'').toLocaleLowerCase(lang()).trim();
+ const L=l.lines.filter(x=>!q||[x.name,plmProdName(x.pid),x.spec].join(' ').toLocaleLowerCase(lang()).includes(q));
+ if(!l.lines.length)return`<p class="sm mut pl-l0">${t('pl_l_none')}</p>`;if(!L.length)return`<p class="sm mut pl-l0">${t('none')}</p>`;
+ return`<div class="pl-t"><div class="pl-tr pl-th"><span>${t('pl_l_prod')}</span><span>${t('pl_l_spec')}</span><span>${t('pl_l_unit')}</span><span>${t('pl_l_moq')}</span><span class="r">${t('pl_l_price')}</span><span></span></div>
+ ${L.map(x=>{const pn=x.pid?plmProdName(x.pid):'';const p=x.pid?ctAll().find(z=>z.pid===x.pid):null;return`<div class="pl-tr"><span class="pl-tn">${p?`<button class="lnk" onclick="A.ctOpen('${esc(p.key)}')">${ic('inventory_2','s')} ${esc(pn)}</button>`:`<b>${esc(x.name||pn||'—')}</b>`}</span><span class="xs mut">${esc(x.spec||'')}</span><span class="xs">${esc(x.unit||'')}</span><span class="xs">${esc(x.moq||'')}</span><span class="r pl-pr">${x.price==null?'—':money(+x.price,l.cur)}</span>
+ <span class="pl-ta">${E?`<button class="btn ico ghost sm" aria-label="${t('pl_l_edit')}" title="${t('pl_l_edit')}" onclick="A.plmLine('${l.id}','${x.id}')">${ic('edit','s')}</button><button class="btn ico ghost sm dan" aria-label="${t('del')}" onclick="A.plmLineDel('${l.id}','${x.id}')">${ic('delete','s')}</button>`:''}</span></div>`}).join('')}</div>`}
+Object.assign(A,{
+ plmPaint(){const b=document.getElementById('plmBody');if(!b)return render();b.innerHTML=plmBody();document.querySelectorAll('.pl-chip').forEach(c=>{const on=c.getAttribute('onclick').includes(`'${UI.plm.f}'`);c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)})},
+ plmLinesPaint(id){const l=plmById(id);const b=document.getElementById('plmLines');if(l&&b)b.innerHTML=plmLinesH(l)},
+ plmOpen(id){UI.ct.tab='price';UI.ct.sel='';UI.ct.pl=id;UI.plq='';if(UI.route!=='catalog')A.go('catalog');else render();window.scrollTo(0,0)},
+ plmModal(id,pre){const l=id?plmById(id):null;pre=pre||{};if(l?!plmEdit(l):!(plmEdit()||plmEdit({kind:'buy'})))return;const kind=l?l.kind:(pre.kind||(plmEdit()?'sale':'buy'));UI.plmm={id:id||'',kind};
+  const sups=(S.suppliers||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,lang()));const custs=(S.customers||[]).slice().sort((a,b)=>String(custName(a.id)||'').localeCompare(String(custName(b.id)||''),lang()));
+  openModal(mHead(l?t('pl_edit'):t('pl_add'))+`<div class="mb"><div class="fg">
+  <label class="f w">${t('pl_name')} *<input class="in" id="plm_n" value="${esc(l?l.name:'')}" placeholder="${esc(px('Örn. 2027 Kazan satış listesi','Напр. Прайс 2027'))}"></label>
+  <div class="f w"><span>${t('pl_kind')}</span><div class="pl-kseg">${[['sale','sell'],['buy','shopping_cart']].filter(([k])=>k==='sale'?plmEdit():plmEdit({kind:'buy'})).map(([k,i])=>`<button type="button" class="pl-ks ${k} ${kind===k?'on':''}" onclick="A.plmKind('${k}')">${ic(i,'s')}<span><b>${t(k==='buy'?'pl_buy':'pl_sale')}</b><small>${t(k==='buy'?'pl_buy_h':'pl_sale_h')}</small></span></button>`).join('')}</div></div>
+  <label class="f w" id="plm_supw" ${kind==='buy'?'':'hidden'}>${t('pl_sup')} *<select class="in" id="plm_sup"><option value="">—</option>${sups.map(s=>`<option value="${s.id}" ${l&&l.supId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+  <label class="f w" id="plm_custw" ${kind==='sale'?'':'hidden'}>${t('pl_cust')}<select class="in" id="plm_cust"><option value="">${t('pl_general')}</option>${custs.map(c=>`<option value="${c.id}" ${l&&l.custId===c.id?'selected':''}>${esc(custName(c.id)||'')}</option>`).join('')}</select></label>
+  <label class="f">${t('pl_cur')}<select class="in" id="plm_cur">${['EUR','USD','TRY','UAH','GBP'].map(c=>`<option ${(l?l.cur:'EUR')===c?'selected':''}>${c}</option>`).join('')}</select></label>
+  <label class="f">${t('pl_sec')}<select class="in" id="plm_sec"><option value="">—</option>${S.sectors.map(s=>`<option value="${s.id}" ${l&&l.secId===s.id?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select></label>
+  <label class="f">${t('pl_from')}<input type="date" class="in" id="plm_from" value="${l?l.from:new Date().toISOString().slice(0,10)}"></label>
+  <label class="f">${t('pl_to')}<input type="date" class="in" id="plm_to" value="${l?l.to:''}"></label>
+  <label class="f w">${t('pl_note')}<textarea class="in" id="plm_note" rows="2">${esc(l?l.note:'')}</textarea></label></div></div>
+  <div class="mf"><button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" onclick="A.plmSave()">${ic('check','s')} ${t('save')}</button></div>`,'nar');setTimeout(()=>{const e=document.getElementById('plm_n');if(e&&!l)e.focus()},30)},
+ plmKind(k){UI.plmm.kind=k;document.querySelectorAll('.pl-ks').forEach(b=>b.classList.toggle('on',b.classList.contains(k)));const a=document.getElementById('plm_supw'),b=document.getElementById('plm_custw');if(a)a.hidden=k!=='buy';if(b)b.hidden=k!=='sale'},
+ async plmSave(){const M=UI.plmm;const g=i=>(document.getElementById(i)||{}).value||'';const name=g('plm_n').trim();if(!name){const e=document.getElementById('plm_n');e&&e.classList.add('bad');return toast(t('pl_need'),'bad')}
+  if(M.kind==='buy'&&!g('plm_sup'))return toast(t('pl_need_sup'),'bad');
+  const row={name,kind:M.kind,supplier_id:M.kind==='buy'?g('plm_sup'):null,customer_id:M.kind==='sale'?(g('plm_cust')||null):null,currency:g('plm_cur')||'EUR',sector_id:g('plm_sec')||null,valid_from:g('plm_from')||null,valid_to:g('plm_to')||null,note:g('plm_note').trim()};
+  if(!M.id){row.lines=[];row.files=[]}const id=await plmSaveRow(M.id,row);if(!id)return;closeModal();toast(t('pl_saved'),'ok');await reload();UI.ct.tab='price';UI.ct.pl=id;render()},
+ plmDel(id){const l=plmById(id);if(!l||!plmEdit(l))return;A.confirm(t('pl_del_q',{x:l.name}),async()=>{try{await q(SB.from('price_lists').delete().eq('id',id))}catch(_){return}closeModal();UI.ct.pl='';await reload();render()})},
+ plmLine(id,lid){const l=plmById(id);if(!l||!plmEdit(l))return;const x=lid?l.lines.find(z=>z.id===lid):null;const P=pkProds().filter(p=>p.pid).sort((a,b)=>a.name.localeCompare(b.name,lang()));UI.plml={id,lid:lid||''};
+  openModal(mHead(x?t('pl_l_edit'):t('pl_l_add'))+`<div class="mb"><div class="fg">
+  <label class="f w">${t('pl_l_pick')}<input class="in" id="pll_q" list="pll_dl" placeholder="${t('wz_cat_ph')}" value="${esc(x?(x.pid?plmProdName(x.pid):x.name):'')}" oninput="A.plmLPick(this.value)"><datalist id="pll_dl">${P.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist><small class="xs mut" id="pll_st">${x&&x.pid?ic('link','s')+' '+t('ct_src_p'):x?t('pl_l_free'):''}</small></label>
+  <label class="f w">${t('pl_l_spec')}<input class="in" id="pll_s" value="${esc(x?x.spec:'')}"></label>
+  <label class="f">${t('pl_l_unit')}<input class="in" id="pll_u" value="${esc(x?x.unit:px('adet','шт'))}"></label>
+  <label class="f">${t('pl_l_moq')}<input class="in" id="pll_m" value="${esc(x?x.moq:'')}"></label>
+  <label class="f w">${t('pl_l_price')} (${esc(l.cur)}) *<input class="in" id="pll_p" inputmode="decimal" value="${x&&x.price!=null?String(x.price).replace('.',','):''}"></label></div></div>
+  <div class="mf"><button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" onclick="A.plmLineSave()">${ic('check','s')} ${t('save')}</button></div>`,'nar');UI.plml.pid=x?x.pid:'';setTimeout(()=>{const e=document.getElementById('pll_q');e&&e.focus()},30)},
+ plmLPick(v){const p=pkProds().find(z=>z.pid&&z.name.toLocaleLowerCase(lang())===String(v).trim().toLocaleLowerCase(lang()));UI.plml.pid=p?p.pid:'';const s=document.getElementById('pll_st');if(s)s.innerHTML=p?ic('link','s')+' '+t('ct_src_p'):(v.trim()?t('pl_l_free'):'')},
+ async plmLineSave(){const M=UI.plml;const l=plmById(M.id);if(!l)return;const g=i=>(document.getElementById(i)||{}).value||'';const nm=g('pll_q').trim();const price=dbNum(g('pll_p'));
+  if(!nm||price==null||isNaN(price))return toast(t('pl_l_need'),'bad');
+  const ln={id:M.lid||crypto.randomUUID(),pid:M.pid||'',name:M.pid?'':nm,spec:g('pll_s').trim(),unit:g('pll_u').trim(),moq:g('pll_m').trim(),price};
+  const lines=l.lines.slice();const i=lines.findIndex(z=>z.id===ln.id);if(i>=0)lines[i]=ln;else lines.push(ln);
+  if(!await plmSaveRow(l.id,plmLinesPatch({lines})))return;closeModal();await reload();render()},
+ plmLineDel(id,lid){const l=plmById(id);if(!l||!plmEdit(l))return;A.confirm(t('del')+'?',async()=>{if(!await plmSaveRow(l.id,plmLinesPatch({lines:l.lines.filter(z=>z.id!==lid)})))return;closeModal();await reload();render()})},
+ async plmFiles(id,files){const l=plmById(id);if(!l||!plmEdit(l))return;const add=[];
+  for(const f of Array.from(files||[])){if(f.size>3*1024*1024){toast(t('pl_big'),'bad');continue}const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r('');fr.readAsDataURL(f)});if(data)add.push({id:crypto.randomUUID(),name:f.name,type:f.type||'',data,at:new Date().toISOString(),by:UI.uid})}
+  if(!add.length)return;if(!await plmSaveRow(l.id,{files:l.files.concat(add)}))return;toast(t('uploaded_n',{n:add.length}),'ok');await reload();render()},
+ plmFileDel(id,fid){const l=plmById(id);if(!l||!plmEdit(l))return;A.confirm(t('del')+'?',async()=>{if(!await plmSaveRow(l.id,{files:l.files.filter(f=>f.id!==fid)}))return;closeModal();await reload();render()})},
+ async plmXl(id){const l=plmById(id);if(!l)return;const rows=[[t('pl_l_prod'),t('pl_l_spec'),t('pl_l_unit'),t('pl_l_moq'),t('pl_l_price'),t('pl_cur')],...l.lines.map(x=>[x.pid?plmProdName(x.pid):x.name,x.spec||'',x.unit||'',x.moq||'',x.price==null?'':+x.price,l.cur])];
+  try{await xlsxDownload((l.name||'fiyat_listesi').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g,'').slice(0,40),[{name:t('pl_tab').slice(0,31),rows,widths:[36,32,10,10,14,8]}])}catch(_){toast(t('err_generic'),'bad')}},
+ plmImp(id){const l=plmById(id);if(!l||!plmEdit(l))return;UI.plmi={id,rows:[]};
+  openModal(mHead(t('pl_imp')+' · '+l.name)+`<div class="mb"><p class="xs mut" style="margin-top:0">${t('pl_imp_h')}</p>
+  <label class="btn sm">${ic('upload_file','s')} ${t('pb_pick')}<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="A.plmImpFile(this.files[0])"></label>
+  <p class="xs mut" style="margin:10px 0 4px">${t('pl_imp_paste')}</p><textarea class="in" id="plmi_t" rows="5" style="width:100%;font-family:ui-monospace,monospace;font-size:12px" oninput="A.plmImpText(this.value)"></textarea>
+  <div id="plmi_p" class="pl-ip"></div></div>
+  <div class="mf"><label class="xs row" style="gap:6px;margin-right:auto;align-items:center"><input type="checkbox" id="plmi_r"> ${t('pl_imp_repl')}</label><button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" id="plmi_go" disabled onclick="A.plmImpDo()">${ic('check','s')} ${t('pl_imp_do',{n:0})}</button></div>`)},
+ async plmImpFile(f){if(!f)return;try{await loadLib(XLSX_URL);const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];A.plmImpRows(XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}))}catch(e){console.warn(e);toast(t('err_generic'),'bad')}},
+ plmImpText(v){A.plmImpRows(String(v||'').split(/\r?\n/).filter(s=>s.trim()).map(s=>s.split(/\t|;/)))},
+ plmImpRows(R){const norm=s=>String(s||'').toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]/g,'');let h=-1,col={};
+  for(let i=0;i<Math.min(R.length,10);i++){const r=R[i].map(norm);const ni=r.findIndex(c=>/^(ürünadı|ürün|urunadi|urun|ad|name|product|товар|назва)$/.test(c));const pi=r.findIndex(c=>/^(fiyat|birimfiyat|price|ціна|unitprice)$/.test(c));
+   if(ni>=0&&pi>=0){h=i;col={n:ni,p:pi,u:r.findIndex(c=>/^(birim|unit|од)/.test(c)),s:r.findIndex(c=>/^(açıklama|aciklama|özellik|ozellik|spec|description|опис)/.test(c)),m:r.findIndex(c=>/(minadet|moq|minqty)/.test(c))};break}}
+  if(h<0)col={n:0,p:1,u:2,s:-1,m:-1};
+  const P=pkProds().filter(p=>p.pid);const byN=new Map(P.map(p=>[norm(p.name),p.pid]));
+  const rows=R.slice(h+1).map(r=>{const nm=String(r[col.n]||'').trim();let pr=r[col.p];pr=typeof pr==='number'?pr:dbNum(String(pr||'').replace(/[^\d.,-]/g,''));if(!nm||pr==null||isNaN(pr))return null;const pid=byN.get(norm(nm))||'';
+   return{id:crypto.randomUUID(),pid,name:pid?'':nm,spec:col.s>=0?String(r[col.s]||'').trim():'',unit:col.u>=0?String(r[col.u]||'').trim():'',moq:col.m>=0?String(r[col.m]||'').trim():'',price:+pr,_n:nm}}).filter(Boolean);
+  UI.plmi.rows=rows;const l=plmById(UI.plmi.id);const pv=document.getElementById('plmi_p');const go=document.getElementById('plmi_go');
+  if(pv)pv.innerHTML=rows.length?`<p class="xs" style="margin:10px 0 6px"><b>${t('pl_imp_prev',{n:rows.length,m:rows.filter(r=>r.pid).length})}</b></p><div class="pl-ipl">${rows.slice(0,8).map(r=>`<div><span>${r.pid?ic('link','s'):''} ${esc(r._n)}</span><b>${money(r.price,l.cur)}</b></div>`).join('')}${rows.length>8?`<div class="xs mut">… +${rows.length-8}</div>`:''}</div>`:'';
+  if(go){go.disabled=!rows.length;go.innerHTML=`${ic('check','s')} ${t('pl_imp_do',{n:rows.length})}`}},
+ async plmImpDo(){const M=UI.plmi;const l=plmById(M.id);if(!l||!M.rows.length)return;const repl=(document.getElementById('plmi_r')||{}).checked;
+  const lines=(repl?[]:l.lines.slice()).concat(M.rows.map(r=>{const z=Object.assign({},r);delete z._n;return z}));
+  if(!await plmSaveRow(l.id,plmLinesPatch({lines})))return;closeModal();toast(t('pl_saved'),'ok');await reload();render()},
+});
+// ---------- Ürünler bölümüyle bağlantı ----------
+// ürün kartında: kaç fiyat listesinde
+const _ctCardPLM=ctCard;ctCard=function(p){let h=_ctCardPLM(p);if(!p.pid||!plmCan())return h;const n=new Set(plmLinesOf(p.pid).map(z=>z.l.id)).size;if(!n)return h;
+ const i=h.indexOf('class="ct-body"');const j=i<0?-1:h.indexOf('</b>',i);if(j<0)return h;return h.slice(0,j+4)+`<span class="pl-pchip">${ic('sell','s')} ${t('pl_chip',{n})}</span>`+h.slice(j+4)};
+// ürün detayında: fiyat listelerindeki fiyatlar
+const _ctDetailPLM=ctDetail;ctDetail=function(p){let h=_ctDetailPLM(p);if(!p.pid||!plmCan())return h;const L=plmLinesOf(p.pid);const E=plmEdit()||plmEdit({kind:'buy'});
+ const sec=`<section class="card cp pl-inprod"><div class="row sb" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 class="ct-h2" style="margin:0">${ic('sell','s')} ${t('pl_in')} (${L.length})</h2></div>
+ ${L.length?`<div class="pl-ipr">${L.map(({l,x})=>{const st=plmSt(l);return`<button class="pl-ir" onclick="A.plmOpen('${l.id}')"><span class="pl-ki ${l.kind}">${ic(l.kind==='buy'?'shopping_cart':'sell','s')}</span><span class="grow"><b class="sm">${esc(l.name)}</b><small class="xs mut">${l.kind==='buy'?t('pl_buy'):t('pl_sale')} · ${esc(plmParty(l)||'')}${x.spec?' · '+esc(x.spec):''}</small></span><span class="tag tsm ${st.cls}">${st.txt}</span><b class="pl-pr">${x.price==null?'—':money(+x.price,l.cur)}</b>${ic('chevron_right','s')}</button>`}).join('')}</div>`:`<p class="sm mut" style="margin:0">${t('pl_in_none')}</p>`}</section>`;
+ return h+sec};
+// ürün ağacında boş ürün çeşitleri varsayılan gizli
+const _ctSubTreePLM=ctSubTree;ctSubTree=function(s,inS,f){const h=_ctSubTreePLM.apply(this,arguments);if(UI.ct.showEmpty)return h;
+ try{const tp=document.createElement('template');tp.innerHTML=h;let n=0;tp.content.querySelectorAll('.ct-tn').forEach(b=>{const c=b.querySelector('.xs.mut');if(c&&c.textContent.trim()==='0'&&!b.classList.contains('on')){b.remove();n++}});UI.ct._hid=(UI.ct._hid||0)+n;const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(_){return h}};
+const _pkProdViewPLM=pkProdView;pkProdView=function(){UI.ct._hid=0;let h=_pkProdViewPLM.apply(this,arguments);
+ if(!UI.ct.showEmpty){try{const tp=document.createElement('template');tp.innerHTML=h;tp.content.querySelectorAll('.ct-tree > .ct-tn').forEach(b=>{const c=b.querySelector(':scope > .xs.mut');if(c&&c.textContent.trim()==='0'&&!b.classList.contains('on')){b.remove();UI.ct._hid++}});const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));h=d.innerHTML}catch(_){}}
+ const n=UI.ct._hid;
+ if(n||UI.ct.showEmpty)h=h.replace('</nav>',`<button class="ct-tn pl-emp" onclick="UI.ct.showEmpty=!UI.ct.showEmpty;render()">${ic(UI.ct.showEmpty?'visibility_off':'visibility','s')} <span class="grow xs">${UI.ct.showEmpty?t('pl_empty_hide'):t('pl_empty_cat',{n})}</span></button></nav>`);return h};
 
 
 // ---------- açılış ----------
