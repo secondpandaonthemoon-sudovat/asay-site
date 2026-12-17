@@ -5944,6 +5944,15 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 .hub-sw button.on{background:var(--acc-soft,#fff1ea);color:var(--acc,#ea580c);font-weight:600}
 @media (max-width:700px){.hub-tabs{padding:6px;gap:6px}.hub-t{width:100%;padding:2px 4px}.hub-sw{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.hub-sw button{flex:1 0 auto;justify-content:center;padding:0 10px;font-size:13px}}
 @media (max-width:700px){.hub-sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));overflow:visible}.hub-sw button{height:auto;min-height:38px;padding:6px 6px;white-space:normal;line-height:1.2;text-align:center;font-size:12.5px;flex-wrap:wrap;gap:3px}.hub-sw .lm-lock{flex:none}}
+/* ürünler: sektör / çeşit aç-kapa */
+.pk-tg{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 6px 4px 2px;margin-left:-2px;border-radius:8px;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.pk-tg:hover{background:var(--bg2,#f3f4f6)}.pk-tg>svg:first-child,.pk-tg>.ic:first-child{color:var(--mut,#6b7280);flex:none}
+.pk-sh .pk-tg{font-size:inherit;font-weight:inherit}.pk-ch .pk-tg{font-size:inherit;font-weight:inherit}
+.pk-sg.shut{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:4px 8px;margin-bottom:10px;background:var(--card,#fff)}
+.pk-sg.shut .pk-sh{margin:0}.pk-cg.shut .pk-ch{margin-bottom:4px;opacity:.85}
+.pk-fbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.ct-tn .pk-tt{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;color:var(--mut,#6b7280);flex:none;margin-left:2px}
+.ct-tn .pk-tt:hover{background:var(--bg2,#e5e7eb);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -17352,6 +17361,9 @@ const PM=[
  {id:'hubs',route:'dispatch',src:'İstek',icon:'tab',title:'Birleşik sayfalar',
   desc:'Menüde iki yeni satır: "Teklifler ve sözleşmeler" (Gelen teklifler · Verilen teklifler · Sözleşmeler) ve "Sevkiyat ve lojistik" (Sevkiyatlar · Yükleme planı · Kapı teslim maliyet). Sayfanın üstünde sekmeler; her sekme kendi kilidini ve yetkisini korur — görülemeyen sekme çıkmaz, kilitli sekmede yöneticiye kilit görünür. Menü satırı en son açtığınız sekmeye gider.',
   sel:'.hub-tabs'},
+ {id:'pkfold',route:'catalog',src:'İstek',icon:'unfold_less',title:'Sektörler açılır / kapanır',
+  desc:'Ürünlerde her sektör ve her ürün çeşidi (Jeneratör, Kazan, Katı yakıtlı…) başlığına basınca küçülür; yalnız başlık ve ürün sayısı kalır. Soldaki ağaçta sektör satırındaki okla da küçültülür. Üstte "Tümünü daralt / aç". Durum hatırlanır; arama yaparken hepsi açık gösterilir.',
+  sel:'.pk-fbar'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17437,6 +17449,7 @@ const PM_ROUNDS=[
  {n:29,d:'17 Ara', t:'Seçili alanlar başlıkla', c:'#c2410c', ids:['pxh']},
  {n:30,d:'17 Ara', t:'Kalan eksikler', c:'#0f766e', ids:['fin30']},
  {n:31,d:'17 Ara', t:'Birleşik sayfalar', c:'#7c3aed', ids:['hubs']},
+ {n:32,d:'17 Ara', t:'Sektörler açılır kapanır', c:'#b45309', ids:['pkfold']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -19300,6 +19313,40 @@ const _renderHUB=render;render=function(){const r=_renderHUB.apply(this,argument
   // menü kabı bulunamadıysa sayfadaki tüm menü düğmeleri
   if(!Object.keys(vis).length)hubCollapse(document.body,vis);
   hubTabs(vis)}catch(e){console.warn('hub',e)}return r};
+
+// PROTOTİP: Ürünler ve kataloglar — sektörler ve ürün çeşitleri açılır / kapanır
+// Başlığa basınca küçülür (yalnız başlık ve ürün sayısı kalır); soldaki ağaçta da o sektörün çeşitleri gizlenir.
+// Durum bu cihazda hatırlanır. Arama yapılırken her şey açık gösterilir (sonuç gizlenmesin).
+Object.assign(T,{pk_fold_all:['Tümünü daralt','Collapse all','Згорнути все'],pk_open_all:['Tümünü aç','Expand all','Розгорнути все'],
+ pk_fold_t:['Daralt','Collapse','Згорнути'],pk_open_t:['Aç','Expand','Розгорнути'],pk_sec_n:['{n} sektör','{n} sectors','{n} секторів'],pk_cat_n:['{n} çeşit','{n} types','{n} видів']});
+const PK_LK='asay.proto.pkshut';
+function pkShut(){if(!UI.pkShut){try{UI.pkShut=JSON.parse(localStorage.getItem(PK_LK)||'{}')||{}}catch(_){UI.pkShut={}}}return UI.pkShut}
+function pkShutSave(){try{localStorage.setItem(PK_LK,JSON.stringify(UI.pkShut||{}))}catch(_){}}
+function pkIsShut(key){return !UI.ct.q&&!!pkShut()[key]}
+pkBody=function(){const L=pkFiltered();if(!L.length)return`<div class="card">${emptyBox(UI.ct.q?'search_off':'inventory_2',UI.ct.q?t('no_products'):t('pk_empty'))}</div>`;const list=UI.ct.view==='list';
+ const secs=[...S.sectors.map(s=>s.id),''];let h='';const keys=[];
+ for(const sid of secs){const inS=L.filter(p=>(p.sectorId||'')===sid);if(!inS.length)continue;const s=sectorById(sid);const sk='s:'+(sid||'_');keys.push(sk);
+  const cats=[...(s?s.cats.map(c=>c.id):[]),''];let g='';let nc=0;
+  for(const cid of cats){const inC=inS.filter(p=>(p.catId||'')===cid||(cid===''&&p.catId&&!(s&&s.cats.some(c=>c.id===p.catId))));if(!inC.length)continue;nc++;const c=catById(cid);const ck='c:'+(sid||'_')+':'+(cid||'_');keys.push(ck);const cs=pkIsShut(ck);
+   g+=`<div class="pk-cg ${cs?'shut':''}"><h3 class="pk-ch"><button class="pk-tg" aria-expanded="${!cs}" onclick="A.pkFold('${ck}')" title="${cs?t('pk_open_t'):t('pk_fold_t')}">${ic(cs?'chevron_right':'expand_more','s')}<span>${esc(c?tx(c.name):t('pk_grp_none'))}</span> <span class="xs mut">${inC.length}</span></button></h3>${cs?'':list?`<div class="card ct-list">${inC.map(ctRow).join('')}</div>`:`<div class="ct-grid">${inC.map(ctCard).join('')}</div>`}</div>`}
+  const ss=pkIsShut(sk);
+  h+=`<section class="pk-sg ${ss?'shut':''}"><h2 class="pk-sh"><button class="pk-tg pk-tg-s" aria-expanded="${!ss}" onclick="A.pkFold('${sk}')" title="${ss?t('pk_open_t'):t('pk_fold_t')}">${ic(ss?'chevron_right':'expand_more','s')}${s?`<span class="sic sc-${secColor(s)} ct-ti">${ic(s.icon,'s')}</span> <span>${esc(tx(s.name))}</span>`:`${ic('category','s')} <span>${t('ct_none_sec')}</span>`} <span class="xs mut">${t('ct_n',{n:inS.length})}${nc>1?' · '+t('pk_cat_n',{n:nc}):''}</span></button></h2>${ss?'':g}</section>`}
+ UI.pkKeys=keys;
+ const sh=pkShut();const anyOpen=keys.some(k=>{if(sh[k])return false;if(k.startsWith('c:')){const sid=k.split(':')[1];return !sh['s:'+sid]}return true});
+ const bar=UI.ct.q?'':`<div class="pk-fbar"><span class="xs mut">${t('pk_sec_n',{n:keys.filter(k=>k.startsWith('s:')).length})}</span><button class="btn sm ghost" onclick="A.pkFoldAll(${anyOpen?1:0})">${ic(anyOpen?'unfold_less':'unfold_more','s')} ${anyOpen?t('pk_fold_all'):t('pk_open_all')}</button></div>`;
+ return bar+h};
+Object.assign(A,{
+ pkFold(k){const s=pkShut();if(s[k])delete s[k];else s[k]=1;pkShutSave();const y=window.scrollY;render();window.scrollTo(0,y)},
+ pkFoldAll(close){const s=pkShut();(UI.pkKeys||[]).forEach(k=>{if(close)s[k]=1;else delete s[k]});pkShutSave();const y=window.scrollY;render();window.scrollTo(0,y)},
+});
+// soldaki ağaç: küçültülmüş sektörün çeşitleri gizli; sektör satırında aç/kapa oku
+const _ctSubTreePK=ctSubTree;ctSubTree=function(s,inS,f){if(pkIsShut('s:'+(s&&s.id||'_'))&&!(f&&f.sec===s.id))return'';return _ctSubTreePK.apply(this,arguments)};
+const _pkProdViewPK=pkProdView;pkProdView=function(){let h=_pkProdViewPK.apply(this,arguments);
+ try{const tp=document.createElement('template');tp.innerHTML=h;tp.content.querySelectorAll('.ct-tree > .ct-tn').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/A\.ctF\('([^']+)',''\)/);if(!m||m[1]==='_none')return;const k='s:'+m[1];const shut=pkIsShut(k);
+  const g=document.createElement('span');g.className='pk-tt';g.setAttribute('role','button');g.tabIndex=0;g.title=shut?t('pk_open_t'):t('pk_fold_t');g.setAttribute('onclick',`event.stopPropagation();A.pkFold('${k}')`);g.setAttribute('onkeydown',`if(event.key==='Enter'){event.stopPropagation();event.preventDefault();A.pkFold('${k}')}`);g.innerHTML=ic(shut?'chevron_right':'expand_more','s');b.appendChild(g)});
+  const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(e){console.warn('pk tree',e);return h}};
+// ağaçta bir sektör / çeşit seçilince küçültülmüşse açılsın
+const _ctFPK=A.ctF;A.ctF=function(sec,cat){try{const s=pkShut();if(sec&&s['s:'+sec]){delete s['s:'+sec];pkShutSave()}if(sec&&cat&&s['c:'+sec+':'+cat]){delete s['c:'+sec+':'+cat];pkShutSave()}}catch(_){}return _ctFPK.apply(this,arguments)};
 
 
 // ---------- açılış ----------
