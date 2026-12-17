@@ -5767,6 +5767,7 @@ button.fs-c:hover{background:var(--card2,rgba(0,0,0,.02))}
 /* katalog ve ürün bölümleri de kendi renginde */
 .pk-ph.pk-cat~.kt-tools,.pk-ph.pk-cat~* .kt-tools{border-top:3px solid #d97706}
 @media(max-width:860px){.pl-r>span.ic:last-child,.pl-r>.knsvg:last-child{display:none!important}}
+.pk-sw.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -17105,12 +17106,9 @@ const PM=[
  {id:'drec',route:'dash',src:'İstek',icon:'history',title:'Son hareketler: sade',
   desc:'Her hareket tek satır: kişi baş harfi, talep no, ne yapıldığı, kişi ve saat. İlk 6 hareket görünür, "Tümü" ile hepsi açılır. Kart eskisinin yaklaşık üçte biri kadar yer kaplar.',
   sel:'.rc-min'},
- {id:'pkmod',route:'catalog',src:'İstek',icon:'inventory_2',title:'Ürünler · Kataloglar · Fiyat listeleri',
-  desc:'Sayfa üç ayrı bölüme ayrıldı: üstte renkli bölüm kartları (Ürünler mavi, Kataloglar turuncu, Fiyat listeleri yeşil), her birinde sayı ve kısa açıklama; düğmeler yalnız o bölüme ait. Ürün ağacında boş ürün çeşitleri gizli ("Boş çeşitleri göster").',
+ {id:'pkmod',route:'catalog',src:'İstek',icon:'inventory_2',title:'Ürünler ve kataloglar: ayrı bölümler',
+  desc:'Ürünler ve Kataloglar üstte iki renkli bölüm kartıyla ayrıldı (Ürünler mavi, Kataloglar turuncu), her birinde sayı ve kısa açıklama; düğmeler yalnız o bölüme ait. Ürün ağacında boş ürün çeşitleri gizli ("Boş çeşitleri göster").',
   sel:'.pk-sw'},
- {id:'pklist',route:'catalog',src:'İstek',icon:'sell',title:'Yeni: Fiyat listeleri',
-  desc:'Satış ve alış fiyat listeleri: firma / müşteri, para birimi, geçerlilik (Geçerli / Süresi dolan / Yakında), kalemler (katalogdaki ürüne bağlı ya da serbest ad), Excel\'den al / yapıştır, Excel indir, orijinal PDF / Excel dosyaları. Ürün kartında "n fiyat listesi", ürün detayında "Fiyat listelerinde". Alış listelerini yalnız tedarikçi bilgisini görebilenler görür.',
-  sel:'.pk-s[style*="059669"]'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17176,7 +17174,7 @@ const PM_ROUNDS=[
  {n:11,d:'17 Ara', t:'Benzer bölümlerin birleştirilmesi', c:'#e11d48', ids:['uacc','uexp','utnd','ucal','udash']},
  {n:12,d:'17 Ara', t:'Genel denetim düzeltmeleri', c:'#9333ea', ids:['audfl','audall']},
  {n:13,d:'17 Ara', t:'Finans özeti ve Son hareketler', c:'#0f766e', ids:['dfin','drec']},
- {n:14,d:'17 Ara', t:'Ürünler, kataloglar ve fiyat listeleri', c:'#1d4ed8', ids:['pkmod','pklist']},
+ {n:14,d:'17 Ara', t:'Ürünler ve kataloglar ayrı bölümler', c:'#1d4ed8', ids:['pkmod']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -18303,7 +18301,8 @@ function plmRow(r){return{id:r.id,name:r.name||'',kind:r.kind==='buy'?'buy':'sal
 const _reloadPLM=reload;reload=async function(){const r=await _reloadPLM.apply(this,arguments);try{const res=await SB.from('price_lists').select('*');S.priceLists=(res.data||[]).map(plmRow)}catch(_){S.priceLists=[]}return r};
 function plmCanBuy(){return isAdminUser()||areaOk('sup')}
 function plmCanSee(l){if(isPartner())return false;return l.kind==='buy'?plmCanBuy():(isAdminUser()||can('price_view')||can('catalog_manage'))}
-function plmCan(){return !isPartner()&&(isAdminUser()||can('price_view')||can('catalog_manage')||areaOk('sup'))}
+const PLM_ON=false;// kullanıcı isteğiyle fiyat listeleri kaldırıldı (2026-12-17)
+function plmCan(){return PLM_ON&&!isPartner()&&(isAdminUser()||can('price_view')||can('catalog_manage')||areaOk('sup'))}
 function plmEdit(l){if(isPartner())return false;if(l&&l.kind==='buy')return isAdminUser()||(areaEdit('sup')&&can('catalog_manage'));return isAdminUser()||can('catalog_manage')}
 function plmAll(){return(S.priceLists||[]).filter(plmCanSee).sort((a,b)=>String(b.upAt).localeCompare(String(a.upAt)))}
 function plmById(id){return(S.priceLists||[]).find(l=>l.id===id)}
@@ -18318,11 +18317,11 @@ function plmLinesPatch(l){return{lines:l.lines.map(x=>({id:x.id,pid:x.pid||'',na
 // ---------- bölüm seçici (üç ayrı bölüm) ----------
 const PK_SECS=[['prod','inventory_2','pk_prod','pk_s_prod','#2563eb'],['cat','menu_book','pk_cat','pk_s_cat','#d97706'],['price','sell','pl_tab','pk_s_price','#059669']];
 ktTabs=function(){const tb=UI.ct.tab||'prod';const n={prod:pkProds().length,cat:ktAll().length,price:plmAll().length};
- return`<nav class="pk-sw" role="tablist" aria-label="${esc(t('pk_title2'))}">${PK_SECS.filter(s=>s[0]!=='price'||plmCan()).map(([k,i,l,sub,c])=>`<button role="tab" aria-selected="${tb===k}" class="pk-s ${tb===k?'on':''}" style="--sc:${c}" onclick="A.pkTab('${k}')"><span class="pk-si">${ic(i)}</span><span class="pk-st"><b>${t(l)}</b><small>${t(sub)}</small></span><span class="pk-sn">${n[k]}</span></button>`).join('')}</nav>`};
+ return`<nav class="pk-sw ${plmCan()?'':'n2'}" role="tablist" aria-label="${esc(t('pk_title2'))}">${PK_SECS.filter(s=>s[0]!=='price'||plmCan()).map(([k,i,l,sub,c])=>`<button role="tab" aria-selected="${tb===k}" class="pk-s ${tb===k?'on':''}" style="--sc:${c}" onclick="A.pkTab('${k}')"><span class="pk-si">${ic(i)}</span><span class="pk-st"><b>${t(l)}</b><small>${t(sub)}</small></span><span class="pk-sn">${n[k]}</span></button>`).join('')}</nav>`};
 const _vCatalogPLM=vCatalog;vCatalog=function(){const f=UI.ct;if(!f.sel&&f.tab==='price'){if(!plmCan()){f.tab='prod';return _vCatalogPLM.apply(this,arguments)}return shell(plmPage())}
  let h=_vCatalogPLM.apply(this,arguments);
  // başlık ve alt yazı: hangi bölümde olunduğu belli olsun
- if(!f.sel&&!(f.tab==='cat'&&f.cg)){h=h.replace(`<h1>${t('pk_title')}`,`<h1>${t('pk_title2')}`).replace(t('pk_sub'),'');h=h.replace('<div class="ph">','<div class="ph pk-ph pk-'+(f.tab==='cat'?'cat':'prod')+'">')}
+ if(!f.sel&&!(f.tab==='cat'&&f.cg)){h=h.replace(`<h1>${t('pk_title')}`,`<h1>${t(PLM_ON?'pk_title2':'pk_title')}`).replace(t('pk_sub'),'');h=h.replace('<div class="ph">','<div class="ph pk-ph pk-'+(f.tab==='cat'?'cat':'prod')+'">')}
  return h};
 const _pkTabPLM=A.pkTab;A.pkTab=function(tb){UI.ct.pl='';return _pkTabPLM.apply(this,arguments)};
 // ---------- Fiyat listeleri sayfası ----------
