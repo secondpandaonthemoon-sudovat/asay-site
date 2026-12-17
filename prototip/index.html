@@ -5656,6 +5656,32 @@ html[data-theme=dark] .pm-note,.dark .pm-note{background:color-mix(in srgb,var(-
 .pm-grp{border-left:4px solid var(--pmc);padding:2px 0 2px 12px;margin:0 0 14px}
 .pm-gh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}.pm-gh .pm-tag{margin-left:0}.pm-gh b{font-size:13px}
 .pm-grp .prnew{display:flex!important;flex-direction:column;gap:8px}.pm-grp .prn{width:100%;box-sizing:border-box}
+/* ===== Finans özeti: sade + ayrıntılı ===== */
+.fs-card .ch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fs-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 0 6px}
+.fs-c{display:flex;flex-direction:column;gap:3px;text-align:left;background:none;border:0;border-left:1px solid var(--line);padding:10px 18px;color:inherit;font:inherit;cursor:pointer;min-width:0;border-radius:0}
+.fs-c:first-child{border-left:0}
+button.fs-c:hover{background:var(--card2,rgba(0,0,0,.02))}
+.fs-c small{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut)}
+.fs-c small .ic{width:13px;height:13px;opacity:.75}
+.fs-c b{font-size:19px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-c b.neg{color:var(--bad,#dc2626)}.fs-c b.pos{color:var(--ok,#16a34a)}
+.fs-c.net b.pos{color:var(--ink,inherit)}
+.fs-c>span{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.fs-c .fs-top{color:var(--quiet,#8a8f98)}
+.fs-bar{display:block;height:5px;border-radius:5px;background:color-mix(in srgb,var(--bad,#dc2626) 35%,transparent);overflow:hidden;margin:3px 0 1px;max-width:180px}
+.fs-bar i{display:block;height:100%;background:var(--ok,#16a34a);border-radius:5px}
+@media(max-width:860px){.fs-g{grid-template-columns:repeat(2,minmax(0,1fr))}.fs-c{padding:10px 14px}.fs-c:nth-child(3){border-left:0}.fs-c:nth-child(n+3){border-top:1px solid var(--line)}.fs-c b{font-size:17px}}
+/* ===== Son hareketler: sade ===== */
+.rc-min>.ch{display:flex;align-items:center;justify-content:space-between}
+.rc-min>.li{display:flex;align-items:center;gap:10px;padding:6px 16px!important;min-height:0!important;border-top:1px solid var(--line);font-size:13px}
+.rc-min>.li.rc-hide{display:none!important}
+.rc-av{width:22px!important;height:22px!important;font-size:9.5px!important;flex:none;min-width:22px}
+.rc-ref{flex:none;font-size:11.5px;color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,transparent);padding:1px 6px;border-radius:5px}
+.rc-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-w{flex:none;font-size:12px;color:var(--mut)}
+.rc-min time{flex:none;font-size:11.5px;color:var(--quiet,#8a8f98);font-variant-numeric:tabular-nums;min-width:74px;text-align:right}
+@media(max-width:600px){.rc-w{display:none}.rc-min>.li{padding:7px 12px!important;gap:8px}.rc-min time{min-width:0}}
 </style>
 </head>
 <body>
@@ -6109,6 +6135,7 @@ knPath('account_circle','M12 3a9 9 0 1 0 .1 0M12 7.5a3 3 0 1 0 .1 0M6.3 18.2q1.9
 knPath('location_on','M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11zM12 7.5a2.5 2.5 0 1 0 .1 0')
 knPath('language','M12 3a9 9 0 1 0 .1 0M3 12h18M12 3q3.5 4 3.5 9T12 21M12 3q-3.5 4-3.5 9t3.5 9')
 knPath('assignment','M8 4h8v3H8zM6 5.5H5v15h14v-15h-1M8.5 11h7M8.5 14.5h7M8.5 18h4')
+knPath('balance','M12 3v18M5 21h14M6 7h12M3 7l3 7 3-7M15 7l3 7 3-7M3 14q3 2 6 0M15 14q3 2 6 0M12 3l-1 2h2z')
 
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const TODAY0=(()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()})();
@@ -16987,6 +17014,12 @@ const PM=[
  {id:'audall',route:'dash',src:'Denetim',icon:'check',title:'Genel denetim düzeltmeleri',
   desc:'Tüm roller × masaüstü / telefon × Türkçe / Ukraynaca tarandı. Düzeltilenler: telefonda Son hareketler taşması, 7 eksik simge, eksik çeviriler ("Sil" ipucu, zorunlu alan uyarısı), Ukraynaca telefonda Görevler görünüm düğmeleri taşması, Finans geçmişi okunurluğu.',
   sel:'.ph'},
+ {id:'dfin',route:'dash',src:'İstek',icon:'account_balance_wallet',title:'Finans özeti: ayrıntılı ve sade',
+  desc:'Kutular kalktı, ince çizgilerle ayrılan tek satır. Her başlıkta: hesap / firma / müşteri sayısı, para birimine göre dağılım, en büyük bakiye; Net durumda formül, alacak / borç çubuğu ve alacağın borcu karşılama oranı. Borç kırmızı, alacak yeşil.',
+  sel:'.fs-card'},
+ {id:'drec',route:'dash',src:'İstek',icon:'history',title:'Son hareketler: sade',
+  desc:'Her hareket tek satır: kişi baş harfi, talep no, ne yapıldığı, kişi ve saat. İlk 6 hareket görünür, "Tümü" ile hepsi açılır. Kart eskisinin yaklaşık üçte biri kadar yer kaplar.',
+  sel:'.rc-min'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17051,6 +17084,7 @@ const PM_ROUNDS=[
  {n:10,d:'17 Ara', t:'Kısıtlı yerlerde kilit işareti', c:'#a16207', ids:['lkm']},
  {n:11,d:'17 Ara', t:'Benzer bölümlerin birleştirilmesi', c:'#e11d48', ids:['uacc','uexp','utnd','ucal','udash']},
  {n:12,d:'17 Ara', t:'Genel denetim düzeltmeleri', c:'#9333ea', ids:['audfl','audall']},
+ {n:13,d:'17 Ara', t:'Finans özeti ve Son hareketler', c:'#0f766e', ids:['dfin','drec']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -18089,6 +18123,43 @@ function uxFlVal(k,v){if(v==null||v==='')return'—';try{if(k==='supplier_id'){c
 flDiff=function(a,b){if(!a||!b)return'';const skip=new Set(['updated_at','created_at','fx_rates','file_data','id','updated_by']);const D=[];
  new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>{if(skip.has(k))return;const x=JSON.stringify(a[k]),y=JSON.stringify(b[k]);if(x===y)return;
   const lb=UX_FL[k]?px(UX_FL[k][0],UX_FL[k][1]):k.replace(/_/g,' ');D.push(`<span class="fl-d"><b>${esc(lb)}</b>: ${esc(uxFlVal(k,a[k]))} → ${esc(uxFlVal(k,b[k]))}</span>`)});return D.join('')};
+
+// ================= PROTOTİP: Kontrol paneli · Finans özeti (ayrıntılı, sade) + Son hareketler (sade) =================
+Object.assign(T,{
+ fs_accs:['{n} hesap','{n} accounts','{n} рахунків'],
+ fs_parties:['{n} firma','{n} companies','{n} компаній'],
+ fs_cust:['{n} müşteri','{n} customers','{n} клієнтів'],
+ fs_top:['En büyük','Largest','Найбільший'],
+ fs_none:['Açık hesap yok','No open balance','Немає відкритих'],
+ fs_formula:['Kasa + alacak − borç','Cash + receivable − payable','Каса + дебіторка − кредиторка'],
+ fs_base:['Tutarlar {c} karşılığı','Amounts in {c}','Суми в {c}'],
+ fs_cover:['Alacak borcu {p} karşılıyor','Receivables cover {p} of payables','Дебіторка покриває {p}'],
+ rc_all:['Tümü ({n})','All ({n})','Усі ({n})'],
+ rc_less:['Daha az','Less','Менше'],
+});
+function fsCurLine(b){const ks=Object.keys(b).filter(c=>Math.abs(b[c])>=0.005).sort((x,y)=>Math.abs(b[y])-Math.abs(b[x]));return ks.slice(0,3).map(c=>money(b[c],c)).join(' · ')}
+function fsSide(pt,to){const out={sum:0,n:0,top:null,cur:{}};lgParties(pt).forEach(p=>{const B=lgBal(lgEntries(pt,p.id));const v=lgConv(B,to)||0;if(v<=0.005)return;out.sum+=v;out.n++;Object.keys(B).forEach(c=>{if(B[c]>0)out.cur[c]=(out.cur[c]||0)+B[c]});if(!out.top||v>out.top.v)out.top={name:p.name,v}});return out}
+finStrip=function(){const acc=areaOk('acc'),cash=areaOk('cash');if(!acc&&!cash)return'';const to=fxBase();const cells=[];const short=n=>{n=String(n||'');const w=n.split(/\s+/);return (w[0]+(w[1]&&w[0].length<5?' '+w[1]:'')).slice(0,18)};
+ let fund=null;
+ if(cash&&csAccs(true).length){const M=csMoves();const by={};fund=0;csAccs(true).forEach(a=>{const b=csBalance(a,M);by[a.cur]=(by[a.cur]||0)+b;const v=fxConv(b,a.cur,to);if(v!=null)fund+=v});
+  cells.push(`<button class="fs-c" onclick="UI.cs.sel=null;A.go('cash')"><small>${ic('account_balance','s')} ${t('fin_cash')}</small><b>${money(fund,to)}</b><span>${t('fs_accs',{n:csAccs(true).length})}${fsCurLine(by)?' · '+fsCurLine(by):''}</span></button>`)}
+ let pay=null,rec=null;
+ if(acc){const P=fsSide('sup',to),R=fsSide('cust',to);pay=P.sum;rec=R.sum;
+  cells.push(`<button class="fs-c" onclick="UI.lg.tab='sup';UI.lg.sel=null;A.go('ledger')"><small>${ic('storefront','s')} ${t('fin_payable')}</small><b class="neg">${money(P.sum,to)}</b><span>${P.n?t('fs_parties',{n:P.n})+(fsCurLine(P.cur)?' · '+fsCurLine(P.cur):''):t('fs_none')}</span>${P.top?`<span class="fs-top">${t('fs_top')}: ${esc(short(P.top.name))} · ${money(P.top.v,to)}</span>`:''}</button>`,
+   `<button class="fs-c" onclick="UI.lg.tab='cust';UI.lg.sel=null;A.go('ledger')"><small>${ic('apartment','s')} ${t('fin_recv')}</small><b class="pos">${money(R.sum,to)}</b><span>${R.n?t('fs_cust',{n:R.n})+(fsCurLine(R.cur)?' · '+fsCurLine(R.cur):''):t('fs_none')}</span>${R.top?`<span class="fs-top">${t('fs_top')}: ${esc(short(R.top.name))} · ${money(R.top.v,to)}</span>`:''}</button>`)}
+ if(acc){const net=(fund||0)+rec-pay;const cov=pay>0?Math.min(999,Math.round(((fund||0)+rec)/pay*100)):null;const w=pay+rec>0?Math.round(rec/(pay+rec)*100):50;
+  cells.push(`<div class="fs-c net"><small>${ic('balance','s')} ${t('fin_net')}</small><b class="${net<0?'neg':'pos'}">${money(net,to)}</b><span>${t('fs_formula')}</span><span class="fs-bar" title="${esc(t('fin_recv')+' / '+t('fin_payable'))}"><i style="width:${w}%"></i></span>${cov!=null?`<span class="fs-top">${t('fs_cover',{p:'%'+cov})}</span>`:''}</div>`)}
+ return cells.length?`<section class="card fin fs-card"><div class="ch"><h2>${ic('account_balance_wallet','s')} ${t('fin_title')}</h2><span class="xs faint">${t('fs_base',{c:to})}</span></div><div class="fs-g">${cells.join('')}</div></section>`:''};
+
+// Son hareketler: tek satırlık sade liste, ilk 6 kayıt + "Tümü"
+function rcMin(sec){if(!sec||sec.classList.contains('rc-min'))return;sec.classList.add('rc-min','knRecent');const rows=[...sec.querySelectorAll(':scope > .li')];
+ rows.forEach((li,i)=>{const who=(li.querySelector('.grow b')||{}).textContent||'';const ref=(li.querySelector('.grow .mono')||{}).textContent||'';const txt=(li.querySelector('.grow .mut')||{}).textContent||'';const tm=((li.querySelector('.nw')||{}).textContent||'').replace(/(\d{2})\.(\d{2})\.\d{4}/,'$1.$2');const av=(li.querySelector('.av')||{}).textContent||'';
+  li.innerHTML=`<span class="av rc-av" title="${esc(who)}">${esc(av)}</span>${ref?`<span class="rc-ref mono">${esc(ref)}</span>`:''}<span class="rc-t" title="${esc(txt)}">${esc(txt)}</span><span class="rc-w">${esc(who.split(' ')[0])}</span><time>${esc(tm)}</time>`;
+  if(i>=6&&!UI.rcAll)li.classList.add('rc-hide')});
+ if(rows.length>6){const h=sec.querySelector(':scope > .ch');if(h&&!h.querySelector('.rc-more'))h.insertAdjacentHTML('beforeend',`<button class="btn sm ghost rc-more" onclick="UI.rcAll=!UI.rcAll;const y=scrollY;render();scrollTo(0,y)">${UI.rcAll?t('rc_less'):t('rc_all',{n:rows.length})}</button>`)}}
+const _vDashMin=vDash;vDash=function(){const h=_vDashMin.apply(this,arguments);if(UI.route!=='dash'||typeof h!=='string')return h;
+ try{const tp=document.createElement('template');tp.innerHTML=h;const c=tp.content;const sec=c.querySelector('section.knRecent')||[...c.querySelectorAll('section.card')].find(s=>{const x=s.querySelector(':scope > .ch h3');return x&&x.textContent.trim().endsWith(t('recent'))});
+  if(!sec)return h;rcMin(sec);const d=document.createElement('div');d.appendChild(c.cloneNode(true));return d.innerHTML}catch(e){console.warn('rc',e);return h}};
 
 
 // ---------- açılış ----------
