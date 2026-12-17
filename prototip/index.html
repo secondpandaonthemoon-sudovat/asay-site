@@ -5920,6 +5920,20 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 .lk-ar{color:#b91c1c}.lk-anote{margin:12px 0 0;padding:8px 10px;border-radius:8px;background:#fffbeb;color:#92400e;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
 .lk-ck-all{margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:8px}
 #modal .mb>p:only-child{white-space:pre-line}
+.pl-ck.lk-dis{opacity:.55}.pl-ck.lk-dis b::after{content:" · rol yetkisi yok";font-weight:400;color:#b91c1c;font-size:11px}
+/* telefonda geniş tablolar kart olarak */
+@media (max-width:600px){
+ .scroll.tbl-cards-w{overflow:visible!important}
+ table.tbl-cards,table.tbl-cards tbody,table.tbl-cards tfoot,table.tbl-cards tr,table.tbl-cards td{display:block;width:100%;box-sizing:border-box}
+ table.tbl-cards thead{display:none}
+ table.tbl-cards tr{border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:8px 10px;margin:0 0 8px;background:var(--card,#fff)}
+ table.tbl-cards td{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0!important;border:0!important;text-align:right!important;min-width:0!important;white-space:normal}
+ table.tbl-cards td::before{content:attr(data-l);font-size:11px;color:var(--mut,#6b7280);text-align:left;flex:none;max-width:45%}
+ table.tbl-cards td:first-child{display:block;text-align:left!important;font-weight:600;padding-bottom:6px!important;border-bottom:1px solid var(--line,#eef0f3)!important;margin-bottom:4px}
+ table.tbl-cards td:first-child::before{display:none}
+ table.tbl-cards td:first-child .xs{-webkit-line-clamp:unset!important;display:block!important}
+ table.tbl-cards td[data-l=""]::before{display:none}
+}
 </style>
 </head>
 <body>
@@ -16192,6 +16206,7 @@ function pxIdentify(el){
   if(e===root||!e)return '';
   if(e.id&&/^[\w-]+$/.test(e.id))return '#'+CSS.escape(e.id);
   if(e.hasAttribute('data-px'))return '[data-px="'+CSS.escape(e.dataset.px)+'"]';
+  if(e.dataset&&e.dataset.pxh&&root.querySelectorAll('[data-pxh="'+CSS.escape(e.dataset.pxh)+'"]').length===1)return '[data-pxh="'+CSS.escape(e.dataset.pxh)+'"]';
   if(e.matches('button[onclick]')){
    const fun=e.getAttribute('onclick').match(/^A\.[\w]+\(/)?.[0];
    if(fun&&root.querySelectorAll('button[onclick^="'+fun+'"]').length===1)return 'button[onclick^="'+fun+'"]'
@@ -17318,6 +17333,12 @@ const PM=[
  {id:'lkopen',route:'admin',src:'Düzeltme',icon:'lock_open',title:'Kilidi kaldır = gerçekten herkes görür',
   desc:'Sayfa anahtarı artık ekrandaki kilidin aynısını gösterir (sayfa kuralı veya rol yetkisi). Kapatınca sayfa kuralları silinir ve sayfanın bağlı olduğu alan (Teminat, Kasa, Cari, Raporlar, Ödemeler, teklifler) kapalı olan rollere "Görür" açılır — ne açılacağı onay penceresinde yazar. Tüm kilitler listesinde her satırda "Kilidi kaldır" var. Yönetim ve Finans geçmişi yalnız yöneticiye sabittir.',
   sel:'.lk-card'},
+ {id:'pxh',route:'dash',src:'Düzeltme',icon:'ads_click',title:'Seçili alanlar başlığıyla tanınır',
+  desc:'"Ekrandan alan seç" ile kilitlenen kartlar sıra numarasıyla ("2. kart") kaydediliyordu; panel düzeni değişince yanlış kartları gizliyordu (Igor ve Ismail\'in "Açık görevlerim", "Talep eksikleri", "Atadığım görevler" kartları kaybolmuştu). Artık kartlar başlığıyla tanınır; eski seçim "Finans özeti" adıyla eşlendi.',
+  sel:'.knDash'},
+ {id:'fin30',route:'bonds',src:'İstek',icon:'task_alt',title:'Kalan eksikler tamamlandı',
+  desc:'Teminat mektupları sayfası kilitlenince talep içindeki Teminat bölümü, kasadaki teminat listesi, hatırlatma ve bildirimler de kapanır. Sayfa kuralı artık yetki VERMEZ: "Kim görebilir?" listesindeki kişi, rolünde yetkisi yoksa sayfayı görmez (yetkisiz kişi listede işaretlenemez). Ukraynaca: katalog terimleri ve Kapı teslim maliyet mevzuat listesi çevrildi. Telefonda Raporlar ve Banka-kasa tabloları kart olarak. Teminat bildirimlerinin okundu bilgisi tüm cihazlarda aynı.',
+  sel:'.bdt-l'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17400,6 +17421,8 @@ const PM_ROUNDS=[
  {n:26,d:'17 Ara', t:'Sayfa kilidi tek anahtar', c:'#0369a1', ids:['lkfix']},
  {n:27,d:'17 Ara', t:'Kilit işareti = paneldeki kilit', c:'#9d174d', ids:['lkone']},
  {n:28,d:'17 Ara', t:'Kilidi kaldır = herkes görür', c:'#15803d', ids:['lkopen']},
+ {n:29,d:'17 Ara', t:'Seçili alanlar başlıkla', c:'#c2410c', ids:['pxh']},
+ {n:30,d:'17 Ara', t:'Kalan eksikler', c:'#0f766e', ids:['fin30']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -19165,6 +19188,72 @@ const _lkPanelONE=lkPanel;lkPanel=function(){let h=_lkPanelONE.apply(this,argume
   rows.forEach((r,i)=>{const x=sorted[i];if(!x)return;const a=r.querySelector('.lk-a');if(!a)return;if(x.type==='pick'||(x.type==='page'&&LK_FIXED[x.k])){if(x.type==='page'){const s=document.createElement('span');s.className='xs mut';s.textContent=t('lk1_fixed');a.prepend(s)}return}
    a.insertAdjacentHTML('afterbegin',`<button class="btn sm ghost" onclick="A.lkUnlock('${x.type}','${x.k}')">${ic('lock_open','s')} ${t('lk1_btn')}</button>`)});
   const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(e){console.warn('lk one panel',e);return h}};
+// ===== Ekrandan seçilen alanlar: kart BAŞLIĞIYLA tanınır (sıra numarasıyla değil) =====
+// Eski seçimler "section.card:nth-of-type(2)" gibi sıra numarasıyla kaydedilmişti; panel düzeni değişince başka kartları
+// (ör. "Açık görevlerim") gizliyordu. Kartlara başlıklarından data-pxh verilir; sıra numaralı eski seçimler adıyla eşlenir.
+function pxhNorm(s){return String(s||'').toLocaleLowerCase('tr').split('·')[0].replace(/[0-9()]+/g,' ').replace(/\s+/g,' ').trim()}
+function pxhTag(root){if(!root)return;root.querySelectorAll('section.card,div.card,article.card').forEach(c=>{if(c.dataset.pxh)return;const h=c.querySelector(':scope > .ch h2, :scope > .ch h3, :scope > h2, :scope > h3, :scope > .ch');if(!h)return;const n=pxhNorm(h.textContent);if(n)c.dataset.pxh=n})}
+const _pxDefsPXH=pxDefs;pxDefs=function(){return _pxDefsPXH.apply(this,arguments).map(d=>d&&d.custom&&d.sel&&/:nth-(of-type|child)\(/.test(d.sel)&&!/:is\(thead/.test(d.sel)&&d.n?{...d,sel:'[data-pxh="'+pxhNorm(d.n).replace(/"/g,'\\"')+'"]',legacySel:d.sel}:d)};
+const _pxCullPXH=pxCull;pxCull=function(node){try{pxhTag(node)}catch(_){}return _pxCullPXH.apply(this,arguments)};
+const _lmMarkPXH=lmMark;lmMark=function(root){try{pxhTag(root)}catch(_){}return _lmMarkPXH.apply(this,arguments)};
+// ===== Sayfa kuralı yetki VERMEZ, yalnız kısıtlar =====
+// Önceden izin listesindeki ("Kim görebilir?") kişi, rolünde yetki olmasa da Kasa / Cari / Raporlar / Finans geçmişi / teklifleri görüyordu.
+// Artık: görür = sayfa kuralı izin veriyor VE rolünde (veya kişiye özel) yetkisi var.
+areaOk=function(k){const key=pxAreas[k];if(!me())return false;if(isAdminUser())return pxNativeArea(k);
+ if(k==='bond'&&!lkBondPageOk())return false; // Teminat sayfası kilitliyse talepteki Teminat bölümü, kasa listesi, hatırlatma ve bildirimler de kapalı
+ if(!key)return pxNativeArea(k);return pxYes(key)&&pxNativeArea(k)};
+areaEdit=function(k){return areaOk(k)&&pxNativeEdit(k)};
+foLevel=function(k,u=me()){const key=k==='outgoing'?'quotes':'incoming',v=pxNativeFo(k,u);
+ if(!u||!u.active||isPartner(u)||!S.foReady)return 'off';if(isAdminUser(u))return v;if(!pxYes(key,u))return 'off';return v};
+// ===== Teminat mektupları sayfası ↔ talep içindeki Teminat bölümü =====
+function lkBondPageOk(u){u=u||me();if(!u)return false;if(isAdminUser(u))return true;try{return pxRule('bonds',u)!=='off'}catch(_){return true}}
+const _pxRuleBOND=pxRule;pxRule=function(k,u){const r=_pxRuleBOND.apply(this,arguments);if(k==='sec-bond'&&r!=='off'){u=u||me();if(u&&!isAdminUser(u)&&_pxRuleBOND('bonds',u)==='off')return'off'}return r};
+// kilit hesabı da aynı: Teminat alanı ve talep bölümü, sayfa kilidine göre de "göremez"
+const _lkAreaSeesBOND=lkAreaSees;lkAreaSees=function(a,u){if(a&&a.key==='bond'&&!lkBondPageOk(u))return false;return _lkAreaSeesBOND.apply(this,arguments)};
+// "Kim görebilir?" penceresi: rol yetkisi olmayan kişi işaretlenemez (işaretlemek görmesini sağlamaz)
+const _plWhoONE=A.plWho;A.plWho=function(k){const r=_plWhoONE.apply(this,arguments);
+ try{const sp=lkPageSplit(k);const why=k=>{};document.querySelectorAll('#lk-who .lk-ck input').forEach(i=>{const u=userById(i.value);if(!u)return;let w='';try{const ak=LK_PAGE_AREA[k];if(k==='admin'||k==='finlog')w='admin';else if(ak){const a=ADMIN_AREAS.find(z=>z.key===ak);if(a&&!areaUserLevel(u,a))w='area'}else if(k==='incoming'||k==='quotes'){if(pxNativeFo(k==='incoming'?'incoming':'outgoing',u)==='off')w='area'}}catch(_){}
+  if(w){i.checked=false;i.disabled=true;const l=i.closest('label');if(l){l.classList.add('lk-dis');l.title=t('lk_why_area')}}});
+  const all=document.getElementById('lk_all');if(all)all.onchange=function(){document.querySelectorAll('#lk-who .lk-ck input:not(:disabled)').forEach(i=>i.checked=this.checked)}}catch(e){console.warn('plWho dis',e)}return r};
+// kaydederken: işaretlenebilen herkes işaretliyse (yetkisizler hariç) kilit kalkar
+A.lkPageSave=function(k){const boxes=[...document.querySelectorAll('#lk-who .lk-ck input')];const en=boxes.filter(i=>!i.disabled);const ids=en.filter(i=>i.checked).map(i=>i.value);
+ A.lkPageSet(k,en.length&&en.every(i=>i.checked)?null:ids)};
+
+// PROTOTİP: kalan eksikler — Ukraynaca (veri terimleri + mevzuat listesi), telefonda tablo → kart, teminat bildirimleri ortak okundu
+// ---- 1) Ukraynaca: Türkçe girilmiş katalog terimleri (kategori adı, teknik özellik adı/değeri) ekranda sözlükle ----
+// Veri değişmez; yalnız Ukraynaca arayüzde gösterim. Kategoriye Ukraynaca ad girilirse o kullanılır.
+const UK_GLOSS={'Katı yakıtlı':'Твердопаливні','Gaz / sıvı yakıtlı':'Газові / рідкопаливні','Yakıt cinsi':'Вид палива','Yakıt türü':'Тип палива','Yakıt':'Паливо',
+ 'Katı yakıt':'Тверде паливо','Gaz / sıvı yakıt':'Газ / рідке паливо','Çift yakıt':'Двопаливний','Doğal gaz':'Природний газ','Motorin':'Дизельне паливо','Kömür':'Вугілля','Odun':'Дрова','Pelet':'Пелети',
+ 'Çıkış (kW)':'Потужність (кВт)','Kapasite (kW)':'Потужність (кВт)','Kapasite (kg/h)':'Продуктивність (кг/год)','Çalışma basıncı (bar)':'Робочий тиск (бар)',
+ 'Sıcaklık (°C, gidiş/dönüş)':'Температура (°C, подача/зворот)','Verim (%)':'ККД (%)','Kazan':'Котел','Kazanlar':'Котли','Brülör':'Пальник','Pompa':'Насос','Boyler':'Бойлер','Eşanjör':'Теплообмінник'};
+function ukGloss(root){if(!root||typeof lang!=='function'||lang()!=='uk')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&!n.parentElement.closest('input,textarea,select,script,style,[contenteditable]')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+ const L=[];while(w.nextNode())L.push(w.currentNode);
+ L.forEach(n=>{const raw=n.nodeValue;const s=raw.trim();if(!s)return;const m=s.match(/^(.*?)(\s*:)?$/);const key=m[1].trim();const tr=UK_GLOSS[key];if(tr){n.nodeValue=raw.replace(key,tr);return}
+  // "Kapasite (kW): 1300, Yakıt: Doğal gaz" gibi birleşik satırlar
+  if(/[:,]/.test(s)&&Object.keys(UK_GLOSS).some(k=>s.includes(k))){let v=raw;Object.keys(UK_GLOSS).sort((a,b)=>b.length-a.length).forEach(k=>{v=v.split(k).join(UK_GLOSS[k])});n.nodeValue=v}})}
+// ---- 2) Kapı teslim maliyet: mevzuat kaynakları Ukraynaca ----
+const LND_SRC_UK=`<li>ПДВ 20% / 14% / 7% / 0% — <b>Податковий кодекс України, ст. 193.1</b>; база ПДВ = договірна вартість (не нижча за митну) + мито + акциз — <b>ст. 190.1</b>.</li>
+<li>Митна вартість — <b>Митний кодекс України № 4495-VI, розділ III (ст. 49–57)</b>.</li>
+<li>Ставки ввізного мита — <b>Закон «Про Митний тариф України» № 2697-IX</b> (чинний з 01.01.2023): <a href="https://zakon.rada.gov.ua/laws/show/2697-IX" target="_blank" rel="noopener">zakon.rada.gov.ua</a>.</li>
+<li>10-значний код УКТЗЕД товару та чинна ставка — <b>Державна митна служба</b>: <a href="https://customs.gov.ua" target="_blank" rel="noopener">customs.gov.ua</a>.</li>
+<li>УВТ Туреччина–Україна: набула чинності 1 жовтня 2026 р.; преференції для товарів турецького походження — з <b>1 січня 2027 р.</b> за EUR.1 (код документа 0954) або декларацією походження (коди преференцій 429 / 430) — повідомлення Держмитслужби.</li>
+<li>Акциз — <b>Податковий кодекс, ст. 215</b> (лише для підакцизних товарів: пальне, алкоголь, тютюн, окремі транспортні засоби).</li>`;
+function lndUk(root){if(!root||lang()!=='uk')return;const ul=root.querySelector('.lnd-src .lnd-ul');if(ul&&!ul.dataset.uk){ul.innerHTML=LND_SRC_UK;ul.dataset.uk=1}}
+// ---- 3) Telefonda geniş tablolar → kart (her hücrenin başına sütun adı) ----
+function tblCards(root){if(!root)return;if(window.innerWidth>600)return;if(!['reports','cash'].includes(UI.route))return;
+ root.querySelectorAll('.scroll > table.tbl').forEach(tb=>{if(tb.dataset.cards)return;const hs=[...tb.querySelectorAll('thead th')].map(th=>th.textContent.trim());if(hs.length<3)return;
+  tb.querySelectorAll('tbody tr, tfoot tr').forEach(tr=>{[...tr.children].forEach((td,i)=>{if(!td.hasAttribute('data-l'))td.setAttribute('data-l',hs[i]||'')})});tb.dataset.cards=1;tb.classList.add('tbl-cards');const sc=tb.closest('.scroll');if(sc)sc.classList.add('tbl-cards-w')})}
+const _renderFIN=render;render=function(){const r=_renderFIN.apply(this,arguments);try{const m=document.querySelector('#main');ukGloss(m);lndUk(m);tblCards(m)}catch(e){console.warn('finish',e)}return r};
+const _openModalFIN=openModal;openModal=function(){const r=_openModalFIN.apply(this,arguments);try{ukGloss(document.querySelector('#modal'))}catch(_){}return r};
+let _tcW=window.innerWidth;window.addEventListener('resize',()=>{const w=window.innerWidth;if((w>600)!==(_tcW>600)){_tcW=w;try{render()}catch(_){}}else _tcW=w});
+// ---- 4) Teminat bildirimleri: okundu / kaldırıldı bilgisi her cihazda aynı (ortak kayıt page_access 'bdnf:<uid>') ----
+const BDNF_ROW=()=>'bdnf:'+(UI.uid||'');
+const _bdtNSaveFIN=bdtNSave;bdtNSave=function(o){_bdtNSaveFIN(o);clearTimeout(window.__bdnfT);window.__bdnfT=setTimeout(async()=>{const id=BDNF_ROW();const body={id,data:{st:o},updated_by:UI.uid,updated_at:new Date().toISOString()};
+ try{const ex=await SB.from('page_access').select('*');const has=(ex.data||[]).some(x=>x.id===id);has?await SB.from('page_access').update(body).eq('id',id):await SB.from('page_access').insert(body)}catch(_){}},400)};
+async function bdnfPull(){if(!UI.uid||!bdtNotifyMe())return;try{const r=await SB.from('page_access').select('*');const row=(r.data||[]).find(x=>x.id===BDNF_ROW());if(!row||!row.data||!row.data.st)return;
+ const loc=bdtNS(),rem=row.data.st;let ch=false;Object.entries(rem).forEach(([k,v])=>{const l=loc[k]||{};const m={at:Math.min(l.at||v.at||Date.now(),v.at||l.at||Date.now()),r:(l.r||v.r)?1:0,x:(l.x||v.x)?1:0};if(JSON.stringify(m)!==JSON.stringify(l)){loc[k]=m;ch=true}});
+ if(ch){try{localStorage.setItem(BDT_NK(),JSON.stringify(loc))}catch(_){}bdtMerge()}}catch(_){}}
+const _reloadFIN=reload;reload=async function(){const r=await _reloadFIN.apply(this,arguments);try{await bdnfPull()}catch(_){}return r};
 
 
 // ---------- açılış ----------
