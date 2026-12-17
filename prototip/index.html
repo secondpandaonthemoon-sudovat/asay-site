@@ -5814,6 +5814,29 @@ button.fs-c:hover{background:var(--card2,rgba(0,0,0,.02))}
 .lm-lock svg{display:block;width:12px!important;height:12px!important}
 .lm-lock.pg{width:26px!important;height:26px!important;max-height:26px}.lm-lock.pg .ic,.lm-lock.pg svg{width:14px!important;height:14px!important}
 h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
+/* Hatırlatmalar: sade + Açık görevlerim yan yana */
+.dash-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.dash-pair.one{grid-template-columns:minmax(0,1fr)}
+.dash-pair>.card{margin:0!important;height:100%}
+@media(max-width:980px){.dash-pair{grid-template-columns:minmax(0,1fr)}}
+.rm-min>.ch{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rm-min>.ch h3{margin-right:auto}
+.rm-min .ux-calb .hm,.rm-min>.ch .btn.ghost .hm{display:none}
+.rm-min .rm-cnts{padding:6px 16px 8px}
+.rmx-l{display:flex;flex-direction:column}
+.rmx{display:flex;align-items:center;gap:10px;width:100%;padding:8px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.rmx:hover{background:var(--bg2)}
+.rmx.rmx-h{display:none}
+.rmx-b{flex:none;width:3px;align-self:stretch;border-radius:3px;background:var(--line)}
+.rmx.late .rmx-b{background:var(--bad,#dc2626)}.rmx.soon .rmx-b{background:#d97706}
+.rmx-r{flex:none;font-size:11.5px;color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,transparent);padding:1px 6px;border-radius:5px}
+.rmx-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rmx-t b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rmx-t small{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rmx-t em{font-style:normal;color:var(--quiet,#8a8f98)}
+.rmx-w{flex:none;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--bg2);color:var(--mut);white-space:nowrap}
+.rmx.late .rmx-w{background:color-mix(in srgb,var(--bad,#dc2626) 12%,transparent);color:var(--bad,#dc2626)}
+.rmx.soon .rmx-w{background:color-mix(in srgb,#d97706 14%,transparent);color:#b45309}
+.rmx-r.rmx-0{display:grid;place-items:center;padding:2px 5px}.rmx-r.rmx-0 .ic{width:12px;height:12px}
+@media(max-width:600px){.rm-min>.ch{flex-wrap:nowrap}.rm-min .ux-calb{font-size:0!important;padding:0 8px!important}.rm-min .ux-calb .ic{margin:0!important}.rm-min>.ch h3{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style>
 </head>
 <body>
@@ -17167,6 +17190,9 @@ const PM=[
  {id:'inst',route:'dash',src:'İstek',icon:'add_to_home_screen',title:'Ana ekrana ekle',
   desc:'Telefonda Kontrol panelinin üstünde "Ana ekrana ekle" şeridi; profil menüsünde ve Sistem ayarları › Ana ekran ikonu kartında da düğme. Android / bilgisayarda (Chrome, Edge, Samsung) tek dokunuşla cihazın "Yükle" penceresi açılır; iPhone\'da Apple izin vermediği için 3 adımlı rehber çıkar. Uygulama zaten ekliyse düğme görünmez.',
   sel:'.in-banner',global:true},
+ {id:'rmmin',route:'dash',src:'İstek',icon:'notifications',title:'Hatırlatmalar sade, Açık görevlerim yanında',
+  desc:'Her talep tek satır: talep no, başlık, en yakın tarih (+ diğerlerinin sayısı) ve gecikme / kalan gün rozeti; üzerine gelince tüm tarihler görünür. İlk 5 talep, "Tümü" ile hepsi. Kart, Açık görevlerim ile yan yana.',
+  sel:'.rm-min'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17236,6 +17262,7 @@ const PM_ROUNDS=[
  {n:15,d:'17 Ara', t:'Telefonda Yeni talep düğmesi', c:'#c2410c', ids:['mbadd']},
  {n:16,d:'17 Ara', t:'Marka ikonu ve Sistem ayarları', c:'#0369a1', ids:['brand','stui']},
  {n:17,d:'17 Ara', t:'Ana ekrana ekle', c:'#be185d', ids:['inst']},
+ {n:18,d:'17 Ara', t:'Hatırlatmalar ve görevler yan yana', c:'#4d7c0f', ids:['rmmin']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -18177,7 +18204,7 @@ const UX_DASH=[
  ['gaps','Talep eksikleri','Недоліки запитів','.gp-card','tenders'],
  ['fin','Finans özeti','Фінансовий підсумок','section.card.fin','cash'],
  ['upcoming','Yaklaşan son tarihler','Найближчі терміни','.grid.g2 > section.card:not(:has([onclick*="kFilter"])):not(#dash-ship)','tenders'],
- ['mytasks','Açık görevlerim','Мої завдання','.grid.g2 > section.card:has([onclick*="kFilter(\'mine\')"])','tasks'],
+ ['mytasks','Açık görevlerim','Мої завдання','section.card:has([onclick*="kFilter(\'mine\')"])','tasks'],
  ['assigned','Atadığım görevler','Призначені мною','.grid.g2 > section.card:has([onclick*="kFilter(\'assigned\')"])','tasks'],
  ['ship','Sevkiyat takibi','Відстеження відвантажень','#dash-ship','dispatch'],
  ['recent','Son hareketler','Останні дії','section.card:has(> .li.click):not(.grid.g2 > section)',''],
@@ -18324,6 +18351,22 @@ const _renderMB=render;render=function(){const r=_renderMB.apply(this,arguments)
   gor=mbBtn('pf-tk',t('mb_tasks'),t('mb_tasks'),'task_alt',tv==='list',"UI.kf=UI.kf||{};A.kView?(UI.route==='tasks'?A.kView('list'):(UI.kf.v='list',pfGo('tasks'))):pfGo('tasks')")}
  const add=mbAddOk()?mbBtn('pf-add',t('mb_new'),t('mb_new_s'),'add',false,'event.stopPropagation();A.newTender()'):null;
  const order=[dash,ten,gor,add,cal,dis,menu].filter(Boolean);order.forEach(b=>nav.appendChild(b));nav.classList.toggle('mb-has-add',!!add)}}catch(e){console.warn('mb',e)}return r};
+
+// ================= Kontrol paneli: sade Hatırlatmalar + "Açık görevlerim" yan yana =================
+Object.assign(T,{rmx_more:['+{n}','+{n}','+{n}'],rmx_all:['Tümü ({n})','All ({n})','Усі ({n})'],rmx_less:['Daha az','Less','Менше']});
+function rmMin(c){const card=c.querySelector('section.rm-card');if(!card||card.classList.contains('rm-min'))return;card.classList.add('rm-min');card.style.marginBottom='';
+ const gs=[...card.querySelectorAll('.rm-g')];const box=card.querySelector('.rm-gs');if(!box)return;
+ const rows=gs.map((g,i)=>{const cls=g.classList.contains('late')?'late':g.classList.contains('soon')?'soon':'';const h=g.querySelector('.rm-gh');const oc=h?h.getAttribute('onclick')||'':'';
+  const ref=(g.querySelector('.rm-ref')||{}).textContent||'';const nm=(g.querySelector('.rm-gn')||{}).textContent||'';const w=(g.querySelector('.rm-gw')||{}).textContent||'';
+  const ms=[...g.querySelectorAll('.rm-ms')];const first=ms[0];const fl=first?((first.querySelector('.rm-msl')||{}).textContent||'').replace(/\s*·.*$/,'').trim():'';
+  return`<button class="rmx ${cls} ${i>=5&&!UI.rmAll?'rmx-h':''}" onclick="${oc.replace(/"/g,'&quot;')}" title="${esc(ms.map(m=>m.getAttribute('title')||'').join('\n'))}"><span class="rmx-b"></span>${ref.trim()?`<span class="rmx-r mono">${esc(ref)}</span>`:`<span class="rmx-r rmx-0">${ic('task_alt','s')}</span>`}<span class="rmx-t"><b>${esc(nm)}</b><small>${esc(fl)}${ms.length>1?` <em>${t('rmx_more',{n:ms.length-1})}</em>`:''}</small></span>${w.trim()?`<span class="rmx-w">${esc(w)}</span>`:''}</button>`});
+ box.outerHTML=`<div class="rmx-l">${rows.join('')}</div>`;
+ if(gs.length>5){const h=card.querySelector(':scope > .ch');if(h)h.insertAdjacentHTML('beforeend',`<button class="btn sm ghost rmx-more" onclick="UI.rmAll=!UI.rmAll;const y=scrollY;render();scrollTo(0,y)">${UI.rmAll?t('rmx_less'):t('rmx_all',{n:gs.length})}</button>`)}
+ // "Açık görevlerim" ile yan yana
+ const mine=[...c.querySelectorAll('.grid.g2 > section.card')].find(s=>s.querySelector('[onclick*="kFilter(\'mine\')"]'));
+ const pair=document.createElement('div');pair.className='grid dash-pair';card.parentNode.insertBefore(pair,card);pair.appendChild(card);if(mine)pair.appendChild(mine);else pair.classList.add('one')}
+const _vDashRM=vDash;vDash=function(){const h=_vDashRM.apply(this,arguments);if(UI.route!=='dash'||typeof h!=='string')return h;
+ try{const tp=document.createElement('template');tp.innerHTML=h;rmMin(tp.content);const d=document.createElement('div');d.appendChild(tp.content.cloneNode(true));return d.innerHTML}catch(e){console.warn('rm',e);return h}};
 
 // ================= PROTOTİP: Ürünler · Kataloglar · Fiyat listeleri (üç ayrı bölüm) =================
 // Fiyat listeleri: satış (müşteriye) ve alış (tedarikçiden) listeleri; kalemler kayıtlı ürünlere bağlanabilir.
