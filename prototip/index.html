@@ -5639,6 +5639,23 @@ html[data-theme=dark] .ex-okr,html[data-theme=dark] .ex-okb{background:#3a1d10!i
 .kc-t.ux-ev{background:color-mix(in srgb,#2563eb 12%,var(--card));border-left:3px solid #2563eb;color:inherit}
 .kc-t.ux-ev.late{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
 .kc-t.ux-ev b{display:flex;align-items:center;gap:4px}.kc-t.ux-ev .ic{width:12px;height:12px;flex:none}
+/* denetim: uzun metin satırdan taşmasın */
+.li .grow,.li.click .grow{min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){.tk-nav .tk-right{flex-wrap:wrap;row-gap:6px;justify-content:flex-end;min-width:0}.tk-nav{flex-wrap:wrap;row-gap:8px}}
+@media(max-width:700px){#main .tk-right{flex-wrap:wrap!important;max-width:100%}#main .tk-right .tk-tabs{flex-basis:100%;justify-content:flex-end;flex-wrap:wrap}}
+/* İşaretler: her düzenleme turu ayrı renk (--pmc) */
+.pm-tag{background:var(--pmc,#ff5a1f)!important}
+.pm-hl{outline-color:var(--pmc,#ff5a1f)!important}
+.pm-hl.pm-last{outline-style:solid!important;outline-width:2.5px!important;box-shadow:0 0 0 6px color-mix(in srgb,var(--pmc) 14%,transparent)}
+.pm-note{background:color-mix(in srgb,var(--pmc,#ff5a1f) 10%,#fff)!important;color:color-mix(in srgb,var(--pmc,#ff5a1f) 70%,#000)!important;border-left:4px solid var(--pmc,#ff5a1f)}
+html[data-theme=dark] .pm-note,.dark .pm-note{background:color-mix(in srgb,var(--pmc,#ff5a1f) 22%,#111)!important;color:color-mix(in srgb,var(--pmc,#ff5a1f) 35%,#fff)!important}
+.pm-head{background:var(--pmc,#ff5a1f)!important}
+.pm-rd{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pmc);box-shadow:0 0 0 1.5px #fff;margin-left:-2px}
+.pm-rd:first-of-type{margin-left:4px}
+.pm-dot{background:var(--pmc,#ff5a1f)!important}
+.pm-grp{border-left:4px solid var(--pmc);padding:2px 0 2px 12px;margin:0 0 14px}
+.pm-gh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}.pm-gh .pm-tag{margin-left:0}.pm-gh b{font-size:13px}
+.pm-grp .prnew{display:flex!important;flex-direction:column;gap:8px}.pm-grp .prn{width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -6085,6 +6102,13 @@ knPath('assignment_turned_in','M8 4h8v3H8zM6 5.5H5v15h14v-15h-1M8.5 13.5l2.5 2.5
 knPath('upload_file','M6 3h8l4 4v14H6zM14 3v4h4M12 18v-6M9 14l3-3 3 3')
 
 const ic=(n,c='')=>{if(!knPaths[n])(window.__icMiss||(window.__icMiss=new Set())).add(n);return knGlyph(knPaths[n]?n:'category',c)};
+knPath('calendar_month','M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2')
+knPath('table_rows','M4 5h16v14H4zM4 9.7h16M4 14.3h16')
+knPath('person_check','M10 11a4 4 0 1 0 .1 0M3 21q0-6 7-6 1.6 0 2.9.3M15 18l2 2 4-4')
+knPath('account_circle','M12 3a9 9 0 1 0 .1 0M12 7.5a3 3 0 1 0 .1 0M6.3 18.2q1.9-3.2 5.7-3.2t5.7 3.2')
+knPath('location_on','M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11zM12 7.5a2.5 2.5 0 1 0 .1 0')
+knPath('language','M12 3a9 9 0 1 0 .1 0M3 12h18M12 3q3.5 4 3.5 9T12 21M12 3q-3.5 4-3.5 9t3.5 9')
+knPath('assignment','M8 4h8v3H8zM6 5.5H5v15h14v-15h-1M8.5 11h7M8.5 14.5h7M8.5 18h4')
 
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const TODAY0=(()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()})();
@@ -16957,6 +16981,12 @@ const PM=[
  {id:'udash',route:'dash',src:'İstek',icon:'lock',title:'Kontrol paneli kısıtlamaları çalışıyor',
   desc:'Erişim › Kişiye / role göre › Kontrol paneli listesi artık gerçek kartlara bağlı: 4 kutu, Hatırlatmalar, Talep eksikleri, Finans özeti, Yaklaşan son tarihler, görev kartları, Sevkiyat takibi, Son hareketler. Talep eksikleri kuralları herkes için ortak.',
   sel:'.gp-card'},
+ {id:'audfl',route:'finlog',src:'Denetim',icon:'history',title:'Finans geçmişi okunur',
+  desc:'Değişiklikler artık alan adlarıyla (Firma, Tutar, Hesap, Vade…) ve okunur değerlerle görünür: firma / talep / hesap / kişi adı, biçimli tutar ve tarih. Önceden "supplier_id", uzun kimlik ve "77400" gibi ham değerler çıkıyordu.',
+  sel:'.fl-d'},
+ {id:'audall',route:'dash',src:'Denetim',icon:'check',title:'Genel denetim düzeltmeleri',
+  desc:'Tüm roller × masaüstü / telefon × Türkçe / Ukraynaca tarandı. Düzeltilenler: telefonda Son hareketler taşması, 7 eksik simge, eksik çeviriler ("Sil" ipucu, zorunlu alan uyarısı), Ukraynaca telefonda Görevler görünüm düğmeleri taşması, Finans geçmişi okunurluğu.',
+  sel:'.ph'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17006,6 +17036,41 @@ Object.assign(A,{
 // "Neler yeni?" listesinin başına son güncellemeyi ekle
 try{if(typeof PR_NEW!=='undefined')PR_NEW.unshift(...PM.map(m=>[m.icon,'SON GÜNCELLEME · '+m.title+' ('+m.src+')',m.desc,m.route]))}catch(_){}
 const _pmRender=render;render=function(){const r=_pmRender.apply(this,arguments);try{pmPaint()}catch(e){console.warn('pm',e)}return r};
+
+// ================= Düzenleme turları: her tur ayrı renk =================
+const PM_ROUNDS=[
+ {n:1, d:'15 Ara', t:'P10 aktarımı ve canlıdan gelenler', c:'#ff5a1f', ids:['look','inc','incmail','aw','ship','perm','subcat','move']},
+ {n:2, d:'15 Ara', t:'Menü, ikon ve panel düzeltmeleri', c:'#d97706', ids:['paydocs','icons','dashswap','gaps2']},
+ {n:3, d:'16 Ara', t:'Menü adı, İhale bul, Cari, Görevler takvimi', c:'#db2777', ids:['tmenu','tf2','lgk','cal2']},
+ {n:4, d:'16 Ara', t:'Roller ve yetkiler, Verilen teklifler', c:'#7c3aed', ids:['px2','qv']},
+ {n:5, d:'16 Ara', t:'Talep sayfası sadeleşmesi', c:'#4f46e5', ids:['tmin','tmin2']},
+ {n:6, d:'16 Ara', t:'İhracat takibi', c:'#0d9488', ids:['exp']},
+ {n:7, d:'16 Ara', t:'İBKB onayı ve sayfa kilidi', c:'#16a34a', ids:['ibkb','plock']},
+ {n:8, d:'17 Ara', t:'Karşılaştırma renkleri, Gelen teklifler', c:'#2563eb', ids:['cmcol','igrp']},
+ {n:9, d:'17 Ara', t:'Taleplere göre listeler', c:'#0891b2', ids:['tgrp','tgrp2','tgrp3']},
+ {n:10,d:'17 Ara', t:'Kısıtlı yerlerde kilit işareti', c:'#a16207', ids:['lkm']},
+ {n:11,d:'17 Ara', t:'Benzer bölümlerin birleştirilmesi', c:'#e11d48', ids:['uacc','uexp','utnd','ucal','udash']},
+ {n:12,d:'17 Ara', t:'Genel denetim düzeltmeleri', c:'#9333ea', ids:['audfl','audall']},
+];
+const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
+PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
+Object.assign(T,{pm_round:['Tur','Round','Етап'],pm_latest:['EN YENİ','NEWEST','НАЙНОВІШЕ'],pm_legend:['Renkler düzenleme turlarını gösterir; her tur ayrı renkte.','Colours show edit rounds.','Кольори — етапи змін.']});
+function pmLbl(m){return`${m.r.n===PM_LAST?t('pm_latest'):t('pm_new')} · ${m.r.d}`}
+pmTag=function(m){return`<span class="pm-tag" style="--pmc:${m.r.c}" title="${esc(t('pm_round')+' '+m.r.n+' · '+m.r.t+' — '+m.title)}">${pmLbl(m)}</span>`};
+pmPaint=function(){const open=pmOpen();document.querySelectorAll('.pm-dot').forEach(e=>e.remove());
+ const byRoute=new Map();open.forEach(m=>{const c=byRoute.get(m.route);if(!c||m.r.n>c.r.n)byRoute.set(m.route,m)});
+ byRoute.forEach((m,r)=>{const n=document.querySelector(`.pf-rail [data-p4-route="${r}"]`);if(n){const d=document.createElement('span');d.className='pm-dot';d.style.setProperty('--pmc',m.r.c);d.textContent=m.r.n===PM_LAST?t('pm_latest'):t('pm_new');d.title=t('pm_title');n.appendChild(d)}});
+ const here=open.filter(m=>m.route===UI.route||(m.global&&UI.route==='dash'));if(!here.length)return;
+ const h1=document.querySelector('#app .ph h1, #app h1');
+ if(h1&&!h1.querySelector('.pm-head')){const rs=[...new Map(here.map(m=>[m.r.n,m.r])).values()].sort((a,b)=>b.n-a.n);const b=document.createElement('button');b.className='pm-head';b.type='button';b.style.setProperty('--pmc',rs[0].c);
+  b.innerHTML=`${ic('auto_awesome','s')}<span>${t('pm_new')} · ${here.length}</span>${rs.map(r=>`<i class="pm-rd" style="--pmc:${r.c}" title="${esc(r.d+' · '+r.t)}"></i>`).join('')}`;b.onclick=e=>{e.stopPropagation();A.pmShow()};h1.appendChild(b)}
+ for(const m of here.sort((a,b)=>b.r.n-a.r.n)){const el=pmFind(m);if(!el||el.querySelector(':scope > .pm-tag, :scope > .pm-note'))continue;el.classList.add('pm-hl');el.style.setProperty('--pmc',m.r.c);if(m.r.n===PM_LAST)el.classList.add('pm-last');
+  if(/^(BUTTON|A)$/.test(el.tagName)||el.classList.contains('p4-rail-toggle')){el.insertAdjacentHTML('beforeend',pmTag(m))}
+  else{el.insertAdjacentHTML('afterbegin',`<div class="pm-note" style="--pmc:${m.r.c}">${pmTag(m)}<b>${esc(m.title)}</b><span>${esc(m.desc)}</span></div>`)}}};
+A.pmShow=function(){const open=pmOpen();const here=open.filter(m=>m.route===UI.route||(m.global&&UI.route==='dash'));const list=(here.length?here:open).slice();
+ const rs=[...new Map(list.map(m=>[m.r.n,m.r])).values()].sort((a,b)=>b.n-a.n);
+ openModal(mHead(t('pm_title'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${t('pm_legend')}</p>${rs.map(r=>`<div class="pm-grp" style="--pmc:${r.c}"><div class="pm-gh"><span class="pm-tag" style="--pmc:${r.c}">${r.n===PM_LAST?t('pm_latest'):t('pm_new')} · ${r.d}</span><b>${t('pm_round')} ${r.n} · ${esc(r.t)}</b></div><div class="prnew">${list.filter(m=>m.r.n===r.n).map(m=>`<div class="prn"><span class="prn-i" style="color:${r.c}">${ic(m.icon)}</span><span><b>${esc(m.title)} <span class="pm-src">${esc(m.src)}</span></b><small>${esc(m.desc)}</small></span></div>`).join('')}</div></div>`).join('')}</div>
+ <div class="mf"><button class="btn ghost" onclick="A.pmReset()">${t('pm_all')}</button><button class="btn pri" onclick="A.pmDone()">${ic('check','s')} ${t('pm_seen')}</button></div>`)};
 
 // ================= PROTOTİP: kontrol panelinde "Son hareketler" ile "Sevkiyat takibi" yer değiştirir =================
 const _vDashSwap=vDash;vDash=function(){const h=_vDashSwap.apply(this,arguments);if(UI.route!=='dash'||typeof h!=='string')return h;
@@ -17996,6 +18061,34 @@ const _kcChipUX=kcChip;kcChip=function(k,mode){if(!k.ev)return _kcChipUX(k,mode)
 // Hatırlatmalar kartından takvime
 const _renderUXC=render;render=function(){const r=_renderUXC.apply(this,arguments);try{if(UI.route==='dash'){const c=document.querySelector('#main .rm-card > .ch');if(c&&!c.querySelector('.ux-calb')&&pxYes('tasks')){(c.querySelector('button')||c).insertAdjacentHTML('beforebegin',`<button class="btn sm ghost ux-calb" onclick="UI.kEv=true;UI.kf=UI.kf||{};UI.kf.z='month';A.go('tasks')">${ic('calendar_month','s')} ${t('ux_cal')}</button>`)}}}catch(_){}return r};
 const _exPaysPaintUX=exPaysPaint;exPaysPaint=function(){const r=_exPaysPaintUX.apply(this,arguments);try{uxLinkPaint();exPaysSum()}catch(_){}return r};
+
+// denetim: eksik çeviri anahtarları
+Object.assign(T,{
+ delete:T.delete||['Sil','Delete','Видалити'],
+ more:T.more||['Daha fazla','More','Більше'],
+ req_field:T.req_field||['Zorunlu alanı doldurun','Fill in the required field','Заповніть обовʼязкове поле'],
+ tf_authority:T.tf_authority||['Kurum','Authority','Замовник'],
+ tf_place:T.tf_place||['Yer','Place','Місце'],
+ tf_ref:T.tf_ref||['Referans','Reference','Номер'],
+ task_title:T.task_title||['Görev başlığı','Task title','Назва завдання'],
+ note:T.note||['Not','Note','Примітка'],
+ place:T.place||['Yer','Place','Місце'],
+ err:T.err||['Hata','Error','Помилка'],
+});
+
+// denetim: Finans geçmişinde ham sütun adları ve kimlikler yerine okunur adlar
+const UX_FL={amount:['Tutar','Сума'],currency:['Para birimi','Валюта'],paid_on:['Ödeme tarihi','Дата оплати'],due_on:['Vade','Термін'],on_date:['Tarih','Дата'],inv_date:['Fatura tarihi','Дата рахунку'],
+ note:['Not','Примітка'],method:['Yöntem','Спосіб'],direction:['Yön','Напрям'],supplier_id:['Firma','Компанія'],tender_id:['Talep','Запит'],customer_id:['Müşteri','Клієнт'],account_id:['Hesap','Рахунок'],
+ account_amount:['Hesap tutarı','Сума рахунку'],kind:['Tür','Тип'],no:['Belge no','Номер'],name:['Ad','Назва'],status:['Durum','Статус'],approval:['Onay','Погодження'],approved_by:['Onaylayan','Погодив'],
+ amount_from:['Çıkan tutar','Сума списання'],amount_to:['Giren tutar','Сума зарахування'],from_id:['Çıkan hesap','З рахунку'],to_id:['Giren hesap','На рахунок'],iban:['IBAN','IBAN'],bank:['Banka','Банк'],
+ export_id:['Beyanname','Декларація'],category:['Kategori','Категорія'],description:['Açıklama','Опис'],ref:['Referans','Номер'],vat:['KDV','ПДВ'],total:['Toplam','Разом'],created_by:['Oluşturan','Створив']};
+function uxFlVal(k,v){if(v==null||v==='')return'—';try{if(k==='supplier_id'){const s=supById(v);return s?s.name:v}if(k==='tender_id'){const x=tenderById(v);return x?x.ref:v}if(k==='customer_id'){return custName(v)||v}
+ if(/(^|_)by$/.test(k)||k==='created_by'){const u=S.users.find(z=>z.id===v);return u?u.name:v}if(k==='account_id'||k==='from_id'||k==='to_id'){const a=(S.cashAcc||[]).find(z=>z.id===v);return a?(a.name||a.label||v):v}
+ if(k==='export_id'){const e=(S.exports||[]).find(z=>z.id===v);return e?e.declNo:v}if(/_on$|_date$/.test(k))return fd(v);if(/amount|total|vat|price/.test(k)&&v!==''&&!isNaN(+v))return (+v).toLocaleString(LOC[lang()]||'tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});if(typeof v==='boolean')return v?px('Evet','Так'):px('Hayır','Ні')}catch(_){}
+ return typeof v==='object'?'…':String(v)}
+flDiff=function(a,b){if(!a||!b)return'';const skip=new Set(['updated_at','created_at','fx_rates','file_data','id','updated_by']);const D=[];
+ new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>{if(skip.has(k))return;const x=JSON.stringify(a[k]),y=JSON.stringify(b[k]);if(x===y)return;
+  const lb=UX_FL[k]?px(UX_FL[k][0],UX_FL[k][1]):k.replace(/_/g,' ');D.push(`<span class="fl-d"><b>${esc(lb)}</b>: ${esc(uxFlVal(k,a[k]))} → ${esc(uxFlVal(k,b[k]))}</span>`)});return D.join('')};
 
 
 // ---------- açılış ----------
