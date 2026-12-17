@@ -5852,6 +5852,14 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 .pf-frame #main #sec-ovw .ovg:has(>.ovb:nth-child(9):last-child){padding:0 14px 14px!important}
 .pf-frame #main #sec-ovw .ovg:not(:has(>.ovb:nth-child(9):last-child)){grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}
 @media(max-width:600px){.pf-frame #main #sec-ovw .ovg{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* teminat mektupları sayfası */
+.bdt-l{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.bdt-r{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-left:3px solid var(--line,#e5e7eb);border-radius:10px;background:var(--card,#fff);min-width:0}
+.bdt-r.late,.bdt-r.bad{border-left-color:#dc2626}.bdt-r.soon{border-left-color:#d97706}.bdt-r.open{border-left-color:#16a34a}.bdt-r.paid{border-left-color:#94a3b8;opacity:.8}
+.bdt-m{flex:1;min-width:0}.bdt-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bdt-a{font-size:14px}
+.qv-k.bdt-w{border-color:#f59e0b;color:#92400e;background:#fffbeb}.qv-k.bdt-x{border-color:#ef4444;color:#991b1b;background:#fef2f2}
+.bdt-who{margin:12px 0 0;display:flex;gap:6px;align-items:flex-start}
+@media (max-width:600px){.bdt-r{flex-wrap:wrap}.bdt-a{order:3}.bdt-r .btn.ico{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -14191,6 +14199,18 @@ const _shellEXP=shell;shell=function(){let h=_shellEXP.apply(this,arguments);if(
  const k="A.go('dispatch')";let i=h.indexOf(k);if(i<0){i=h.indexOf("A.go('ledger')");if(i<0)return h}const j=h.indexOf('</button>',i);if(j<0)return h;
  return h.slice(0,j+9)+navBtn('export','assignment_turned_in',t('nav_exp'))+h.slice(j+9)};
 
+// PROTOTİP: "Teminat mektupları" menü düğmesi (P10 menüsü sayfa listesini eski menüden okur; port'tan önce eklenir)
+Object.assign(T,{nav_bonds:['Teminat mektupları','Bank guarantees','Банківські гарантії']});
+function bdtCan(){try{return !isPartner()&&areaOk('bond')}catch(_){return false}}
+// dikkat isteyen teminatlar: süresi dolmuş, 30 gün içinde bitecek, iadesi beklenen
+function bdtAlertList(){const R=[];(S.bonds||[]).forEach(b=>{if(b.status!=='active')return;const x=tenderById(b.tenderId);if(!x)return;const d=daysTo(b.expires);
+ let st='';if(typeof bdState==='function'&&bdState(b,x).txt===t('bd_await'))st='ret';else if(d!=null&&d<0)st='exp';else if(d!=null&&d<=7)st='w7';else if(d!=null&&d<=30)st='w30';
+ if(st)R.push({b,x,d,st})});return R}
+const _shellBDT=shell;shell=function(){let h=_shellBDT.apply(this,arguments);if(!bdtCan())return h;
+ let i=h.indexOf("A.go('paydocs')");if(i<0)i=h.indexOf("A.go('cash')");if(i<0)i=h.indexOf("A.go('ledger')");if(i<0)return h;const j=h.indexOf('</button>',i);if(j<0)return h;
+ const n=bdtAlertList().length;
+ return h.slice(0,j+9)+navBtn('bonds','verified_user',t('nav_bonds'),n?`<span class="pd-nb">${n}</span>`:'')+h.slice(j+9)};
+
 /*knPaths moved to p10_icons.js*/
 
 async function reload(){window.knStore();
@@ -16193,7 +16213,7 @@ shell=function(inner){
  [px('Çalışma alanı','Робочий простір'),['dash','tasks','customers']],
  [px('Ticaret','Торгівля'),['tenders','tfind','incoming','quotes','contracts']],
  [px('Operasyon','Операції'),['dispatch','export','load','landed','catalog','sectors']],
- [px('Finans','Фінанси'),['ledger','cash','paydocs','finlog','reports']],
+ [px('Finans','Фінанси'),['ledger','cash','paydocs','bonds','finlog','reports']],
  [px('Yönetim','Керування'),['admin']]
  ];
  const remaining=all.map(a=>a.id).filter(k=>k!=='watch'&&!groups.some(g=>g[1].includes(k)));
@@ -17211,6 +17231,9 @@ const PM=[
  {id:'fixbox',route:'tender',src:'Düzeltme',icon:'check',title:'Kutu taşmaları ve yazı olarak görünen simgeler',
   desc:'Talep özetindeki kutular artık kaydırmalı şerit değil, karta sığan ızgara: sağda da kenar boşluğu var, kesilmiyor. Telefondaki "Bölüme git" kutularında ve "Bölümler" düğmesinde simge yerine yazı ("inf", "toc") çıkıyordu; çizim simgeler kondu, "&amp;" düzeldi. Tüm sayfalar 4 ekran genişliğinde tarandı.',
   sel:'#sec-ovw'},
+ {id:'bonds',route:'bonds',src:'İstek',icon:'verified_user',title:'Teminat mektupları takibi',
+  desc:'Finans menüsünde yeni sayfa: tüm taleplerdeki teminat mektupları tek listede (Dikkat / Aktif / Kapanan). Bitişe 30 ve 7 gün kala, süre dolunca ve iade beklenirken yöneticilere bildirim düşer; panelde de tek satır uyarı çıkar. Kayıtlar talep içindeki Teminat mektupları bölümüyle aynıdır.',
+  sel:'.bdt-l'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17282,6 +17305,7 @@ const PM_ROUNDS=[
  {n:17,d:'17 Ara', t:'Ana ekrana ekle', c:'#be185d', ids:['inst']},
  {n:18,d:'17 Ara', t:'Hatırlatmalar ve görevler yan yana', c:'#4d7c0f', ids:['rmmin']},
  {n:19,d:'17 Ara', t:'Kutu taşmaları düzeltildi', c:'#7e22ce', ids:['fixbox']},
+ {n:20,d:'17 Ara', t:'Teminat mektupları takibi', c:'#b45309', ids:['bonds']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -18676,6 +18700,84 @@ const _tgTilesFX=tgTiles;tgTiles=function(L){return _tgTilesFX(L.map(([id,l])=>{
 const _renderFX=render;render=function(){const r=_renderFX.apply(this,arguments);try{fxIcons(document.getElementById('app')||document)}catch(e){console.warn('fx',e)}return r};
 const _openModalFX=openModal;openModal=function(){const r=_openModalFX.apply(this,arguments);try{fxIcons(document.getElementById('modal')||document)}catch(_){}return r};
 try{if(typeof knPath==='function'){const P={conveyor_belt:'M2 15h20M4 15a2 2 0 1 0 .1 0M12 15a2 2 0 1 0 .1 0M20 15a2 2 0 1 0 .1 0M6 11h5V6H6zM13 11h5V8h-5z',compare_arrows:'M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3',checklist:'M10 6h10M10 12h10M10 18h10M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17',segment:'M4 6h16M4 12h12M4 18h8',toc:'M4 6h11M4 12h11M4 18h7M18 6h2M18 12h2M18 18h2',vertical_align_top:'M5 3h14M12 21V8M7 12l5-5 5 5',trending_up:'M3 17l6-6 4 4 8-8M15 7h6v6',verified_user:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5',forum:'M4 4h12v9H8l-4 3zM8 16v2h8l4 3V8h-2'};for(const k in P)if(!knPaths[k])knPath(k,P[k])}}catch(_){}
+
+// PROTOTİP: Teminat mektupları takip sayfası + bildirimler
+// Veri: mevcut "bonds" tablosu (talep içindeki Teminat mektupları bölümü). Yeni tablo yok.
+// Bildirimler veriden hesaplanır (canlı notifications tablosuna yazılmaz); okundu/kaldırıldı bilgisi bu cihazda tutulur.
+Object.assign(T,{
+ bdt_sub:['Tüm taleplerdeki teminat mektupları: bitiş tarihi, iade ve nakde çevrilme takibi.','Bank guarantees across all requests.','Банківські гарантії в усіх запитах.'],
+ bdt_f_attn:['Dikkat','Attention','Увага'],bdt_f_active:['Aktif','Active','Активні'],bdt_f_closed:['Kapanan','Closed','Закриті'],bdt_f_all:['Tümü','All','Усі'],
+ bdt_k_active:['aktif teminat','active','активних'],bdt_k_soon:['30 gün içinde bitiyor','expire in 30 days','закінчуються за 30 дн.'],bdt_k_exp:['süresi doldu','expired','прострочені'],bdt_k_ret:['iade bekleniyor','awaiting return','очікують повернення'],
+ bdt_search:['Talep no, banka, mektup no ara…','Search request, bank, number…','Пошук: запит, банк, номер…'],bdt_none:['Bu filtrede teminat yok.','No guarantees in this filter.','Немає гарантій.'],
+ bdt_add:['Teminat ekle','Add guarantee','Додати гарантію'],bdt_pick:['Hangi talep için?','For which request?','Для якого запиту?'],bdt_pick_ph:['Talep seçin','Choose a request','Оберіть запит'],bdt_next:['Devam','Continue','Далі'],
+ bdt_fee_tot:['Toplam komisyon','Total fees','Комісії разом'],bdt_open:['Talebi aç','Open request','Відкрити запит'],
+ bdt_alert:['{n} teminat mektubu dikkat istiyor','{n} guarantees need attention','{n} гарантій потребують уваги'],
+ n_bd_w30:['Teminat bitişine {d} gün: {r} · {k} · {a}','Guarantee expires in {d} days: {r} · {k} · {a}','До закінчення гарантії {d} дн.: {r} · {k} · {a}'],
+ n_bd_w7:['Teminat bitişine {d} gün kaldı: {r} · {k} · {a}','Only {d} days to guarantee expiry: {r} · {k} · {a}','Лише {d} дн. до закінчення гарантії: {r} · {k} · {a}'],
+ n_bd_exp:['Teminatın süresi doldu: {r} · {k} · {a}','Guarantee expired: {r} · {k} · {a}','Гарантія закінчилась: {r} · {k} · {a}'],
+ n_bd_ret:['Teminat iadesi bekleniyor: {r} · {k} · {a}','Guarantee return pending: {r} · {k} · {a}','Очікується повернення гарантії: {r} · {k} · {a}'],
+ bdt_nf_who:['Bitişe 30 ve 7 gün kala, süre dolunca ve iade beklenirken yöneticilere ve teminat düzenleme yetkisi olanlara bildirim gider.','Admins and users who can edit guarantees are notified 30 and 7 days before expiry, on expiry and when a return is pending.','Адміністратори отримують сповіщення за 30 і 7 днів, при закінченні та очікуванні повернення.'],
+});
+// ---- liste ----
+function bdtRows(){const F=UI.bdt||(UI.bdt={f:'attn',q:''});const att=new Map(bdtAlertList().map(a=>[a.b.id,a]));
+ let L=(S.bonds||[]).map(b=>({b,x:tenderById(b.tenderId)})).filter(r=>r.x);
+ if(F.f==='attn')L=L.filter(r=>att.has(r.b.id));else if(F.f==='active')L=L.filter(r=>r.b.status==='active');else if(F.f==='closed')L=L.filter(r=>r.b.status!=='active');
+ const q=(F.q||'').trim().toLocaleLowerCase('tr');if(q)L=L.filter(r=>[r.x.ref,tx(r.x.title),r.b.bank,r.b.no,r.b.note,t('bd_k_'+r.b.kind)].join(' ').toLocaleLowerCase('tr').includes(q));
+ return L.sort((a,b)=>(a.b.status==='active'?0:1)-(b.b.status==='active'?0:1)||String(a.b.expires).localeCompare(String(b.b.expires)))}
+function bdtRow(r){const b=r.b,x=r.x,s=bdState(b,x),E=areaEdit('bond');
+ return`<div class="bdt-r ${s.cls}"><div class="bdt-m"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><button class="lnk mono" onclick="A.remGo('${x.id}','sec-bond')">${esc(x.ref)}</button><b class="sm">${t('bd_k_'+b.kind)}</b>${b.no?`<span class="mono xs mut">${esc(b.no)}</span>`:''}<span class="due-ch ${s.cls}">${s.txt}</span></div>
+ <div class="xs mut bdt-t">${esc(tx(x.title)||'')}</div><div class="xs mut">${esc([b.bank,b.issued?fd(b.issued)+' → '+fd(b.expires):(b.expires?'→ '+fd(b.expires):''),b.fee?t('bd_fee')+': '+money(b.fee,b.feeCur):'',b.returned?t('bd_returned')+': '+fd(b.returned):''].filter(Boolean).join(' · '))}</div></div>
+ <b class="nw bdt-a">${money(b.amount,b.cur)}</b>${E?`<button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.bdModal('${x.id}','${b.id}')">${ic('edit','s')}</button>`:''}</div>`}
+function vBonds(){if(!bdtCan())return shell(`<div class="card">${emptyBox('lock',t('no_access'))}</div>`);const F=UI.bdt||(UI.bdt={f:'attn',q:''});
+ const all=(S.bonds||[]).filter(b=>tenderById(b.tenderId)),act=all.filter(b=>b.status==='active'),A_=bdtAlertList();
+ if(F.f==='attn'&&!A_.length&&!UI.bdtTouched)F.f='active';
+ const sums={};act.forEach(b=>{sums[b.cur]=(sums[b.cur]||0)+b.amount});const fees={};all.filter(b=>b.fee).forEach(b=>{fees[b.feeCur]=(fees[b.feeCur]||0)+b.fee});
+ const c=k=>A_.filter(a=>k==='soon'?(a.st==='w30'||a.st==='w7'):a.st===k).length;
+ const cnt={attn:A_.length,active:act.length,closed:all.length-act.length,'':all.length};
+ const kp=(n,l,cls,f)=>`<button class="qv-k ${cls}" onclick="UI.bdtTouched=1;UI.bdt.f='${f}';render()"><b>${n}</b> ${t(l)}</button>`;
+ return shell(ph(t('nav_bonds'),t('bdt_sub'),areaEdit('bond')?`<button class="btn pri" onclick="A.bdtAdd()">${ic('add','s')} ${t('bdt_add')}</button>`:'')+
+ `<div class="qv-ks"><span class="qv-k"><b>${act.length}</b> ${t('bdt_k_active')} · ${curSumTxt(sums)}</span>${kp(c('soon'),'bdt_k_soon',c('soon')?'bdt-w':'','attn')}${kp(c('exp'),'bdt_k_exp',c('exp')?'bdt-x':'','attn')}${kp(c('ret'),'bdt_k_ret',c('ret')?'bdt-w':'','attn')}${Object.keys(fees).length?`<span class="qv-k"><b>${curSumTxt(fees)}</b> ${t('bdt_fee_tot')}</span>`:''}</div>
+ <div class="card"><div class="cp"><div class="row ex-fl"><span class="rm-sw" role="group">${[['attn','bdt_f_attn'],['active','bdt_f_active'],['closed','bdt_f_closed'],['','bdt_f_all']].map(([k,l])=>`<button aria-pressed="${F.f===k}" onclick="UI.bdtTouched=1;UI.bdt.f='${k}';render()">${t(l)} <span class="ex-c">${cnt[k]}</span></button>`).join('')}</span>
+ <input class="in grow" placeholder="${esc(t('bdt_search'))}" value="${esc(F.q||'')}" oninput="UI.bdt.q=this.value;bdtPaint()"></div>
+ <div id="bdtList" class="bdt-l">${bdtListHtml()}</div><p class="xs mut bdt-who">${ic('notifications_active','s')} ${t('bdt_nf_who')}</p></div></div>`)}
+function bdtListHtml(){const L=bdtRows();return L.length?L.map(bdtRow).join(''):emptyBox('verified_user',t('bdt_none'))}
+function bdtPaint(){const el=document.getElementById('bdtList');if(el)el.innerHTML=bdtListHtml()}
+const _vDashBDT=vDash;vDash=function(){if(UI.route==='bonds')return vBonds();let h=_vDashBDT.apply(this,arguments);
+ // panelde: dikkat isteyen teminat varsa tek satırlık uyarı (yalnız yönetici / düzenleme yetkisi)
+ try{if(bdtNotifyMe()){const n=bdtAlertList().length;if(n){const note=`<button class="note pd-alert bdt-alert" onclick="UI.bdtTouched=1;UI.bdt={f:'attn',q:''};A.go('bonds')">${ic('verified_user')}<span class="grow sm">${t('bdt_alert',{n})}</span>${ic('chevron_right','s')}</button>`;
+  const i=h.indexOf('<main');const j=i<0?-1:h.indexOf('>',i);if(j>0)return h.slice(0,j+1)+note+h.slice(j+1)}}}catch(_){}
+ return h};
+Object.assign(A,{
+ bdtAdd(){if(!areaEdit('bond'))return;const L=(S.tenders||[]).filter(x=>x.status!=='arc').sort((a,b)=>String(b.ref).localeCompare(String(a.ref)));
+  openModal(mHead(t('bdt_add'))+`<div class="mb"><label class="f">${t('bdt_pick')}<select class="in" id="bdt_tid"><option value="">${t('bdt_pick_ph')}</option>${L.map(x=>`<option value="${x.id}">${esc(x.ref)} · ${esc(tx(x.title)||'')}</option>`).join('')}</select></label></div>`+mFoot('A.bdtAddGo()',t('bdt_next')))},
+ bdtAddGo(){const id=(document.getElementById('bdt_tid')||{}).value;if(!id){document.getElementById('bdt_tid').classList.add('bad');return}closeModal();setTimeout(()=>A.bdModal(id,''),30)},
+});
+// ---- bildirimler (veriden hesaplanır) ----
+function bdtNotifyMe(){try{return !isPartner()&&(isAdminUser()||areaEdit('bond'))}catch(_){return false}}
+const BDT_NK=()=>'asay.proto.bdnf.'+(UI.uid||'');
+function bdtNS(){try{return JSON.parse(localStorage.getItem(BDT_NK())||'{}')||{}}catch(_){return{}}}
+function bdtNSave(o){try{localStorage.setItem(BDT_NK(),JSON.stringify(o))}catch(_){}}
+function bdtNotifs(){if(!bdtNotifyMe())return[];const st=bdtNS(),out=[];let ch=false;
+ bdtAlertList().forEach(a=>{const id='bd:'+a.b.id+':'+a.st+':'+a.b.expires;const s=st[id]||(st[id]={at:Date.now(),r:0,x:0},ch=true,st[id]);if(s.x)return;
+  out.push({id,to:UI.uid,at:s.at,k:'n_bd_'+a.st,p:{r:a.x.ref,k:'bd_k_'+a.b.kind,a:money(a.b.amount,a.b.cur),d:a.d==null?'':String(Math.max(0,a.d))},link:{t:'tender',id:a.x.id,sec:'sec-bond'},read:!!s.r,bd:1})});
+ if(ch)bdtNSave(st);return out}
+function bdtMerge(){if(!S||!Array.isArray(S.notifs))return;S.notifs=S.notifs.filter(n=>!n.bd).concat(bdtNotifs())}
+const _reloadBDT=reload;reload=async function(){const r=await _reloadBDT.apply(this,arguments);try{bdtMerge()}catch(_){}return r};
+const _renderBDT=render;render=function(){try{if(S&&Array.isArray(S.notifs)&&UI.uid&&!S.notifs.some(n=>n.bd)&&bdtAlertList().length)bdtMerge()}catch(_){}
+ const r=_renderBDT.apply(this,arguments);
+ // bildirim simgesi: teminat bildirimlerinde kalkan
+ try{document.querySelectorAll('.nf-li,.pf-notif').forEach(el=>{const oc=el.getAttribute('onclick')||'';if(oc.includes('bd%3A')||oc.includes("'bd:")){const s=el.querySelector('.ki,.pf-notif-icon');if(s&&!s.dataset.bd){s.dataset.bd=1;s.innerHTML=ic('verified_user',el.classList.contains('pf-notif')?'s':'')}}})}catch(_){}
+ return r};
+const _openNotifBDT=A.openNotif,_nfDelBDT=A.nfDel,_readAllBDT=A.readAll,_nfClearBDT=A.nfClear;
+Object.assign(A,{
+ openNotif(id){if(String(id).startsWith('bd:')){const st=bdtNS();(st[id]=st[id]||{at:Date.now()}).r=1;bdtNSave(st);const n=S.notifs.find(z=>z.id===id);if(n){n.read=true;A.remGo(n.link.id,'sec-bond')}return}return _openNotifBDT.apply(this,arguments)},
+ nfDel(id){if(String(id).startsWith('bd:')){const st=bdtNS();(st[id]=st[id]||{at:Date.now()}).x=1;bdtNSave(st);S.notifs=S.notifs.filter(z=>z.id!==id);render();return}return _nfDelBDT.apply(this,arguments)},
+ async readAll(){const st=bdtNS();S.notifs.filter(n=>n.bd&&n.to===UI.uid).forEach(n=>{(st[n.id]=st[n.id]||{at:n.at}).r=1});bdtNSave(st);return _readAllBDT.apply(this,arguments)},
+ nfClear(readOnly){const st=bdtNS();S.notifs.filter(n=>n.bd&&n.to===UI.uid&&(!readOnly||n.read)).forEach(n=>{(st[n.id]=st[n.id]||{at:n.at}).x=1});
+  if(readOnly){bdtNSave(st);return _nfClearBDT.apply(this,arguments)}
+  // tümünü temizle: onaydan sonra uygulansın diye kaydı A.confirm içinde yap
+  const _c=A.confirm;A.confirm=(q,go)=>{A.confirm=_c;return _c(q,async()=>{bdtNSave(st);return go()})};const r=_nfClearBDT.apply(this,arguments);A.confirm=_c;return r},
+});
 
 
 // ---------- açılış ----------
