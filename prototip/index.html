@@ -5595,13 +5595,13 @@ html[data-theme=dark] .ex-okr,html[data-theme=dark] .ex-okb{background:#3a1d10!i
 @media(max-width:700px){.ig-g{margin:0 8px 10px}.ig-h{flex-wrap:wrap;padding:10px}.ig-m{width:100%;justify-content:space-between;padding-left:38px}.ig-mini{padding-left:14px}}
 @media(max-width:700px){.ig-b.knBatch{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px 12px;padding:11px 12px}.ig-b .ig-f{grid-column:1/-1}.ig-b>.ic{display:none}.ig-l .fo-pair{padding-bottom:4px}}
 /* ===== Taleplere göre gruplu listeler (sözleşme / verilen teklif / ihracat) ===== */
-.tg-g{border-left:4px solid var(--gc)}
-.tg-g .ig-ref{color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,transparent)}
-.tg-g .ig-h{background:color-mix(in srgb,var(--gc) 6%,var(--bg2))}
-.tg-l>*+*{border-top:1px solid var(--line)}
-.tg-l>*:nth-child(even){background:color-mix(in srgb,var(--gc) 3%,var(--card))}
-.tg-l .qv-r,.tg-l .ex-r{border:0!important;border-radius:0!important;margin:0!important}
-.ig-lw.ok b{color:var(--ok)}.tg-g .ig-lw b{color:inherit}.tg-g .ig-lw.ok b{color:var(--ok)}
+.tgx-g{border-left:4px solid var(--gc)}
+.tgx-g .ig-ref{color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,transparent)}
+.tgx-g .ig-h{background:color-mix(in srgb,var(--gc) 6%,var(--bg2))}
+.tgx-l>*+*{border-top:1px solid var(--line)}
+.tgx-l>*:nth-child(even){background:color-mix(in srgb,var(--gc) 3%,var(--card))}
+.tgx-l .qv-r,.tgx-l .ex-r{border:0!important;border-radius:0!important;margin:0!important}
+.ig-lw.ok b{color:var(--ok)}.tgx-g .ig-lw b{color:inherit}.tgx-g .ig-lw.ok b{color:var(--ok)}
 .tg-aw .awRow>span:first-child>small:first-child,.tg-aw .awRow>span:first-child>b{display:none}
 .tg-aw .awRow>span:first-child>small:last-child::before{content:"Sorumlu · "}
 .tg-bar{padding:4px 2px 10px}
@@ -5861,6 +5861,23 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 .bdt-who{margin:12px 0 0;display:flex;gap:6px;align-items:flex-start}
 @media (max-width:600px){.bdt-r{flex-wrap:wrap}.bdt-a{order:3}.bdt-r .btn.ico{margin-left:auto}}
 .bdt-log{margin-top:14px}.bdt-log .ch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* YENİ açıklama kutusu hiçbir düzende sütun gibi daralmasın */
+.pm-note{grid-column:1/-1;flex:1 1 100%;min-width:0;max-width:100%;box-sizing:border-box}
+/* sekme/süzgeç grupları: dar ekranda taşmasın, alt satıra geçsin; düğme yazısı harf harf kırılmasın */
+.pf-frame #main :not(.wt-fl)>.rm-sw{flex-wrap:wrap;max-width:100%}
+.pf-frame #main .rm-sw button{flex:0 0 auto;white-space:nowrap}
+/* kaydırmalı tablolar (telefon): ilk sütun (talep / ad) sıkışıp kelime kelime inmesin */
+@media (max-width:700px){
+ .pf-frame #main .scroll>.tbl td:first-child,.pf-frame #main .scroll>.tbl th:first-child{min-width:150px}
+ .pf-frame #main .scroll>.tbl td:first-child .xs{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .pf-frame #main .scroll>.tbl td:first-child .lnk,.pf-frame #main .scroll>.tbl td:first-child .mono{white-space:nowrap}
+}
+/* Eksikler satırı: pencereye değil kartın kendi genişliğine göre daralsın (menü açıkken tablet genişliği) */
+.gp-card{container-type:inline-size}
+@container (max-width:680px){.gp-head{display:none}.gp-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ref due" "own own" "miss miss";gap:8px}.gp-ref{grid-area:ref}.gp-own{grid-area:own}.gp-miss{grid-area:miss}.gp-due{grid-area:due}}
+/* Verilen teklifler satırı: kartın kendi genişliğine göre daralsın (menü açıkken) */
+#qtList,.tgx-l{container-type:inline-size}
+@container (max-width:760px){.qv-r{grid-template-columns:minmax(0,1fr) auto;gap:6px}.qv-v,.qv-c{grid-column:1}.qv-amt{grid-column:2;grid-row:1}.qv-a{grid-column:1/-1;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -17174,13 +17191,13 @@ const PM=[
   sel:'.ig-g'},
  {id:'tgrp',route:'quotes',src:'İstek',icon:'request_quote',title:'Verilen teklifler: taleplere göre',
   desc:'Teklif ve proformalar her talep için ayrı kartta; başlıkta talep no, başlık, müşteri, belge sayısı ve son teklif tutarı. Kartlar daraltılabilir.',
-  sel:'.tg-g'},
+  sel:'.tgx-g'},
  {id:'tgrp2',route:'export',src:'İstek',icon:'assignment_turned_in',title:'İhracat takibi: taleplere göre',
   desc:'Beyannameler her talep için ayrı kartta; başlıkta beyanname sayısı, tahsil edilen / toplam bedel ve İBKB durumu (örn. 1/2).',
-  sel:'.tg-g'},
+  sel:'.tgx-g'},
  {id:'tgrp3',route:'contracts',src:'İstek',icon:'description',title:'Sözleşmeler: taleplere göre',
   desc:'Her sözleşme kendi talep kartında; başlıkta talep no, başlık, müşteri, sözleşme durumu ve teslim yüzdesi.',
-  sel:'.tg-g'},
+  sel:'.tgx-g'},
  {id:'lkm',route:'tender',src:'İstek',icon:'lock',title:'Kısıtlı yerlerde kilit işareti',
   desc:'Yönetici, kısıtladığı her yerde turuncu kilit görür: ekrandan "Alanı kısıtla" ile seçilen alanlar, Rol ve yetkilerdeki kısıtlı alanlar (fiyat, tedarikçi, ödeme, karşılaştırma…), kilitli / kısıtlı sayfalar (menüde ve sayfa başlığında). Kilidin üstüne gelince açıklama çıkar. Diğer kullanıcılar kilidi görmez.',
   sel:'.lm-lock'},
@@ -17189,7 +17206,7 @@ const PM=[
   sel:'.acc-top'},
  {id:'uexp',route:'export',src:'İstek',icon:'payments',title:'İhracat tahsilatı = talep tahsilatı',
   desc:'Beyannameye girilen ödeme talebin Ödemeler ve tahsilatlar bölümüne de yazılır (iki kez girilmez); talepte daha önce girilmiş tahsilatlar beyannameye "Bağla" ile eklenir. Beyanname bir sevkiyat partisine bağlanabilir.',
-  sel:'.tg-g'},
+  sel:'.tgx-g'},
  {id:'utnd',route:'tender',src:'İstek',icon:'link',title:'Talep sayfasında birleşik bilgiler',
   desc:'Kontrol listesinin başında bu talebin eksik evrak / bilgileri ("Görev yap", "Tamamlandı"); Sevkiyat bölümünde gümrük beyannameleri; Ödemelerde beyannameye bağlı tahsilat rozeti; bölüm başlıklarında ilgili listeye (bu talebe süzülmüş) geçiş düğmesi.',
   sel:'#sec-check .ux-gaps, #sec-ship .ux-decls'},
@@ -17238,6 +17255,9 @@ const PM=[
  {id:'bdlog',route:'bonds',src:'İstek',icon:'history',title:'Teminat kayıt geçmişi · menü açık açılır',
   desc:'Teminat mektupları sayfasında "Kayıt geçmişi": her ekleme, düzenleme ve silme kim yaptı / ne zaman / ne değişti ile görünür; silinen teminat geri getirilebilir. Bilgisayarda sol menü artık her açılışta açık gelir.',
   sel:'.bdt-log'},
+ {id:'mobfix',route:'quotes',src:'Düzeltme',icon:'smartphone',title:'Telefonda taşan ve harf harf kırılan yazılar',
+  desc:'Verilen teklifler, Sözleşmeler ve İhracat takibindeki talep kartları telefonda üç sütuna bölünüp yazıyı harf harf kırıyordu (canlıdaki "Bölüme git" kutularıyla sınıf adı çakışması); düzeldi. YENİ açıklama kutuları artık hiçbir yerde sütun gibi daralmaz. Süzgeç düğmeleri dar ekranda alt satıra geçer; Raporlar tablosunda talep sütunu sıkışmaz. Teminat, İhracat ve Ödeme planı sayfaları Alanlar\'dan kısıtlanınca menüde kilit çıkar.',
+  sel:'#qtList'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17264,6 +17284,8 @@ function pmFind(m){
  const hit=L.filter(e=>(e.textContent||'').includes(m.text));
  hit.sort((a,b)=>a.textContent.length-b.textContent.length);return hit[0]||null}
 function pmTag(m){return`<span class="pm-tag" title="${esc(m.title+' — '+m.desc)}">${t('pm_new')}</span>`}
+// açıklama kutusu: yan yana dizilen (flex satır / ızgara) alanın içine konursa sütun olur → üstüne koy
+function pmWhere(el){try{const cs=getComputedStyle(el),d=cs.display;if(/grid/.test(d)||(/flex/.test(d)&&!/column/.test(cs.flexDirection))||/table/.test(d))return'beforebegin'}catch(_){}return'afterbegin'}
 function pmPaint(){
  const open=pmOpen();
  document.querySelectorAll('.pm-dot').forEach(e=>e.remove());
@@ -17273,9 +17295,9 @@ function pmPaint(){
  if(!here.length)return;
  const h1=document.querySelector('#app .ph h1, #app h1');
  if(h1&&!h1.querySelector('.pm-head')){const b=document.createElement('button');b.className='pm-head';b.type='button';b.innerHTML=`${ic('auto_awesome','s')}<span>${t('pm_new')} · ${here.length}</span>`;b.onclick=e=>{e.stopPropagation();A.pmShow()};h1.appendChild(b)}
- for(const m of here){const el=pmFind(m);if(!el||el.querySelector(':scope > .pm-tag'))continue;el.classList.add('pm-hl');
+ for(const m of here){const el=pmFind(m);if(!el||el.querySelector(':scope > .pm-tag')||(el.previousElementSibling&&el.previousElementSibling.dataset&&el.previousElementSibling.dataset.pm===m.id))continue;el.classList.add('pm-hl');
   if(/^(BUTTON|A)$/.test(el.tagName)||el.classList.contains('p4-rail-toggle')){el.insertAdjacentHTML('beforeend',pmTag(m))}
-  else{el.insertAdjacentHTML('afterbegin',`<div class="pm-note">${pmTag(m)}<b>${esc(m.title)}</b><span>${esc(m.desc)}</span></div>`)}}
+  else{el.insertAdjacentHTML(pmWhere(el),`<div class="pm-note" data-pm="${m.id}">${pmTag(m)}<b>${esc(m.title)}</b><span>${esc(m.desc)}</span></div>`)}}
 }
 Object.assign(A,{
  pmShow(){const open=pmOpen();const here=open.filter(m=>m.route===UI.route||(m.global&&UI.route==='dash'));const list=here.length?here:open;
@@ -17311,6 +17333,7 @@ const PM_ROUNDS=[
  {n:19,d:'17 Ara', t:'Kutu taşmaları düzeltildi', c:'#7e22ce', ids:['fixbox']},
  {n:20,d:'17 Ara', t:'Teminat mektupları takibi', c:'#b45309', ids:['bonds']},
  {n:21,d:'17 Ara', t:'Teminat kayıt geçmişi, menü açık', c:'#0e7490', ids:['bdlog']},
+ {n:22,d:'17 Ara', t:'Telefon düzeni ve kilit düzeltmeleri', c:'#be123c', ids:['mobfix']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -17324,9 +17347,9 @@ pmPaint=function(){const open=pmOpen();document.querySelectorAll('.pm-dot').forE
  const h1=document.querySelector('#app .ph h1, #app h1');
  if(h1&&!h1.querySelector('.pm-head')){const rs=[...new Map(here.map(m=>[m.r.n,m.r])).values()].sort((a,b)=>b.n-a.n);const b=document.createElement('button');b.className='pm-head';b.type='button';b.style.setProperty('--pmc',rs[0].c);
   b.innerHTML=`${ic('auto_awesome','s')}<span>${t('pm_new')} · ${here.length}</span>${rs.map(r=>`<i class="pm-rd" style="--pmc:${r.c}" title="${esc(r.d+' · '+r.t)}"></i>`).join('')}`;b.onclick=e=>{e.stopPropagation();A.pmShow()};h1.appendChild(b)}
- for(const m of here.sort((a,b)=>b.r.n-a.r.n)){const el=pmFind(m);if(!el||el.querySelector(':scope > .pm-tag, :scope > .pm-note'))continue;el.classList.add('pm-hl');el.style.setProperty('--pmc',m.r.c);if(m.r.n===PM_LAST)el.classList.add('pm-last');
+ for(const m of here.sort((a,b)=>b.r.n-a.r.n)){const el=pmFind(m);if(!el||el.querySelector(':scope > .pm-tag, :scope > .pm-note')||(el.previousElementSibling&&el.previousElementSibling.dataset&&el.previousElementSibling.dataset.pm===m.id))continue;el.classList.add('pm-hl');el.style.setProperty('--pmc',m.r.c);if(m.r.n===PM_LAST)el.classList.add('pm-last');
   if(/^(BUTTON|A)$/.test(el.tagName)||el.classList.contains('p4-rail-toggle')){el.insertAdjacentHTML('beforeend',pmTag(m))}
-  else{el.insertAdjacentHTML('afterbegin',`<div class="pm-note" style="--pmc:${m.r.c}">${pmTag(m)}<b>${esc(m.title)}</b><span>${esc(m.desc)}</span></div>`)}}};
+  else{el.insertAdjacentHTML(pmWhere(el),`<div class="pm-note" data-pm="${m.id}" style="--pmc:${m.r.c}">${pmTag(m)}<b>${esc(m.title)}</b><span>${esc(m.desc)}</span></div>`)}}};
 A.pmShow=function(){const open=pmOpen();const here=open.filter(m=>m.route===UI.route||(m.global&&UI.route==='dash'));const list=(here.length?here:open).slice();
  const rs=[...new Map(list.map(m=>[m.r.n,m.r])).values()].sort((a,b)=>b.n-a.n);
  openModal(mHead(t('pm_title'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${t('pm_legend')}</p>${rs.map(r=>`<div class="pm-grp" style="--pmc:${r.c}"><div class="pm-gh"><span class="pm-tag" style="--pmc:${r.c}">${r.n===PM_LAST?t('pm_latest'):t('pm_new')} · ${r.d}</span><b>${t('pm_round')} ${r.n} · ${esc(r.t)}</b></div><div class="prnew">${list.filter(m=>m.r.n===r.n).map(m=>`<div class="prn"><span class="prn-i" style="color:${r.c}">${ic(m.icon)}</span><span><b>${esc(m.title)} <span class="pm-src">${esc(m.src)}</span></b><small>${esc(m.desc)}</small></span></div>`).join('')}</div></div>`).join('')}</div>
@@ -18086,11 +18109,11 @@ function tgGroup(key,items,tidOf,rowFn,o){o=o||{};UI.tgShut=UI.tgShut||{};const 
  const bar=`<div class="ig-bar tg-bar"><span class="xs mut">${t('ig_reqs',{n:gs.filter(([id])=>id!=='_').length})} · ${(o.count||(n=>t('tg_rec',{n})))(items.length)}</span>${gs.length>1?`<button class="btn sm ghost" onclick="A.tgAll('${key}',${allShut?0:1})">${ic(allShut?'unfold_more':'unfold_less','s')} ${t(allShut?'ig_unfold':'ig_fold')}</button>`:''}</div>`;
  return bar+gs.map(([id,list],gi)=>{const x=id==='_'?null:tenderById(id);const shut=!!UI.tgShut[key+id];const col=IG_C[gi%IG_C.length];
   const cust=x?(custName(x.customerId)||x.institution||''):'';
-  return`<section class="ig-g tg-g tg-${key} ${shut?'shut':''}" style="--gc:${col}"><div class="ig-h">
+  return`<section class="ig-g tgx-g tg-${key} ${shut?'shut':''}" style="--gc:${col}"><div class="ig-h">
    <button class="ig-tg" aria-expanded="${!shut}" onclick="A.tgTog('${key}','${id}')" aria-label="${esc(x?x.ref:t('tg_none'))}">${ic(shut?'chevron_right':'expand_more','s')}</button>
    ${x?`<button class="ig-t" onclick="A.open('${x.id}')" title="${esc(t('tg_open'))}"><span class="ig-ref">${esc(x.ref)}</span><b>${esc(tx(x.title))}</b><small>${esc(cust)}</small></button>`:`<span class="ig-t"><b>${t('tg_none')}</b></span>`}
    <span class="ig-m"><span class="tag tsm">${(o.count||(n=>t('tg_rec',{n})))(list.length)}</span>${o.extra&&x?o.extra(x,list):''}</span></div>
-   ${shut?'':`<div class="ig-l tg-l">${list.map(rowFn).join('')}</div>`}</section>`}).join('')}
+   ${shut?'':`<div class="ig-l tgx-l">${list.map(rowFn).join('')}</div>`}</section>`}).join('')}
 Object.assign(A,{
  tgTog(k,id){UI.tgShut=UI.tgShut||{};UI.tgShut[k+id]=!UI.tgShut[k+id];const y=window.scrollY;render();window.scrollTo(0,y)},
  tgAll(k,shut){UI.tgShut=UI.tgShut||{};Object.keys(UI.tgShut).filter(z=>z.startsWith(k)).forEach(z=>delete UI.tgShut[z]);
@@ -18795,6 +18818,10 @@ function bdtLog(){const L=(S.finLog||[]).filter(l=>l.tb==='bonds').sort((a,b)=>S
  const all=(isAdminUser(me())||areaOk('acc'))&&L.length>8?`<button class="btn sm ghost" onclick="UI.fl={tb:'bonds',op:'',u:''};A.go('finlog')">${t('bdt_log_all')} (${L.length}) ${ic('arrow_forward','s')}</button>`:'';
  return`<section class="card bdt-log"><div class="ch"><h2>${ic('history','s')} ${t('bdt_log')}</h2>${all}</div><div class="cp">${rows||`<p class="sm mut" style="margin:0">${t('bdt_log_none')}</p>`}<p class="xs mut" style="margin:10px 0 0">${t('bdt_log_hint')}</p></div></section>`}
 const _vBondsLog=vBonds;vBonds=function(){const h=_vBondsLog.apply(this,arguments);if(!bdtCan())return h;const k='<p class="xs mut bdt-who">';const i=h.indexOf(k);if(i<0)return h;const j=h.indexOf('</div></div>',i);return j<0?h:h.slice(0,j+12)+bdtLog()+h.slice(j+12)};
+// menü / başlık kilidi: alan yetkisiyle kısıtlanan yeni sayfalar da "kısıtlı" sayılsın (Erişim › Alanlar)
+const P9_PAGE_AREA={bonds:'bond',export:'pay',paydocs:'pay'};
+const _p4RestrictedBDT=p4Restricted;p4Restricted=function(k){if(_p4RestrictedBDT.apply(this,arguments))return true;const a=P9_PAGE_AREA[k];if(!a)return false;
+ try{const ar=ADMIN_AREAS.find(z=>z.key===a);if(!ar)return false;return S.users.filter(u=>u.active&&!isAdminUser(u)).some(u=>!can(ar.view,u)&&!can(ar.edit,u))}catch(_){return false}};
 
 
 // ---------- açılış ----------
