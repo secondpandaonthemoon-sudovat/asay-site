@@ -5878,6 +5878,9 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 .ovp-left{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-top:6px;border-top:1px solid var(--line,#e5e7eb);font-size:13px}
 .ovp-left b{font-size:16px;white-space:nowrap}.ovp.in .ovp-left b{color:#15803d}.ovp.out .ovp-left b{color:#c2410c}
 @media (max-width:600px){#sec-ovw .ovp-w{grid-template-columns:1fr;padding:0 10px 10px}}
+/* CANLI · çıkış düğmesi */
+.pf-popup.profile .pf-links .lgo-btn{color:#c42b1c;border-top:1px solid rgba(127,127,127,.22);margin-top:4px;padding-top:10px}
+.pf-popup.profile .pf-links .lgo-btn .ic,.pf-popup.profile .pf-links .lgo-btn svg{color:#c42b1c}
 </style>
 </head>
 <body>
@@ -18947,6 +18950,11 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
   document.querySelectorAll('#main .cg-chip').forEach(c=>{const m=(c.getAttribute('onclick')||'').match(/A\.ctF\('([^']+)',''\)/);if(!m||!have.has(m[1]))return;const k='s:'+m[1],shut=pkIsShut(k);
    c.setAttribute('onclick',`A.pkTreeSec('${m[1]}')`);c.setAttribute('aria-expanded',String(!shut));c.classList.toggle('pk-shut',shut);c.classList.add('pk-chip');
    if(!c.querySelector('.pk-cv')){c.insertAdjacentHTML('beforeend',`<span class="pk-cv">${ic(shut?'chevron_right':'expand_more','s')}</span>`)}})}}catch(e){console.warn('pk chip',e)}return r};
+
+// ================= CANLI: profil menüsünde "Çıkış yap" (yalnız build_live.py ile derlenir; prototipte yok) =================
+const _renderLgo=render;render=function(){const r=_renderLgo.apply(this,arguments);try{lgoPaint()}catch(_){}return r};
+function lgoPaint(){document.querySelectorAll('.pf-popup.profile .pf-links').forEach(L=>{if(L.querySelector('.lgo-btn'))return;
+ L.insertAdjacentHTML('beforeend',`<button class="lgo-btn" onclick="UI.pfMenu='';A.logout()">${ic('logout')}${t('logout')}</button>`)})}
 
 
 // ---------- açılış ----------
