@@ -5968,6 +5968,21 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 .pf-frame.p4-expanded .pf-rail .p4-navitem>span:not(.ic):not(.p4-nav-lock):not(.pm-dot){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pf-frame.p4-expanded .pf-rail .p7-group{column-gap:6px}
 .pf-frame.p4-expanded .pf-rail .p4-navitem{gap:10px}
+/* talep özeti: tahsilat / ödeme panelleri */
+#sec-ovw .ovp-w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 14px 14px}
+.ovp{display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:12px 14px;border-radius:12px;border:1px solid;border-left-width:4px;background:var(--card,#fff);min-width:0}
+.ovp.in{border-color:#bbf7d0;border-left-color:#16a34a;background:linear-gradient(180deg,#f0fdf4,transparent 70%)}
+.ovp.out{border-color:#fed7aa;border-left-color:#ea580c;background:linear-gradient(180deg,#fff7ed,transparent 70%)}
+.ovp:hover{box-shadow:0 2px 10px rgba(15,23,42,.08)}
+.ovp-h{display:flex;align-items:center;gap:6px;font-size:13px;padding-bottom:6px;border-bottom:1px dashed var(--line,#e5e7eb);margin-bottom:2px}
+.ovp.in .ovp-h svg,.ovp.in .ovp-h .ic{color:#16a34a}.ovp.out .ovp-h svg,.ovp.out .ovp-h .ic{color:#ea580c}
+.ovp-pc{margin-left:auto;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px}.ovp.in .ovp-pc{background:#dcfce7;color:#15803d}.ovp.out .ovp-pc{background:#ffedd5;color:#c2410c}
+.ovp-row{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mut,#6b7280)}.ovp-row b{color:var(--ink);font-weight:600;white-space:nowrap}
+.ovp-bar{height:6px;border-radius:3px;background:var(--bg2,#eef0f3);overflow:hidden;margin:2px 0}.ovp-bar i{display:block;height:100%;border-radius:3px}
+.ovp.in .ovp-bar i{background:#16a34a}.ovp.out .ovp-bar i{background:#ea580c}
+.ovp-left{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-top:6px;border-top:1px solid var(--line,#e5e7eb);font-size:13px}
+.ovp-left b{font-size:16px;white-space:nowrap}.ovp.in .ovp-left b{color:#15803d}.ovp.out .ovp-left b{color:#c2410c}
+@media (max-width:600px){#sec-ovw .ovp-w{grid-template-columns:1fr;padding:0 10px 10px}}
 </style>
 </head>
 <body>
@@ -17385,6 +17400,9 @@ const PM=[
  {id:'rail',route:'dash',src:'İstek',icon:'view_sidebar',title:'Sol menü: geniş, grup adları dikey',
   desc:'Sol menü genişledi (uzun adlar tek satırda). Çalışma alanı, Ticaret, Operasyon, Finans ve Yönetim adları her grubun solunda dikey şerit olarak duruyor; bulunduğunuz sayfanın grubu turuncu.',
   sel:'.pf-rail'},
+ {id:'ovpay',route:'tender',src:'İstek',icon:'payments',title:'Özette Tahsilat ve Ödeme',
+  desc:'Talep özetinde kutuların altında iki ayrı panel: yeşil Tahsilat (satış tutarı, tahsil edilen, kalan tahsilat) ve turuncu Ödeme (tedarikçilere borç, ödenen, kalan ödeme), her birinde ilerleme çubuğu. Panele basınca Ödemeler bölümü açılır. Yalnız Ödemeler yetkisi olanlar görür.',
+  sel:'#sec-ovw .ovp-w'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17473,6 +17491,7 @@ const PM_ROUNDS=[
  {n:32,d:'17 Ara', t:'Sektörler açılır kapanır', c:'#b45309', ids:['pkfold']},
  {n:33,d:'17 Ara', t:'Alt menüde İhale bul', c:'#0e7490', ids:['mbtf']},
  {n:34,d:'18 Ara', t:'Sol menü dikey grup adları', c:'#4338ca', ids:['rail']},
+ {n:35,d:'18 Ara', t:'Özette Tahsilat ve Ödeme', c:'#15803d', ids:['ovpay']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -19309,6 +19328,26 @@ async function bdnfPull(){if(!UI.uid||!bdtNotifyMe())return;try{const r=await SB
 const _reloadFIN=reload;reload=async function(){const r=await _reloadFIN.apply(this,arguments);try{await bdnfPull()}catch(_){}return r};
 // önceliği girilmemiş görevde (ör. kontrol listesinden gelen) "p_undefined" yazmasın: etiket hiç gösterilmez
 const _priTagFIN=priTag;priTag=function(p){return p&&T['p_'+p]?_priTagFIN.apply(this,arguments):''};
+// ===== Talep Özeti: Tahsilat ve Ödeme ayrı panellerde (kalan tutarlarla) =====
+Object.assign(T,{ovp_in:['Tahsilat','Collections','Надходження'],ovp_out:['Ödeme','Payments','Оплати'],
+ ovp_sale:['Satış tutarı','Sale amount','Сума продажу'],ovp_coll:['Tahsil edilen','Collected','Отримано'],ovp_left_in:['Kalan tahsilat','Left to collect','Залишок до отримання'],
+ ovp_owed:['Tedarikçilere borç','Owed to suppliers','Борг постачальникам'],ovp_paid:['Ödenen','Paid','Сплачено'],ovp_left_out:['Kalan ödeme','Left to pay','Залишок до оплати'],
+ ovp_none_in:['Satış tutarı yok','No sale amount','Немає суми продажу'],ovp_none_out:['Tedarikçi tutarı yok','No supplier amount','Немає суми постачальника'],ovp_done:['Tamamlandı','Complete','Завершено'],ovp_go:['Ödemeler bölümüne git','Go to payments','До оплат']});
+function ovPayHtml(x){if(!x||!areaOk('pay'))return'';return fxWith(x,()=>{const b=tenderCur(x);const out=payOf(x,'out'),inn=payOf(x,'in');
+ const paid=payTot(out,b)||0,coll=payTot(inn,b)||0;
+ let owed=null;if(spAllowed()){let s=0,ok=true,any=false;paySupIds(x).forEach(sid=>{if(!sid)return;const v=supOwed(x,sid,b);if(v==null)ok=false;else{s+=v;any=true}});owed=ok&&any?s:null}
+ let sale=null;if(areaOk('prf')){const p=profitOf(x);if(p.hasSale&&!p.noRate)sale=p.sale}else{const cs=custInvSum(x,b);if(cs!=null)sale=cs}
+ if(!inn.length&&!out.length&&sale==null&&owed==null)return'';
+ const panel=(cls,title,icon,total,totalLbl,done,doneLbl,leftLbl,noneLbl)=>{const left=total==null?null:Math.max(0,total-done);const pct=total?Math.min(100,Math.round(done/total*100)):0;
+  return`<button class="ovp ${cls}" onclick="A.accGo('sec-pay')" title="${esc(t('ovp_go'))}"><div class="ovp-h">${ic(icon,'s')}<b>${t(title)}</b>${total?`<span class="ovp-pc">%${pct}</span>`:''}</div>
+  ${total==null?`<div class="ovp-row"><span>${t(doneLbl)}</span><b>${money(done,b)}</b></div><div class="xs mut">${t(noneLbl)}</div>`:`
+  <div class="ovp-row"><span>${t(totalLbl)}</span><b>${money(total,b)}</b></div>
+  <div class="ovp-row"><span>${t(doneLbl)}</span><b>${money(done,b)}</b></div>
+  <div class="ovp-bar"><i style="width:${pct}%"></i></div>
+  <div class="ovp-left"><span>${t(leftLbl)}</span><b>${left>0?money(left,b):t('ovp_done')}</b></div>`}</button>`};
+ return`<div class="ovp-w">${panel('in','ovp_in','south_west',sale,'ovp_sale',coll,'ovp_coll','ovp_left_in','ovp_none_in')}${panel('out','ovp_out','north_east',owed,'ovp_owed',paid,'ovp_paid','ovp_left_out','ovp_none_out')}</div>`})}
+const _renderOVP=render;render=function(){const r=_renderOVP.apply(this,arguments);
+ try{if(UI.route==='tender'){const sec=document.querySelector('#sec-ovw');const x=tenderById(UI.param);if(sec&&x&&!sec.querySelector('.ovp-w')){const h=ovPayHtml(x);if(h){const g=sec.querySelector('.ovg');if(g)g.insertAdjacentHTML('afterend',h);else sec.insertAdjacentHTML('beforeend',h)}}}}catch(e){console.warn('ovp',e)}return r};
 
 // PROTOTİP: Birleşik sayfalar (menüde tek satır, sayfada sekmeler)
 //  · Teklifler ve sözleşmeler = Gelen teklifler + Verilen teklifler + Sözleşmeler
