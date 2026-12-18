@@ -5956,6 +5956,18 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 .ct-tn.pk-shut{opacity:.8}.ct-tn .pk-tt{pointer-events:none}
 .cg-chip.pk-chip .pk-cv{display:inline-flex;margin-left:2px;opacity:.7}.cg-chip.pk-chip .pk-cv svg,.cg-chip.pk-chip .pk-cv .ic{width:14px;height:14px}
 .cg-chip.pk-chip.pk-shut{opacity:.75;border-style:dashed}
+/* ===== Sol menü: daha geniş, grup adları solda dikey şerit ===== */
+.pf-frame.p4-expanded{--p7-side:300px}
+@media (min-width:701px){body:has(.pf-frame.p4-expanded) #protobar{padding-left:300px}}
+.pf-frame.p4-expanded .pf-rail .p7-group{display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:8px;row-gap:0;align-items:stretch}
+.pf-frame.p4-expanded .pf-rail .p7-group>*:not(.p7-label){grid-column:2}
+.pf-frame.p4-expanded .pf-rail .p7-label{grid-column:1;grid-row:1/span 40;writing-mode:vertical-rl;transform:rotate(180deg);
+ display:flex;align-items:center;justify-content:center;margin:2px 0;padding:8px 0;border-radius:8px;
+ background:var(--bg2,#f4f4f5);color:var(--mut,#6b7280);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;line-height:1;min-height:0;overflow:hidden}
+.pf-frame.p4-expanded .pf-rail .p7-group:has(.p4-navitem.sel)>.p7-label{background:var(--acc-soft,#fff1ea);color:var(--acc,#ea580c)}
+.pf-frame.p4-expanded .pf-rail .p4-navitem>span:not(.ic):not(.p4-nav-lock):not(.pm-dot){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-frame.p4-expanded .pf-rail .p7-group{column-gap:6px}
+.pf-frame.p4-expanded .pf-rail .p4-navitem{gap:10px}
 </style>
 </head>
 <body>
@@ -17370,6 +17382,9 @@ const PM=[
  {id:'mbtf',route:'tfind',src:'İstek',icon:'travel_explore',title:'Telefonda alt menüde İhale bul',
   desc:'Telefonun alt menüsünde Takvim yerine "İhale bul" var. Takvime Görevler sayfasındaki görünüm düğmesinden ulaşılır. İhale bul\'u göremeyen kişide Takvim yerinde kalır.',
   sel:'.pf-bottom'},
+ {id:'rail',route:'dash',src:'İstek',icon:'view_sidebar',title:'Sol menü: geniş, grup adları dikey',
+  desc:'Sol menü genişledi (uzun adlar tek satırda). Çalışma alanı, Ticaret, Operasyon, Finans ve Yönetim adları her grubun solunda dikey şerit olarak duruyor; bulunduğunuz sayfanın grubu turuncu.',
+  sel:'.pf-rail'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17457,6 +17472,7 @@ const PM_ROUNDS=[
  {n:31,d:'17 Ara', t:'Birleşik sayfalar', c:'#7c3aed', ids:['hubs']},
  {n:32,d:'17 Ara', t:'Sektörler açılır kapanır', c:'#b45309', ids:['pkfold']},
  {n:33,d:'17 Ara', t:'Alt menüde İhale bul', c:'#0e7490', ids:['mbtf']},
+ {n:34,d:'18 Ara', t:'Sol menü dikey grup adları', c:'#4338ca', ids:['rail']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -19291,6 +19307,8 @@ async function bdnfPull(){if(!UI.uid||!bdtNotifyMe())return;try{const r=await SB
  const loc=bdtNS(),rem=row.data.st;let ch=false;Object.entries(rem).forEach(([k,v])=>{const l=loc[k]||{};const m={at:Math.min(l.at||v.at||Date.now(),v.at||l.at||Date.now()),r:(l.r||v.r)?1:0,x:(l.x||v.x)?1:0};if(JSON.stringify(m)!==JSON.stringify(l)){loc[k]=m;ch=true}});
  if(ch){try{localStorage.setItem(BDT_NK(),JSON.stringify(loc))}catch(_){}bdtMerge()}}catch(_){}}
 const _reloadFIN=reload;reload=async function(){const r=await _reloadFIN.apply(this,arguments);try{await bdnfPull()}catch(_){}return r};
+// önceliği girilmemiş görevde (ör. kontrol listesinden gelen) "p_undefined" yazmasın: etiket hiç gösterilmez
+const _priTagFIN=priTag;priTag=function(p){return p&&T['p_'+p]?_priTagFIN.apply(this,arguments):''};
 
 // PROTOTİP: Birleşik sayfalar (menüde tek satır, sayfada sekmeler)
 //  · Teklifler ve sözleşmeler = Gelen teklifler + Verilen teklifler + Sözleşmeler
