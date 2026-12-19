@@ -5983,6 +5983,1791 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 .ovp-left{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-top:6px;border-top:1px solid var(--line,#e5e7eb);font-size:13px}
 .ovp-left b{font-size:16px;white-space:nowrap}.ovp.in .ovp-left b{color:#15803d}.ovp.out .ovp-left b{color:#c2410c}
 @media (max-width:600px){#sec-ovw .ovp-w{grid-template-columns:1fr;padding:0 10px 10px}}
+/* Özet Tahsilat/Ödeme kutuları · koyu tema: açık gradyan yerine koyu ton (yazılar okunur) */
+:root[data-theme="dark"] .ovp.in{border-color:#14532d;border-left-color:#22c55e;background:linear-gradient(180deg,#0f2a1b,var(--card) 75%)}
+:root[data-theme="dark"] .ovp.out{border-color:#7c2d12;border-left-color:#f97316;background:linear-gradient(180deg,#2d1a0e,var(--card) 75%)}
+:root[data-theme="dark"] .ovp.in .ovp-pc{background:#14532d;color:#86efac}:root[data-theme="dark"] .ovp.out .ovp-pc{background:#7c2d12;color:#fdba74}
+:root[data-theme="dark"] .ovp.in .ovp-left b{color:#4ade80}:root[data-theme="dark"] .ovp.out .ovp-left b{color:#fb923c}
+:root[data-theme="dark"] .ovp .ovp-r span,:root[data-theme="dark"] .ovp .ovp-r{color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ovp.in{border-color:#14532d;border-left-color:#22c55e;background:linear-gradient(180deg,#0f2a1b,var(--card) 75%)}:root:not([data-theme="light"]) .ovp.out{border-color:#7c2d12;border-left-color:#f97316;background:linear-gradient(180deg,#2d1a0e,var(--card) 75%)}}
+/* ============================================================================
+   Executive Financial Studio — Trade Bridge Design System
+   Default: Crisp Porcelain Workspace + Architectural Midnight-Teal Sidebar
+   Dark: Obsidian Financial Terminal (#090d12 + Emerald-Teal #14b8a6)
+   ============================================================================ */
+
+:root,
+:root[data-theme="light"],
+.pf-frame {
+  color-scheme: light;
+  --es-bg: #f3f6f9;
+  --es-wallpaper: radial-gradient(920px 440px at 88% -8%, rgba(13, 148, 136, 0.085), transparent 62%),
+                  radial-gradient(640px 360px at 12% 100%, rgba(2, 132, 199, 0.05), transparent 65%),
+                  #f3f6f9;
+  --es-card: #ffffff;
+  --es-card-alt: #f8fafc;
+  --es-glass: #eef2f6;
+  --es-topbar: rgba(255, 255, 255, 0.88);
+  --es-modal: #ffffff;
+  --es-hover: rgba(13, 148, 136, 0.06);
+  --es-hover-strong: #e8eef4;
+  --es-border: #e2e8f0;
+  --es-border-strong: #cbd5e1;
+  --es-row-line: #eef2f6;
+  --es-zebra: rgba(15, 23, 42, 0.018);
+  --es-table-head: #f8fafc;
+  --es-table-head-text: #475569;
+  --es-total-bg: rgba(13, 148, 136, 0.09);
+  --es-input-bg: #f8fafc;
+  --es-option-bg: #ffffff;
+  --es-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -10px rgba(15, 23, 42, 0.07);
+  --es-shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.18);
+  --es-focus: 0 0 0 3px rgba(13, 148, 136, 0.20);
+
+  /* Architectural Midnight-Teal Sidebar (always dark editorial anchor) */
+  --es-side-bg: linear-gradient(180deg, #0c1d28 0%, #08131a 100%);
+  --es-side-ink: #e6f1f5;
+  --es-side-mut: #8aa6b5;
+  --es-side-hover: rgba(255, 255, 255, 0.075);
+  --es-side-border: rgba(255, 255, 255, 0.085);
+  --es-side-card: rgba(255, 255, 255, 0.055);
+  --es-side-act-bg: rgba(20, 184, 166, 0.18);
+  --es-side-act-bar: #2dd4bf;
+
+  /* Trade Bridge Semantic Tokens */
+  --bg: var(--es-bg);
+  --p7-bg: transparent;
+  --bg2: var(--es-glass);
+  --soft: var(--es-glass);
+  --card: var(--es-card);
+  --card2: var(--es-card-alt);
+  --p3-subtle: var(--es-card-alt);
+  --p6-soft: var(--es-card-alt);
+  --ink: #0f172a;
+  --mut: #475569;
+  --quiet: #475569;
+  --faint: #64748b;
+  --line: var(--es-border);
+  --line2: var(--es-border-strong);
+  --edge: var(--es-border);
+  --p3-border: var(--es-border);
+  --p6-edge: var(--es-border);
+  --p6-hover: var(--es-hover);
+
+  --acc: #0d9488;
+  --accent: #0d9488;
+  --pri: #0d9488;
+  --fire: #0d9488;
+  --p3-orange: #0d9488;
+  --acc-h: #0f766e;
+  --acc-soft: rgba(13, 148, 136, 0.11);
+  --acc-ink: #ffffff;
+  --hot: linear-gradient(135deg, #0d9488 0%, #0369a1 100%);
+
+  --ok: #15803d;
+  --ok-soft: #dcfce7;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --bad: #dc2626;
+  --bad-soft: #fee2e2;
+  --vio: #0284c7;
+  --vio-soft: #e0f2fe;
+  --teal: #0d9488;
+  --teal-soft: rgba(13, 148, 136, 0.12);
+  --indigo: #4338ca;
+  --indigo-soft: #e0e7ff;
+  --orange: #b45309;
+  --orange-soft: #fef3c7;
+  --cyan: #0284c7;
+
+  --glass: var(--es-topbar);
+  --sh1: var(--es-shadow);
+  --sh2: var(--es-shadow-lg);
+  --elev: var(--es-shadow);
+  --p6-shadow: var(--es-shadow);
+
+  --r: 12px;
+  --r2: 16px;
+  --ri: 9px;
+  --p8-radius: 16px;
+  --p8-control: 9px;
+
+  --font: "Inter", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --p8-font: "Inter", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+:root[data-theme="dark"],
+:root[data-theme="dark"] .pf-frame {
+  color-scheme: dark;
+  --es-bg: #090d12;
+  --es-wallpaper: radial-gradient(920px 460px at 50% -12%, rgba(20, 184, 166, 0.11), transparent 64%),
+                  radial-gradient(640px 360px at 88% 100%, rgba(56, 189, 248, 0.06), transparent 65%),
+                  #090d12;
+  --es-card: #111822;
+  --es-card-alt: #16202d;
+  --es-glass: #1a2433;
+  --es-topbar: rgba(13, 19, 28, 0.84);
+  --es-modal: #111822;
+  --es-hover: rgba(20, 184, 166, 0.08);
+  --es-hover-strong: #223042;
+  --es-border: rgba(148, 163, 184, 0.14);
+  --es-border-strong: rgba(148, 163, 184, 0.26);
+  --es-row-line: rgba(148, 163, 184, 0.10);
+  --es-zebra: rgba(255, 255, 255, 0.015);
+  --es-table-head: #151e2b;
+  --es-table-head-text: #94a3b8;
+  --es-total-bg: rgba(20, 184, 166, 0.14);
+  --es-input-bg: #16202d;
+  --es-option-bg: #111822;
+  --es-shadow: 0 4px 20px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --es-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.56);
+  --es-focus: 0 0 0 3px rgba(20, 184, 166, 0.26);
+
+  --es-side-bg: linear-gradient(180deg, #070b10 0%, #05080c 100%);
+  --es-side-ink: #f1f5f9;
+  --es-side-mut: #7f95a7;
+  --es-side-hover: rgba(255, 255, 255, 0.065);
+  --es-side-border: rgba(148, 163, 184, 0.12);
+  --es-side-card: rgba(255, 255, 255, 0.04);
+  --es-side-act-bg: rgba(20, 184, 166, 0.18);
+  --es-side-act-bar: #2dd4bf;
+
+  --bg: var(--es-bg);
+  --p7-bg: transparent;
+  --bg2: var(--es-glass);
+  --soft: var(--es-glass);
+  --card: var(--es-card);
+  --card2: var(--es-card-alt);
+  --p3-subtle: var(--es-card-alt);
+  --p6-soft: var(--es-card-alt);
+  --ink: #f1f5f9;
+  --mut: #94a3b8;
+  --quiet: #94a3b8;
+  --faint: #64748b;
+  --line: var(--es-border);
+  --line2: var(--es-border-strong);
+  --edge: var(--es-border);
+  --p3-border: var(--es-border);
+  --p6-edge: var(--es-border);
+  --p6-hover: var(--es-hover);
+
+  --acc: #14b8a6;
+  --accent: #14b8a6;
+  --pri: #14b8a6;
+  --fire: #14b8a6;
+  --p3-orange: #14b8a6;
+  --acc-h: #2dd4bf;
+  --acc-soft: rgba(20, 184, 166, 0.16);
+  --acc-ink: #042f2e;
+  --hot: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+
+  --ok: #22c55e;
+  --ok-soft: rgba(34, 197, 94, 0.16);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.17);
+  --bad: #fb7185;
+  --bad-soft: rgba(251, 113, 133, 0.16);
+  --vio: #38bdf8;
+  --vio-soft: rgba(56, 189, 248, 0.16);
+  --teal: #14b8a6;
+  --teal-soft: rgba(20, 184, 166, 0.16);
+  --indigo: #818cf8;
+  --indigo-soft: rgba(129, 140, 248, 0.18);
+  --orange: #f59e0b;
+  --orange-soft: rgba(245, 158, 11, 0.17);
+  --cyan: #38bdf8;
+
+  --glass: var(--es-topbar);
+  --sh1: var(--es-shadow);
+  --sh2: var(--es-shadow-lg);
+  --elev: var(--es-shadow);
+  --p6-shadow: var(--es-shadow);
+}
+
+/* ============================================================================
+   Base Canvas, Typography & Scrollbars
+   ============================================================================ */
+html, body {
+  background-color: var(--es-bg) !important;
+  background-image: var(--es-wallpaper) !important;
+  background-attachment: fixed;
+  color: var(--ink) !important;
+  font-family: var(--font) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body, .pf-frame, .modal, button, input, textarea, select {
+  font-family: var(--font);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.36);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.58);
+}
+
+input[type="checkbox"] {
+  accent-color: var(--acc);
+}
+
+.pf-frame {
+  background: transparent !important;
+  color: var(--ink);
+}
+
+/* ============================================================================
+   Architectural Midnight-Teal Sidebar (.pf-rail)
+   ============================================================================ */
+.pf-frame .pf-rail,
+.pf-frame.p4-expanded .pf-rail {
+  background: var(--es-side-bg) !important;
+  border-right: 1px solid var(--es-side-border) !important;
+  box-shadow: 4px 0 24px rgba(2, 6, 23, 0.14) !important;
+  color: var(--es-side-ink) !important;
+}
+
+.pf-frame.p4-expanded {
+  --p7-side: 266px !important;
+}
+
+.pf-frame .pf-rail .p7-brand,
+.pf-frame .pf-rail .p4-nav,
+.pf-frame .pf-rail > .p7-foot,
+.pf-frame .pf-rail > div {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.pf-frame .pf-rail .p7-brand {
+  border-bottom: 1px solid var(--es-side-border) !important;
+}
+
+.pf-frame .pf-rail .p4-nav {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.pf-frame:not(.p4-expanded) .pf-rail .p4-nav {
+  width: 100% !important;
+  padding: 10px 8px !important;
+}
+
+.pf-frame:not(.p4-expanded) .pf-rail .p4-navitem {
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+.pf-frame:not(.p4-expanded) .p4-nav-lock {
+  background: #0b1922 !important;
+  box-shadow: 0 0 0 1.5px #0b1922 !important;
+}
+
+.p7-home {
+  color: var(--es-side-ink) !important;
+}
+
+.p7-home > span,
+.pf-brand > span:first-child {
+  border-radius: 10px !important;
+  background: linear-gradient(135deg, #14b8a6 0%, #0284c7 100%) !important;
+  box-shadow: 0 4px 14px rgba(20, 184, 166, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+}
+
+.p7-home strong {
+  color: #f8fafc !important;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.p7-home small {
+  font-size: 9.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.11em !important;
+  text-transform: uppercase;
+  color: #5eead4 !important;
+  margin-top: 2px !important;
+}
+
+.pf-frame .pf-rail .p4-rail-toggle {
+  color: var(--es-side-mut) !important;
+}
+
+.pf-frame .pf-rail .p4-rail-toggle:hover {
+  background: var(--es-side-hover) !important;
+  color: #ffffff !important;
+}
+
+/* Horizontal section labels inside dark sidebar */
+.pf-frame.p4-expanded .pf-rail .p7-group {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  column-gap: 0 !important;
+  row-gap: 2px !important;
+}
+
+.pf-frame.p4-expanded .pf-rail .p7-group > * {
+  grid-column: auto !important;
+  grid-row: auto !important;
+}
+
+.pf-frame.p4-expanded .pf-rail .p7-label {
+  writing-mode: horizontal-tb !important;
+  transform: none !important;
+  justify-content: flex-start !important;
+  background: transparent !important;
+  color: var(--es-side-mut) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.10em !important;
+  text-transform: uppercase;
+  padding: 6px 10px 3px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  line-height: 1.2 !important;
+}
+
+.pf-frame.p4-expanded .pf-rail .p7-group:has(.p4-navitem.sel) > .p7-label {
+  background: transparent !important;
+  color: #5eead4 !important;
+}
+
+.p7-group + .p7-group {
+  border-top: 1px solid var(--es-side-border) !important;
+  margin-top: 8px !important;
+  padding-top: 8px !important;
+}
+
+.pf-frame .pf-rail .p4-navitem {
+  border-radius: 10px !important;
+  color: var(--es-side-mut) !important;
+  border: 1px solid transparent !important;
+  min-height: 36px !important;
+  padding: 7px 10px !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pf-frame .pf-rail .p4-navitem:hover {
+  background: var(--es-side-hover) !important;
+  color: var(--es-side-ink) !important;
+}
+
+.pf-frame .pf-rail .p4-navitem.sel {
+  background: var(--es-side-act-bg) !important;
+  color: #ffffff !important;
+  box-shadow: inset 3px 0 0 var(--es-side-act-bar) !important;
+}
+
+.pf-frame .pf-rail .p4-navitem.sel .ic,
+.pf-frame .pf-rail .p4-navitem.sel svg {
+  color: #5eead4 !important;
+}
+
+.pf-frame .pf-rail .p4-navitem.sel .p4-nav-lock {
+  color: #ffffff !important;
+}
+
+/* Live numeric menu badges inside sidebar */
+.pf-frame .pf-rail .es-nav-badge {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.45;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  flex: none;
+}
+
+.pf-frame .pf-rail .es-nav-badge.warn {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+
+.pf-frame .pf-rail .es-nav-badge.bad {
+  background: rgba(251, 113, 133, 0.24);
+  color: #fda4af;
+}
+
+.pf-frame .pf-rail .es-nav-badge.ok {
+  background: rgba(45, 212, 191, 0.22);
+  color: #5eead4;
+}
+
+.pf-frame:not(.p4-expanded) .pf-rail .es-nav-badge {
+  display: none !important;
+}
+
+.pf-frame .pf-rail .p4-navitem.sel .es-nav-badge {
+  background: rgba(255, 255, 255, 0.20) !important;
+  color: #ffffff !important;
+}
+
+.pf-frame.p4-expanded .pf-rail .p4-navitem.sel .pm-dot {
+  background: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+/* Lock icons — semantic teal */
+.pf-frame .p4-nav-lock {
+  color: #5eead4 !important;
+}
+.lm-lock,
+[data-theme="dark"] .lm-lock,
+.pf-frame .rlk {
+  background: var(--acc-soft) !important;
+  color: var(--acc) !important;
+}
+.tm-lock {
+  color: var(--acc) !important;
+}
+
+/* Sidebar Live Operations Card inside dark rail */
+.pf-frame .pf-rail .wf-side-card {
+  margin: 4px 10px 10px !important;
+  padding: 10px 11px !important;
+  background: var(--es-side-card) !important;
+  border: 1px solid var(--es-side-border) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  flex: none !important;
+}
+
+.pf-frame:not(.p4-expanded) .pf-rail .wf-side-card {
+  display: none !important;
+}
+
+.pf-frame .pf-rail .wf-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--es-side-mut);
+  padding: 0 2px 3px;
+}
+
+.pf-frame .pf-rail .wf-side-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 4px 6px !important;
+  border-radius: 7px !important;
+  font-size: 11.5px !important;
+  color: var(--es-side-ink) !important;
+  background: transparent !important;
+  border: 0 !important;
+  width: 100% !important;
+  text-align: left !important;
+  cursor: pointer;
+}
+
+.pf-frame .pf-rail .wf-side-row:hover {
+  background: var(--es-side-hover) !important;
+}
+
+.pf-frame .pf-rail .wf-side-badge {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  flex: none;
+  border: 0;
+}
+
+.pf-frame .pf-rail .wf-side-badge.warn {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+
+.pf-frame .pf-rail .wf-side-badge.ok {
+  background: rgba(45, 212, 191, 0.22);
+  color: #5eead4;
+}
+
+.pf-frame .pf-rail .wf-side-badge.bad {
+  background: rgba(251, 113, 133, 0.24);
+  color: #fda4af;
+}
+
+.pf-frame .pf-rail .wf-side-sync {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--es-side-mut);
+  padding: 6px 4px 0;
+  margin-top: 2px;
+  border-top: 1px solid var(--es-side-border);
+}
+
+.wf-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+  flex: none;
+}
+
+/* Sidebar Footer & Theme Switcher inside dark rail */
+.pf-frame .pf-rail > .p7-foot:last-child {
+  border-top: 1px solid var(--es-side-border) !important;
+}
+
+.pf-frame .pf-rail .p7-restrict {
+  color: var(--es-side-mut) !important;
+}
+.pf-frame .pf-rail .p7-restrict:hover {
+  background: var(--es-side-hover) !important;
+  color: var(--es-side-ink) !important;
+}
+.pf-frame .pf-rail .p7-restrict[aria-pressed="true"] {
+  background: var(--es-side-act-bg) !important;
+  color: #5eead4 !important;
+}
+
+.pf-frame .pf-rail .p4-themes {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-radius: 10px !important;
+  padding: 3px !important;
+}
+
+.pf-frame .pf-rail .p4-themes button {
+  border-radius: 8px !important;
+  color: var(--es-side-mut) !important;
+  font-weight: 600;
+}
+
+.pf-frame .pf-rail .p4-themes button[aria-pressed="true"] {
+  background: rgba(20, 184, 166, 0.24) !important;
+  color: #5eead4 !important;
+  box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.35) !important;
+}
+
+/* ============================================================================
+   Topbar (.pf-top) & Executive Studio Quick Pills
+   ============================================================================ */
+.pf-frame .pf-top {
+  background: var(--es-topbar) !important;
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border-bottom: 1px solid var(--es-border) !important;
+}
+
+.pf-frame .pf-profile .p7-search {
+  background: var(--es-input-bg) !important;
+  border: 1px solid var(--es-border) !important;
+  border-radius: 10px !important;
+  color: var(--mut) !important;
+}
+
+.pf-frame .pf-profile .p7-search:hover {
+  border-color: var(--acc) !important;
+  color: var(--ink) !important;
+}
+
+.p7-search kbd {
+  background: var(--es-card) !important;
+  border: 1px solid var(--es-border) !important;
+  color: var(--mut) !important;
+}
+
+.pf-frame .pf-icon.sel {
+  background: var(--acc-soft) !important;
+  color: var(--acc) !important;
+}
+
+.pf-frame .pf-profile .pf-user {
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 1px solid var(--es-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.pf-user > span:first-child {
+  background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+}
+
+.pf-icon > i {
+  background: var(--bad) !important;
+  border-color: var(--es-card) !important;
+}
+
+/* Topbar Utility Pills */
+.pf-frame .pf-top .wf-fx-pill,
+.pf-frame .pf-top .wf-top-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 32px !important;
+  padding: 0 11px !important;
+  border-radius: 9px !important;
+  border: 1px solid var(--es-border) !important;
+  background: var(--es-card) !important;
+  color: var(--ink) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+  transition: all 0.14s ease;
+}
+
+.pf-frame .pf-top .wf-fx-pill {
+  font-family: var(--mono) !important;
+  font-variant-numeric: tabular-nums;
+  background: var(--es-card-alt) !important;
+  color: var(--mut) !important;
+}
+
+.pf-frame .pf-top .wf-fx-pill b {
+  color: var(--acc) !important;
+  font-weight: 700;
+}
+
+.pf-frame .pf-top .wf-fx-pill:hover,
+.pf-frame .pf-top .wf-top-pill:hover {
+  background: var(--es-hover-strong) !important;
+  border-color: var(--acc) !important;
+  color: var(--ink) !important;
+}
+
+.pf-frame .pf-top .wf-top-pill.active {
+  background: var(--acc-soft) !important;
+  border-color: var(--acc) !important;
+  color: var(--acc) !important;
+}
+
+@media (max-width: 1260px) {
+  .pf-frame .pf-top .wf-fx-pill {
+    display: none !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .pf-frame .pf-top .wf-top-pill:not(.es-calc-trig) {
+    display: none !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .pf-frame .pf-top .wf-top-pill {
+    display: none !important;
+  }
+  .pf-frame .pf-profile .pf-user {
+    border-left: 0 !important;
+    padding: 0 0 0 4px !important;
+  }
+}
+
+/* ============================================================================
+   Executive Financial Bento Strip (.es-bento) on Dashboard Top
+   ============================================================================ */
+.es-bento-wrap {
+  margin-bottom: 16px;
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 16px;
+  box-shadow: var(--es-shadow);
+  padding: 14px 16px;
+}
+
+.es-bento-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.es-bento-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.es-bento-title .ic {
+  color: var(--acc);
+}
+
+.es-bento-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.es-cur-tabs {
+  display: inline-flex;
+  background: var(--es-glass);
+  border: 1px solid var(--es-border);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.es-cur-tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--mut);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.es-cur-tabs button:hover {
+  color: var(--ink);
+}
+
+.es-cur-tabs button[aria-pressed="true"] {
+  background: var(--acc);
+  color: #ffffff;
+}
+
+.es-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 1100px) {
+  .es-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .es-bento-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.es-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--es-card-alt);
+  border: 1px solid var(--es-border);
+  border-left: 3px solid var(--acc);
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.es-tile:hover {
+  transform: translateY(-1px);
+  border-color: var(--acc);
+  box-shadow: var(--es-shadow);
+}
+
+.es-tile.pos { border-left-color: var(--ok); }
+.es-tile.neg { border-left-color: var(--bad); }
+.es-tile.net { border-left-color: var(--vio); }
+
+.es-tile-lbl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mut);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.es-tile-val {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.es-tile.pos .es-tile-val { color: var(--ok); }
+.es-tile.neg .es-tile-val { color: var(--bad); }
+
+.es-tile-sub {
+  font-size: 11px;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.es-cov-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.22);
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.es-cov-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--acc), var(--ok));
+}
+
+/* Dashboard Quick Command Dock */
+.wf-dash-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 13px;
+  margin-bottom: 14px;
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 13px;
+  box-shadow: var(--es-shadow);
+}
+
+.wf-dock-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wf-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--es-border);
+  background: var(--es-card-alt);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.wf-dock-btn:hover {
+  background: var(--acc-soft);
+  border-color: var(--acc);
+  color: var(--acc);
+}
+
+.wf-dock-btn.pri {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.26);
+}
+
+.wf-dock-btn.pri:hover {
+  background: var(--acc-h);
+  color: #ffffff;
+}
+
+/* ============================================================================
+   Cards, KPI Tiles & Panels
+   ============================================================================ */
+.pf-frame .card,
+.pf-frame .pf-box,
+.pf-frame .p3-dash .pf-box,
+.pf-frame .tcards .tcard {
+  background: var(--es-card) !important;
+  border: 1px solid var(--es-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--es-shadow) !important;
+}
+
+.pf-frame .card > .ch,
+.pf-frame .dlay #sec-ovw > .ch,
+.pf-frame .dlay section.acc:not(.shut) > .acc-h {
+  border-bottom: 1px solid var(--es-row-line) !important;
+}
+
+.pf-frame .dlay section.acc:not(.shut) > .acc-h {
+  background: var(--es-card-alt) !important;
+}
+
+.pf-frame .dlay section.acc.shut > .acc-h {
+  background: transparent !important;
+}
+
+.pf-frame .dlay section.acc.shut > .acc-h:hover {
+  background: var(--es-hover) !important;
+}
+
+.pf-frame .ph h1,
+.pf-frame .p3-greeting h1 {
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+}
+
+/* Dashboard 4-card KPI Grid */
+.pf-frame .grid.g4 > .kpi,
+.pf-frame .p3-metrics > button {
+  background: var(--es-card) !important;
+  border: 1px solid var(--es-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--es-shadow) !important;
+  padding: 15px 16px !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.pf-frame .grid.g4 > .kpi:hover,
+.pf-frame .p3-metrics > button:hover {
+  transform: translateY(-2px);
+  border-color: var(--acc) !important;
+}
+
+.pf-frame .grid.g4 > .kpi .row.sb {
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100%;
+}
+
+.pf-frame .grid.g4 > .kpi .row.sb > .mut.sm {
+  min-width: 0;
+  line-height: 1.28;
+}
+
+.pf-frame .grid.g4 > .kpi .ki {
+  flex: none !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 9px !important;
+}
+
+/* 1st KPI Card: Emerald-Teal -> Deep Ocean Gradient */
+.pf-frame .grid.g4 > .kpi:first-child,
+.pf-frame .p3-metrics > button:first-child {
+  background: linear-gradient(135deg, #0d9488 0%, #0369a1 100%) !important;
+  border: 1px solid transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 22px -6px rgba(13, 148, 136, 0.42) !important;
+}
+
+.pf-frame .grid.g4 > .kpi:first-child *,
+.pf-frame .p3-metrics > button:first-child * {
+  color: #ffffff !important;
+}
+
+.pf-frame .grid.g4 > .kpi:first-child .ki,
+.pf-frame .p3-metrics > button:first-child .p3-metric-icon {
+  background: rgba(255, 255, 255, 0.20) !important;
+  color: #ffffff !important;
+}
+
+.pf-frame .grid.g4 > .kpi:nth-child(2),
+.pf-frame .p3-metrics > button:nth-child(2) {
+  border-top: 3px solid var(--vio) !important;
+}
+.pf-frame .grid.g4 > .kpi:nth-child(2) .n { color: var(--vio) !important; }
+
+.pf-frame .grid.g4 > .kpi:nth-child(3),
+.pf-frame .p3-metrics > button:nth-child(3) {
+  border-top: 3px solid var(--warn) !important;
+}
+.pf-frame .grid.g4 > .kpi:nth-child(3) .n { color: var(--warn) !important; }
+
+.pf-frame .grid.g4 > .kpi:nth-child(4),
+.pf-frame .p3-metrics > button:nth-child(4) {
+  border-top: 3px solid var(--bad) !important;
+}
+.pf-frame .grid.g4 > .kpi:nth-child(4) .n { color: var(--bad) !important; }
+
+.pf-frame .grid.g4 > .kpi:nth-child(n+5),
+.pf-frame .p3-metrics > button:nth-child(n+5) {
+  border-top: 3px solid var(--ok) !important;
+}
+
+.p3-metric-content b,
+.kpi .n,
+.kpi-val,
+.pf-box strong,
+.cs-k b,
+.rk b,
+.lg-k b,
+.ovb-v {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Secondary KPI cards & overview tiles */
+.pf-frame .cs-k,
+.pf-frame .rk,
+.pf-frame .kpi:not(.grid.g4 > .kpi),
+.pf-frame .lg-k,
+.pf-frame .ovb {
+  background: var(--es-card) !important;
+  border: 1px solid var(--es-border) !important;
+  border-top: 3px solid var(--acc) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--es-shadow) !important;
+}
+
+.pf-frame .cs-k.ok, .pf-frame .rk.ok, .pf-frame .kpi.ok { border-top-color: var(--ok) !important; }
+.pf-frame .cs-k.warn, .pf-frame .rk.warn, .pf-frame .kpi.warn { border-top-color: var(--warn) !important; }
+.pf-frame .cs-k.bad, .pf-frame .rk.bad, .pf-frame .kpi.bad { border-top-color: var(--bad) !important; }
+
+.pf-frame .ovb:hover {
+  border-color: var(--acc) !important;
+  background: var(--es-hover) !important;
+}
+
+/* Chart bars */
+.pf-frame .pf-plot i { background: var(--acc) !important; }
+.pf-frame .pf-plot i + i { background: var(--vio) !important; }
+.pf-frame .pf-bars button:hover { background: var(--acc-soft) !important; }
+.pf-frame .pf-bars button span { background: linear-gradient(180deg, #14b8a6, #0d9488) !important; }
+.pf-frame .pf-bars button span + span { background: var(--vio) !important; }
+
+/* Tender overview Collection / Payment Panels */
+#sec-ovw .ovp {
+  background: var(--es-card) !important;
+  border: 1px solid var(--es-border) !important;
+  border-left-width: 4px !important;
+  border-radius: 14px !important;
+}
+
+#sec-ovw .ovp.in {
+  border-color: rgba(21, 128, 61, 0.28) !important;
+  border-left-color: var(--ok) !important;
+  background: linear-gradient(180deg, rgba(21, 128, 61, 0.08), transparent 72%) !important;
+}
+
+#sec-ovw .ovp.out {
+  border-color: rgba(180, 83, 9, 0.28) !important;
+  border-left-color: var(--warn) !important;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.09), transparent 72%) !important;
+}
+
+#sec-ovw .ovp-h { border-bottom-color: var(--es-row-line) !important; }
+#sec-ovw .ovp.in .ovp-h svg, #sec-ovw .ovp.in .ovp-h .ic, #sec-ovw .ovp.in .ovp-left b { color: var(--ok) !important; }
+#sec-ovw .ovp.out .ovp-h svg, #sec-ovw .ovp.out .ovp-h .ic, #sec-ovw .ovp.out .ovp-left b { color: var(--warn) !important; }
+#sec-ovw .ovp.in .ovp-pc { background: var(--ok-soft) !important; color: var(--ok) !important; }
+#sec-ovw .ovp.out .ovp-pc { background: var(--warn-soft) !important; color: var(--warn) !important; }
+#sec-ovw .ovp-bar { background: var(--es-glass) !important; }
+#sec-ovw .ovp.in .ovp-bar i { background: var(--ok) !important; }
+#sec-ovw .ovp.out .ovp-bar i { background: var(--warn) !important; }
+#sec-ovw .ovp-left { border-top-color: var(--es-row-line) !important; }
+
+/* ============================================================================
+   Tables, Smart Table Toolbar & Compact Density
+   ============================================================================ */
+.pf-frame .pf-scroll,
+.pf-frame .twrap {
+  border: 1px solid var(--es-border) !important;
+  border-radius: 12px !important;
+  overflow: auto;
+}
+
+.pf-frame .tbl th,
+.pf-frame .stack th,
+.pf-frame .pf-scroll th,
+.pf-frame .p7-list .p7-columns {
+  background: var(--es-table-head) !important;
+  color: var(--es-table-head-text) !important;
+  border-bottom: 1px solid var(--es-border) !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em;
+}
+
+.pf-frame .tbl td,
+.pf-frame .stack td,
+.pf-frame .pf-scroll td,
+.pf-frame .p7-list .p7-record {
+  border-bottom: 1px solid var(--es-row-line) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-frame .tbl tbody tr:nth-child(even) td {
+  background: var(--es-zebra);
+}
+
+.pf-frame .tbl tr:hover td,
+.pf-frame .pf-scroll tbody tr:hover td,
+.pf-frame .p7-record:hover {
+  background: var(--es-hover) !important;
+}
+
+.pf-frame .tbl tr.tot td,
+.pf-frame .tbl tr.total td {
+  background: var(--es-total-bg) !important;
+  font-weight: 700;
+}
+
+@media (min-width: 901px) {
+  .pf-frame .lg-lay {
+    grid-template-columns: minmax(240px, 290px) minmax(0, 1fr) !important;
+  }
+}
+@container main (max-width: 1080px) {
+  .pf-frame .lg-lay {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+.pf-frame #main .scroll > .tbl.lg-tbl th,
+.pf-frame #main .scroll > .tbl.lg-tbl td {
+  padding: 7px 6px !important;
+  font-size: 12.5px !important;
+}
+.pf-frame #main .scroll > .tbl.lg-tbl th:first-child,
+.pf-frame #main .scroll > .tbl.lg-tbl td:first-child {
+  min-width: 68px !important;
+}
+.pf-frame #main .scroll > .tbl.lg-tbl td:nth-child(2).nw {
+  white-space: normal !important;
+}
+.pf-frame #main .lg-tbl .dsc {
+  min-width: 0 !important;
+}
+
+/* Smart Table Quick-Filter Toolbar */
+.es-tbl-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 11px;
+  background: var(--es-card-alt);
+  border: 1px solid var(--es-border);
+}
+
+.es-tbl-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 200px;
+  max-width: 340px;
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+
+.es-tbl-search .ic {
+  color: var(--mut);
+  font-size: 16px;
+}
+
+.es-tbl-search input {
+  border: 0;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.es-tbl-count {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--acc);
+  background: var(--acc-soft);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+/* Compact Density Mode ("Sıkı Mod") */
+html[data-density="compact"] .pf-frame main#main { padding: 16px var(--p7-pad) 34px; }
+html[data-density="compact"] .pf-frame .card > .cp,
+html[data-density="compact"] .pf-frame .card.cp:not(.acc) { padding: 12px 14px !important; }
+html[data-density="compact"] .pf-frame .tbl th,
+html[data-density="compact"] .pf-frame .tbl td,
+html[data-density="compact"] .pf-frame .stack th,
+html[data-density="compact"] .pf-frame .stack td { padding: 5px 8px !important; font-size: 12px !important; }
+html[data-density="compact"] .pf-frame .li { padding: 7px 12px !important; }
+html[data-density="compact"] .pf-frame .grid.g4 > .kpi,
+html[data-density="compact"] .pf-frame .p3-metrics > button { padding: 11px 14px !important; }
+html[data-density="compact"] .pf-frame .kpi .n { font-size: 26px !important; }
+
+/* ============================================================================
+   Buttons, Segmented Toggles, Inputs & Selects
+   ============================================================================ */
+.btn,
+.pf-frame .btn {
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 9px !important;
+  color: var(--ink);
+  font-weight: 600;
+  transition: all 0.14s ease;
+}
+
+.btn:hover:not(:disabled),
+.pf-frame .btn:hover:not(:disabled) {
+  background: var(--es-hover-strong);
+  border-color: var(--acc);
+  filter: none !important;
+}
+
+.btn:active:not(:disabled),
+.pf-frame .btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled,
+.pf-frame .btn:disabled,
+.btn[disabled],
+.pf-frame .btn[disabled] {
+  background: var(--es-glass) !important;
+  color: var(--mut) !important;
+  border-color: var(--es-border) !important;
+  opacity: 0.55 !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}
+
+.btn.pri,
+.pf-frame .btn.pri,
+.pf-frame .p3-create,
+.pf-frame .tc-now .tc-hit span:first-child {
+  background: var(--acc) !important;
+  border-color: var(--acc) !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(13, 148, 136, 0.28) !important;
+}
+
+.btn.pri:hover:not(:disabled),
+.pf-frame .btn.pri:hover:not(:disabled),
+.pf-frame .p3-create:hover:not(:disabled) {
+  background: var(--acc-h) !important;
+  border-color: var(--acc-h) !important;
+  color: #ffffff !important;
+}
+
+.btn.bad, .pf-frame .btn.bad { background: var(--bad-soft) !important; border-color: rgba(220, 38, 38, 0.30) !important; color: var(--bad) !important; }
+.btn.ok, .pf-frame .btn.ok { background: var(--ok-soft) !important; border-color: rgba(21, 128, 61, 0.30) !important; color: var(--ok) !important; }
+.btn.warn, .pf-frame .btn.warn { background: var(--warn-soft) !important; border-color: rgba(180, 83, 9, 0.34) !important; color: var(--warn) !important; }
+
+/* Unified Segmented Toggles */
+.pf-frame :is(.seg, .rm-sw, .knSwitch, .knViews, .tc-tabs, .hub-sw) {
+  background: var(--es-glass) !important;
+  border: 1px solid var(--es-border) !important;
+  border-radius: 10px !important;
+  padding: 3px !important;
+  gap: 3px !important;
+}
+
+.pf-frame :is(.seg, .rm-sw, .knSwitch, .knViews, .tc-tabs, .hub-sw) button {
+  border-radius: 7px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--mut) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+.pf-frame :is(.seg, .rm-sw, .knSwitch, .knViews, .tc-tabs, .hub-sw) button:hover {
+  color: var(--ink) !important;
+  background: var(--es-hover) !important;
+}
+
+.pf-frame :is(.seg, .rm-sw, .knSwitch, .knViews, .tc-tabs, .hub-sw) button:is(.on, .sel, [aria-pressed="true"]) {
+  background: var(--acc) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 2px 6px rgba(13, 148, 136, 0.28) !important;
+}
+
+.pf-frame :is(.seg, .rm-sw, .knSwitch, .knViews, .tc-tabs, .hub-sw) button:is(.on, .sel, [aria-pressed="true"]) small,
+.pf-frame :is(.seg, .rm-sw, .knSwitch, .knViews, .tc-tabs, .hub-sw) button:is(.on, .sel, [aria-pressed="true"]) .ex-c {
+  background: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+@media (max-width: 600px) {
+  .rm-min .ux-calb {
+    gap: 0 !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+}
+
+.in,
+select.in,
+textarea.in,
+.pf-frame .in,
+.pf-frame .pf-box select,
+.pf-frame .pf-filter label,
+.pf-frame .pf-filter select,
+.pf-frame .tc-tools select,
+.pf-frame .tc-tools label {
+  background: var(--es-input-bg) !important;
+  border: 1px solid var(--es-border) !important;
+  border-radius: 9px !important;
+  color: var(--ink) !important;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.in:focus,
+select.in:focus,
+textarea.in:focus,
+.pf-frame .in:focus,
+.pf-frame select:focus,
+.pf-frame input:focus,
+.pf-frame textarea:focus {
+  border-color: var(--acc) !important;
+  box-shadow: var(--es-focus) !important;
+  outline: none;
+}
+
+select option {
+  background: var(--es-option-bg) !important;
+  color: var(--ink) !important;
+}
+
+.st, .tag, .chip, .gp-chip, .tb-n {
+  border-radius: 999px !important;
+  font-weight: 600;
+}
+
+.pf-frame .knJump .tjump button {
+  background: var(--es-glass) !important;
+  border: 1px solid var(--es-border) !important;
+  border-radius: 999px !important;
+  color: var(--ink) !important;
+}
+
+.pf-frame .knJump .tjump button:hover,
+.pf-frame .knJump .tjump button.on {
+  background: var(--acc-soft) !important;
+  border-color: var(--acc) !important;
+  color: var(--acc) !important;
+}
+
+/* Override all legacy orange classes */
+.gp-av, .px2-av { background: var(--acc-soft) !important; color: var(--acc) !important; }
+.tb-tabs button.on { color: var(--acc) !important; border-bottom-color: var(--acc) !important; }
+.tb-n { background: var(--acc-soft) !important; color: var(--acc) !important; }
+.tk-fi.on, .tf2-info a { color: var(--acc) !important; }
+.px2-sw input:checked + .px2-tg { background: var(--acc) !important; }
+.px2-sw input:focus-visible + .px2-tg { outline-color: var(--acc) !important; }
+.px2-ic { background: var(--acc-soft) !important; color: var(--acc) !important; }
+.px2-g td { color: var(--acc) !important; }
+.px2-pp:hover, .ex-drop.ov, .ex-drop:hover { border-color: var(--acc) !important; color: var(--acc) !important; }
+.ex-okr, .ex-okb { background: var(--acc-soft) !important; border-color: rgba(13, 148, 136, 0.35) !important; color: var(--acc) !important; }
+.ex-okr:hover { background: var(--acc) !important; color: #ffffff !important; }
+.pn-o.on { background: var(--acc-soft) !important; color: var(--acc) !important; }
+.pm-tag, .pm-head, .pm-dot { background: var(--pmc, var(--acc)) !important; }
+.pm-hl { outline-color: var(--pmc, var(--acc)) !important; }
+.pm-note { background: var(--acc-soft) !important; color: var(--ink) !important; border-left: 4px solid var(--pmc, var(--acc)) !important; }
+.pf-frame .tc-grid .tc-chosen, .pf-frame .tc-week .tc-chosen { box-shadow: inset 0 0 0 1.5px var(--acc) !important; }
+.pf-hover { outline: 2px dashed var(--acc) !important; }
+.pf-banner { background: var(--es-card) !important; color: var(--ink) !important; border-bottom: 1px solid var(--es-border); }
+.pf-banner button { background: var(--acc) !important; color: #ffffff !important; }
+
+/* ============================================================================
+   FX & Margin Calculator Popover (.es-calc-pop) & Layout Customizer
+   ============================================================================ */
+.es-calc-pop {
+  position: fixed;
+  top: 72px;
+  right: 24px;
+  width: min(370px, calc(100vw - 24px));
+  z-index: 145;
+  background: var(--es-modal);
+  border: 1px solid var(--es-border);
+  border-radius: 18px;
+  box-shadow: var(--es-shadow-lg);
+  padding: 16px;
+  color: var(--ink);
+  animation: esPopIn 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes esPopIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.es-calc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--es-row-line);
+  margin-bottom: 12px;
+}
+
+.es-calc-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.es-calc-head h3 .ic {
+  color: var(--acc);
+}
+
+.es-calc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.es-calc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.es-calc-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mut);
+}
+
+.es-calc-field input,
+.es-calc-field select {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--es-border);
+  background: var(--es-input-bg);
+  color: var(--ink);
+  font-size: 13px;
+  font-family: var(--mono);
+}
+
+.es-calc-res {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.es-calc-box {
+  background: var(--es-card-alt);
+  border: 1px solid var(--es-border);
+  border-radius: 11px;
+  padding: 9px 11px;
+}
+
+.es-calc-box.hi {
+  grid-column: 1 / -1;
+  background: var(--acc-soft);
+  border-color: rgba(13, 148, 136, 0.30);
+}
+
+.es-calc-box small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--mut);
+}
+
+.es-calc-box b {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.es-calc-box.hi b {
+  color: var(--acc);
+  font-size: 18px;
+}
+
+.es-calc-foot {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--mut);
+}
+
+.es-cust-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.es-cust-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--es-border);
+  background: var(--es-card-alt);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.es-cust-row:hover {
+  border-color: var(--acc);
+}
+
+/* Floating Scroll-to-Top Pill */
+.es-top-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--es-border);
+  background: var(--es-card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--es-shadow-lg);
+  cursor: pointer;
+}
+
+.es-top-fab:hover {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+
+@media (max-width: 700px) {
+  .es-top-fab {
+    bottom: 78px;
+    right: 12px;
+  }
+}
+
+/* ============================================================================
+   Modals, Popups, Toasts, Mobile Bar & Login Hero
+   ============================================================================ */
+.ov {
+  background: rgba(2, 6, 23, 0.50) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+.modal,
+.pf-popup {
+  background: var(--es-modal) !important;
+  border: 1px solid var(--es-border) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--es-shadow-lg) !important;
+  color: var(--ink) !important;
+}
+
+.mh { border-bottom: 1px solid var(--es-row-line) !important; }
+.mf { background: var(--es-card-alt) !important; border-top: 1px solid var(--es-row-line) !important; border-radius: 0 0 18px 18px !important; }
+
+.toast {
+  background: var(--es-modal) !important;
+  border: 1px solid var(--es-border) !important;
+  border-left: 4px solid var(--acc) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--es-shadow-lg) !important;
+  color: var(--ink) !important;
+}
+.toast.ok { border-left-color: var(--ok) !important; }
+.toast.bad { border-left-color: var(--bad) !important; }
+
+/* Mobile Bottom Bar */
+.pf-frame .pf-bottom {
+  background: var(--es-side-bg) !important;
+  border-top: 1px solid var(--es-side-border) !important;
+}
+
+.pf-frame .pf-bottom button {
+  color: var(--es-side-mut) !important;
+}
+
+.pf-frame .pf-bottom button.sel {
+  background: var(--es-side-act-bg) !important;
+  color: #5eead4 !important;
+}
+
+.pf-frame .pf-bottom .pf-add {
+  background: linear-gradient(135deg, #14b8a6 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 4px #08131a, 0 8px 20px rgba(13, 148, 136, 0.44) !important;
+}
+
+/* Login Screen Hero */
+.lhero {
+  background: linear-gradient(145deg, #06131c 0%, #0b3a4a 48%, #0d9488 100%) !important;
+}
+
+.ucard {
+  background: var(--es-card) !important;
+  border: 1px solid var(--es-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--es-shadow) !important;
+  color: var(--ink) !important;
+}
+
+.ucard:hover {
+  border-color: var(--acc) !important;
+  box-shadow: var(--es-focus), var(--es-shadow) !important;
+}
+
+#protobar {
+  background: var(--es-topbar) !important;
+  border-bottom: 1px solid var(--es-border) !important;
+  color: var(--ink) !important;
+}
+
+/* ============================================================================
+   Clean Print / PDF Output Mode
+   ============================================================================ */
+@media print {
+  .pf-rail, .pf-top, .pf-bottom, #protobar, .es-top-fab, .es-calc-pop,
+  .wf-dash-dock, .es-tbl-bar, .btn, .p4-rail-toggle, .es-bento-tools {
+    display: none !important;
+  }
+  .pf-frame .pf-body, .pf-frame.p4-expanded .pf-body {
+    margin-left: 0 !important;
+  }
+  html, body, .pf-frame, .card, .pf-box {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+  .card, .es-bento-wrap {
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+  }
+}
+/* CANLI · çıkış düğmesi */
+.pf-popup.profile .pf-links .lgo-btn{color:#c42b1c;border-top:1px solid rgba(127,127,127,.22);margin-top:4px;padding-top:10px}
+.pf-popup.profile .pf-links .lgo-btn .ic,.pf-popup.profile .pf-links .lgo-btn svg{color:#c42b1c}
+/* Telefonda alan kilitleme çubuğu */
+#pkBar{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:240;background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,#ddd);border-radius:16px;box-shadow:0 12px 40px #0004;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+#pkBar .pk-top{display:flex;align-items:center;gap:8px}
+#pkBar .pk-seg{display:flex;background:var(--soft,#f1f3f5);border-radius:10px;padding:3px;gap:2px;flex:1}
+#pkBar .pk-seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;padding:7px 8px;border-radius:8px;min-height:36px}
+#pkBar .pk-seg button.on{background:var(--card,#fff);box-shadow:0 1px 4px #0002;color:var(--accent,var(--acc))}
+#pkBar .pk-x{border:0;background:transparent;color:var(--accent,var(--acc));font:inherit;font-weight:700;padding:8px 6px;min-height:36px}
+#pkBar .pk-hint{color:var(--mut,#666);font-size:13px;text-align:center}
+#pkBar .pk-name{display:flex;align-items:center;gap:6px;min-width:0}
+#pkBar .pk-name b{overflow-wrap:anywhere}
+#pkBar .pk-st{font-size:12px;color:var(--bad,#c42b1c);font-weight:600}
+#pkBar .pk-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#pkBar .pk-acts .btn{min-height:38px}
+.pk-sel{outline:3px solid var(--accent,var(--acc))!important;outline-offset:-2px;box-shadow:0 0 0 6px color-mix(in srgb,var(--accent,#f60) 22%,transparent)!important}
+body.pk-on .pf-frame{padding-bottom:220px}
+@media (min-width:901px) and (pointer:fine){#pkBar{display:none}}
+/* telefonda eski üst ipucu şeridi gizli (alt çubuk aynı işi yapıyor, şerit metni kesiliyordu) */
+body.pk-on .pf-frame .pf-banner:has(button[onclick="A.pxPick()"]){display:none!important}
+/* özet kutularında kilit işareti sağ üst köşede */
+.ovp{position:relative}
+.ovp>.lm-lock{position:absolute;top:-9px;right:-6px;margin:0!important;z-index:2}
+/* ================= PROTOTİP · Yeni tasarım düzeltmeleri (2026-12-18) ================= */
+/* Okunabilirlik: ana düğmelerde beyaz yazı için yeterli kontrast (#0F766E üzerinde 5,5:1) */
+:root{--es-btn:#0f766e;--es-btn-h:#115e59}
+:root[data-theme="dark"]{--es-btn:#0f766e;--es-btn-h:#0d9488}
+.btn.pri,.pf-frame .btn.pri,.pf-frame .p3-create,.wf-dock-btn.pri{background:var(--es-btn)!important;border-color:var(--es-btn)!important;color:#fff!important}
+.btn.pri:hover:not(:disabled),.pf-frame .btn.pri:hover:not(:disabled),.pf-frame .p3-create:hover:not(:disabled),.wf-dock-btn.pri:hover{background:var(--es-btn-h)!important;border-color:var(--es-btn-h)!important}
+.pf-frame .pf-bottom .pf-add{background:linear-gradient(135deg,#0f766e 0%,#075985 100%)!important}
+:root:not([data-theme="dark"]) .tag.acc{color:#0f766e}
+/* Hesaplayıcı üst çubukta simge */
+.pf-frame .pf-top .es-calc-trig.active{background:var(--acc-soft)!important;color:var(--acc-h)!important}
+.es-calc-mk{display:block;margin-top:4px;font-size:11px;opacity:.75}
+/* Profil menüsü: kur ve görünüm satırları */
+.pf-popup.profile .pf-links .wf-pm-fx>span,.pf-popup.profile .pf-links .wf-pm-view>span{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.25}
+.pf-popup.profile .pf-links .wf-pm-fx small,.pf-popup.profile .pf-links .wf-pm-view small{font-size:11.5px;color:var(--mut);font-weight:500;white-space:normal}
+/* Görev rozetleri iki parça */
+.wf-side-badges{display:inline-flex;gap:4px}
+.p4-navitem .es-nav-badge.bad{margin-left:3px}
+/* Telefon: hızlı işlemler tek satır, kaydırılabilir; kokpit katlanır */
+@media (max-width:700px){
+ .wf-dash-dock{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;overflow:visible!important}
+ .wf-dash-dock .wf-dock-actions{display:contents!important}
+ .wf-dash-dock .wf-dock-btn{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;width:100%;min-height:54px;padding:6px 4px!important;white-space:normal!important;text-align:center;line-height:1.2;font-size:12px!important;overflow-wrap:anywhere}
+ .es-bento-head{flex-wrap:wrap;gap:8px}
+}
+.es-kpk-tg{display:inline-flex;align-items:center;gap:4px;margin-left:auto;border:1px solid var(--es-border,#e2e8f0);background:transparent;color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.es-bento-wrap.shut .es-bento-grid,.es-bento-wrap.shut .es-bento-tools{display:none!important}
+.es-bento-wrap.shut .es-bento-head{margin-bottom:0!important}
+/* Kesilme olmasın: uzun başlık ve açıklamalar üç nokta yerine alt satıra kayar */
+.pf-frame .rmx-t b,.pf-frame .kc-t b,.pf-frame .gp-ref small,.pf-frame .fs-top,.pf-frame .ovb-s,.pf-frame .ph p.mut{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;max-height:none!important;overflow-wrap:break-word}
+.pf-frame .ovb-s,.pf-frame .ph p.mut{display:block!important}
+.pf-frame .rmx-t,.pf-frame .kc-t,.pf-frame .gp-ref{min-width:0}
+.pf-frame .rmx{align-items:flex-start}
+.pf-frame .ch h3 .tag.tsm{flex-shrink:0;overflow:visible;text-overflow:clip}
+/* Sol menü: daha önce istenen 300 px genişlik korunur (yeni tasarım 266 px yapıyordu); adlar gerekirse alt satıra kayar */
+@media (min-width:701px){.pf-frame.p4-expanded{--p7-side:300px!important}}
+.pf-frame .p4-navitem>span:not(.ic):not(.es-nav-badge):not(.p4-nav-lock):not([class*="pm-"]){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}
+/* Üst çubuk: sayfa yolu hiç kısalmaz; dar masaüstünde arama kutusu yalnız simge olur */
+.pf-frame .pf-top .p7-path{flex-shrink:0}
+.pf-frame .pf-top .p7-path *{overflow:visible!important;text-overflow:clip!important}
+@media (min-width:701px) and (max-width:1440px){
+ .pf-frame .pf-top .p7-search{min-width:0!important;width:auto!important;padding:0 10px!important;gap:6px!important;justify-content:center;flex:0 0 auto}
+ .pf-frame .pf-top .p7-search>span:not(.ic):not(.lm-lock),.pf-frame .pf-top .p7-search kbd{display:none!important}
+}
+/* Logo satırı: YENİ etiketleri sığmazsa alt satıra geçer, kesilmez */
+.pf-frame .pf-rail .p7-brand{flex-wrap:wrap;height:auto!important;min-height:68px;row-gap:6px}
+.pf-frame .pf-rail .p7-brand .p4-rail-toggle:has(.pm-tag),.pf-frame .pf-rail .p7-brand .p7-home:has(.pm-tag){width:auto!important;max-width:100%;flex-wrap:wrap;gap:4px}
+.pf-frame .pf-rail .p7-brand .p4-rail-toggle:has(.pm-tag){padding:0 6px!important}
+/* Üst çubukta YENİ/FARK notu gösterilmez (taşma yapar); öğe çerçeveyle işaretli kalır, açıklama "Neler yeni" penceresinde */
+.pf-frame .pf-top .pm-note{display:none!important}
+/* Telefon: "Yukarı" düğmesi sol altta; sağ alttaki "Bölümler" düğmesiyle çakışmaz */
+@media (max-width:700px){.es-top-fab{left:12px!important;right:auto!important}}
 </style>
 </head>
 <body>
@@ -17403,6 +19188,27 @@ const PM=[
  {id:'ovpay',route:'tender',src:'İstek',icon:'payments',title:'Özette Tahsilat ve Ödeme',
   desc:'Talep özetinde kutuların altında iki ayrı panel: yeşil Tahsilat (satış tutarı, tahsil edilen, kalan tahsilat) ve turuncu Ödeme (tedarikçilere borç, ödenen, kalan ödeme), her birinde ilerleme çubuğu. Panele basınca Ödemeler bölümü açılır. Yalnız Ödemeler yetkisi olanlar görür.',
   sel:'#sec-ovw .ovp-w'},
+ {id:'esdes',route:'dash',src:'İstek',icon:'palette',title:'Görünüm: Executive Studio',
+  desc:'Eski sürüm turuncu ve açık menülüydü. Şimdi: koyu sol menü, turkuaz vurgu, menüde sayı rozetleri (görevlerde açık ve gecikmiş ayrı), menü altında "Canlı durum" kartı. Kur ve Sıkı/Rahat görünüm profil menüsünde; hesaplayıcı üst çubukta simge; profil menüsünde "Çıkış yap". Hiçbir genişlikte yazı kesilmez. Koyu temada düğme yazıları okunaklı hale getirildi; tema seçimi yenilemede korunur ve ilk açılışta cihaz ayarını izler.',
+  sel:'#main .grid.g4'},
+ {id:'esdock',route:'dash',src:'İstek',icon:'bolt',title:'Hızlı işlemler ve panel düzeni',
+  desc:'Kontrol panelinin üstünde Yeni talep, Kasa ve banka, Cari hesaplar, Görevler, Raporlar düğmeleri (yetkinize göre). "Panel düzeni" ile paneldeki kutuları gizleyip gösterebilirsiniz (bu tarayıcıda hatırlanır). Eski sürümde bu çubuk yoktu. Telefonda düğmeler 3 sütunda, hepsi tam görünür.',
+  sel:'.wf-dash-dock'},
+ {id:'eskpk',route:'dash',src:'İstek',icon:'monitoring',title:'Finansal kokpit',
+  desc:'Kasa, müşterilerden alacak, tedarikçilere borç ve net durum; USD / EUR / TRY / UAH seçilebilir. Yalnız kasa ve cari yetkisi olanlar görür. Kasa hesabı yoksa net durumda bu yazar. Telefonda KPI kutularının altında, kapalı başlar.',
+  sel:'.es-bento-wrap'},
+ {id:'escalc',route:'dash',src:'İstek',icon:'calculate',title:'Kur ve marj hesaplayıcı',
+  desc:'Üst çubuktaki hesap makinesi simgesi (Alt+M). Maliyet, hedef marj ve döviz girin; önerilen satış fiyatı marj satış fiyatı üzerinden hesaplanır (%18 marj: maliyet ÷ 0,82). Maliyete eklenen oran ayrıca gösterilir.',
+  sel:'.wf-dash-dock'},
+ {id:'estbl',route:'cash',src:'İstek',icon:'filter_alt',title:'Tablolarda hızlı arama, CSV, Yazdır',
+  desc:'Tablolu sayfalarda tablonun üstünde anında süzme kutusu ve satır sayacı; başlıkta CSV indir ve Yazdır. Talep içeriği gibi tablosu olmayan sayfalarda bu düğmeler çıkmaz.',
+  sel:'.es-tbl-bar'},
+ {id:'esside',route:'dash',src:'İstek',icon:'push_pin',title:'Menüde sayılar ve Canlı durum',
+  desc:'Eski sürümde menüde sayı yoktu. Şimdi talepler, sevkiyat ve kasa yanında sayı; görevlerde açık (yeşil) ve gecikmiş (kırmızı) iki ayrı rozet. Menünün altında "Canlı durum" kartı: 7 gün içinde teklif, açık görevler, aktif sevkiyat.',
+  sel:'#main .grid.g4'},
+ {id:'escut',route:'dash',src:'İstek',icon:'notes',title:'Kesilen yazı yok',
+  desc:'Eski sürümde uzun talep ve görev başlıkları, "En büyük: …" satırları ve telefonda sayfa açıklamaları üç noktayla kesiliyordu (taramada 97 yer). Şimdi alt satıra kayıyor; sayfa yolu ve menü adları hiçbir genişlikte kısalmıyor.',
+  sel:'.rm-card'},
  {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
   desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
   sel:'.tm-jump'},
@@ -17439,8 +19245,8 @@ function pmPaint(){
  const here=open.filter(m=>m.route===UI.route||(m.global&&UI.route==='dash'));
  if(!here.length)return;
  const h1=document.querySelector('#app .ph h1, #app h1');
- if(h1&&!h1.querySelector('.pm-head')){const b=document.createElement('button');b.className='pm-head';b.type='button';b.innerHTML=`${ic('auto_awesome','s')}<span>${t('pm_new')} · ${here.length}</span>`;b.onclick=e=>{e.stopPropagation();A.pmShow()};h1.appendChild(b)}
- for(const m of here){const el=pmFind(m);if(!el||el.querySelector(':scope > .pm-tag')||(el.previousElementSibling&&el.previousElementSibling.dataset&&el.previousElementSibling.dataset.pm===m.id))continue;el.classList.add('pm-hl');
+ if(h1&&!h1.querySelector('.pm-head')){const b=document.createElement('button');b.className='pm-head';b.type='button';b.innerHTML=`${ic('auto_awesome','s')}<span>${here.every(m=>m.r&&m.r.lbl==='diff')?t('pm_diff'):t('pm_new')} · ${here.length}</span>`;b.onclick=e=>{e.stopPropagation();A.pmShow()};h1.appendChild(b)}
+ for(const m of here){const el=pmFind(m);if(!el||el.querySelector(':scope > .pm-tag')||(el.previousElementSibling&&el.previousElementSibling.dataset&&el.previousElementSibling.dataset.pm===m.id)||document.querySelector('.pm-note[data-pm="'+m.id+'"]'))continue;el.classList.add('pm-hl');
   if(/^(BUTTON|A)$/.test(el.tagName)||el.classList.contains('p4-rail-toggle')){el.insertAdjacentHTML('beforeend',pmTag(m))}
   else{el.insertAdjacentHTML(pmWhere(el),`<div class="pm-note" data-pm="${m.id}">${pmTag(m)}<b>${esc(m.title)}</b><span>${esc(m.desc)}</span></div>`)}}
 }
@@ -17457,7 +19263,7 @@ const _pmRender=render;render=function(){const r=_pmRender.apply(this,arguments)
 
 // ================= Düzenleme turları: her tur ayrı renk =================
 const PM_ROUNDS=[
- {n:1, d:'15 Ara', t:'P10 aktarımı ve canlıdan gelenler', c:'#ff5a1f', ids:['look','inc','incmail','aw','ship','perm','subcat','move']},
+ {n:1, d:'15 Ara', t:'P10 aktarımı ve canlıdan gelenler', c:'#0d9488', ids:['look','inc','incmail','aw','ship','perm','subcat','move']},
  {n:2, d:'15 Ara', t:'Menü, ikon ve panel düzeltmeleri', c:'#d97706', ids:['paydocs','icons','dashswap','gaps2']},
  {n:3, d:'16 Ara', t:'Menü adı, İhale bul, Cari, Görevler takvimi', c:'#db2777', ids:['tmenu','tf2','lgk','cal2']},
  {n:4, d:'16 Ara', t:'Roller ve yetkiler, Verilen teklifler', c:'#7c3aed', ids:['px2','qv']},
@@ -17471,7 +19277,7 @@ const PM_ROUNDS=[
  {n:12,d:'17 Ara', t:'Genel denetim düzeltmeleri', c:'#9333ea', ids:['audfl','audall']},
  {n:13,d:'17 Ara', t:'Finans özeti ve Son hareketler', c:'#0f766e', ids:['dfin','drec']},
  {n:14,d:'17 Ara', t:'Ürünler ve kataloglar ayrı bölümler', c:'#1d4ed8', ids:['pkmod']},
- {n:15,d:'17 Ara', t:'Telefonda Yeni talep düğmesi', c:'#c2410c', ids:['mbadd']},
+ {n:15,d:'17 Ara', t:'Telefonda Yeni talep düğmesi', c:'#0f766e', ids:['mbadd']},
  {n:16,d:'17 Ara', t:'Marka ikonu ve Sistem ayarları', c:'#0369a1', ids:['brand','stui']},
  {n:17,d:'17 Ara', t:'Ana ekrana ekle', c:'#be185d', ids:['inst']},
  {n:18,d:'17 Ara', t:'Hatırlatmalar ve görevler yan yana', c:'#4d7c0f', ids:['rmmin']},
@@ -17485,32 +19291,35 @@ const PM_ROUNDS=[
  {n:26,d:'17 Ara', t:'Sayfa kilidi tek anahtar', c:'#0369a1', ids:['lkfix']},
  {n:27,d:'17 Ara', t:'Kilit işareti = paneldeki kilit', c:'#9d174d', ids:['lkone']},
  {n:28,d:'17 Ara', t:'Kilidi kaldır = herkes görür', c:'#15803d', ids:['lkopen']},
- {n:29,d:'17 Ara', t:'Seçili alanlar başlıkla', c:'#c2410c', ids:['pxh']},
+ {n:29,d:'17 Ara', t:'Seçili alanlar başlıkla', c:'#0f766e', ids:['pxh']},
  {n:30,d:'17 Ara', t:'Kalan eksikler', c:'#0f766e', ids:['fin30']},
  {n:31,d:'17 Ara', t:'Birleşik sayfalar', c:'#7c3aed', ids:['hubs']},
  {n:32,d:'17 Ara', t:'Sektörler açılır kapanır', c:'#b45309', ids:['pkfold']},
  {n:33,d:'17 Ara', t:'Alt menüde İhale bul', c:'#0e7490', ids:['mbtf']},
  {n:34,d:'18 Ara', t:'Sol menü dikey grup adları', c:'#4338ca', ids:['rail']},
  {n:35,d:'18 Ara', t:'Özette Tahsilat ve Ödeme', c:'#15803d', ids:['ovpay']},
+ {n:36,d:'18 Ara', t:'Eski sürüme göre farklar: Executive Studio görünümü + düzeltmeler', c:'#0e7490', lbl:'diff', ids:['esdes','esdock','eskpk','escalc','estbl','esside','escut']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
-Object.assign(T,{pm_round:['Tur','Round','Етап'],pm_latest:['EN YENİ','NEWEST','НАЙНОВІШЕ'],pm_legend:['Renkler düzenleme turlarını gösterir; her tur ayrı renkte.','Colours show edit rounds.','Кольори — етапи змін.']});
-function pmLbl(m){return`${m.r.n===PM_LAST?t('pm_latest'):t('pm_new')} · ${m.r.d}`}
+Object.assign(T,{pm_round:['Tur','Round','Етап'],pm_latest:['EN YENİ','NEWEST','НАЙНОВІШЕ'],pm_diff:['FARK','DIFF','ЗМІНА'],pm_legend:['Renkler düzenleme turlarını gösterir; her tur ayrı renkte.','Colours show edit rounds.','Кольори — етапи змін.']});
+// Bir tur 'lbl:"diff"' ise işaretlerde YENİ yerine FARK yazar (eski sürümle karşılaştırılan değişiklikler)
+function pmWord(r){return r&&r.lbl==='diff'?t('pm_diff'):(r&&r.n===PM_LAST?t('pm_latest'):t('pm_new'))}
+function pmLbl(m){return`${pmWord(m.r)} · ${m.r.d}`}
 pmTag=function(m){return`<span class="pm-tag" style="--pmc:${m.r.c}" title="${esc(t('pm_round')+' '+m.r.n+' · '+m.r.t+' — '+m.title)}">${pmLbl(m)}</span>`};
 pmPaint=function(){const open=pmOpen();document.querySelectorAll('.pm-dot').forEach(e=>e.remove());
  const byRoute=new Map();open.forEach(m=>{const c=byRoute.get(m.route);if(!c||m.r.n>c.r.n)byRoute.set(m.route,m)});
- byRoute.forEach((m,r)=>{const n=document.querySelector(`.pf-rail [data-p4-route="${r}"]`);if(n){const d=document.createElement('span');d.className='pm-dot';d.style.setProperty('--pmc',m.r.c);d.textContent=m.r.n===PM_LAST?t('pm_latest'):t('pm_new');d.title=t('pm_title');n.appendChild(d)}});
+ byRoute.forEach((m,r)=>{const n=document.querySelector(`.pf-rail [data-p4-route="${r}"]`);if(n){const d=document.createElement('span');d.className='pm-dot';d.style.setProperty('--pmc',m.r.c);d.textContent=pmWord(m.r);d.title=t('pm_title');n.appendChild(d)}});
  const here=open.filter(m=>m.route===UI.route||(m.global&&UI.route==='dash'));if(!here.length)return;
  const h1=document.querySelector('#app .ph h1, #app h1');
  if(h1&&!h1.querySelector('.pm-head')){const rs=[...new Map(here.map(m=>[m.r.n,m.r])).values()].sort((a,b)=>b.n-a.n);const b=document.createElement('button');b.className='pm-head';b.type='button';b.style.setProperty('--pmc',rs[0].c);
-  b.innerHTML=`${ic('auto_awesome','s')}<span>${t('pm_new')} · ${here.length}</span>${rs.map(r=>`<i class="pm-rd" style="--pmc:${r.c}" title="${esc(r.d+' · '+r.t)}"></i>`).join('')}`;b.onclick=e=>{e.stopPropagation();A.pmShow()};h1.appendChild(b)}
- for(const m of here.sort((a,b)=>b.r.n-a.r.n)){const el=pmFind(m);if(!el||el.querySelector(':scope > .pm-tag, :scope > .pm-note')||(el.previousElementSibling&&el.previousElementSibling.dataset&&el.previousElementSibling.dataset.pm===m.id))continue;el.classList.add('pm-hl');el.style.setProperty('--pmc',m.r.c);if(m.r.n===PM_LAST)el.classList.add('pm-last');
+  b.innerHTML=`${ic('auto_awesome','s')}<span>${here.every(m=>m.r&&m.r.lbl==='diff')?t('pm_diff'):t('pm_new')} · ${here.length}</span>${rs.map(r=>`<i class="pm-rd" style="--pmc:${r.c}" title="${esc(r.d+' · '+r.t)}"></i>`).join('')}`;b.onclick=e=>{e.stopPropagation();A.pmShow()};h1.appendChild(b)}
+ for(const m of here.sort((a,b)=>b.r.n-a.r.n)){const el=pmFind(m);if(!el||el.querySelector(':scope > .pm-tag, :scope > .pm-note')||(el.previousElementSibling&&el.previousElementSibling.dataset&&el.previousElementSibling.dataset.pm===m.id)||document.querySelector('.pm-note[data-pm="'+m.id+'"]'))continue;el.classList.add('pm-hl');el.style.setProperty('--pmc',m.r.c);if(m.r.n===PM_LAST)el.classList.add('pm-last');
   if(/^(BUTTON|A)$/.test(el.tagName)||el.classList.contains('p4-rail-toggle')){el.insertAdjacentHTML('beforeend',pmTag(m))}
   else{el.insertAdjacentHTML(pmWhere(el),`<div class="pm-note" data-pm="${m.id}" style="--pmc:${m.r.c}">${pmTag(m)}<b>${esc(m.title)}</b><span>${esc(m.desc)}</span></div>`)}}};
 A.pmShow=function(){const open=pmOpen();const here=open.filter(m=>m.route===UI.route||(m.global&&UI.route==='dash'));const list=(here.length?here:open).slice();
  const rs=[...new Map(list.map(m=>[m.r.n,m.r])).values()].sort((a,b)=>b.n-a.n);
- openModal(mHead(t('pm_title'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${t('pm_legend')}</p>${rs.map(r=>`<div class="pm-grp" style="--pmc:${r.c}"><div class="pm-gh"><span class="pm-tag" style="--pmc:${r.c}">${r.n===PM_LAST?t('pm_latest'):t('pm_new')} · ${r.d}</span><b>${t('pm_round')} ${r.n} · ${esc(r.t)}</b></div><div class="prnew">${list.filter(m=>m.r.n===r.n).map(m=>`<div class="prn"><span class="prn-i" style="color:${r.c}">${ic(m.icon)}</span><span><b>${esc(m.title)} <span class="pm-src">${esc(m.src)}</span></b><small>${esc(m.desc)}</small></span></div>`).join('')}</div></div>`).join('')}</div>
+ openModal(mHead(t('pm_title'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${t('pm_legend')}</p>${rs.map(r=>`<div class="pm-grp" style="--pmc:${r.c}"><div class="pm-gh"><span class="pm-tag" style="--pmc:${r.c}">${pmWord(r)} · ${r.d}</span><b>${t('pm_round')} ${r.n} · ${esc(r.t)}</b></div><div class="prnew">${list.filter(m=>m.r.n===r.n).map(m=>`<div class="prn"><span class="prn-i" style="color:${r.c}">${ic(m.icon)}</span><span><b>${esc(m.title)} <span class="pm-src">${esc(m.src)}</span></b><small>${esc(m.desc)}</small></span></div>`).join('')}</div></div>`).join('')}</div>
  <div class="mf"><button class="btn ghost" onclick="A.pmReset()">${t('pm_all')}</button><button class="btn pri" onclick="A.pmDone()">${ic('check','s')} ${t('pm_seen')}</button></div>`)};
 
 // ================= PROTOTİP: kontrol panelinde "Son hareketler" ile "Sevkiyat takibi" yer değiştirir =================
@@ -18652,7 +20461,7 @@ Object.assign(T,{
 // ---------- veri ----------
 function plmRow(r){return{id:r.id,name:r.name||'',kind:r.kind==='buy'?'buy':'sale',supId:r.supplier_id||'',custId:r.customer_id||'',cur:r.currency||'EUR',from:r.valid_from||'',to:r.valid_to||'',secId:r.sector_id||'',note:r.note||'',
  lines:Array.isArray(r.lines)?r.lines:[],files:Array.isArray(r.files)?r.files:[],by:r.created_by||'',at:r.created_at||'',upBy:r.updated_by||'',upAt:r.updated_at||r.created_at||''}}
-const _reloadPLM=reload;reload=async function(){const r=await _reloadPLM.apply(this,arguments);try{const res=await SB.from('price_lists').select('*');S.priceLists=(res.data||[]).map(plmRow)}catch(_){S.priceLists=[]}return r};
+const _reloadPLM=reload;reload=async function(){const r=await _reloadPLM.apply(this,arguments);if(!PLM_ON){S.priceLists=[];return r}try{const res=await SB.from('price_lists').select('*');S.priceLists=(res.data||[]).map(plmRow)}catch(_){S.priceLists=[]}return r};
 function plmCanBuy(){return isAdminUser()||areaOk('sup')}
 function plmCanSee(l){if(isPartner())return false;return l.kind==='buy'?plmCanBuy():(isAdminUser()||can('price_view')||can('catalog_manage'))}
 const PLM_ON=false;// kullanıcı isteğiyle fiyat listeleri kaldırıldı (2026-12-17)
@@ -18855,8 +20664,8 @@ function inInApp(){return /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)|Telegram/i
 function inMobile(){return /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent||'')||inIOS()}
 function inShow(){return !!me()&&!inInstalled()}
 // prototipin kendi bildirimi (canlıya dokunmadan); sayfa bildirimi canlıya geri çevirirse düzelt
-const _setHeadLinkIN=setHeadLink;setHeadLink=function(id,rel,href,extra){if(id==='lnk_man'&&String(href).startsWith('/api/manifest')&&!String(href).startsWith('/api/manifest-proto'))href=String(href).replace('/api/manifest','/api/manifest-proto');return _setHeadLinkIN.call(this,id,rel,href,extra)};
-try{const l=document.getElementById('lnk_man');if(l&&l.getAttribute('href').indexOf('manifest-proto')<0)l.setAttribute('href','/api/manifest-proto')}catch(_){}
+if(window.__PROTO){const _setHeadLinkIN=setHeadLink;setHeadLink=function(id,rel,href,extra){if(id==='lnk_man'&&String(href).startsWith('/api/manifest')&&!String(href).startsWith('/api/manifest-proto'))href=String(href).replace('/api/manifest','/api/manifest-proto');return _setHeadLinkIN.call(this,id,rel,href,extra)};
+try{const l=document.getElementById('lnk_man');if(l&&l.getAttribute('href').indexOf('manifest-proto')<0)l.setAttribute('href','/api/manifest-proto')}catch(_){}}
 A.inInstall=async function(){if(inInstalled())return toast(t('in_already'),'ok');
  if(IN_EVT){const e=IN_EVT;IN_EVT=null;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted'){toast(t('in_done'),'ok')}}catch(_){}inPaint();return}
  const step=(n,txt,icon)=>`<li><span class="in-n">${n}</span><span class="in-tx">${icon?`<span class="in-ic">${icon}</span>`:''}${txt}</span></li>`;
@@ -18866,7 +20675,7 @@ A.inInstall=async function(){if(inInstalled())return toast(t('in_already'),'ok')
  else if(inIOS()){title=t('in_ios_t');body=`<ol class="in-steps">${step(1,t('in_ios_1'),share)}${step(2,t('in_ios_2'),ic('add_box','s'))}${step(3,t('in_ios_3'))}</ol><p class="xs mut" style="margin:10px 0 0">${t('in_ios_n')}</p>`}
  else if(inMobile()){title=t('in_and_t');body=`<ol class="in-steps">${step(1,t('in_and_1'))}${step(2,t('in_and_2'),ic('add_to_home_screen','s'))}${step(3,t('in_and_3'))}</ol><p class="xs mut" style="margin:10px 0 0">${t('in_and_n')}</p>`}
  else{title=t('in_pc_t');body=`<ol class="in-steps">${step(1,t('in_pc_1'),ic('install_desktop','s'))}${step(2,t('in_pc_2'))}</ol><p class="xs mut" style="margin:10px 0 0">${t('in_and_n')}</p>`}
- openModal(mHead(title)+`<div class="mb"><div class="in-hero">${inIcon()}<div><b>${esc(inName())}</b><small class="xs mut">${location.host}/prototip</small></div></div>${body}</div><div class="mf"><button class="btn pri" onclick="A.close()">${t('close')}</button></div>`,'nar')};
+ openModal(mHead(title)+`<div class="mb"><div class="in-hero">${inIcon()}<div><b>${esc(inName())}</b><small class="xs mut">${location.host}${window.__PROTO?'/prototip':''}</small></div></div>${body}</div><div class="mf"><button class="btn pri" onclick="A.close()">${t('close')}</button></div>`,'nar')};
 function inName(){const a=S.settings&&S.settings.appIcon;return(a&&a.name)||'ASAY'}
 function inIcon(){const src=typeof brandImg==='function'?brandImg():'';return`<span class="in-logo">${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:ic('p1logo')}</span>`}
 A.inLater=function(){try{localStorage.setItem('asay.proto.inst.later',String(Date.now()))}catch(_){}inPaint()};
@@ -19339,7 +21148,7 @@ function ovPayHtml(x){if(!x||!areaOk('pay'))return'';return fxWith(x,()=>{const 
  let sale=null;if(areaOk('prf')){const p=profitOf(x);if(p.hasSale&&!p.noRate)sale=p.sale}else{const cs=custInvSum(x,b);if(cs!=null)sale=cs}
  if(!inn.length&&!out.length&&sale==null&&owed==null)return'';
  const panel=(cls,title,icon,total,totalLbl,done,doneLbl,leftLbl,noneLbl)=>{const left=total==null?null:Math.max(0,total-done);const pct=total?Math.min(100,Math.round(done/total*100)):0;
-  return`<button class="ovp ${cls}" onclick="A.accGo('sec-pay')" title="${esc(t('ovp_go'))}"><div class="ovp-h">${ic(icon,'s')}<b>${t(title)}</b>${total?`<span class="ovp-pc">%${pct}</span>`:''}</div>
+  return`<button class="ovp ${cls}" data-px="ovp-${cls}" onclick="A.accGo('sec-pay')" title="${esc(t('ovp_go'))}"><div class="ovp-h">${ic(icon,'s')}<b>${t(title)}</b>${total?`<span class="ovp-pc">%${pct}</span>`:''}</div>
   ${total==null?`<div class="ovp-row"><span>${t(doneLbl)}</span><b>${money(done,b)}</b></div><div class="xs mut">${t(noneLbl)}</div>`:`
   <div class="ovp-row"><span>${t(totalLbl)}</span><b>${money(total,b)}</b></div>
   <div class="ovp-row"><span>${t(doneLbl)}</span><b>${money(done,b)}</b></div>
@@ -19428,6 +21237,811 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
   document.querySelectorAll('#main .cg-chip').forEach(c=>{const m=(c.getAttribute('onclick')||'').match(/A\.ctF\('([^']+)',''\)/);if(!m||!have.has(m[1]))return;const k='s:'+m[1],shut=pkIsShut(k);
    c.setAttribute('onclick',`A.pkTreeSec('${m[1]}')`);c.setAttribute('aria-expanded',String(!shut));c.classList.toggle('pk-shut',shut);c.classList.add('pk-chip');
    if(!c.querySelector('.pk-cv')){c.insertAdjacentHTML('beforeend',`<span class="pk-cv">${ic(shut?'chevron_right':'expand_more','s')}</span>`)}})}}catch(e){console.warn('pk chip',e)}return r};
+
+// ================= Executive Financial Studio — Productivity & Financial Tools =================
+// Finansal bento kokpit, canlı menü rozetleri, özelleştirilebilir panel düzeni,
+// hızlı kur & marj hesaplayıcı, tablo anlık filtre + CSV + yazdır, yoğunluk ve tema kısayolları.
+// PROTOTİP UYARLAMASI (2026-12-18): marj satış fiyatı üzerinden; kur/görünüm profil menüsünde (üst çubukta kesilme olmasın);
+// görev rozeti iki parça; CSV/Yazdır yalnız tablo sayfalarında; telefonda kokpit KPI'ların altında ve katlanır.
+(function () {
+  Object.assign(T, {
+    wf_tight: ['Sıkı', 'Compact', 'Щільний'],
+    wf_comf: ['Rahat', 'Comfort', 'Зручний'],
+    wf_night: ['Gece', 'Dark', 'Темна'],
+    wf_day: ['Gündüz', 'Light', 'Світла'],
+    wf_csv: ['CSV', 'CSV', 'CSV'],
+    wf_print: ['Yazdır', 'Print', 'Друк'],
+    wf_csv_ok: ['Tablo CSV olarak indirildi ({n} satır).', 'Exported {n} rows to CSV.', 'Експортовано {n} рядків у CSV.'],
+    wf_csv_none: ['Dışa aktarılacak tablo satırı bulunamadı.', 'No table rows found to export.', 'Не знайдено рядків для експорту.'],
+    wf_ops: ['CANLI DURUM', 'LIVE OPS', 'ОПЕРАЦІЇ'],
+    wf_due7: ['7 gün içinde teklif', 'Due in 7 days', 'Пропозиції за 7 дн.'],
+    wf_open_t: ['Açık görevler', 'Open tasks', 'Відкриті завдання'],
+    wf_ship_act: ['Aktif sevkiyat', 'Active shipments', 'Активні доставки'],
+    wf_sync_ok: ['Senkron Aktif', 'Sync Active', 'Синхронізація активна'],
+    wf_sync_prev: ['Yerel Önizleme', 'Local Preview', 'Локальний перегляд'],
+    wf_dock_cash: ['Kasa & Banka', 'Cash & Bank', 'Каса та банк'],
+    wf_dock_led: ['Cari Hesaplar', 'Ledger', 'Розрахунки'],
+    wf_dock_tasks: ['Görevler', 'Tasks', 'Завдання'],
+    wf_dock_rep: ['Raporlar', 'Reports', 'Звіти'],
+    wf_bento_title: ['Finansal Kokpit', 'Financial Cockpit', 'Фінансовий кокпіт'],
+    wf_panel_cfg: ['Panel Düzeni', 'Customize', 'Налаштувати'],
+    wf_panel_reset: ['Varsayılana Sıfırla', 'Reset Default', 'Скинути'],
+    wf_calc_btn: ['Hesapla', 'Calc', 'Калькулятор'],
+    wf_calc_t: ['Kur & Marj Hesaplayıcı', 'FX & Margin Calculator', 'Калькулятор курсу й маржі'],
+    wf_calc_amt: ['Maliyet Tutarı', 'Cost Amount', 'Сума витрат'],
+    wf_calc_mrg: ['Hedef marj % (satış fiyatı üzerinden)', 'Target margin % (of sale price)', 'Цільова маржа % (від ціни продажу)'],
+    wf_calc_mk: ['Maliyete eklenen oran', 'Markup on cost', 'Націнка на собівартість'],
+    wf_calc_bad: ['Marj %100\'den küçük olmalı', 'Margin must be below 100%', 'Маржа має бути менше 100%'],
+    wf_view: ['Görünüm', 'Density', 'Щільність'],
+    wf_fx_now: ['Güncel kur', 'FX rates', 'Курси валют'],
+    wf_late: ['gecikmiş', 'overdue', 'прострочено'],
+    wf_open_n: ['açık', 'open', 'відкрито'],
+    wf_kpk_show: ['Kokpiti aç', 'Show cockpit', 'Показати'],
+    wf_kpk_hide: ['Kokpiti kapat', 'Hide cockpit', 'Сховати'],
+    wf_net_nocash: ['Kasa hesabı yok · yalnız alacak − borç', 'No cash account · receivables − payables only', 'Немає кас · лише дебіторка − кредиторка'],
+    wf_calc_from: ['Kaynak Döviz', 'From', 'З валюти'],
+    wf_calc_to: ['Hedef Döviz', 'To', 'У валюту'],
+    wf_calc_cost: ['Çevrilen Maliyet', 'Converted Cost', 'Конвертована собівартість'],
+    wf_calc_profit: ['Tahmini Kâr', 'Est. Profit', 'Очікуваний прибуток'],
+    wf_calc_sale: ['Önerilen Satış Fiyatı', 'Suggested Sale Price', 'Рекомендована ціна'],
+    wf_calc_edit_fx: ['Kurları Düzenle', 'Edit FX Rates', 'Курси валют'],
+    wf_tbl_ph: ['Tabloda hızlı ara...', 'Quick filter table...', 'Швидкий пошук у таблиці...'],
+    wf_rows: ['{v} / {t} satır', '{v} / {t} rows', '{v} / {t} рядків'],
+    wf_top: ['Yukarı', 'Top', 'Вгору'],
+  });
+
+  const DASH_SECS = [
+    ['bento', 'Finansal Kokpit (Nakit · Alacak · Borç · Net)', 'Financial Cockpit Strip', 'Фінансовий кокпіт'],
+    ['kpis', 'Operasyonel KPI Kartları', 'Operational KPI Cards', 'Операційні KPI картки'],
+    ['rem', 'Hatırlatmalar', 'Reminders', 'Нагадування'],
+    ['gaps', 'Talep Eksikleri', 'Request Gaps', 'Недоліки запитів'],
+    ['ops', 'Yaklaşan Tarihler & Görevler', 'Upcoming Deadlines & Tasks', 'Найближчі терміни й завдання'],
+    ['ship', 'Sevkiyat Takibi', 'Shipment Tracking', 'Відстеження доставок'],
+    ['fin', 'Detay Finans Kartı', 'Detailed Finance Card', 'Детальні фінанси'],
+    ['recent', 'Son Hareketler', 'Recent Activity', 'Останні дії'],
+  ];
+
+  function getDashCfg() {
+    try {
+      const raw = localStorage.getItem('es_dash_cfg');
+      return raw ? (JSON.parse(raw) || {}) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function setDashCfg(cfg) {
+    try {
+      localStorage.setItem('es_dash_cfg', JSON.stringify(cfg));
+    } catch (_) {}
+  }
+
+  function applyDensity(mode) {
+    try {
+      if (mode === 'compact') document.documentElement.setAttribute('data-density', 'compact');
+      else document.documentElement.removeAttribute('data-density');
+      localStorage.setItem('wf_density', mode);
+    } catch (_) {}
+  }
+
+  try {
+    if (localStorage.getItem('wf_density') === 'compact') {
+      document.documentElement.setAttribute('data-density', 'compact');
+    }
+  } catch (_) {}
+
+  function isCompact() {
+    return document.documentElement.getAttribute('data-density') === 'compact';
+  }
+
+  // Safely preview Dashboard finStrip in selected base currency without mutating saved settings
+  if (typeof finStrip === 'function') {
+    const _origFinStrip = finStrip;
+    finStrip = function () {
+      if (!UI.wfCur || !S || !S.settings) return _origFinStrip.apply(this, arguments);
+      const hadFx = !!S.settings.fx;
+      const origBase = hadFx ? S.settings.fx.base : undefined;
+      S.settings.fx = S.settings.fx || {};
+      S.settings.fx.base = UI.wfCur;
+      try {
+        return _origFinStrip.apply(this, arguments);
+      } finally {
+        if (!hadFx) delete S.settings.fx;
+        else if (origBase !== undefined) S.settings.fx.base = origBase;
+        else delete S.settings.fx.base;
+      }
+    };
+  }
+
+  function csvCell(s) {
+    const v = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+
+  function collectTableRows(mainEl) {
+    const tables = [...mainEl.querySelectorAll('table')].filter(tb => tb.offsetParent !== null);
+    let best = null, bestRows = 0;
+    for (const tb of tables) {
+      const cnt = tb.querySelectorAll('tr').length;
+      if (cnt > bestRows) { bestRows = cnt; best = tb; }
+    }
+    if (best && bestRows > 0) {
+      const out = [];
+      best.querySelectorAll('tr').forEach(tr => {
+        if (tr.offsetParent === null || tr.style.display === 'none') return;
+        const cells = [...tr.children].filter(td => td.matches('th,td') && !td.classList.contains('no-csv'));
+        const row = cells.map(c => csvCell(c.innerText || c.textContent || ''));
+        if (row.some(Boolean)) out.push(row);
+      });
+      if (out.length) return out;
+    }
+    const list = mainEl.querySelector('.p7-list');
+    if (list) {
+      const out = [];
+      const cols = list.querySelector('.p7-columns');
+      if (cols) {
+        const hdr = [...cols.children].map(c => csvCell(c.innerText || c.textContent || '')).filter(Boolean);
+        if (hdr.length) out.push(hdr);
+      }
+      list.querySelectorAll('.p7-record').forEach(rec => {
+        if (rec.offsetParent === null) return;
+        const row = [...rec.children]
+          .filter(c => !c.classList.contains('ic'))
+          .map(c => csvCell(c.innerText || c.textContent || ''));
+        if (row.some(Boolean)) out.push(row);
+      });
+      if (out.length) return out;
+    }
+    return null;
+  }
+
+  const calcState = { amt: 10000, from: 'EUR', to: 'USD', margin: 18 };
+
+  function paintCalc() {
+    const pop = document.getElementById('esCalcPop');
+    if (!pop) return;
+    const amt = parseFloat(calcState.amt) || 0;
+    const mrg = parseFloat(calcState.margin) || 0;
+    const conv = typeof fxConv === 'function' ? fxConv(amt, calcState.from, calcState.to) : null;
+    const unitRate = typeof fxConv === 'function' ? fxConv(1, calcState.from, calcState.to) : null;
+    const okM = mrg < 100;
+    const sale = conv != null && okM ? conv / (1 - mrg / 100) : null;
+    const profit = sale != null ? sale - conv : null;
+    const markup = sale != null && conv ? (sale - conv) / conv * 100 : null;
+    const fmt = v => (v == null || !isFinite(v)) ? '—' : (typeof money === 'function' ? money(v, calcState.to) : v.toFixed(2) + ' ' + calcState.to);
+    const elCost = pop.querySelector('[data-res="cost"]');
+    const elProf = pop.querySelector('[data-res="profit"]');
+    const elSale = pop.querySelector('[data-res="sale"]');
+    const elRate = pop.querySelector('[data-res="rate"]');
+    if (elCost) elCost.textContent = fmt(conv);
+    if (elProf) elProf.textContent = fmt(profit);
+    if (elSale) elSale.textContent = okM ? fmt(sale) : t('wf_calc_bad');
+    const elMk = pop.querySelector('[data-res="mk"]');
+    if (elMk) elMk.textContent = markup == null ? '—' : '%' + markup.toFixed(1).replace('.', ',');
+    if (elRate) elRate.textContent = unitRate ? `1 ${calcState.from} = ${unitRate.toFixed(4)} ${calcState.to}` : '—';
+  }
+
+  function closeCalc() {
+    const pop = document.getElementById('esCalcPop');
+    if (pop) pop.remove();
+    const trig = document.querySelector('.es-calc-trig');
+    if (trig) trig.classList.remove('active');
+  }
+
+  function toggleCalc() {
+    const existing = document.getElementById('esCalcPop');
+    if (existing) { closeCalc(); return; }
+    const curs = typeof FX_CUR !== 'undefined' ? FX_CUR : ['EUR', 'USD', 'TRY', 'UAH'];
+    const pop = document.createElement('section');
+    pop.id = 'esCalcPop';
+    pop.className = 'es-calc-pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', t('wf_calc_t'));
+    pop.innerHTML = `
+      <div class="es-calc-head">
+        <h3>${ic('calculate', 's')} ${t('wf_calc_t')}</h3>
+        <div class="row" style="gap:4px">
+          <button type="button" class="btn sm ghost" title="Swap" onclick="A.wfCalcSwap()">${ic('swap_horiz', 's')}</button>
+          <button type="button" class="btn sm ghost" onclick="A.wfCalc(false)">${ic('close', 's')}</button>
+        </div>
+      </div>
+      <div class="es-calc-grid">
+        <div class="es-calc-field">
+          <label>${t('wf_calc_amt')}</label>
+          <input type="number" step="any" min="0" value="${calcState.amt}" oninput="A.wfCalcSet('amt',this.value)">
+        </div>
+        <div class="es-calc-field">
+          <label>${t('wf_calc_mrg')}</label>
+          <input type="number" step="0.5" min="0" max="99.5" value="${calcState.margin}" oninput="A.wfCalcSet('margin',this.value)">
+        </div>
+        <div class="es-calc-field">
+          <label>${t('wf_calc_from')}</label>
+          <select onchange="A.wfCalcSet('from',this.value)">${curs.map(c => `<option value="${c}" ${c === calcState.from ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        </div>
+        <div class="es-calc-field">
+          <label>${t('wf_calc_to')}</label>
+          <select onchange="A.wfCalcSet('to',this.value)">${curs.map(c => `<option value="${c}" ${c === calcState.to ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="es-calc-res">
+        <div class="es-calc-box"><small>${t('wf_calc_cost')}</small><b data-res="cost">—</b></div>
+        <div class="es-calc-box"><small>${t('wf_calc_profit')}</small><b data-res="profit">—</b><small class="es-calc-mk">${t('wf_calc_mk')}: <span data-res="mk">—</span></small></div>
+        <div class="es-calc-box hi"><small>${t('wf_calc_sale')}</small><b data-res="sale">—</b></div>
+      </div>
+      <div class="es-calc-foot">
+        <span class="mono" data-res="rate">—</span>
+        ${typeof areaOk === 'function' && areaOk('fx') ? `<button type="button" class="lnk" onclick="A.wfCalc(false);A.fxModal()">${t('wf_calc_edit_fx')}</button>` : ''}
+      </div>
+    `;
+    document.body.appendChild(pop);
+    const trig = document.querySelector('.es-calc-trig');
+    if (trig) trig.classList.add('active');
+    paintCalc();
+  }
+
+  Object.assign(A, {
+    wfKpk() {
+      const w = document.querySelector('.es-bento-wrap'); if (!w) return;
+      const shut = !w.classList.contains('shut');
+      try { localStorage.setItem('es_kpk_open', shut ? '0' : '1'); } catch (_) {}
+      render();
+    },
+    wfDensity() {
+      applyDensity(isCompact() ? 'comfort' : 'compact');
+      render();
+    },
+    wfCur(cur) {
+      UI.wfCur = cur;
+      UI.pfCur = cur;
+      if (UI.lg) UI.lg.cur = cur;
+      render();
+    },
+    wfCalc(force) {
+      if (force === false) closeCalc();
+      else toggleCalc();
+    },
+    wfCalcSet(k, v) {
+      calcState[k] = v;
+      paintCalc();
+    },
+    wfCalcSwap() {
+      const tmp = calcState.from;
+      calcState.from = calcState.to;
+      calcState.to = tmp;
+      closeCalc();
+      toggleCalc();
+    },
+    wfToggleSec(key, on) {
+      const cfg = getDashCfg();
+      cfg[key] = !!on;
+      setDashCfg(cfg);
+      const frame = document.querySelector('#app .pf-frame');
+      if (frame) applyDashVisibility(frame);
+    },
+    wfResetDash() {
+      setDashCfg({});
+      closeModal();
+      render();
+    },
+    wfCustomize() {
+      const cfg = getDashCfg();
+      const idx = typeof LI === 'number' && LI >= 0 && LI <= 2 ? LI + 1 : 1;
+      const rows = DASH_SECS.map(item => {
+        const key = item[0], label = item[idx] || item[1];
+        const checked = cfg[key] !== false;
+        return `<label class="es-cust-row"><span>${esc(label)}</span><input type="checkbox" ${checked ? 'checked' : ''} onchange="A.wfToggleSec('${key}',this.checked)"></label>`;
+      }).join('');
+      openModal(
+        mHead(t('wf_panel_cfg')) +
+        `<div class="mb"><div class="es-cust-grid">${rows}</div></div>` +
+        `<div class="mf"><button type="button" class="btn sm" onclick="A.wfResetDash()">${t('wf_panel_reset')}</button><button type="button" class="btn pri sm" onclick="closeModal()">${t('close')}</button></div>`,
+        'nar'
+      );
+    },
+    wfExportCsv() {
+      const mainEl = document.getElementById('main');
+      if (!mainEl) return;
+      const rows = collectTableRows(mainEl);
+      if (!rows || !rows.length) {
+        toast(t('wf_csv_none'), 'bad');
+        return;
+      }
+      const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const day = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `asay-${UI.route || 'rapor'}-${day}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast(t('wf_csv_ok', { n: Math.max(0, rows.length - 1) }), 'ok');
+    },
+  });
+
+  function formatFxLabel() {
+    if (typeof areaOk !== 'function' || !areaOk('fx')) return '';
+    if (typeof fxConv !== 'function' || typeof fxRates !== 'function') return '';
+    const r = fxRates();
+    if (!r) return '';
+    const u = fxConv(1, 'USD', 'TRY');
+    const e = fxConv(1, 'EUR', 'TRY');
+    const parts = [];
+    if (u && isFinite(u)) parts.push(`$ <b>${u.toFixed(2)}</b>`);
+    if (e && isFinite(e)) parts.push(`€ <b>${e.toFixed(2)}</b>`);
+    if (!parts.length && r.EUR && r.USD) parts.push(`EUR/USD <b>${(r.EUR / r.USD).toFixed(3)}</b>`);
+    return parts.join(' · ');
+  }
+
+  function injectTopbarControls(frame) {
+    // Üst çubukta yalnız hesaplayıcı (simge). Kur ve görünüm düğmeleri profil menüsüne taşındı: sayfa yolu kesilmesin.
+    const prof = frame.querySelector('.pf-top .pf-profile');
+    if (!prof || prof.querySelector('.es-calc-trig')) return;
+    const userBtn = prof.querySelector('.pf-user');
+    const calcBtn = document.createElement('button');
+    calcBtn.type = 'button';
+    calcBtn.className = 'pf-icon es-calc-trig' + (document.getElementById('esCalcPop') ? ' active' : '');
+    calcBtn.title = t('wf_calc_t') + ' (Alt+M)';
+    calcBtn.setAttribute('aria-label', t('wf_calc_t'));
+    calcBtn.setAttribute('onclick', 'A.wfCalc()');
+    calcBtn.innerHTML = ic('calculate');
+    if (userBtn) prof.insertBefore(calcBtn, userBtn); else prof.appendChild(calcBtn);
+  }
+
+  function injectProfileExtras() {
+    document.querySelectorAll('.pf-popup.profile .pf-links').forEach(L => {
+      if (L.querySelector('.wf-pm-view')) return;
+      const fxTxt = formatFxLabel();
+      let html = '';
+      if (fxTxt) html += `<button type="button" class="wf-pm-fx" onclick="UI.pfMenu='';A.fxModal()">${ic('currency_exchange')}<span>${t('wf_fx_now')}<small>${fxTxt}</small></span></button>`;
+      html += `<button type="button" class="wf-pm-view" onclick="A.wfDensity()">${ic(isCompact() ? 'view_headline' : 'view_agenda')}<span>${t('wf_view')}<small>${isCompact() ? t('wf_tight') : t('wf_comf')}</small></span></button>`;
+      const out = L.querySelector('.lgo-btn');
+      if (out) out.insertAdjacentHTML('beforebegin', html); else L.insertAdjacentHTML('beforeend', html);
+    });
+  }
+
+  function injectSidebarBadgesAndStatus(frame) {
+    const rail = frame.querySelector('.pf-rail');
+    if (!rail || typeof visTenders !== 'function') return;
+
+    const tv = visTenders() || [];
+    const act = tv.filter(x => typeof ACTIVE !== 'undefined' && ACTIVE.includes(x.status));
+    const due7 = act.filter(x => {
+      const n = typeof daysTo === 'function' ? daysTo(x.offerDeadline) : null;
+      return n !== null && n >= 0 && n <= 7;
+    }).length;
+    const tasks = (S.tasks || []).filter(k => typeof canSeeTask === 'function' ? canSeeTask(k) : true);
+    const openTasks = tasks.filter(k => !k.done).length;
+    const lateTasks = tasks.filter(k => !k.done && k.due && typeof daysTo === 'function' && daysTo(k.due) < 0).length;
+    const shipCnt = tv.reduce((acc, x) => acc + (x.batches || []).filter(b => b.stage !== 'delivered').length, 0);
+    const cashCnt = typeof csAccs === 'function' ? (csAccs(true) || []).length : 0;
+
+    // Live numeric badges directly inside sidebar nav items
+    const addBadge = (route, val, tone, title) => {
+      if (!val && val !== 0) return;
+      const btn = rail.querySelector(`.p4-navitem[data-p4-route="${route}"]`);
+      if (!btn || btn.querySelector('.es-nav-badge')) return;
+      const sp = document.createElement('span');
+      sp.className = 'es-nav-badge' + (tone ? ' ' + tone : '');
+      sp.textContent = String(val);
+      if (title) sp.title = title;
+      const lock = btn.querySelector('.p4-nav-lock');
+      if (lock) btn.insertBefore(sp, lock);
+      else btn.appendChild(sp);
+    };
+    if (act.length > 0) addBadge('tenders', act.length, due7 ? 'warn' : 'ok');
+    if (openTasks > 0) addBadge('tasks', openTasks, 'ok', `${openTasks} ${t('wf_open_n')}`);
+    if (lateTasks > 0) { const b0 = rail.querySelector('.p4-navitem[data-p4-route="tasks"]'); if (b0 && !b0.querySelector('.es-nav-badge.bad')) { const sp = document.createElement('span'); sp.className = 'es-nav-badge bad'; sp.textContent = String(lateTasks); sp.title = `${lateTasks} ${t('wf_late')}`; const ok = b0.querySelector('.es-nav-badge'); if (ok) ok.after(sp); else b0.appendChild(sp); } }
+    if (shipCnt > 0) addBadge('dispatch', shipCnt, 'ok');
+    if (cashCnt > 0) addBadge('cash', cashCnt, '');
+
+    if (rail.querySelector('.wf-side-card')) return;
+    const foot = rail.querySelector('.p7-foot');
+    if (!foot) return;
+    const isMock = !!window.__fxCalls || String(location.pathname).includes('preview_mock');
+    const card = document.createElement('section');
+    card.className = 'wf-side-card';
+    card.innerHTML = `
+      <div class="wf-side-head"><span>${t('wf_ops')}</span><span>${typeof fxBase === 'function' ? (UI.wfCur || fxBase()) : 'USD'}</span></div>
+      ${pxYes('tenders') ? `<button type="button" class="wf-side-row" onclick="pfGo('tenders')"><span>${t('wf_due7')}</span><span class="wf-side-badge ${due7 ? 'warn' : ''}">${due7}</span></button>` : ''}
+      ${pxYes('tasks') ? `<button type="button" class="wf-side-row" onclick="pfGo('tasks')"><span>${t('wf_open_t')}</span><span class="wf-side-badges"><span class="wf-side-badge ${openTasks ? 'ok' : ''}" title="${openTasks} ${t('wf_open_n')}">${openTasks}</span>${lateTasks ? `<span class="wf-side-badge bad" title="${lateTasks} ${t('wf_late')}">${lateTasks}</span>` : ''}</span></button>` : ''}
+      ${pxYes('dispatch') ? `<button type="button" class="wf-side-row" onclick="pfGo('dispatch')"><span>${t('wf_ship_act')}</span><span class="wf-side-badge ${shipCnt ? 'ok' : ''}">${shipCnt}</span></button>` : ''}
+      <div class="wf-side-sync"><span class="wf-dot"></span><span>${isMock ? t('wf_sync_prev') : t('wf_sync_ok')}</span></div>
+    `;
+    rail.insertBefore(card, foot);
+  }
+
+  function computeFinanceSnapshot(to) {
+    const canCash = typeof areaOk === 'function' && areaOk('cash') && typeof csAccs === 'function';
+    const canAcc = typeof areaOk === 'function' && areaOk('acc') && typeof lgParties === 'function';
+    let cashTotal = null, accCount = 0;
+    if (canCash) {
+      const accs = csAccs(true) || [];
+      accCount = accs.length;
+      if (accCount) {
+        const M = csMoves();
+        cashTotal = 0;
+        for (const a of accs) {
+          const v = fxConv(csBalance(a, M), a.cur, to);
+          if (v != null) cashTotal += v;
+        }
+      }
+    }
+    let recTotal = null, payTotal = null, recCnt = 0, payCnt = 0;
+    if (canAcc) {
+      recTotal = 0; payTotal = 0;
+      for (const p of (lgParties('cust') || [])) {
+        const v = lgConv(lgBal(lgEntries('cust', p.id)), to) || 0;
+        if (v > 0.005) { recTotal += v; recCnt++; }
+      }
+      for (const p of (lgParties('sup') || [])) {
+        const v = lgConv(lgBal(lgEntries('sup', p.id)), to) || 0;
+        if (v > 0.005) { payTotal += v; payCnt++; }
+      }
+    }
+    return { canCash, canAcc, cashTotal, accCount, recTotal, payTotal, recCnt, payCnt };
+  }
+
+  function injectDashStudio(frame) {
+    if (UI.route !== 'dash') return;
+    const mainEl = frame.querySelector('#main');
+    if (!mainEl || mainEl.querySelector('.es-bento-wrap')) return;
+    const hdr = mainEl.querySelector('.ph, .p3-greeting');
+    if (!hdr) return;
+
+    const to = UI.wfCur || (typeof fxBase === 'function' ? fxBase() : 'USD');
+    const curs = typeof FX_CUR !== 'undefined' ? FX_CUR : ['USD', 'EUR', 'TRY', 'UAH'];
+    const snap = computeFinanceSnapshot(to);
+
+    // Quick Action Command Dock
+    const btns = [];
+    if (typeof can === 'function' && can('tender_create') && pxYes('tenders')) {
+      btns.push(`<button type="button" class="wf-dock-btn pri" onclick="A.newTender()">${ic('add', 's')} ${t('new_tender')}</button>`);
+    }
+    if (snap.canCash && pxYes('cash')) {
+      btns.push(`<button type="button" class="wf-dock-btn" onclick="pfGo('cash')">${ic('account_balance', 's')} ${t('wf_dock_cash')}</button>`);
+    }
+    if (snap.canAcc && pxYes('ledger')) {
+      btns.push(`<button type="button" class="wf-dock-btn" onclick="pfGo('ledger')">${ic('receipt_long', 's')} ${t('wf_dock_led')}</button>`);
+    }
+    if (pxYes('tasks')) {
+      btns.push(`<button type="button" class="wf-dock-btn" onclick="pfGo('tasks')">${ic('task_alt', 's')} ${t('wf_dock_tasks')}</button>`);
+    }
+    if (pxYes('reports')) {
+      btns.push(`<button type="button" class="wf-dock-btn" onclick="pfGo('reports')">${ic('bar_chart', 's')} ${t('wf_dock_rep')}</button>`);
+    }
+
+    const dockHtml = `<div class="wf-dash-dock"><div class="wf-dock-actions">${btns.join('')}</div><button type="button" class="wf-dock-btn" onclick="A.wfCustomize()">${ic('tune', 's')} ${t('wf_panel_cfg')}</button></div>`;
+
+    let bentoHtml = '';
+    if (snap.canCash || snap.canAcc) {
+      const m = v => v == null ? '—' : (typeof money === 'function' ? money(v, to) : v.toFixed(2) + ' ' + to);
+      const net = (snap.cashTotal || 0) + (snap.recTotal || 0) - (snap.payTotal || 0);
+      const cov = snap.payTotal > 0 ? Math.min(999, Math.round(((snap.cashTotal || 0) + (snap.recTotal || 0)) / snap.payTotal * 100)) : null;
+      const barW = (snap.payTotal || 0) + (snap.recTotal || 0) > 0
+        ? Math.min(100, Math.round((((snap.cashTotal || 0) + (snap.recTotal || 0)) / ((snap.cashTotal || 0) + (snap.recTotal || 0) + (snap.payTotal || 0))) * 100))
+        : 65;
+
+      bentoHtml = `
+        <section class="es-bento-wrap" data-es-sec="bento">
+          <div class="es-bento-head">
+            <div class="es-bento-title">${ic('monitoring', 's')}<span>${t('wf_bento_title')}</span></div>
+            <div class="es-bento-tools">
+              <div class="es-cur-tabs" role="group" aria-label="${esc(t('set_cur'))}">
+                ${curs.map(c => `<button type="button" aria-pressed="${c === to}" onclick="A.wfCur('${c}')">${c}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="es-bento-grid">
+            ${snap.canCash ? `<button type="button" class="es-tile" onclick="UI.cs&&(UI.cs.sel=null);pfGo('cash')"><span class="es-tile-lbl"><span>${t('fin_cash')}</span>${ic('account_balance', 's')}</span><b class="es-tile-val">${m(snap.cashTotal)}</b><span class="es-tile-sub">${t('fs_accs', { n: snap.accCount })}</span></button>` : ''}
+            ${snap.canAcc ? `<button type="button" class="es-tile pos" onclick="UI.lg=UI.lg||{};UI.lg.tab='cust';UI.lg.sel=null;pfGo('ledger')"><span class="es-tile-lbl"><span>${t('fin_recv')}</span>${ic('south_west', 's')}</span><b class="es-tile-val">${m(snap.recTotal)}</b><span class="es-tile-sub">${snap.recCnt ? t('fs_cust', { n: snap.recCnt }) : t('fs_none')}</span></button>` : ''}
+            ${snap.canAcc ? `<button type="button" class="es-tile neg" onclick="UI.lg=UI.lg||{};UI.lg.tab='sup';UI.lg.sel=null;pfGo('ledger')"><span class="es-tile-lbl"><span>${t('fin_payable')}</span>${ic('north_east', 's')}</span><b class="es-tile-val">${m(snap.payTotal)}</b><span class="es-tile-sub">${snap.payCnt ? t('fs_parties', { n: snap.payCnt }) : t('fs_none')}</span></button>` : ''}
+            ${snap.canAcc ? `<button type="button" class="es-tile net" onclick="pfGo('reports')"><span class="es-tile-lbl"><span>${t('fin_net')}</span>${ic('balance', 's')}</span><b class="es-tile-val">${m(net)}</b><span class="es-cov-bar"><i style="width:${barW}%"></i></span><span class="es-tile-sub">${snap.canCash && !snap.accCount ? t('wf_net_nocash') : (cov != null ? t('fs_cover', { p: '%' + cov }) : t('fs_formula'))}</span></button>` : ''}
+          </div>
+        </section>`;
+    }
+
+    const mob = window.innerWidth <= 700;
+    if (bentoHtml && mob) {
+      let shut = true; try { shut = localStorage.getItem('es_kpk_open') !== '1'; } catch (_) {}
+      bentoHtml = bentoHtml.replace('class="es-bento-wrap"', `class="es-bento-wrap${shut ? ' shut' : ''}"`)
+        .replace('<div class="es-bento-tools">', `<button type="button" class="es-kpk-tg" aria-expanded="${!shut}" onclick="A.wfKpk()">${ic(shut ? 'expand_more' : 'expand_less', 's')}<span>${shut ? t('wf_kpk_show') : t('wf_kpk_hide')}</span></button><div class="es-bento-tools">`);
+    }
+    hdr.insertAdjacentHTML('afterend', dockHtml);
+    const kpis = mainEl.querySelector('.grid.g4');
+    if (mob && kpis) kpis.insertAdjacentHTML('afterend', bentoHtml);
+    else mainEl.querySelector('.wf-dash-dock').insertAdjacentHTML('afterend', bentoHtml);
+  }
+
+  function applyDashVisibility(frame) {
+    if (UI.route !== 'dash') return;
+    const mainEl = frame.querySelector('#main');
+    if (!mainEl) return;
+    const cfg = getDashCfg();
+    const show = k => cfg[k] !== false;
+    const toggle = (el, k) => { if (el) el.style.display = show(k) ? '' : 'none'; };
+
+    toggle(mainEl.querySelector('.es-bento-wrap'), 'bento');
+    toggle(mainEl.querySelector('.grid.g4'), 'kpis');
+    toggle(mainEl.querySelector('.rm-card'), 'rem');
+    toggle(mainEl.querySelector('.gp-card'), 'gaps');
+    toggle(mainEl.querySelector('#dash-ship'), 'ship');
+    toggle(mainEl.querySelector('.fs-card'), 'fin');
+    toggle(mainEl.querySelector('.knRecent'), 'recent');
+    const opsGrid = [...mainEl.querySelectorAll(':scope > .grid.g2')].find(g => !g.querySelector('#dash-ship'));
+    toggle(opsGrid, 'ops');
+  }
+
+  function injectTableTools(frame) {
+    const mainEl = frame.querySelector('#main');
+    if (!mainEl || UI.route === 'dash') return;
+
+    const hdr = mainEl.querySelector('.ph');
+    const realTables = [...mainEl.querySelectorAll('table')].filter(tb => tb.offsetParent !== null && !tb.closest('.modal') && tb.querySelectorAll('tbody tr').length >= 2);
+    const hasTableOrList = UI.route !== 'tender' && (realTables.length > 0 || !!mainEl.querySelector('.p7-list'));
+    if (hdr && hasTableOrList && !hdr.querySelector('.wf-csv-btn')) {
+      let row = hdr.querySelector('.row');
+      if (!row) {
+        row = document.createElement('div');
+        row.className = 'row';
+        hdr.appendChild(row);
+      }
+      const csvBtn = document.createElement('button');
+      csvBtn.type = 'button';
+      csvBtn.className = 'btn sm wf-csv-btn';
+      csvBtn.title = 'Alt+E';
+      csvBtn.setAttribute('onclick', 'A.wfExportCsv()');
+      csvBtn.innerHTML = `${ic('download', 's')}<span class="hm">${t('wf_csv')}</span>`;
+
+      const prBtn = document.createElement('button');
+      prBtn.type = 'button';
+      prBtn.className = 'btn sm wf-print-btn';
+      prBtn.title = t('wf_print');
+      prBtn.setAttribute('onclick', 'window.print()');
+      prBtn.innerHTML = `${ic('print', 's')}<span class="hm">${t('wf_print')}</span>`;
+
+      row.insertBefore(prBtn, row.firstChild);
+      row.insertBefore(csvBtn, prBtn);
+    }
+
+    // Add Smart Instant Quick-Filter above visible multi-row tables
+    const tables = [...mainEl.querySelectorAll('table.tbl, table.stack')].filter(tb => {
+      if (tb.offsetParent === null || tb.closest('.modal')) return false;
+      const bodyRows = [...tb.querySelectorAll('tbody tr')].filter(r => !r.classList.contains('tot') && !r.classList.contains('total'));
+      return bodyRows.length >= 2;
+    });
+    for (const tb of tables) {
+      const host = tb.closest('.scroll, .pf-scroll, .twrap') || tb;
+      if (host.previousElementSibling && host.previousElementSibling.classList.contains('es-tbl-bar')) continue;
+      const bodyRows = [...tb.querySelectorAll('tbody tr')].filter(r => !r.classList.contains('tot') && !r.classList.contains('total'));
+      const total = bodyRows.length;
+      const bar = document.createElement('div');
+      bar.className = 'es-tbl-bar';
+      bar.innerHTML = `
+        <label class="es-tbl-search">${ic('search', 's')}<input type="search" placeholder="${esc(t('wf_tbl_ph'))}" aria-label="${esc(t('wf_tbl_ph'))}"></label>
+        <span class="es-tbl-count">${t('wf_rows', { v: total, t: total })}</span>
+      `;
+      const inp = bar.querySelector('input');
+      const cntEl = bar.querySelector('.es-tbl-count');
+      inp.addEventListener('input', () => {
+        const q = inp.value.trim().toLowerCase();
+        let vis = 0;
+        bodyRows.forEach(tr => {
+          const ok = !q || (tr.innerText || tr.textContent || '').toLowerCase().includes(q);
+          tr.style.display = ok ? '' : 'none';
+          if (ok) vis++;
+        });
+        cntEl.textContent = t('wf_rows', { v: vis, t: total });
+      });
+      host.parentNode.insertBefore(bar, host);
+    }
+  }
+
+  function fixAccessibility(frame) {
+    const calBtn = frame.querySelector('.rm-min .ux-calb');
+    if (calBtn && !calBtn.getAttribute('aria-label')) {
+      calBtn.setAttribute('aria-label', t('ux_cal'));
+      calBtn.title = t('ux_cal');
+    }
+  }
+
+  function syncScrollFab() {
+    let fab = document.getElementById('esTopFab');
+    if (window.scrollY > 320 && document.querySelector('#app .pf-frame')) {
+      if (!fab) {
+        fab = document.createElement('button');
+        fab.id = 'esTopFab';
+        fab.type = 'button';
+        fab.className = 'es-top-fab';
+        fab.innerHTML = `${ic('arrow_upward', 's')}<span>${t('wf_top')}</span>`;
+        fab.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.body.appendChild(fab);
+      }
+    } else if (fab) {
+      fab.remove();
+    }
+  }
+
+  const _origRenderWF = render;
+  render = function () {
+    const res = _origRenderWF.apply(this, arguments);
+    try {
+      const frame = document.querySelector('#app .pf-frame');
+      if (!frame || typeof me !== 'function' || !me()) return res;
+      injectTopbarControls(frame);
+      injectProfileExtras();
+      injectSidebarBadgesAndStatus(frame);
+      injectDashStudio(frame);
+      applyDashVisibility(frame);
+      injectTableTools(frame);
+      fixAccessibility(frame);
+      syncScrollFab();
+      // prototip: yeni tasarım öğeleri eklendikten sonra FARK/YENİ işaretlerini yeniden yerleştir
+      if (typeof pmPaint === 'function') { try { pmPaint(); } catch (_) {} }
+    } catch (err) {
+      console.warn('es_ux', err);
+    }
+    return res;
+  };
+
+  window.addEventListener('scroll', syncScrollFab, { passive: true });
+
+  // Auto-collapse drawer when shrinking to mobile viewport
+  try {
+    const mq = window.matchMedia('(max-width: 700px)');
+    const onMq = e => {
+      if (e.matches && typeof UI !== 'undefined' && UI.p4Expanded) {
+        UI.p4Expanded = false;
+        if (typeof render === 'function') render();
+      }
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onMq);
+    else if (mq.addListener) mq.addListener(onMq);
+  } catch (_) {}
+
+  // Global keyboard shortcuts & Escape to close calc popover
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeCalc(); return; }
+    if (!e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = (e.target && e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
+    const k = (e.key || '').toLowerCase();
+    if (k === 'd' && typeof pfMode === 'function' && typeof effTheme === 'function') {
+      e.preventDefault();
+      pfMode(effTheme() === 'dark' ? 'light' : 'dark');
+    } else if (k === 'c' && typeof A.wfDensity === 'function') {
+      e.preventDefault();
+      A.wfDensity();
+    } else if (k === 'e' && typeof A.wfExportCsv === 'function') {
+      e.preventDefault();
+      A.wfExportCsv();
+    } else if (k === 'm') {
+      e.preventDefault();
+      toggleCalc();
+    }
+  });
+})();
+
+// ================= PROTOTİP · Yeni tasarım tema düzeltmesi (2026-12-18) =================
+// 1) İlk açılışta cihazın açık/koyu ayarı izlenir (kullanıcı seçim yapmadıysa). Tema CSS'i yalnız data-theme ile çalıştığından öznitelik her zaman yazılır.
+// 2) Tema hangi düğmeyle değişirse değişsin (sol menü Açık/Koyu, profil menüsü "Tema", Alt+D) iki kayıt adına da yazılır; yenilemede kaybolmaz.
+// 3) Tarayıcı üst çubuk rengi temaya uyar.
+(function(){
+ const KEYS=['agc_theme','asay.p1.agc_theme'];
+ const saved=()=>{try{for(const k of KEYS){const v=localStorage.getItem(k);if(v==='light'||v==='dark')return v}}catch(_){}return null};
+ const sys=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(_){return 'light'}};
+ const meta=th=>{let m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.setAttribute('content',th==='dark'?'#090d12':'#0b1922')};
+ let userSet=!!saved(),busy=false;
+ const html=document.documentElement;
+ const cur=html.getAttribute('data-theme');
+ if(cur!=='light'&&cur!=='dark')html.setAttribute('data-theme',saved()||sys());
+ meta(html.getAttribute('data-theme'));
+ new MutationObserver(()=>{if(busy)return;const th=html.getAttribute('data-theme');if(th!=='light'&&th!=='dark')return;meta(th);
+  if(userSet||saved()||th!==sys()){userSet=true;try{KEYS.forEach(k=>localStorage.setItem(k,th))}catch(_){}}}).observe(html,{attributes:true,attributeFilter:['data-theme']});
+ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(userSet)return;busy=true;html.setAttribute('data-theme',e.matches?'dark':'light');meta(html.getAttribute('data-theme'));busy=false;try{render()}catch(_){}})}catch(_){}
+})();
+
+// ================= CANLI: profil menüsünde "Çıkış yap" (yalnız build_live.py ile derlenir; prototipte yok) =================
+const _renderLgo=render;render=function(){const r=_renderLgo.apply(this,arguments);try{lgoPaint()}catch(_){}return r};
+function lgoPaint(){document.querySelectorAll('.pf-popup.profile .pf-links').forEach(L=>{if(L.querySelector('.lgo-btn'))return;
+ L.insertAdjacentHTML('beforeend',`<button class="lgo-btn" onclick="UI.pfMenu='';A.logout()">${ic('logout')}${t('logout')}</button>`)})}
+
+// ================= Telefonda alan kilitleme (canlı + prototip, 2026-12-19) =================
+// Kullanıcı bildirimi: telefonda "Alanı kısıtla" açıkken Tahsilat/Ödeme kutuları kilitlenemiyor, sayfa başa atıyor;
+// her dokunuş kilitleme sayıldığı için sayfaların içine girilemiyor.
+// Dokunmatik ekranda: alttaki çubukta "Seç / Gez". Gez: uygulama normal çalışır (seçim duraklar). Seç: dokunulan alan
+// önce işaretlenir; çubukta adı görünür; "Kilitle / Kilidi kaldır", "Bir üst alan", "Vazgeç". Onay penceresi yok.
+(function(){
+ const touch=()=>{try{return matchMedia('(pointer:coarse)').matches||window.innerWidth<=900}catch(_){return false}};
+ Object.assign(T,{pk_sel:['Seç','Select','Вибір'],pk_nav:['Gez','Browse','Перегляд'],pk_hint:['Kilitlemek istediğiniz alana dokunun','Tap the area you want to restrict','Торкніться області'],
+  pk_navhint:['Sayfalar arasında gezin, sonra "Seç"e basın','Browse pages, then tap "Select"','Перейдіть на сторінку й натисніть «Вибір»'],
+  pk_lock:['Kilitle','Restrict','Обмежити'],pk_unlock:['Kilidi kaldır','Unlock','Зняти'],pk_up:['Bir üst alan','Larger area','Більша область'],
+  pk_cancel:['Vazgeç','Cancel','Скасувати'],pk_done:['Bitir','Done','Готово'],pk_locked:['kilitli','restricted','обмежено'],pk_page:['Sayfa','Page','Сторінка']});
+ let sel=null;               // {hit,d}
+ const clear=()=>{document.querySelectorAll('.pk-sel').forEach(e=>e.classList.remove('pk-sel'));sel=null};
+ const active=()=>touch()&&typeof pxAdmin==='function'&&pxAdmin()&&(UI.pxPicking||UI.pxPaused);
+ function bar(){
+  let b=document.getElementById('pkBar');
+  if(!active()){if(b)b.remove();clear();document.body.classList.remove('pk-on');return}
+  if(!b){b=document.createElement('div');b.id='pkBar';b.setAttribute('role','toolbar');document.body.appendChild(b)}
+  const seg=`<div class="pk-seg"><button type="button" class="${UI.pxPicking?'on':''}" onclick="A.pkMode(1)">${ic('lock','s')}${t('pk_sel')}</button><button type="button" class="${UI.pxPicking?'':'on'}" onclick="A.pkMode(0)">${ic('touch_app','s')}${t('pk_nav')}</button></div>`;
+  let body;
+  if(sel&&UI.pxPicking){const locked=sel.d.page?null:!!(PX.rules[sel.d.k]&&PX.rules[sel.d.k].private);
+   body=`<div class="pk-name">${ic(locked?'lock':'lock_open','s')}<b>${esc(sel.d.page?(t('pk_page')+': '+(p9Names()[sel.d.page]||sel.d.page)):sel.d.n)}</b>${locked?`<span class="pk-st">${t('pk_locked')}</span>`:''}</div>
+    <div class="pk-acts"><button type="button" class="btn sm" onclick="A.pkCancel()">${t('pk_cancel')}</button>${sel.d.page?'':`<button type="button" class="btn sm" onclick="A.pkUp()">${ic('unfold_more','s')}${t('pk_up')}</button>`}<button type="button" class="btn sm pri" onclick="A.pkApply()">${ic(locked?'lock_open':'lock','s')}${locked?t('pk_unlock'):t('pk_lock')}</button></div>`}
+  else body=`<div class="pk-hint">${UI.pxPicking?t('pk_hint'):t('pk_navhint')}</div>`;
+  b.innerHTML=`<div class="pk-top">${seg}<button type="button" class="pk-x" onclick="A.pkEnd()" aria-label="${esc(t('pk_done'))}">${t('pk_done')}</button></div>${body}`;
+  document.body.classList.add('pk-on');
+ }
+ // yeni alanın adı: düğmenin "git" ipucu yerine kutunun kendi başlığı (ör. "Tahsilat")
+ function nameFix(h){try{const d=h.d;if(!d||d.page||!d.custom||PX.extra.some(z=>z.k===d.k))return;const hd=h.hit.querySelector('.ovp-h b,h1,h2,h3,.ch b,.ch h3,.ch,legend,b');const n=(hd&&hd.textContent||'').trim().replace(/\s+/g,' ');if(n&&n.length<=64)d.n=n}catch(_){}}
+ function mark(){document.querySelectorAll('.pk-sel').forEach(e=>e.classList.remove('pk-sel'));if(!sel)return;
+  // yeniden çizimden sonra aynı alanı tekrar bul
+  let el=null;try{if(sel.d.page)el=document.querySelector(`.p4-navitem[data-p4-route="${sel.d.page}"]`);else if(sel.d.sel){const root=sel.d.modal?document.querySelector('#modal .ov'):document.getElementById('main');el=root&&root.querySelector(sel.d.sel)}}catch(_){}
+  if(el){el.classList.add('pk-sel');sel.hit=el}}
+ const passZone=t=>!!t.closest('#pkBar,.pf-bottom,.pf-top,.p7-dim,#protobar,.pf-popup,#modal .mf,#modal .mh,.toast,.lm-pop');
+ // dokunmatik seçimde eski "üzerine gelince çerçeve" kapalı (iPhone ilk dokunuşu yutuyordu)
+ window.addEventListener('pointerover',e=>{if(active()&&e.pointerType!=='mouse')e.stopImmediatePropagation()},true);
+ window.addEventListener('click',e=>{
+  if(!active()||!UI.pxPicking||UI.pxConfirm)return;
+  const tg=e.target;if(!(tg instanceof Element)||passZone(tg))return;
+  const h=pxIdentify(tg);
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!h){sel=null;mark();bar();return}
+  nameFix(h);sel=h;mark();bar();
+ },true);
+ Object.assign(A,{
+  pkMode(on){if(on){UI.pxPicking=true;UI.pxPaused=false;if(UI.route==='admin')A.go('dash');}else{UI.pxPicking=false;UI.pxPaused=true;sel=null}render()},
+  pkCancel(){sel=null;mark();bar()},
+  pkEnd(){UI.pxPicking=false;UI.pxPaused=false;sel=null;document.body.classList.remove('pk-on');render()},
+  pkUp(){if(!sel||!sel.hit)return;let p=sel.hit.parentElement,h=null;
+   while(p&&p.id!=='main'&&!h){const c=pxIdentify(p);if(c&&c.hit!==sel.hit&&c.hit.contains(sel.hit))h=c;p=(c&&c.hit?c.hit:p).parentElement}
+   if(h){nameFix(h);sel=h;mark();bar()}else toast(px('Daha büyük bir alan yok.','Більшої області немає.'))},
+  pkApply(){if(!sel)return;const d=sel.d;
+   if(d.page){sel=null;bar();return A.p9Ask(d.page)}
+   UI.pxCandidate=d;const y=window.scrollY;A.pxPin();sel=null;window.scrollTo(0,y);setTimeout(()=>{if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)},120);bar()}
+ });
+ // üst çubuktaki kilit düğmesi telefonda doğrudan "Seç" modunu açar/kapatır
+ const _pick=A.pxPick;A.pxPick=function(){if(touch()&&(UI.pxPicking||UI.pxPaused))return A.pkEnd();UI.pxPaused=false;return _pick.apply(this,arguments)};
+ // masaüstü onay penceresinde de alanın kendi adı görünsün
+ const _pi=pxIdentify;pxIdentify=function(){const h=_pi.apply(this,arguments);if(h)nameFix(h);return h};
+ const _r=render;render=function(){const o=_r.apply(this,arguments);try{
+   // sonradan eklenen kutular (ör. özetteki Tahsilat/Ödeme) için kilit işaretlerini yeniden koy
+   if(typeof lmMark==='function'&&typeof lmOn==='function'&&lmOn())lmMark(document.querySelector('#main'),false);
+   if(UI.pxPaused){const f=document.querySelector('.pf-frame .p7-restrict');if(f)f.setAttribute('aria-pressed','true')}mark();bar()}catch(_){}return o};
+})();
+
+// ================= Kaydırma konumu koruması (canlı + prototip, 2026-12-19) =================
+// Sorun: telefonda bir seçim yapınca ya da düğmeye basınca sayfa başına atıyordu (kullanıcı bildirimi).
+// Her yeniden çizimde (render) aynı sayfada kalındıysa ve kod bilerek kaydırmadıysa (sayfa değiştirme, ürün açma,
+// bölüme gitme gibi) kaydırma konumu çizimden sonra geri yüklenir. Bilerek yapılan kaydırmalar etkilenmez.
+(function(){
+ let intent=0;
+ const now=()=>performance.now();
+ const st=window.scrollTo.bind(window);
+ window.scrollTo=function(){intent=now();return st.apply(window,arguments)};
+ const siv=Element.prototype.scrollIntoView;
+ Element.prototype.scrollIntoView=function(){intent=now();return siv.apply(this,arguments)};
+ const keyOf=()=>{try{return UI.route+'|'+(UI.param||'')}catch(_){return ''}};
+ const _render=render;
+ render=function(){
+  const y=window.scrollY, k=keyOf(), t0=now();
+  const out=_render.apply(this,arguments);
+  if(y>0){
+   const fix=()=>{try{
+     if(intent>=t0)return;                 // kod bilerek kaydırdı
+     if(keyOf()!==k)return;                // başka sayfaya geçildi
+     if(document.getElementById('modal')&&document.querySelector('#modal .modal'))return; // pencere açık: arka plana dokunma
+     const max=document.scrollingElement.scrollHeight-window.innerHeight;
+     const want=Math.min(y,Math.max(0,max));
+     if(window.scrollY<want-2)st(0,want);  // yalnız yukarı kaçmışsa geri getir
+   }catch(_){}};
+   fix();requestAnimationFrame(fix);setTimeout(fix,120);setTimeout(fix,400);
+  }
+  return out};
+})();
 
 
 // ---------- açılış ----------
