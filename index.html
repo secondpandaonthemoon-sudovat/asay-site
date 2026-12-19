@@ -5885,6 +5885,661 @@ h1 .lm-lock,h2 .lm-lock,h3 .lm-lock{position:relative;top:-2px}
 :root[data-theme="dark"] .ovp.in .ovp-left b{color:#4ade80}:root[data-theme="dark"] .ovp.out .ovp-left b{color:#fb923c}
 :root[data-theme="dark"] .ovp .ovp-r span,:root[data-theme="dark"] .ovp .ovp-r{color:var(--ink)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ovp.in{border-color:#14532d;border-left-color:#22c55e;background:linear-gradient(180deg,#0f2a1b,var(--card) 75%)}:root:not([data-theme="light"]) .ovp.out{border-color:#7c2d12;border-left-color:#f97316;background:linear-gradient(180deg,#2d1a0e,var(--card) 75%)}}
+/* ================= PROTOTİP · Yeni araçların bileşen stilleri (2026-12-19) =================
+   Executive Studio genel görünümü kaldırıldı (kullanıcı: "bizim arayüz kalsın"). Burada yalnız kokpit, hızlı işlemler,
+   hesaplayıcı, tablo çubuğu, rozet gibi yeni araçların stilleri var; renkler bizim değişkenlerimize bağlı (--acc turuncu). */
+:root{--es-border:var(--line);--es-card:var(--card);--es-card-alt:var(--card2,var(--bg));--es-glass:var(--card);--es-hover-strong:var(--card2,var(--bg));
+ --es-input-bg:var(--card);--es-modal:var(--card);--es-row-line:var(--line);--es-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+ --es-shadow-lg:0 18px 50px rgba(0,0,0,.22);--es-side-border:var(--line);--es-side-card:var(--card);--es-side-hover:var(--card2,var(--bg));
+ --es-side-ink:var(--ink);--es-side-mut:var(--mut)}
+.pf-frame .pf-rail .es-nav-badge {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.45;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  flex: none;
+}
+.pf-frame .pf-rail .es-nav-badge.warn {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+.pf-frame .pf-rail .es-nav-badge.bad {
+  background: rgba(251, 113, 133, 0.24);
+  color: #fda4af;
+}
+.pf-frame .pf-rail .es-nav-badge.ok {
+  background: rgba(45, 212, 191, 0.22);
+  color: #5eead4;
+}
+.pf-frame:not(.p4-expanded) .pf-rail .es-nav-badge {
+  display: none !important;
+}
+.pf-frame .pf-rail .p4-navitem.sel .es-nav-badge {
+  background: rgba(255, 255, 255, 0.20) !important;
+  color: #ffffff !important;
+}
+.pf-frame .pf-rail .wf-side-card {
+  margin: 4px 10px 10px !important;
+  padding: 10px 11px !important;
+  background: var(--es-side-card) !important;
+  border: 1px solid var(--es-side-border) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  flex: none !important;
+}
+.pf-frame:not(.p4-expanded) .pf-rail .wf-side-card {
+  display: none !important;
+}
+.pf-frame .pf-rail .wf-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--es-side-mut);
+  padding: 0 2px 3px;
+}
+.pf-frame .pf-rail .wf-side-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 4px 6px !important;
+  border-radius: 7px !important;
+  font-size: 11.5px !important;
+  color: var(--es-side-ink) !important;
+  background: transparent !important;
+  border: 0 !important;
+  width: 100% !important;
+  text-align: left !important;
+  cursor: pointer;
+}
+.pf-frame .pf-rail .wf-side-row:hover {
+  background: var(--es-side-hover) !important;
+}
+.pf-frame .pf-rail .wf-side-badge {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  flex: none;
+  border: 0;
+}
+.pf-frame .pf-rail .wf-side-badge.warn {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+.pf-frame .pf-rail .wf-side-badge.ok {
+  background: rgba(45, 212, 191, 0.22);
+  color: #5eead4;
+}
+.pf-frame .pf-rail .wf-side-badge.bad {
+  background: rgba(251, 113, 133, 0.24);
+  color: #fda4af;
+}
+.pf-frame .pf-rail .wf-side-sync {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--es-side-mut);
+  padding: 6px 4px 0;
+  margin-top: 2px;
+  border-top: 1px solid var(--es-side-border);
+}
+.wf-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+  flex: none;
+}
+.pf-frame .pf-top .wf-fx-pill,
+.pf-frame .pf-top .wf-top-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 32px !important;
+  padding: 0 11px !important;
+  border-radius: 9px !important;
+  border: 1px solid var(--es-border) !important;
+  background: var(--es-card) !important;
+  color: var(--ink) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+  transition: all 0.14s ease;
+}
+.pf-frame .pf-top .wf-fx-pill {
+  font-family: var(--mono) !important;
+  font-variant-numeric: tabular-nums;
+  background: var(--es-card-alt) !important;
+  color: var(--mut) !important;
+}
+.pf-frame .pf-top .wf-fx-pill b {
+  color: var(--acc) !important;
+  font-weight: 700;
+}
+.pf-frame .pf-top .wf-fx-pill:hover,
+.pf-frame .pf-top .wf-top-pill:hover {
+  background: var(--es-hover-strong) !important;
+  border-color: var(--acc) !important;
+  color: var(--ink) !important;
+}
+.pf-frame .pf-top .wf-top-pill.active {
+  background: var(--acc-soft) !important;
+  border-color: var(--acc) !important;
+  color: var(--acc) !important;
+}
+.es-bento-wrap {
+  margin-bottom: 16px;
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 16px;
+  box-shadow: var(--es-shadow);
+  padding: 14px 16px;
+}
+.es-bento-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.es-bento-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.es-bento-title .ic {
+  color: var(--acc);
+}
+.es-bento-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.es-cur-tabs {
+  display: inline-flex;
+  background: var(--es-glass);
+  border: 1px solid var(--es-border);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+.es-cur-tabs button {
+  border: 0;
+  background: transparent;
+  color: var(--mut);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.es-cur-tabs button:hover {
+  color: var(--ink);
+}
+.es-cur-tabs button[aria-pressed="true"] {
+  background: var(--acc);
+  color: #ffffff;
+}
+.es-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.es-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--es-card-alt);
+  border: 1px solid var(--es-border);
+  border-left: 3px solid var(--acc);
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.es-tile:hover {
+  transform: translateY(-1px);
+  border-color: var(--acc);
+  box-shadow: var(--es-shadow);
+}
+.es-tile.pos { border-left-color: var(--ok); }
+.es-tile.neg { border-left-color: var(--bad); }
+.es-tile.net { border-left-color: var(--vio); }
+.es-tile-lbl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mut);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.es-tile-val {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.es-tile.pos .es-tile-val { color: var(--ok); }
+.es-tile.neg .es-tile-val { color: var(--bad); }
+.es-tile-sub {
+  font-size: 11px;
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.es-cov-bar {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.22);
+  overflow: hidden;
+  margin-top: 3px;
+}
+.es-cov-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--acc), var(--ok));
+}
+.wf-dash-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 13px;
+  margin-bottom: 14px;
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 13px;
+  box-shadow: var(--es-shadow);
+}
+.wf-dock-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wf-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--es-border);
+  background: var(--es-card-alt);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.wf-dock-btn:hover {
+  background: var(--acc-soft);
+  border-color: var(--acc);
+  color: var(--acc);
+}
+.wf-dock-btn.pri {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.26);
+}
+.wf-dock-btn.pri:hover {
+  background: var(--acc-h);
+  color: #ffffff;
+}
+.es-tbl-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 11px;
+  background: var(--es-card-alt);
+  border: 1px solid var(--es-border);
+}
+.es-tbl-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 200px;
+  max-width: 340px;
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+.es-tbl-search .ic {
+  color: var(--mut);
+  font-size: 16px;
+}
+.es-tbl-search input {
+  border: 0;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.es-tbl-count {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--acc);
+  background: var(--acc-soft);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.es-calc-pop {
+  position: fixed;
+  top: 72px;
+  right: 24px;
+  width: min(370px, calc(100vw - 24px));
+  z-index: 145;
+  background: var(--es-modal);
+  border: 1px solid var(--es-border);
+  border-radius: 18px;
+  box-shadow: var(--es-shadow-lg);
+  padding: 16px;
+  color: var(--ink);
+  animation: esPopIn 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.es-calc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--es-row-line);
+  margin-bottom: 12px;
+}
+.es-calc-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.es-calc-head h3 .ic {
+  color: var(--acc);
+}
+.es-calc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.es-calc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.es-calc-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mut);
+}
+.es-calc-field input,
+.es-calc-field select {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--es-border);
+  background: var(--es-input-bg);
+  color: var(--ink);
+  font-size: 13px;
+  font-family: var(--mono);
+}
+.es-calc-res {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.es-calc-box {
+  background: var(--es-card-alt);
+  border: 1px solid var(--es-border);
+  border-radius: 11px;
+  padding: 9px 11px;
+}
+.es-calc-box.hi {
+  grid-column: 1 / -1;
+  background: var(--acc-soft);
+  border-color: rgba(13, 148, 136, 0.30);
+}
+.es-calc-box small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--mut);
+}
+.es-calc-box b {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  margin-top: 2px;
+}
+.es-calc-box.hi b {
+  color: var(--acc);
+  font-size: 18px;
+}
+.es-calc-foot {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--mut);
+}
+.es-cust-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.es-cust-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--es-border);
+  background: var(--es-card-alt);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.es-cust-row:hover {
+  border-color: var(--acc);
+}
+.es-top-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--es-border);
+  background: var(--es-card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--es-shadow-lg);
+  cursor: pointer;
+}
+.es-top-fab:hover {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+/* ================= PROTOTİP · Executive Studio CSS'inden işe yarayan / düzelten kurallar (2026-12-19) =================
+   Görünüm (renk, koyu menü, gradyan, gölge) alınmadı. Alınanlar: hizalı rakamlar, KPI düzeni, cari tablo taşma düzeltmesi,
+   Sıkı/Rahat görünüm, yazdırma, koyu temada açılır liste, toplam satırı, telefonda takvim düğmesi, bileşenlerin ekran ayarları. */
+input[type="checkbox"] {
+  accent-color: var(--acc);
+}
+.pf-frame .grid.g4 > .kpi .row.sb {
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100%;
+}
+.pf-frame .grid.g4 > .kpi .row.sb > .mut.sm {
+  min-width: 0;
+  line-height: 1.28;
+}
+.pf-frame .grid.g4 > .kpi .ki {
+  flex: none !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 9px !important;
+}
+.p3-metric-content b,
+.kpi .n,
+.kpi-val,
+.pf-box strong,
+.cs-k b,
+.rk b,
+.lg-k b,
+.ovb-v {
+  font-variant-numeric: tabular-nums;
+}
+.pf-frame .tbl tr.tot td, .pf-frame .tbl tr.total td{font-weight:700}
+@media (min-width: 901px){
+.pf-frame .lg-lay {
+    grid-template-columns: minmax(240px, 290px) minmax(0, 1fr) !important;
+  }
+}
+@container main (max-width: 1080px){
+.pf-frame .lg-lay {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+.pf-frame #main .scroll > .tbl.lg-tbl th,
+.pf-frame #main .scroll > .tbl.lg-tbl td {
+  padding: 7px 6px !important;
+  font-size: 12.5px !important;
+}
+.pf-frame #main .scroll > .tbl.lg-tbl th:first-child,
+.pf-frame #main .scroll > .tbl.lg-tbl td:first-child {
+  min-width: 68px !important;
+}
+.pf-frame #main .scroll > .tbl.lg-tbl td:nth-child(2).nw {
+  white-space: normal !important;
+}
+.pf-frame #main .lg-tbl .dsc {
+  min-width: 0 !important;
+}
+html[data-density="compact"] .pf-frame main#main { padding: 16px var(--p7-pad) 34px; }
+html[data-density="compact"] .pf-frame .card > .cp,
+html[data-density="compact"] .pf-frame .card.cp:not(.acc) { padding: 12px 14px !important; }
+html[data-density="compact"] .pf-frame .tbl th,
+html[data-density="compact"] .pf-frame .tbl td,
+html[data-density="compact"] .pf-frame .stack th,
+html[data-density="compact"] .pf-frame .stack td { padding: 5px 8px !important; font-size: 12px !important; }
+html[data-density="compact"] .pf-frame .li { padding: 7px 12px !important; }
+html[data-density="compact"] .pf-frame .grid.g4 > .kpi,
+html[data-density="compact"] .pf-frame .p3-metrics > button { padding: 11px 14px !important; }
+html[data-density="compact"] .pf-frame .kpi .n { font-size: 26px !important; }
+@media (max-width: 600px){
+.rm-min .ux-calb {
+    gap: 0 !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+}
+select option{background:var(--card);color:var(--ink)}
+@keyframes esPopIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media print{
+.pf-frame .pf-body, .pf-frame.p4-expanded .pf-body {
+    margin-left: 0 !important;
+  }
+html, body, .pf-frame, .card, .pf-box {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+}
+@media (max-width: 1100px){
+.es-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px){
+.es-bento-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px){
+.es-top-fab {
+    bottom: 78px;
+    right: 12px;
+  }
+}
+@media print{
+.pf-rail, .pf-top, .pf-bottom, #protobar, .es-top-fab, .es-calc-pop,
+  .wf-dash-dock, .es-tbl-bar, .btn, .p4-rail-toggle, .es-bento-tools {
+    display: none !important;
+  }
+.card, .es-bento-wrap {
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+  }
+}
 /* CANLI · çıkış düğmesi */
 .pf-popup.profile .pf-links .lgo-btn{color:#c42b1c;border-top:1px solid rgba(127,127,127,.22);margin-top:4px;padding-top:10px}
 .pf-popup.profile .pf-links .lgo-btn .ic,.pf-popup.profile .pf-links .lgo-btn svg{color:#c42b1c}
@@ -5909,6 +6564,55 @@ body.pk-on .pf-frame .pf-banner:has(button[onclick="A.pxPick()"]){display:none!i
 /* özet kutularında kilit işareti sağ üst köşede */
 .ovp{position:relative}
 .ovp>.lm-lock{position:absolute;top:-9px;right:-6px;margin:0!important;z-index:2}
+/* ================= PROTOTİP · Yeni araçlar için düzeltmeler (2026-12-18/19) ================= */
+/* Hesaplayıcı üst çubukta simge */
+.pf-frame .pf-top .es-calc-trig.active{background:var(--acc-soft)!important;color:var(--acc-h)!important}
+.es-calc-mk{display:block;margin-top:4px;font-size:11px;opacity:.75}
+/* Profil menüsü: kur ve görünüm satırları */
+.pf-popup.profile .pf-links .wf-pm-fx>span,.pf-popup.profile .pf-links .wf-pm-view>span{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.25}
+.pf-popup.profile .pf-links .wf-pm-fx small,.pf-popup.profile .pf-links .wf-pm-view small{font-size:11.5px;color:var(--mut);font-weight:500;white-space:normal}
+/* Görev rozetleri iki parça */
+.wf-side-badges{display:inline-flex;gap:4px}
+.p4-navitem .es-nav-badge.bad{margin-left:3px}
+/* Telefon: hızlı işlemler tek satır, kaydırılabilir; kokpit katlanır */
+@media (max-width:700px){
+ .wf-dash-dock{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;overflow:visible!important}
+ .wf-dash-dock .wf-dock-actions{display:contents!important}
+ .wf-dash-dock .wf-dock-btn{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;width:100%;min-height:54px;padding:6px 4px!important;white-space:normal!important;text-align:center;line-height:1.2;font-size:12px!important;overflow-wrap:anywhere}
+ .es-bento-head{flex-wrap:wrap;gap:8px}
+}
+.es-kpk-tg{display:inline-flex;align-items:center;gap:4px;margin-left:auto;border:1px solid var(--es-border,#e2e8f0);background:transparent;color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.es-bento-wrap.shut .es-bento-grid,.es-bento-wrap.shut .es-bento-tools{display:none!important}
+.es-bento-wrap.shut .es-bento-head{margin-bottom:0!important}
+/* Kesilme olmasın: uzun başlık ve açıklamalar üç nokta yerine alt satıra kayar */
+.pf-frame .rmx-t b,.pf-frame .kc-t b,.pf-frame .gp-ref small,.pf-frame .fs-top,.pf-frame .ovb-s,.pf-frame .ph p.mut{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;max-height:none!important;overflow-wrap:break-word}
+.pf-frame .ovb-s,.pf-frame .ph p.mut{display:block!important}
+.pf-frame .rmx-t,.pf-frame .kc-t,.pf-frame .gp-ref{min-width:0}
+.pf-frame .rmx{align-items:flex-start}
+.pf-frame .ch h3 .tag.tsm{flex-shrink:0;overflow:visible;text-overflow:clip}
+.pf-frame .p4-navitem>span:not(.ic):not(.es-nav-badge):not(.p4-nav-lock):not([class*="pm-"]){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25}
+/* Üst çubuk: sayfa yolu hiç kısalmaz; dar masaüstünde arama kutusu yalnız simge olur */
+.pf-frame .pf-top .p7-path{flex-shrink:0}
+.pf-frame .pf-top .p7-path *{overflow:visible!important;text-overflow:clip!important}
+@media (min-width:701px) and (max-width:1440px){
+ .pf-frame .pf-top .p7-search{min-width:0!important;width:auto!important;padding:0 10px!important;gap:6px!important;justify-content:center;flex:0 0 auto}
+ .pf-frame .pf-top .p7-search>span:not(.ic):not(.lm-lock),.pf-frame .pf-top .p7-search kbd{display:none!important}
+}
+/* Logo satırı: YENİ etiketleri sığmazsa alt satıra geçer, kesilmez */
+.pf-frame .pf-rail .p7-brand{flex-wrap:wrap;height:auto!important;min-height:68px;row-gap:6px}
+.pf-frame .pf-rail .p7-brand .p4-rail-toggle:has(.pm-tag),.pf-frame .pf-rail .p7-brand .p7-home:has(.pm-tag){width:auto!important;max-width:100%;flex-wrap:wrap;gap:4px}
+.pf-frame .pf-rail .p7-brand .p4-rail-toggle:has(.pm-tag){padding:0 6px!important}
+/* Üst çubukta YENİ/FARK notu gösterilmez (taşma yapar); öğe çerçeveyle işaretli kalır, açıklama "Neler yeni" penceresinde */
+.pf-frame .pf-top .pm-note{display:none!important}
+/* Telefon: "Yukarı" düğmesi sol altta; sağ alttaki "Bölümler" düğmesiyle çakışmaz */
+@media (max-width:700px){.es-top-fab{left:12px!important;right:auto!important}}
+/* Son hareketler: kapalı başlar, başlığa dokununca açılır */
+section.rec-fold>.ch{cursor:pointer;user-select:none}
+section.rec-fold>.ch .rec-tg{margin-left:auto;display:inline-flex;align-items:center;gap:4px}
+section.rec-fold.rec-shut>:not(.ch){display:none!important}
+section.rec-fold.rec-shut>.ch{border-bottom:0!important}
+/* Kokpit kutularındaki alt notlar kesilmez, alt satıra kayar */
+.es-bento-wrap .es-tile-sub,.es-bento-wrap .es-tile-lbl>span,.es-bento-wrap .es-tile-val{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -18978,6 +19682,776 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
   document.querySelectorAll('#main .cg-chip').forEach(c=>{const m=(c.getAttribute('onclick')||'').match(/A\.ctF\('([^']+)',''\)/);if(!m||!have.has(m[1]))return;const k='s:'+m[1],shut=pkIsShut(k);
    c.setAttribute('onclick',`A.pkTreeSec('${m[1]}')`);c.setAttribute('aria-expanded',String(!shut));c.classList.toggle('pk-shut',shut);c.classList.add('pk-chip');
    if(!c.querySelector('.pk-cv')){c.insertAdjacentHTML('beforeend',`<span class="pk-cv">${ic(shut?'chevron_right':'expand_more','s')}</span>`)}})}}catch(e){console.warn('pk chip',e)}return r};
+
+// ================= Executive Financial Studio — Productivity & Financial Tools =================
+// Finansal bento kokpit, canlı menü rozetleri, özelleştirilebilir panel düzeni,
+// hızlı kur & marj hesaplayıcı, tablo anlık filtre + CSV + yazdır, yoğunluk ve tema kısayolları.
+// PROTOTİP UYARLAMASI (2026-12-18): marj satış fiyatı üzerinden; kur/görünüm profil menüsünde (üst çubukta kesilme olmasın);
+// görev rozeti iki parça; CSV/Yazdır yalnız tablo sayfalarında; telefonda kokpit KPI'ların altında ve katlanır.
+(function () {
+  Object.assign(T, {
+    wf_tight: ['Sıkı', 'Compact', 'Щільний'],
+    wf_comf: ['Rahat', 'Comfort', 'Зручний'],
+    wf_night: ['Gece', 'Dark', 'Темна'],
+    wf_day: ['Gündüz', 'Light', 'Світла'],
+    wf_csv: ['CSV', 'CSV', 'CSV'],
+    wf_xlsx: ['Excel', 'Excel', 'Excel'],
+    wf_xlsx_t: ['Excel indir', 'Download Excel', 'Завантажити Excel'],
+    wf_xlsx_ok: ['Tablo Excel olarak indirildi ({n} satır).', 'Exported {n} rows to Excel.', 'Експортовано {n} рядків в Excel.'],
+    wf_print: ['Yazdır', 'Print', 'Друк'],
+    wf_csv_ok: ['Tablo CSV olarak indirildi ({n} satır).', 'Exported {n} rows to CSV.', 'Експортовано {n} рядків у CSV.'],
+    wf_csv_none: ['Dışa aktarılacak tablo satırı bulunamadı.', 'No table rows found to export.', 'Не знайдено рядків для експорту.'],
+    wf_ops: ['CANLI DURUM', 'LIVE OPS', 'ОПЕРАЦІЇ'],
+    wf_due7: ['7 gün içinde teklif', 'Due in 7 days', 'Пропозиції за 7 дн.'],
+    wf_open_t: ['Açık görevler', 'Open tasks', 'Відкриті завдання'],
+    wf_ship_act: ['Aktif sevkiyat', 'Active shipments', 'Активні доставки'],
+    wf_sync_ok: ['Senkron Aktif', 'Sync Active', 'Синхронізація активна'],
+    wf_sync_prev: ['Yerel Önizleme', 'Local Preview', 'Локальний перегляд'],
+    wf_dock_cash: ['Kasa & Banka', 'Cash & Bank', 'Каса та банк'],
+    wf_dock_led: ['Cari Hesaplar', 'Ledger', 'Розрахунки'],
+    wf_dock_tasks: ['Görevler', 'Tasks', 'Завдання'],
+    wf_dock_rep: ['Raporlar', 'Reports', 'Звіти'],
+    wf_bento_title: ['Finansal Kokpit', 'Financial Cockpit', 'Фінансовий кокпіт'],
+    wf_panel_cfg: ['Panel Düzeni', 'Customize', 'Налаштувати'],
+    wf_panel_reset: ['Varsayılana Sıfırla', 'Reset Default', 'Скинути'],
+    wf_calc_btn: ['Hesapla', 'Calc', 'Калькулятор'],
+    wf_calc_t: ['Kur & Marj Hesaplayıcı', 'FX & Margin Calculator', 'Калькулятор курсу й маржі'],
+    wf_calc_amt: ['Maliyet Tutarı', 'Cost Amount', 'Сума витрат'],
+    wf_calc_mrg: ['Hedef marj % (satış fiyatı üzerinden)', 'Target margin % (of sale price)', 'Цільова маржа % (від ціни продажу)'],
+    wf_calc_mk: ['Maliyete eklenen oran', 'Markup on cost', 'Націнка на собівартість'],
+    wf_calc_bad: ['Marj %100\'den küçük olmalı', 'Margin must be below 100%', 'Маржа має бути менше 100%'],
+    wf_view: ['Görünüm', 'Density', 'Щільність'],
+    wf_fx_now: ['Güncel kur', 'FX rates', 'Курси валют'],
+    wf_late: ['gecikmiş', 'overdue', 'прострочено'],
+    wf_open_n: ['açık', 'open', 'відкрито'],
+    wf_kpk_show: ['Kokpiti aç', 'Show cockpit', 'Показати'],
+    wf_kpk_hide: ['Kokpiti kapat', 'Hide cockpit', 'Сховати'],
+    wf_net_nocash: ['Kasa hesabı yok · yalnız alacak − borç', 'No cash account · receivables − payables only', 'Немає кас · лише дебіторка − кредиторка'],
+    wf_calc_from: ['Kaynak Döviz', 'From', 'З валюти'],
+    wf_calc_to: ['Hedef Döviz', 'To', 'У валюту'],
+    wf_calc_cost: ['Çevrilen Maliyet', 'Converted Cost', 'Конвертована собівартість'],
+    wf_calc_profit: ['Tahmini Kâr', 'Est. Profit', 'Очікуваний прибуток'],
+    wf_calc_sale: ['Önerilen Satış Fiyatı', 'Suggested Sale Price', 'Рекомендована ціна'],
+    wf_calc_edit_fx: ['Kurları Düzenle', 'Edit FX Rates', 'Курси валют'],
+    wf_tbl_ph: ['Tabloda hızlı ara...', 'Quick filter table...', 'Швидкий пошук у таблиці...'],
+    wf_rows: ['{v} / {t} satır', '{v} / {t} rows', '{v} / {t} рядків'],
+    wf_top: ['Yukarı', 'Top', 'Вгору'],
+  });
+
+  const DASH_SECS = [
+    ['bento', 'Finansal Kokpit (Nakit · Alacak · Borç · Net)', 'Financial Cockpit Strip', 'Фінансовий кокпіт'],
+    ['kpis', 'Operasyonel KPI Kartları', 'Operational KPI Cards', 'Операційні KPI картки'],
+    ['rem', 'Hatırlatmalar', 'Reminders', 'Нагадування'],
+    ['gaps', 'Talep Eksikleri', 'Request Gaps', 'Недоліки запитів'],
+    ['ops', 'Yaklaşan Tarihler & Görevler', 'Upcoming Deadlines & Tasks', 'Найближчі терміни й завдання'],
+    ['ship', 'Sevkiyat Takibi', 'Shipment Tracking', 'Відстеження доставок'],
+    ['fin', 'Detay Finans Kartı', 'Detailed Finance Card', 'Детальні фінанси'],
+    ['recent', 'Son Hareketler', 'Recent Activity', 'Останні дії'],
+  ];
+
+  function getDashCfg() {
+    try {
+      const raw = localStorage.getItem('es_dash_cfg');
+      return raw ? (JSON.parse(raw) || {}) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function setDashCfg(cfg) {
+    try {
+      localStorage.setItem('es_dash_cfg', JSON.stringify(cfg));
+    } catch (_) {}
+  }
+
+  function applyDensity(mode) {
+    try {
+      if (mode === 'compact') document.documentElement.setAttribute('data-density', 'compact');
+      else document.documentElement.removeAttribute('data-density');
+      localStorage.setItem('wf_density', mode);
+    } catch (_) {}
+  }
+
+  try {
+    if (localStorage.getItem('wf_density') === 'compact') {
+      document.documentElement.setAttribute('data-density', 'compact');
+    }
+  } catch (_) {}
+
+  function isCompact() {
+    return document.documentElement.getAttribute('data-density') === 'compact';
+  }
+
+  // Safely preview Dashboard finStrip in selected base currency without mutating saved settings
+  if (typeof finStrip === 'function') {
+    const _origFinStrip = finStrip;
+    finStrip = function () {
+      if (!UI.wfCur || !S || !S.settings) return _origFinStrip.apply(this, arguments);
+      const hadFx = !!S.settings.fx;
+      const origBase = hadFx ? S.settings.fx.base : undefined;
+      S.settings.fx = S.settings.fx || {};
+      S.settings.fx.base = UI.wfCur;
+      try {
+        return _origFinStrip.apply(this, arguments);
+      } finally {
+        if (!hadFx) delete S.settings.fx;
+        else if (origBase !== undefined) S.settings.fx.base = origBase;
+        else delete S.settings.fx.base;
+      }
+    };
+  }
+
+  function csvCell(s) {
+    const v = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+
+  function collectTableRows(mainEl, raw) {
+    const cell = raw ? (x => String(x).replace(/\s+/g, ' ').trim()) : csvCell;
+    const tables = [...mainEl.querySelectorAll('table')].filter(tb => tb.offsetParent !== null);
+    let best = null, bestRows = 0;
+    for (const tb of tables) {
+      const cnt = tb.querySelectorAll('tr').length;
+      if (cnt > bestRows) { bestRows = cnt; best = tb; }
+    }
+    if (best && bestRows > 0) {
+      const out = [];
+      best.querySelectorAll('tr').forEach(tr => {
+        if (tr.offsetParent === null || tr.style.display === 'none') return;
+        const cells = [...tr.children].filter(td => td.matches('th,td') && !td.classList.contains('no-csv'));
+        const row = cells.map(c => cell(c.innerText || c.textContent || ''));
+        if (row.some(Boolean)) out.push(row);
+      });
+      if (out.length) return out;
+    }
+    const list = mainEl.querySelector('.p7-list');
+    if (list) {
+      const out = [];
+      const cols = list.querySelector('.p7-columns');
+      if (cols) {
+        const hdr = [...cols.children].map(c => cell(c.innerText || c.textContent || '')).filter(Boolean);
+        if (hdr.length) out.push(hdr);
+      }
+      list.querySelectorAll('.p7-record').forEach(rec => {
+        if (rec.offsetParent === null) return;
+        const row = [...rec.children]
+          .filter(c => !c.classList.contains('ic'))
+          .map(c => cell(c.innerText || c.textContent || ''));
+        if (row.some(Boolean)) out.push(row);
+      });
+      if (out.length) return out;
+    }
+    return null;
+  }
+
+  const calcState = { amt: 10000, from: 'EUR', to: 'USD', margin: 18 };
+
+  function paintCalc() {
+    const pop = document.getElementById('esCalcPop');
+    if (!pop) return;
+    const amt = parseFloat(calcState.amt) || 0;
+    const mrg = parseFloat(calcState.margin) || 0;
+    const conv = typeof fxConv === 'function' ? fxConv(amt, calcState.from, calcState.to) : null;
+    const unitRate = typeof fxConv === 'function' ? fxConv(1, calcState.from, calcState.to) : null;
+    const okM = mrg < 100;
+    const sale = conv != null && okM ? conv / (1 - mrg / 100) : null;
+    const profit = sale != null ? sale - conv : null;
+    const markup = sale != null && conv ? (sale - conv) / conv * 100 : null;
+    const fmt = v => (v == null || !isFinite(v)) ? '—' : (typeof money === 'function' ? money(v, calcState.to) : v.toFixed(2) + ' ' + calcState.to);
+    const elCost = pop.querySelector('[data-res="cost"]');
+    const elProf = pop.querySelector('[data-res="profit"]');
+    const elSale = pop.querySelector('[data-res="sale"]');
+    const elRate = pop.querySelector('[data-res="rate"]');
+    if (elCost) elCost.textContent = fmt(conv);
+    if (elProf) elProf.textContent = fmt(profit);
+    if (elSale) elSale.textContent = okM ? fmt(sale) : t('wf_calc_bad');
+    const elMk = pop.querySelector('[data-res="mk"]');
+    if (elMk) elMk.textContent = markup == null ? '—' : '%' + markup.toFixed(1).replace('.', ',');
+    if (elRate) elRate.textContent = unitRate ? `1 ${calcState.from} = ${unitRate.toFixed(4)} ${calcState.to}` : '—';
+  }
+
+  function closeCalc() {
+    const pop = document.getElementById('esCalcPop');
+    if (pop) pop.remove();
+    const trig = document.querySelector('.es-calc-trig');
+    if (trig) trig.classList.remove('active');
+  }
+
+  function toggleCalc() {
+    const existing = document.getElementById('esCalcPop');
+    if (existing) { closeCalc(); return; }
+    const curs = typeof FX_CUR !== 'undefined' ? FX_CUR : ['EUR', 'USD', 'TRY', 'UAH'];
+    const pop = document.createElement('section');
+    pop.id = 'esCalcPop';
+    pop.className = 'es-calc-pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', t('wf_calc_t'));
+    pop.innerHTML = `
+      <div class="es-calc-head">
+        <h3>${ic('calculate', 's')} ${t('wf_calc_t')}</h3>
+        <div class="row" style="gap:4px">
+          <button type="button" class="btn sm ghost" title="Swap" onclick="A.wfCalcSwap()">${ic('swap_horiz', 's')}</button>
+          <button type="button" class="btn sm ghost" onclick="A.wfCalc(false)">${ic('close', 's')}</button>
+        </div>
+      </div>
+      <div class="es-calc-grid">
+        <div class="es-calc-field">
+          <label>${t('wf_calc_amt')}</label>
+          <input type="number" step="any" min="0" value="${calcState.amt}" oninput="A.wfCalcSet('amt',this.value)">
+        </div>
+        <div class="es-calc-field">
+          <label>${t('wf_calc_mrg')}</label>
+          <input type="number" step="0.5" min="0" max="99.5" value="${calcState.margin}" oninput="A.wfCalcSet('margin',this.value)">
+        </div>
+        <div class="es-calc-field">
+          <label>${t('wf_calc_from')}</label>
+          <select onchange="A.wfCalcSet('from',this.value)">${curs.map(c => `<option value="${c}" ${c === calcState.from ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        </div>
+        <div class="es-calc-field">
+          <label>${t('wf_calc_to')}</label>
+          <select onchange="A.wfCalcSet('to',this.value)">${curs.map(c => `<option value="${c}" ${c === calcState.to ? 'selected' : ''}>${c}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="es-calc-res">
+        <div class="es-calc-box"><small>${t('wf_calc_cost')}</small><b data-res="cost">—</b></div>
+        <div class="es-calc-box"><small>${t('wf_calc_profit')}</small><b data-res="profit">—</b><small class="es-calc-mk">${t('wf_calc_mk')}: <span data-res="mk">—</span></small></div>
+        <div class="es-calc-box hi"><small>${t('wf_calc_sale')}</small><b data-res="sale">—</b></div>
+      </div>
+      <div class="es-calc-foot">
+        <span class="mono" data-res="rate">—</span>
+        ${typeof areaOk === 'function' && areaOk('fx') ? `<button type="button" class="lnk" onclick="A.wfCalc(false);A.fxModal()">${t('wf_calc_edit_fx')}</button>` : ''}
+      </div>
+    `;
+    document.body.appendChild(pop);
+    const trig = document.querySelector('.es-calc-trig');
+    if (trig) trig.classList.add('active');
+    paintCalc();
+  }
+
+  Object.assign(A, {
+    wfKpk() {
+      const w = document.querySelector('.es-bento-wrap'); if (!w) return;
+      const shut = !w.classList.contains('shut');
+      try { localStorage.setItem('es_kpk_open', shut ? '0' : '1'); } catch (_) {}
+      render();
+    },
+    wfDensity() {
+      applyDensity(isCompact() ? 'comfort' : 'compact');
+      render();
+    },
+    wfCur(cur) {
+      UI.wfCur = cur;
+      UI.pfCur = cur;
+      if (UI.lg) UI.lg.cur = cur;
+      render();
+    },
+    wfCalc(force) {
+      if (force === false) closeCalc();
+      else toggleCalc();
+    },
+    wfCalcSet(k, v) {
+      calcState[k] = v;
+      paintCalc();
+    },
+    wfCalcSwap() {
+      const tmp = calcState.from;
+      calcState.from = calcState.to;
+      calcState.to = tmp;
+      closeCalc();
+      toggleCalc();
+    },
+    wfToggleSec(key, on) {
+      const cfg = getDashCfg();
+      cfg[key] = !!on;
+      setDashCfg(cfg);
+      const frame = document.querySelector('#app .pf-frame');
+      if (frame) applyDashVisibility(frame);
+    },
+    wfResetDash() {
+      setDashCfg({});
+      closeModal();
+      render();
+    },
+    wfCustomize() {
+      const cfg = getDashCfg();
+      const idx = typeof LI === 'number' && LI >= 0 && LI <= 2 ? LI + 1 : 1;
+      const rows = DASH_SECS.map(item => {
+        const key = item[0], label = item[idx] || item[1];
+        const checked = cfg[key] !== false;
+        return `<label class="es-cust-row"><span>${esc(label)}</span><input type="checkbox" ${checked ? 'checked' : ''} onchange="A.wfToggleSec('${key}',this.checked)"></label>`;
+      }).join('');
+      openModal(
+        mHead(t('wf_panel_cfg')) +
+        `<div class="mb"><div class="es-cust-grid">${rows}</div></div>` +
+        `<div class="mf"><button type="button" class="btn sm" onclick="A.wfResetDash()">${t('wf_panel_reset')}</button><button type="button" class="btn pri sm" onclick="closeModal()">${t('close')}</button></div>`,
+        'nar'
+      );
+    },
+    async wfExportXlsx() {
+      const mainEl = document.getElementById('main');
+      if (!mainEl) return;
+      const clean = el => { if (!el) return ''; const c = el.cloneNode(true); c.querySelectorAll('.pm-head,.pm-tag,.pm-note,.pm-dot,.lm-lock,.ic,svg,button').forEach(x => x.remove()); return (c.textContent || '').replace(/\s+/g, ' ').trim(); };
+      const txt = c => (c.innerText || c.textContent || '').replace(/\s+/g, ' ').trim();
+      // "1.234,56" gibi sayıları Excel'de sayı olarak yaz
+      const num = v => { const m = /^(-?[\d.]+(?:,\d+)?)$/.exec(v); if (!m) return v; const n = Number(m[1].replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : v; };
+      const sheets = [], used = {};
+      const tables = [...mainEl.querySelectorAll('table')].filter(tb => tb.offsetParent !== null && !tb.closest('.modal') && tb.querySelectorAll('tr').length >= 2);
+      tables.forEach((tb, k) => {
+        const rows = [];
+        tb.querySelectorAll('tr').forEach(tr => {
+          if (tr.offsetParent === null || tr.style.display === 'none') return;
+          const r = [...tr.children].filter(td => td.matches('th,td') && !td.classList.contains('no-csv')).map(txt);
+          if (r.some(Boolean)) rows.push(r);
+        });
+        if (rows.length < 2) return;
+        const box = tb.closest('section.card, .card');
+        let name = clean(box && box.querySelector('.ch h2, .ch h3, .ch b')) || clean(mainEl.querySelector('.ph h1')) || ('Tablo ' + (k + 1));
+        name = name.replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 28).trim() || 'Tablo';
+        if (used[name]) { used[name]++; name = name.slice(0, 25) + ' ' + used[name]; } else used[name] = 1;
+        const data = rows.map((r, i) => i === 0 ? r : r.map(num));
+        const widths = rows[0].map((_, c) => Math.min(48, Math.max(8, ...rows.slice(0, 200).map(r => String(r[c] == null ? '' : r[c]).length + 2))));
+        sheets.push({ name, rows: data, widths });
+      });
+      if (!sheets.length) { const rows = collectTableRows(mainEl, true); if (rows && rows.length) sheets.push({ name: (clean(mainEl.querySelector('.ph h1')) || 'Liste').slice(0, 28), rows, widths: [] }); }
+      if (!sheets.length) { toast(t('wf_csv_none'), 'bad'); return; }
+      try { await xlsxDownload('asay-' + (UI.route || 'tablo'), sheets); toast(t('wf_xlsx_ok', { n: sheets.reduce((a, s) => a + s.rows.length - 1, 0) }), 'ok'); }
+      catch (e) { toast((e && e.message) || String(e), 'bad'); }
+    },
+    wfExportCsv() {
+      const mainEl = document.getElementById('main');
+      if (!mainEl) return;
+      const rows = collectTableRows(mainEl);
+      if (!rows || !rows.length) {
+        toast(t('wf_csv_none'), 'bad');
+        return;
+      }
+      const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const day = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `asay-${UI.route || 'rapor'}-${day}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast(t('wf_csv_ok', { n: Math.max(0, rows.length - 1) }), 'ok');
+    },
+  });
+
+  function formatFxLabel() {
+    if (typeof areaOk !== 'function' || !areaOk('fx')) return '';
+    if (typeof fxConv !== 'function' || typeof fxRates !== 'function') return '';
+    const r = fxRates();
+    if (!r) return '';
+    const u = fxConv(1, 'USD', 'TRY');
+    const e = fxConv(1, 'EUR', 'TRY');
+    const parts = [];
+    if (u && isFinite(u)) parts.push(`$ <b>${u.toFixed(2)}</b>`);
+    if (e && isFinite(e)) parts.push(`€ <b>${e.toFixed(2)}</b>`);
+    if (!parts.length && r.EUR && r.USD) parts.push(`EUR/USD <b>${(r.EUR / r.USD).toFixed(3)}</b>`);
+    return parts.join(' · ');
+  }
+
+  function injectTopbarControls(frame) {
+    // Üst çubukta yalnız hesaplayıcı (simge). Kur ve görünüm düğmeleri profil menüsüne taşındı: sayfa yolu kesilmesin.
+    const prof = frame.querySelector('.pf-top .pf-profile');
+    if (!prof || prof.querySelector('.es-calc-trig')) return;
+    const userBtn = prof.querySelector('.pf-user');
+    const calcBtn = document.createElement('button');
+    calcBtn.type = 'button';
+    calcBtn.className = 'pf-icon es-calc-trig' + (document.getElementById('esCalcPop') ? ' active' : '');
+    calcBtn.title = t('wf_calc_t') + ' (Alt+M)';
+    calcBtn.setAttribute('aria-label', t('wf_calc_t'));
+    calcBtn.setAttribute('onclick', 'A.wfCalc()');
+    calcBtn.innerHTML = ic('calculate');
+    if (userBtn) prof.insertBefore(calcBtn, userBtn); else prof.appendChild(calcBtn);
+  }
+
+  function injectProfileExtras() {
+    document.querySelectorAll('.pf-popup.profile .pf-links').forEach(L => {
+      if (L.querySelector('.wf-pm-view')) return;
+      const fxTxt = formatFxLabel();
+      let html = '';
+      if (fxTxt) html += `<button type="button" class="wf-pm-fx" onclick="UI.pfMenu='';A.fxModal()">${ic('currency_exchange')}<span>${t('wf_fx_now')}<small>${fxTxt}</small></span></button>`;
+      html += `<button type="button" class="wf-pm-view" onclick="A.wfDensity()">${ic(isCompact() ? 'view_headline' : 'view_agenda')}<span>${t('wf_view')}<small>${isCompact() ? t('wf_tight') : t('wf_comf')}</small></span></button>`;
+      const out = L.querySelector('.lgo-btn');
+      if (out) out.insertAdjacentHTML('beforebegin', html); else L.insertAdjacentHTML('beforeend', html);
+    });
+  }
+
+  function injectSidebarBadgesAndStatus(frame) {
+    const rail = frame.querySelector('.pf-rail');
+    if (!rail || typeof visTenders !== 'function') return;
+
+    const tv = visTenders() || [];
+    const act = tv.filter(x => typeof ACTIVE !== 'undefined' && ACTIVE.includes(x.status));
+    const due7 = act.filter(x => {
+      const n = typeof daysTo === 'function' ? daysTo(x.offerDeadline) : null;
+      return n !== null && n >= 0 && n <= 7;
+    }).length;
+    const tasks = (S.tasks || []).filter(k => typeof canSeeTask === 'function' ? canSeeTask(k) : true);
+    const openTasks = tasks.filter(k => !k.done).length;
+    const lateTasks = tasks.filter(k => !k.done && k.due && typeof daysTo === 'function' && daysTo(k.due) < 0).length;
+    const shipCnt = tv.reduce((acc, x) => acc + (x.batches || []).filter(b => b.stage !== 'delivered').length, 0);
+    const cashCnt = typeof csAccs === 'function' ? (csAccs(true) || []).length : 0;
+
+    // Live numeric badges directly inside sidebar nav items
+    const addBadge = (route, val, tone, title) => {
+      if (!val && val !== 0) return;
+      const btn = rail.querySelector(`.p4-navitem[data-p4-route="${route}"]`);
+      if (!btn || btn.querySelector('.es-nav-badge')) return;
+      const sp = document.createElement('span');
+      sp.className = 'es-nav-badge' + (tone ? ' ' + tone : '');
+      sp.textContent = String(val);
+      if (title) sp.title = title;
+      const lock = btn.querySelector('.p4-nav-lock');
+      if (lock) btn.insertBefore(sp, lock);
+      else btn.appendChild(sp);
+    };
+    if (act.length > 0) addBadge('tenders', act.length, due7 ? 'warn' : 'ok');
+    if (openTasks > 0) addBadge('tasks', openTasks, 'ok', `${openTasks} ${t('wf_open_n')}`);
+    if (lateTasks > 0) { const b0 = rail.querySelector('.p4-navitem[data-p4-route="tasks"]'); if (b0 && !b0.querySelector('.es-nav-badge.bad')) { const sp = document.createElement('span'); sp.className = 'es-nav-badge bad'; sp.textContent = String(lateTasks); sp.title = `${lateTasks} ${t('wf_late')}`; const ok = b0.querySelector('.es-nav-badge'); if (ok) ok.after(sp); else b0.appendChild(sp); } }
+    if (shipCnt > 0) addBadge('dispatch', shipCnt, 'ok');
+    if (cashCnt > 0) addBadge('cash', cashCnt, '');
+
+    return; // PROTOTİP 2026-12-19: "Canlı durum" kartı kaldırıldı (kullanıcı isteği); rozetler kalır
+    if (rail.querySelector('.wf-side-card')) return;
+    const foot = rail.querySelector('.p7-foot');
+    if (!foot) return;
+    const isMock = !!window.__fxCalls || String(location.pathname).includes('preview_mock');
+    const card = document.createElement('section');
+    card.className = 'wf-side-card';
+    card.innerHTML = `
+      <div class="wf-side-head"><span>${t('wf_ops')}</span><span>${typeof fxBase === 'function' ? (UI.wfCur || fxBase()) : 'USD'}</span></div>
+      ${pxYes('tenders') ? `<button type="button" class="wf-side-row" onclick="pfGo('tenders')"><span>${t('wf_due7')}</span><span class="wf-side-badge ${due7 ? 'warn' : ''}">${due7}</span></button>` : ''}
+      ${pxYes('tasks') ? `<button type="button" class="wf-side-row" onclick="pfGo('tasks')"><span>${t('wf_open_t')}</span><span class="wf-side-badges"><span class="wf-side-badge ${openTasks ? 'ok' : ''}" title="${openTasks} ${t('wf_open_n')}">${openTasks}</span>${lateTasks ? `<span class="wf-side-badge bad" title="${lateTasks} ${t('wf_late')}">${lateTasks}</span>` : ''}</span></button>` : ''}
+      ${pxYes('dispatch') ? `<button type="button" class="wf-side-row" onclick="pfGo('dispatch')"><span>${t('wf_ship_act')}</span><span class="wf-side-badge ${shipCnt ? 'ok' : ''}">${shipCnt}</span></button>` : ''}
+      <div class="wf-side-sync"><span class="wf-dot"></span><span>${isMock ? t('wf_sync_prev') : t('wf_sync_ok')}</span></div>
+    `;
+    rail.insertBefore(card, foot);
+  }
+
+  function computeFinanceSnapshot(to) {
+    const canCash = typeof areaOk === 'function' && areaOk('cash') && typeof csAccs === 'function';
+    const canAcc = typeof areaOk === 'function' && areaOk('acc') && typeof lgParties === 'function';
+    let cashTotal = null, accCount = 0;
+    if (canCash) {
+      const accs = csAccs(true) || [];
+      accCount = accs.length;
+      if (accCount) {
+        const M = csMoves();
+        cashTotal = 0;
+        for (const a of accs) {
+          const v = fxConv(csBalance(a, M), a.cur, to);
+          if (v != null) cashTotal += v;
+        }
+      }
+    }
+    let recTotal = null, payTotal = null, recCnt = 0, payCnt = 0;
+    if (canAcc) {
+      recTotal = 0; payTotal = 0;
+      for (const p of (lgParties('cust') || [])) {
+        const v = lgConv(lgBal(lgEntries('cust', p.id)), to) || 0;
+        if (v > 0.005) { recTotal += v; recCnt++; }
+      }
+      for (const p of (lgParties('sup') || [])) {
+        const v = lgConv(lgBal(lgEntries('sup', p.id)), to) || 0;
+        if (v > 0.005) { payTotal += v; payCnt++; }
+      }
+    }
+    return { canCash, canAcc, cashTotal, accCount, recTotal, payTotal, recCnt, payCnt };
+  }
+
+  function injectDashStudio(frame) {
+    if (UI.route !== 'dash') return;
+    const mainEl = frame.querySelector('#main');
+    if (!mainEl || mainEl.querySelector('.es-bento-wrap')) return;
+    const hdr = mainEl.querySelector('.ph, .p3-greeting');
+    if (!hdr) return;
+
+    const to = UI.wfCur || (typeof fxBase === 'function' ? fxBase() : 'USD');
+    const curs = typeof FX_CUR !== 'undefined' ? FX_CUR : ['USD', 'EUR', 'TRY', 'UAH'];
+    const snap = computeFinanceSnapshot(to);
+
+    // Quick Action Command Dock
+    const btns = [];
+    if (typeof can === 'function' && can('tender_create') && pxYes('tenders')) {
+      btns.push(`<button type="button" class="wf-dock-btn pri" onclick="A.newTender()">${ic('add', 's')} ${t('new_tender')}</button>`);
+    }
+    if (snap.canCash && pxYes('cash')) {
+      btns.push(`<button type="button" class="wf-dock-btn" onclick="pfGo('cash')">${ic('account_balance', 's')} ${t('wf_dock_cash')}</button>`);
+    }
+    if (snap.canAcc && pxYes('ledger')) {
+      btns.push(`<button type="button" class="wf-dock-btn" onclick="pfGo('ledger')">${ic('receipt_long', 's')} ${t('wf_dock_led')}</button>`);
+    }
+    if (pxYes('tasks')) {
+      btns.push(`<button type="button" class="wf-dock-btn" onclick="pfGo('tasks')">${ic('task_alt', 's')} ${t('wf_dock_tasks')}</button>`);
+    }
+    if (pxYes('reports')) {
+      btns.push(`<button type="button" class="wf-dock-btn" onclick="pfGo('reports')">${ic('bar_chart', 's')} ${t('wf_dock_rep')}</button>`);
+    }
+
+    const dockHtml = `<div class="wf-dash-dock"><div class="wf-dock-actions">${btns.join('')}</div><button type="button" class="wf-dock-btn" onclick="A.wfCustomize()">${ic('tune', 's')} ${t('wf_panel_cfg')}</button></div>`;
+
+    let bentoHtml = '';
+    if (snap.canCash || snap.canAcc) {
+      const m = v => v == null ? '—' : (typeof money === 'function' ? money(v, to) : v.toFixed(2) + ' ' + to);
+      const net = (snap.cashTotal || 0) + (snap.recTotal || 0) - (snap.payTotal || 0);
+      const cov = snap.payTotal > 0 ? Math.min(999, Math.round(((snap.cashTotal || 0) + (snap.recTotal || 0)) / snap.payTotal * 100)) : null;
+      const barW = (snap.payTotal || 0) + (snap.recTotal || 0) > 0
+        ? Math.min(100, Math.round((((snap.cashTotal || 0) + (snap.recTotal || 0)) / ((snap.cashTotal || 0) + (snap.recTotal || 0) + (snap.payTotal || 0))) * 100))
+        : 65;
+
+      bentoHtml = `
+        <section class="es-bento-wrap" data-es-sec="bento">
+          <div class="es-bento-head">
+            <div class="es-bento-title">${ic('monitoring', 's')}<span>${t('wf_bento_title')}</span></div>
+            <div class="es-bento-tools">
+              <div class="es-cur-tabs" role="group" aria-label="${esc(t('set_cur'))}">
+                ${curs.map(c => `<button type="button" aria-pressed="${c === to}" onclick="A.wfCur('${c}')">${c}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="es-bento-grid">
+            ${snap.canCash ? `<button type="button" class="es-tile" onclick="UI.cs&&(UI.cs.sel=null);pfGo('cash')"><span class="es-tile-lbl"><span>${t('fin_cash')}</span>${ic('account_balance', 's')}</span><b class="es-tile-val">${m(snap.cashTotal)}</b><span class="es-tile-sub">${t('fs_accs', { n: snap.accCount })}</span></button>` : ''}
+            ${snap.canAcc ? `<button type="button" class="es-tile pos" onclick="UI.lg=UI.lg||{};UI.lg.tab='cust';UI.lg.sel=null;pfGo('ledger')"><span class="es-tile-lbl"><span>${t('fin_recv')}</span>${ic('south_west', 's')}</span><b class="es-tile-val">${m(snap.recTotal)}</b><span class="es-tile-sub">${snap.recCnt ? t('fs_cust', { n: snap.recCnt }) : t('fs_none')}</span></button>` : ''}
+            ${snap.canAcc ? `<button type="button" class="es-tile neg" onclick="UI.lg=UI.lg||{};UI.lg.tab='sup';UI.lg.sel=null;pfGo('ledger')"><span class="es-tile-lbl"><span>${t('fin_payable')}</span>${ic('north_east', 's')}</span><b class="es-tile-val">${m(snap.payTotal)}</b><span class="es-tile-sub">${snap.payCnt ? t('fs_parties', { n: snap.payCnt }) : t('fs_none')}</span></button>` : ''}
+            ${snap.canAcc ? `<button type="button" class="es-tile net" onclick="pfGo('reports')"><span class="es-tile-lbl"><span>${t('fin_net')}</span>${ic('balance', 's')}</span><b class="es-tile-val">${m(net)}</b><span class="es-cov-bar"><i style="width:${barW}%"></i></span><span class="es-tile-sub">${snap.canCash && !snap.accCount ? t('wf_net_nocash') : (cov != null ? t('fs_cover', { p: '%' + cov }) : t('fs_formula'))}</span></button>` : ''}
+          </div>
+        </section>`;
+    }
+
+    const mob = window.innerWidth <= 700;
+    if (bentoHtml && mob) {
+      let shut = true; try { shut = localStorage.getItem('es_kpk_open') !== '1'; } catch (_) {}
+      bentoHtml = bentoHtml.replace('class="es-bento-wrap"', `class="es-bento-wrap${shut ? ' shut' : ''}"`)
+        .replace('<div class="es-bento-tools">', `<button type="button" class="es-kpk-tg" aria-expanded="${!shut}" onclick="A.wfKpk()">${ic(shut ? 'expand_more' : 'expand_less', 's')}<span>${shut ? t('wf_kpk_show') : t('wf_kpk_hide')}</span></button><div class="es-bento-tools">`);
+    }
+    hdr.insertAdjacentHTML('afterend', dockHtml);
+    const kpis = mainEl.querySelector('.grid.g4');
+    if (mob && kpis) kpis.insertAdjacentHTML('afterend', bentoHtml);
+    else mainEl.querySelector('.wf-dash-dock').insertAdjacentHTML('afterend', bentoHtml);
+  }
+
+  function applyDashVisibility(frame) {
+    if (UI.route !== 'dash') return;
+    const mainEl = frame.querySelector('#main');
+    if (!mainEl) return;
+    const cfg = getDashCfg();
+    const show = k => cfg[k] !== false;
+    const toggle = (el, k) => { if (el) el.style.display = show(k) ? '' : 'none'; };
+
+    toggle(mainEl.querySelector('.es-bento-wrap'), 'bento');
+    toggle(mainEl.querySelector('.grid.g4'), 'kpis');
+    toggle(mainEl.querySelector('.rm-card'), 'rem');
+    toggle(mainEl.querySelector('.gp-card'), 'gaps');
+    toggle(mainEl.querySelector('#dash-ship'), 'ship');
+    toggle(mainEl.querySelector('.fs-card'), 'fin');
+    toggle(mainEl.querySelector('.knRecent'), 'recent');
+    const opsGrid = [...mainEl.querySelectorAll(':scope > .grid.g2')].find(g => !g.querySelector('#dash-ship'));
+    toggle(opsGrid, 'ops');
+  }
+
+  function injectTableTools(frame) {
+    const mainEl = frame.querySelector('#main');
+    if (!mainEl || UI.route === 'dash') return;
+
+    const hdr = mainEl.querySelector('.ph');
+    const realTables = [...mainEl.querySelectorAll('table')].filter(tb => tb.offsetParent !== null && !tb.closest('.modal') && tb.querySelectorAll('tbody tr').length >= 2);
+    const hasTableOrList = UI.route !== 'tender' && (realTables.length > 0 || !!mainEl.querySelector('.p7-list'));
+    if (hdr && hasTableOrList && !hdr.querySelector('.wf-csv-btn')) {
+      let row = hdr.querySelector('.row');
+      if (!row) {
+        row = document.createElement('div');
+        row.className = 'row';
+        hdr.appendChild(row);
+      }
+      const csvBtn = document.createElement('button');
+      csvBtn.type = 'button';
+      csvBtn.className = 'btn sm wf-csv-btn';
+      csvBtn.title = 'Alt+E';
+      csvBtn.setAttribute('onclick', 'A.wfExportCsv()');
+      csvBtn.innerHTML = `${ic('download', 's')}<span class="hm">${t('wf_csv')}</span>`;
+
+      const prBtn = document.createElement('button');
+      prBtn.type = 'button';
+      prBtn.className = 'btn sm wf-print-btn';
+      prBtn.title = t('wf_print');
+      prBtn.setAttribute('onclick', 'window.print()');
+      prBtn.innerHTML = `${ic('print', 's')}<span class="hm">${t('wf_print')}</span>`;
+
+      const xlBtn = document.createElement('button');
+      xlBtn.type = 'button';
+      xlBtn.className = 'btn sm wf-xlsx-btn';
+      xlBtn.title = t('wf_xlsx_t');
+      xlBtn.setAttribute('onclick', 'A.wfExportXlsx()');
+      xlBtn.innerHTML = `${ic('table_view', 's')}<span class="hm">${t('wf_xlsx')}</span>`;
+
+      row.insertBefore(prBtn, row.firstChild);
+      row.insertBefore(csvBtn, prBtn);
+      row.insertBefore(xlBtn, csvBtn);
+    }
+
+    // Add Smart Instant Quick-Filter above visible multi-row tables
+    const tables = [...mainEl.querySelectorAll('table.tbl, table.stack')].filter(tb => {
+      if (tb.offsetParent === null || tb.closest('.modal')) return false;
+      const bodyRows = [...tb.querySelectorAll('tbody tr')].filter(r => !r.classList.contains('tot') && !r.classList.contains('total'));
+      return bodyRows.length >= 2;
+    });
+    for (const tb of tables) {
+      const host = tb.closest('.scroll, .pf-scroll, .twrap') || tb;
+      if (host.previousElementSibling && host.previousElementSibling.classList.contains('es-tbl-bar')) continue;
+      const bodyRows = [...tb.querySelectorAll('tbody tr')].filter(r => !r.classList.contains('tot') && !r.classList.contains('total'));
+      const total = bodyRows.length;
+      const bar = document.createElement('div');
+      bar.className = 'es-tbl-bar';
+      bar.innerHTML = `
+        <label class="es-tbl-search">${ic('search', 's')}<input type="search" placeholder="${esc(t('wf_tbl_ph'))}" aria-label="${esc(t('wf_tbl_ph'))}"></label>
+        <span class="es-tbl-count">${t('wf_rows', { v: total, t: total })}</span>
+      `;
+      const inp = bar.querySelector('input');
+      const cntEl = bar.querySelector('.es-tbl-count');
+      inp.addEventListener('input', () => {
+        const q = inp.value.trim().toLowerCase();
+        let vis = 0;
+        bodyRows.forEach(tr => {
+          const ok = !q || (tr.innerText || tr.textContent || '').toLowerCase().includes(q);
+          tr.style.display = ok ? '' : 'none';
+          if (ok) vis++;
+        });
+        cntEl.textContent = t('wf_rows', { v: vis, t: total });
+      });
+      host.parentNode.insertBefore(bar, host);
+    }
+  }
+
+  function fixAccessibility(frame) {
+    const calBtn = frame.querySelector('.rm-min .ux-calb');
+    if (calBtn && !calBtn.getAttribute('aria-label')) {
+      calBtn.setAttribute('aria-label', t('ux_cal'));
+      calBtn.title = t('ux_cal');
+    }
+  }
+
+  function syncScrollFab() {
+    let fab = document.getElementById('esTopFab');
+    if (window.scrollY > 320 && document.querySelector('#app .pf-frame')) {
+      if (!fab) {
+        fab = document.createElement('button');
+        fab.id = 'esTopFab';
+        fab.type = 'button';
+        fab.className = 'es-top-fab';
+        fab.innerHTML = `${ic('arrow_upward', 's')}<span>${t('wf_top')}</span>`;
+        fab.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.body.appendChild(fab);
+      }
+    } else if (fab) {
+      fab.remove();
+    }
+  }
+
+  const _origRenderWF = render;
+  render = function () {
+    const res = _origRenderWF.apply(this, arguments);
+    try {
+      const frame = document.querySelector('#app .pf-frame');
+      if (!frame || typeof me !== 'function' || !me()) return res;
+      injectTopbarControls(frame);
+      injectProfileExtras();
+      injectSidebarBadgesAndStatus(frame);
+      injectDashStudio(frame);
+      applyDashVisibility(frame);
+      injectTableTools(frame);
+      fixAccessibility(frame);
+      syncScrollFab();
+      // prototip: yeni tasarım öğeleri eklendikten sonra FARK/YENİ işaretlerini yeniden yerleştir
+      if (typeof pmPaint === 'function') { try { pmPaint(); } catch (_) {} }
+    } catch (err) {
+      console.warn('es_ux', err);
+    }
+    return res;
+  };
+
+  window.addEventListener('scroll', syncScrollFab, { passive: true });
+
+  // Auto-collapse drawer when shrinking to mobile viewport
+  try {
+    const mq = window.matchMedia('(max-width: 700px)');
+    const onMq = e => {
+      if (e.matches && typeof UI !== 'undefined' && UI.p4Expanded) {
+        UI.p4Expanded = false;
+        if (typeof render === 'function') render();
+      }
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onMq);
+    else if (mq.addListener) mq.addListener(onMq);
+  } catch (_) {}
+
+  // Global keyboard shortcuts & Escape to close calc popover
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeCalc(); return; }
+    if (!e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = (e.target && e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
+    const k = (e.key || '').toLowerCase();
+    if (k === 'd' && typeof pfMode === 'function' && typeof effTheme === 'function') {
+      e.preventDefault();
+      pfMode(effTheme() === 'dark' ? 'light' : 'dark');
+    } else if (k === 'c' && typeof A.wfDensity === 'function') {
+      e.preventDefault();
+      A.wfDensity();
+    } else if (k === 'e' && typeof A.wfExportCsv === 'function') {
+      e.preventDefault();
+      A.wfExportCsv();
+    } else if (k === 'm') {
+      e.preventDefault();
+      toggleCalc();
+    }
+  });
+})();
+
+// ================= PROTOTİP · Yeni tasarım tema düzeltmesi (2026-12-18) =================
+// 1) İlk açılışta cihazın açık/koyu ayarı izlenir (kullanıcı seçim yapmadıysa). Tema CSS'i yalnız data-theme ile çalıştığından öznitelik her zaman yazılır.
+// 2) Tema hangi düğmeyle değişirse değişsin (sol menü Açık/Koyu, profil menüsü "Tema", Alt+D) iki kayıt adına da yazılır; yenilemede kaybolmaz.
+(function(){
+ const KEYS=['agc_theme','asay.p1.agc_theme'];
+ const saved=()=>{try{for(const k of KEYS){const v=localStorage.getItem(k);if(v==='light'||v==='dark')return v}}catch(_){}return null};
+ const sys=()=>{try{return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(_){return 'light'}};
+ const meta=th=>{let m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}m.setAttribute('content',th==='dark'?'#090d12':'#0b1922')};
+ let userSet=!!saved(),busy=false;
+ const html=document.documentElement;
+ const cur=html.getAttribute('data-theme');
+ if(cur!=='light'&&cur!=='dark')html.setAttribute('data-theme',saved()||sys());
+ new MutationObserver(()=>{if(busy)return;const th=html.getAttribute('data-theme');if(th!=='light'&&th!=='dark')return;
+  if(userSet||saved()||th!==sys()){userSet=true;try{KEYS.forEach(k=>localStorage.setItem(k,th))}catch(_){}}}).observe(html,{attributes:true,attributeFilter:['data-theme']});
+ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(userSet)return;busy=true;html.setAttribute('data-theme',e.matches?'dark':'light');busy=false;try{render()}catch(_){}})}catch(_){}
+})();
+
+// ================= PROTOTİP · Kontrol paneli sadeleştirme (2026-12-19) =================
+// 1) Finansal kokpit görünüyorsa ikinci "Finans özeti" kartı gösterilmez (aynı bilgiler iki kez çıkmasın).
+//    Kokpiti görmeyen (kasa/cari yetkisi olmayan) kullanıcıda Finans özeti olduğu gibi kalır.
+// 2) "Son hareketler" kapalı başlar; başlığa dokununca açılır/kapanır, seçim bu tarayıcıda hatırlanır.
+Object.assign(T,{rec_open:['Aç','Show','Показати'],rec_close:['Kapat','Hide','Сховати']});
+const REC_KEY='asay.proto.recOpen';
+function recIsOpen(){try{return localStorage.getItem(REC_KEY)==='1'}catch(_){return false}}
+A.recTog=function(){try{localStorage.setItem(REC_KEY,recIsOpen()?'0':'1')}catch(_){}render()};
+function dashSlim(){
+ if(UI.route!=='dash')return;
+ const m=document.getElementById('main');if(!m)return;
+ if(m.querySelector('.es-bento-wrap'))m.querySelectorAll('section.fs-card').forEach(s=>s.remove());
+ const rec=m.querySelector('section.knRecent')||[...m.querySelectorAll('section.card')].find(s=>{const h=s.querySelector('.ch h2,.ch h3');return h&&/Son hareketler|Recent activity|Останні дії/i.test(h.textContent)});
+ if(!rec||rec.dataset.recDone)return;
+ rec.dataset.recDone='1';
+ const open=recIsOpen();rec.classList.add('rec-fold');rec.classList.toggle('rec-shut',!open);
+ const ch=rec.querySelector('.ch');if(!ch)return;
+ ch.setAttribute('role','button');ch.setAttribute('tabindex','0');ch.setAttribute('aria-expanded',String(open));
+ ch.setAttribute('onclick','if(!event.target.closest(\'a,button:not(.rec-tg)\'))A.recTog()');
+ ch.setAttribute('onkeydown',"if(event.key==='Enter'||event.key===' '){event.preventDefault();A.recTog()}");
+ if(!ch.querySelector('.rec-tg'))ch.insertAdjacentHTML('beforeend',`<button type="button" class="btn sm ghost rec-tg" aria-label="${esc(open?t('rec_close'):t('rec_open'))}">${ic(open?'expand_less':'expand_more','s')}<span>${open?t('rec_close'):t('rec_open')}</span></button>`);
+}
+const _renderDS=render;render=function(){const r=_renderDS.apply(this,arguments);try{dashSlim()}catch(e){console.warn('dashSlim',e)}return r};
 
 // ================= CANLI: profil menüsünde "Çıkış yap" (yalnız build_live.py ile derlenir; prototipte yok) =================
 const _renderLgo=render;render=function(){const r=_renderLgo.apply(this,arguments);try{lgoPaint()}catch(_){}return r};
