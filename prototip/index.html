@@ -20228,6 +20228,8 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
     wf_view: ['Görünüm', 'Density', 'Щільність'],
     wf_fx_now: ['Güncel kur', 'FX rates', 'Курси валют'],
     wf_late: ['gecikmiş', 'overdue', 'прострочено'],
+    wf_act_n: ['aktif', 'active', 'активних'],
+    wf_tot_n: ['toplam', 'total', 'усього'],
     wf_open_n: ['açık', 'open', 'відкрито'],
     wf_kpk_show: ['Kokpiti aç', 'Show cockpit', 'Показати'],
     wf_kpk_hide: ['Kokpiti kapat', 'Hide cockpit', 'Сховати'],
@@ -20615,7 +20617,8 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
       if (lock) btn.insertBefore(sp, lock);
       else btn.appendChild(sp);
     };
-    if (act.length > 0) addBadge('tenders', act.length, due7 ? 'warn' : 'ok');
+    // 2026-12-19: rozet aktif/toplam (ör. 4/6) — kazanılan talepler aktif sayılmaz ama toplamda görünür
+    if (tv.length > 0) addBadge('tenders', act.length === tv.length ? String(tv.length) : `${act.length}/${tv.length}`, due7 ? 'warn' : 'ok', `${act.length} ${t('wf_act_n')} · ${tv.length} ${t('wf_tot_n')}`);
     if (openTasks > 0) addBadge('tasks', openTasks, 'ok', `${openTasks} ${t('wf_open_n')}`);
     if (lateTasks > 0) { const b0 = rail.querySelector('.p4-navitem[data-p4-route="tasks"]'); if (b0 && !b0.querySelector('.es-nav-badge.bad')) { const sp = document.createElement('span'); sp.className = 'es-nav-badge bad'; sp.textContent = String(lateTasks); sp.title = `${lateTasks} ${t('wf_late')}`; const ok = b0.querySelector('.es-nav-badge'); if (ok) ok.after(sp); else b0.appendChild(sp); } }
     if (shipCnt > 0) addBadge('dispatch', shipCnt, 'ok');
