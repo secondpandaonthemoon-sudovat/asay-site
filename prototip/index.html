@@ -20907,15 +20907,16 @@ Object.assign(T,{
  tl_ttl:['Süreç çizelgesi','Process timeline','Хід запиту'],tl_m_req:['Talep tarihi','Request date','Дата запиту'],tl_m_app:['Son başvuru','Application deadline','Подання заявки'],tl_m_eta:['Parti {n} varış','Batch {n} arrival','Прибуття партії {n}'],
  tl_ago:['{n} gün geçti','{n} days ago','{n} дн. тому'],tl_in:['{n} gün kaldı','{n} days left','ще {n} дн.'],tl_nodate:['Girilmemiş','Not set','Не вказано'],tl_place:['Yer','Place','Місце'],tl_cust:['Kurum / müşteri','Customer','Клієнт'],
 });
-const TL_VK='asay.proto.tenderView',TL_FK='asay.proto.tenderFilters';
-const tlChart=()=>{try{return localStorage.getItem(TL_VK)!=='list'}catch(_){return true}};
+const TL_FK='asay.proto.tenderFilters';
+// sayfa her açılışta liste olarak gelir; çizelge yalnız o ziyarette seçilir, sayfadan çıkınca sıfırlanır
+const tlChart=()=>UI.tlView==='chart';
 function tlListDraw(){const e=document.getElementById('tlist');if(!e)return;e.innerHTML=tList();post()}
-function tlSwitch(){const c=tlChart();return`<div class="tl-who tl-sw" role="group" aria-label="${t('tl_view')}"><button type="button" aria-pressed="${c}" onclick="A.tlView('')">${ic('event','s')} ${t('tl_v_ch')}</button><button type="button" aria-pressed="${!c}" onclick="A.tlView('list')">${ic('table_view','s')} ${t('tl_v_li')}</button></div>`}
+function tlSwitch(){const c=tlChart();return`<div class="tl-who tl-sw" role="group" aria-label="${t('tl_view')}"><button type="button" aria-pressed="${!c}" onclick="A.tlView('list')">${ic('table_view','s')} ${t('tl_v_li')}</button><button type="button" aria-pressed="${c}" onclick="A.tlView('chart')">${ic('event','s')} ${t('tl_v_ch')}</button></div>`}
 function tlListDetail(r,job){const x=r.x,part=isPartner(),s=sectorById(x.sectorId),un=unreadCount(x);
  const cust=x.customerId?custName(x.customerId):x.institution,pl=[x.cityId?cityName(x.cityId):x.city,x.countryCode?countryName(x.countryCode):x.country].filter(Boolean).join(', ');
  const tags=part?'':(S.tags||[]).filter(g=>(x.tagIds||[]).includes(g.id)).map(g=>`<span class="tag ${esc(g.color)} tsm">${esc(tx(g.name))}</span>`).join('');
  const kv=[[t('tl_cust'),cust],[t('tl_place'),pl],part?['','']:[t('tl_who'),ownersTxt(x)],[t('tl_offer'),fd(x.offerDeadline)],[t('tl_due'),fd(x.deadline)]].filter(k=>k[1]);
- return`<div class="tl-dt"><div class="tl-tags">${shipMini(x)}${s?secTag(s,'tsm'):''}${xsecTags(x)}${priTag(x.priority)}${tags}${un?`<span class="tag bad tsm">${ic('chat','s')} ${un}</span>`:''}</div><dl>${kv.map(k=>`<div><dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd></div>`).join('')}</dl>
+ return`<div class="tl-dt"><div class="tl-tags">${awTag(x)}${shipMini(x)}${s?secTag(s,'tsm'):''}${xsecTags(x)}${priTag(x.priority)}${tags}${un?`<span class="tag bad tsm">${ic('chat','s')} ${un}</span>`:''}</div><dl>${kv.map(k=>`<div><dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd></div>`).join('')}</dl>
  <div class="tl-act"><button type="button" class="btn pri" onclick="A.open('${x.id}')">${t('tl_open')}</button>${tlCanStatus(x)?`<button type="button" class="btn" onclick="A.statusModal('${x.id}')">${t('tl_status')}</button>`:''}${job}</div></div>`}
 const _tListTL=tList;tList=function(){
  const base=()=>_tListTL.apply(this,arguments);if(UI.route!=='tenders')return base();
@@ -20924,10 +20925,10 @@ const _tListTL=tList;tList=function(){
  const pages=Math.max(1,Math.ceil(a.length/10));if(f.page>pages)f.page=pages;
  const xs=a.slice((f.page-1)*10,f.page*10),w=tlWin(),T_=tlTicks(w),{range,yr}=tlRange(w);const jobOn=p10TaskAccess(),jobs=jobOn?p10Jobs(xs):new Map();
  const rows=xs.map(tlRow).map(r=>{const x=r.x,on=UI.tlLSel===x.id,who=isPartner()?'':uName(x.ownerId).split(' ')[0];
-  return`<div class="tl-it${on?' on':''}"><span class="tl-st">${knStar(x)}</span><button type="button" class="tl-row" aria-expanded="${on}" data-tl="${esc(x.id)}" onclick="A.tlLSel('${x.id}')"><span class="tl-nm"><b>${esc(tx(x.title))}</b><span class="tl-mt"><small>${esc([x.ref,who].filter(Boolean).join(' · '))}</small>${awTag(x)}</span><small class="tl-msg m ${r.tone}">${esc(r.msg)}</small></span>${tlTrack(r,w,T_)}</button>${on?`<div class="tl-in">${tlListDetail(r,jobOn?p10Job(x,jobs.get(x.id)):'')}</div>`:''}</div>`}).join('');
- return`<div class="tl-card tl-list"><div class="tl-bar2"><span class="tl-cnt" role="status">${t('tl_cnt',{a:a.length,b:visTenders().length})}</span>${tlSwitch()}</div>
- <div class="tl-hd"><h2>${esc(t('tl_title',{r:range}))}${yr?` <small>${yr}</small>`:''}</h2>${tlNav()}</div>
- <div class="tl-bd"><div class="tl-top"><span>${t('tl_col')}</span>${tlAxis(w,T_)}</div>${rows}</div>${tlLegend().replace('</div>',`${xs.some(x=>x.status==='lost'||x.status==='arc')?`<span><i class="k off"></i>${t('tl_l_off')}</span>`:''}</div>`)}${pages>1?`<div class="pager" style="justify-content:flex-end">${pager(a.length,f.page,'A.tPage')}</div>`:''}</div>`};
+  return`<div class="tl-it${on?' on':''}"><span class="tl-st">${knStar(x)}</span><button type="button" class="tl-row" aria-expanded="${on}" data-tl="${esc(x.id)}" title="${esc(tx(x.title))}" onclick="A.tlLSel('${x.id}')"><span class="tl-nm"><b>${esc(tx(x.title))}</b><small>${esc([x.ref,who].filter(Boolean).join(' · '))}</small><small class="tl-msg m ${r.tone}">${esc(r.msg)}</small></span>${tlTrack(r,w,T_)}</button>${on?`<div class="tl-in">${tlListDetail(r,jobOn?p10Job(x,jobs.get(x.id)):'')}</div>`:''}</div>`}).join('');
+ const leg=tlLegend().replace(/<\/div>$/,`${xs.some(x=>x.status==='lost'||x.status==='arc')?`<span><i class="k off"></i>${t('tl_l_off')}</span>`:''}</div>`);
+ return`<div class="tl-card tl-mini tl-list"><div class="tl-hd"><h2>${esc(t('tl_title',{r:range}))}${yr?` <small>${yr}</small>`:''} <small class="tl-c2" role="status">${t('tl_cnt',{a:a.length,b:visTenders().length})}</small></h2>${tlNav()}${tlSwitch()}</div>
+ <div class="tl-bd"><div class="tl-top"><span>${t('tl_col')}</span>${tlAxis(w,T_)}</div>${rows}</div><div class="tl-ft">${leg}</div>${pages>1?`<div class="pager" style="justify-content:flex-end">${pager(a.length,f.page,'A.tPage')}</div>`:''}</div>`};
 // ---------- talebin içi ----------
 function tlRel(ms){if(ms==null)return['',''];const n=Math.round((ms-TODAY0)/DAY);return n===0?[t('tl_today'),'warn']:n<0?[t('tl_ago',{n:-n}),'']:[t('tl_in',{n}),'']}
 const tlMid=ms=>new Date(ms).setHours(0,0,0,0);
@@ -20952,11 +20953,11 @@ function tlPage(){const m=document.getElementById('main');if(!m)return;
   c.classList.add('tl-lf');c.classList.toggle('flt-on',op);
   q.insertAdjacentHTML('afterend',`<button type="button" class="btn tl-fb" aria-expanded="${op}" onclick="A.tlFlt(this)">${ic('filter_alt','s')} ${t('tl_flt')}${n?` <b class="tl-fn">${n}</b>`:''}</button>`)}}
 Object.assign(A,{
- tlView(v){try{localStorage.setItem(TL_VK,v)}catch(_){}const y=window.scrollY;render();window.scrollTo(0,y)},
+ tlView(v){UI.tlView=v;UI.tlLSel='';const y=window.scrollY;render();window.scrollTo(0,y)},
  tlLSel(id){UI.tlLSel=UI.tlLSel===id?'':id;tlListDraw();const b=[...document.querySelectorAll('.tl-row[data-tl]')].find(e=>e.dataset.tl===id);if(b)b.focus({preventScroll:true})},
  tlFlt(b){const c=b.closest('.knTenders'),on=c.classList.toggle('flt-on');b.setAttribute('aria-expanded',on);try{localStorage.setItem(TL_FK,on?'1':'0')}catch(_){}},
 });
-const _renderTL2=render;render=function(){const r=_renderTL2.apply(this,arguments);try{if(UI.uid)tlPage()}catch(e){console.warn('tl2',e)}return r};
+const _renderTL2=render;render=function(){if(UI.route!=='tenders')UI.tlView='';const r=_renderTL2.apply(this,arguments);try{if(UI.uid)tlPage()}catch(e){console.warn('tl2',e)}return r};
 document.head.insertAdjacentHTML('beforeend',`<style id="tl2-css">
 .tl-bar2{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 22px}.tl-list .tl-bar2{padding:0 0 14px}.tl-cnt{color:var(--mut);font-size:14px;font-weight:600}
 .tl-sw button{display:inline-flex;align-items:center;gap:6px}
@@ -20991,6 +20992,15 @@ document.head.insertAdjacentHTML('beforeend',`<style id="tl2-css">
  .tl-lf:not(.flt-on) .tfbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px}.tl-lf:not(.flt-on) .tfbar #tq{width:100%!important;min-width:0;max-width:none}.tl-lf .tl-fb{min-height:44px;width:auto!important}.tl-lf:not(.flt-on) .tfbar #tq{grid-column:1!important;min-height:44px}.tl-lf:not(.flt-on) .tfbar .tl-fb{grid-column:2!important}.tl-lf:not(.flt-on) .tfbar .tag.acc{grid-column:1/-1;justify-self:start}
  .tl-act .p10job,.tl-act .p10add{flex:1 1 100%}.tl-act .p10add{min-height:44px!important;justify-content:center}.tl-list .pager .btn{min-height:44px!important}
 }
+/* çizelge görünümü: kontrol panelindeki kısa çizelgeyle aynı satır */
+.tl-list.tl-mini{padding:12px 18px 10px!important}.tl-list.tl-mini .tl-top,.tl-list.tl-mini .tl-row{grid-template-columns:minmax(260px,400px) minmax(0,1fr)}
+.tl-list.tl-mini .tl-st{top:0;left:0}.tl-list.tl-mini .tl-st .knStar{width:34px;height:34px;min-height:0}.tl-list.tl-mini .tl-nm{padding-left:38px}.tl-list.tl-mini .tl-top>span{padding-left:38px}
+.tl-list.tl-mini .tl-in{padding:6px 12px 12px 38px}.tl-list.tl-mini .tl-in .tl-dt{gap:10px 28px}.tl-list.tl-mini .tl-ft .tl-lg{padding:0}.tl-list.tl-mini .pager{padding-top:8px}
+.tl-c2{margin-left:6px;white-space:nowrap}
+@media(max-width:1180px){.tl-list.tl-mini .tl-ax .min{display:none}.tl-list.tl-mini .tl-hd h2 small:not(.tl-c2){display:none}.tl-list.tl-mini .tl-hd h2{flex-basis:200px}}
+@media(max-width:820px){.tl-list.tl-mini{padding:10px 0 10px!important}.tl-list.tl-mini .tl-hd h2 .tl-c2{display:block;margin:0;font-size:12.5px}.tl-list.tl-mini .tl-sw{grid-column:1/-1;width:100%}.tl-list.tl-mini .tl-sw button{min-height:40px!important}
+ .tl-list.tl-mini .tl-row{padding:7px 14px 7px 50px}.tl-list.tl-mini .tl-nm{padding-left:0}.tl-list.tl-mini .tl-st{left:3px;top:4px}.tl-list.tl-mini .tl-st .knStar{width:44px;height:44px}
+ .tl-list.tl-mini .tl-top{padding:0 14px 4px 50px}.tl-list.tl-mini .tl-in{padding:4px 14px 14px}.tl-list.tl-mini .tl-in .tl-act .btn{min-height:44px}.tl-list.tl-mini .pager{padding:8px 14px 0}}
 </style>`);
 
 // ================= PROTOTİP · UI kit katmanı + sayfa eksikleri (2026-12-22) — YALNIZ prototip (build_live SKIP) =================
@@ -21286,7 +21296,7 @@ function dlPaint(){const a=document.getElementById('dl_l'),b=document.getElement
 function dlOpen(tg){const c=dlGet(tg);UI.dl={tg,items:JSON.parse(JSON.stringify(c.items)),lock:tg!=='me'&&!!c.lock,ed:''};const adm=isAdminUser(me());
  if(tg==='me'&&dlFor(UI.uid).lock)return openModal(mHead(t('dl_title'))+`<div class="mb"><div class="note">${ic('lock')}<div>${t('dl_locked')}</div></div></div><div class="mf"><button class="btn pri" onclick="closeModal()">${t('close')}</button></div>`,'nar');
  const mk=(v,l)=>`<option value="${esc(v)}" ${tg===v?'selected':''}>${esc(l)}${v!=='me'&&dlSaved(v)?' · '+t('dl_has'):''}</option>`;
- const who=adm?`<label class="f dl-who">${t('dl_for')}<select class="in" onchange="A.dlTo(this.value)">${mk('me',t('dl_me'))}${mk('all',t('dl_all'))}<optgroup label="${t('dl_roles')}">${S.roles.map(r=>mk('r:'+r.id,tx(r.name))).join('')}</optgroup><optgroup label="${t('dl_users')}">${S.users.filter(u=>u.active!==false&&u.id!==UI.uid).map(u=>mk('u:'+u.id,u.name)).join('')}</optgroup></select></label>`:'';
+ const who=adm?`<label class="f dl-who">${t('dl_for')}<select class="in" onchange="A.dlTo(this.value)">${mk('me',t('dl_me'))}${mk('all',t('dl_all'))}<optgroup label="${t('dl_roles')}">${S.roles.map(r=>mk('r:'+r.id,roleName(r)||r.id)).join('')}</optgroup><optgroup label="${t('dl_users')}">${S.users.filter(u=>u.active!==false&&u.id!==UI.uid).map(u=>mk('u:'+u.id,u.name)).join('')}</optgroup></select></label>`:'';
  openModal(mHead(t('dl_title'))+`<div class="mb dl">${who}${tg!=='me'?`<p class="xs mut dl-p">${t('dl_perm')}</p>`:''}<div class="dl-2"><div><div id="dl_l" class="dl-l"></div><div class="dl-h1">${t('dl_add')}</div><div id="dl_a" class="dl-a"></div></div><div class="dl-pv"><div class="dl-h1">${t('dl_prev')}</div><div id="dl_m" class="dl-m" aria-hidden="true"></div><p class="xs mut">${t('dl_phone')}</p></div></div>
  ${tg!=='me'?`<label class="chk dl-lk"><input type="checkbox" ${UI.dl.lock?'checked':''} onchange="UI.dl.lock=this.checked"> <span>${t('dl_lock')}<small class="mut">${t('dl_lockd')}</small></span></label>`:''}</div>
  <div class="mf dl-mf"><button type="button" class="btn ghost" onclick="A.dlReset()">${t('dl_reset')}</button>${tg!=='me'?`<button type="button" class="btn ghost" onclick="A.dlCopy()">${t('dl_copy')}</button>`:''}<span class="grow"></span><button type="button" class="btn" onclick="closeModal()">${t('cancel')}</button><button type="button" class="btn pri" onclick="A.dlSave()">${ic('check','s')} ${t('save')}</button></div>`,'wide');dlPaint()}
@@ -21309,7 +21319,7 @@ Object.assign(A,{
  dlStat(s){UI.tf=Object.assign(UI.tf||{},{status:s,page:1,preset:'',pinned:false});A.go('tenders')},
 });
 if(!knPaths.drag_indicator)knPath('drag_indicator','M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1');
-PR_NEW.unshift(['dashboard','Panel düzenini kendiniz kurun','Kontrol paneli › "Panel Düzeni": bölümleri sürükleyin ya da oklarla taşıyın, yarım ya da tam genişlik seçin, eklenti ekleyin. Yönetici aynı düzeni herkes, bir rol veya bir kişi için kaydedebilir.','dash']);
+PR_NEW.unshift(['receipt_long','Talep ve ihaleler: önce liste, kısa çizelge','Sayfa her açılışta liste olarak gelir. "Çizelge"ye geçince satırlar kontrol panelindeki gibi tek sıradır; ayrıntı satıra tıklayınca açılır.','tenders'],['dashboard','Panel düzenini kendiniz kurun','Kontrol paneli › "Panel Düzeni": bölümleri sürükleyin ya da oklarla taşıyın, yarım ya da tam genişlik seçin, eklenti ekleyin. Yönetici aynı düzeni herkes, bir rol veya bir kişi için kaydedebilir.','dash']);
 document.head.insertAdjacentHTML('beforeend',`<style id="dl-css">
 #dl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}#dl-grid>*{grid-column:1/-1;margin:0!important;min-width:0}#main #dl-grid>*,#main #dl-grid>.dash-ship-top{margin:0!important}#dl-grid>.dl-h{grid-column:span 1}
 #dl-grid>.dl-h.grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}#dl-grid>.dl-h .es-bento-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#dl-grid>.dl-h .shstats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
