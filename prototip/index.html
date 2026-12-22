@@ -17988,6 +17988,9 @@ try{if(typeof knPath==='function'){if(!knPaths.auto_awesome)knPath('auto_awesome
 const PM_VER='2026-12-15';
 const PM_DATE='15.12.2026';
 const PM=[
+ {id:'tline',route:'dash',src:'İstek',icon:'event',title:'Zaman çizelgesi ve yeni koyu tema',
+  desc:'Açık talepler tarih çizelgesinde. Satıra dokununca ayrıntı açılır; oklar ay değiştirir, isimler sorumluya göre süzer. "Panel düzeni" ile gizlenebilir.',
+  sel:'.tl-card-yok'},
  {id:'look',route:'dash',src:'P10',icon:'auto_awesome',title:'Yeni görünüm, menü ve ikonlar',
   desc:'Tüm ekranlar P10 görsel diline geçti. Sol menü daraltılıp genişletilebilir (sol üstteki düğme), ikonlar her cihazda görünür.',
   sel:'.p4-rail-toggle',global:1},
@@ -18272,6 +18275,7 @@ const PM_ROUNDS=[
  {n:34,d:'18 Ara', t:'Sol menü dikey grup adları', c:'#4338ca', ids:['rail']},
  {n:35,d:'18 Ara', t:'Özette Tahsilat ve Ödeme', c:'#15803d', ids:['ovpay']},
  {n:36,d:'18 Ara', t:'Eski sürüme göre farklar: yeni araçlar (bizim görünümümüzle)', c:'#0e7490', lbl:'diff', ids:['esdock','eskpk','escalc','estbl','esside','escut','esrec']},
+ {n:37,d:'22 Ara', t:'Zaman çizelgesi ve koyu tema', c:'#c2410c', ids:['tline']},
 ];
 const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
@@ -20270,6 +20274,7 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
   });
 
   const DASH_SECS = [
+    ['tl', 'Zaman Çizelgesi', 'Timeline', 'Графік'],
     ['bento', 'Finansal Kokpit (Nakit · Alacak · Borç · Net)', 'Financial Cockpit Strip', 'Фінансовий кокпіт'],
     ['kpis', 'Operasyonel KPI Kartları', 'Operational KPI Cards', 'Операційні KPI картки'],
     ['rem', 'Hatırlatmalar', 'Reminders', 'Нагадування'],
@@ -20300,6 +20305,7 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
     const m = document.querySelector('#main');
     const keys = new Set();
     if (!m) return keys;
+    if (m.querySelector('.tl-card')) keys.add('tl');
     if (m.querySelector('.es-bento-wrap')) keys.add('bento');
     if (m.querySelector('.grid.g4')) keys.add('kpis');
     if (m.querySelector('.rm-card')) keys.add('rem');
@@ -20792,6 +20798,7 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
     const show = k => cfg[k] !== false;
     const toggle = (el, k) => { if (el) el.style.display = show(k) ? '' : 'none'; };
 
+    toggle(mainEl.querySelector('.tl-card'), 'tl');
     toggle(mainEl.querySelector('.es-bento-wrap'), 'bento');
     toggle(mainEl.querySelector('.grid.g4'), 'kpis');
     toggle(mainEl.querySelector('.rm-card'), 'rem');
@@ -21001,6 +21008,141 @@ function dashSlim(){
  if(!ch.querySelector('.rec-tg'))ch.insertAdjacentHTML('beforeend',`<button type="button" class="btn sm ghost rec-tg" aria-label="${esc(open?t('rec_close'):t('rec_open'))}">${ic(open?'expand_less':'expand_more','s')}<span>${open?t('rec_close'):t('rec_open')}</span></button>`);
 }
 const _renderDS=render;render=function(){const r=_renderDS.apply(this,arguments);try{dashSlim()}catch(e){console.warn('dashSlim',e)}return r};
+
+// ================= PROTOTİP · Zaman çizelgesi (2026-12-22) — YALNIZ prototip (build_live SKIP) =================
+// Kontrol panelinin üstünde açık taleplerin tarih çizelgesi + koyu temanın çizelge tasarımındaki renkleri.
+// Geniş ekran: solda talep, sağda çubuk, altta seçilen talep. Telefon: çubuk talebin altında tam genişlikte, ayrıntı satırın altında açılır; yana kaydırma yok.
+Object.assign(T,{
+ tl_title:['{r} çizelgesi','Timeline: {r}','Графік: {r}'],tl_all:['Hepsi','All','Усі'],tl_who:['Sorumlu','Owner','Відповідальний'],
+ tl_prev:['Önceki ay','Previous month','Попередній місяць'],tl_next:['Sonraki ay','Next month','Наступний місяць'],tl_today:['Bugün','Today','Сьогодні'],
+ tl_l_offer:['Teklif aşaması','Quoting','Етап пропозиції'],tl_l_won:['Kazanıldı','Won','Виграно'],tl_l_late:['Teslim tarihi geçti','Past delivery date','Термін поставки минув'],tl_l_due:['Teklif son tarihi','Quote deadline','Термін пропозиції'],
+ tl_offer:['Teklif tarihi','Quote date','Дата пропозиції'],tl_due:['Teslim tarihi','Delivery date','Дата поставки'],
+ tl_w_late:['Teslim tarihi {n} gün önce geçti','Delivery date passed {n} days ago','Термін поставки минув {n} дн. тому'],tl_w_today:['Teslim tarihi bugün','Delivery due today','Поставка сьогодні'],tl_w_left:['Teslime {n} gün var','{n} days to delivery','До поставки {n} дн.'],tl_w_none:['Teslim tarihi girilmemiş','No delivery date','Немає дати поставки'],
+ tl_o_late:['Teklif tarihi {n} gün önce geçti, sonuç girilmedi','Quote date passed {n} days ago, no result entered','Термін пропозиції минув {n} дн. тому, результат не внесено'],tl_o_today:['Teklif bugün kapanıyor','Quote closes today','Пропозиція закривається сьогодні'],tl_o_left:['Teklife {n} gün var','{n} days to quote','До пропозиції {n} дн.'],tl_o_none:['Teklif tarihi girilmemiş','No quote date','Немає дати пропозиції'],tl_o_sent:['Teklif verildi, sonuç bekleniyor','Quote sent, awaiting result','Пропозицію подано, очікується результат'],
+ tl_status:['Durumu gir','Set status','Вказати статус'],tl_open:['Talebi aç','Open request','Відкрити запит'],tl_more:['Tümünü göster ({n})','Show all ({n})','Показати всі ({n})'],tl_less:['Daha az göster','Show less','Показати менше'],
+ tl_none:['Açık talep yok.','No open requests.','Немає відкритих запитів.'],
+});
+const TL_MAX=8;
+const tlIso=(y,m,d)=>new Date(y,m,d).getTime();
+const tlDay=s=>s?new Date(String(s).slice(0,10)+'T00:00:00').getTime():null;
+// iki aylık pencere: 10 gün öncesinin ayından başlar; ok düğmeleri birer ay kaydırır
+function tlWin(){const b=new Date(TODAY0-10*DAY),o=UI.tlOff||0;const y=b.getFullYear(),m=b.getMonth()+o;return{a:tlIso(y,m,1),b:tlIso(y,m+2,1),m1:new Date(y,m,1),m2:new Date(y,m+1,1)}}
+const tlMon=(d,f)=>d.toLocaleDateString(LOC[lang()],{month:f||'long'});
+const tlOpenSet=()=>visTenders().filter(x=>ACTIVE.includes(x.status)||(x.status==='won'&&shipAgg(x).st!=='delivered'));
+const tlOwn=x=>[x.ownerId,...(x.coOwners||[])].filter(Boolean);
+function tlRow(x){const won=x.status==='won',off=tlDay(x.offerDeadline),due=tlDay(x.deadline)||null;
+ const start=tlDay(x.reqDate)||new Date(x.createdAt).setHours(0,0,0,0);
+ const key=won?due:(off||due),n=key==null?null:Math.round((key-TODAY0)/DAY);
+ const on=off==null?null:Math.round((off-TODAY0)/DAY);
+ let msg,tone='';
+ if(won){const d=due==null?null:Math.round((due-TODAY0)/DAY);msg=d==null?t('tl_w_none'):d<0?t('tl_w_late',{n:-d}):d===0?t('tl_w_today'):t('tl_w_left',{n:d});tone=d!=null&&d<0?'bad':d!=null&&d<=7?'warn':''}
+ else if(x.status==='off'){msg=t('tl_o_sent')}
+ else{msg=on==null?t('tl_o_none'):on<0?t('tl_o_late',{n:-on}):on===0?t('tl_o_today'):t('tl_o_left',{n:on});tone=on!=null&&on<0?'bad':on!=null&&on<=7?'warn':''}
+ return{x,won,off,due,start,end:Math.max(start,due||off||start),n,msg,tone}}
+function tlDetail(r){const x=r.x,cust=x.customerId?custName(x.customerId):x.institution;const own=isPartner()?'':ownersTxt(x);
+ return`<div class="tl-dt"><div class="tl-dh"><small>${esc([x.ref,cust].filter(Boolean).join(' · '))}</small><b>${esc(tx(x.title))}</b><span class="tl-msg ${r.tone}">${esc(r.msg)}</span></div>
+ <dl>${own?`<div><dt>${t('tl_who')}</dt><dd>${esc(own)}</dd></div>`:''}<div><dt>${t('tl_offer')}</dt><dd>${fd(x.offerDeadline)}</dd></div><div><dt>${t('tl_due')}</dt><dd>${fd(x.deadline)}</dd></div></dl>
+ <div class="tl-act"><button type="button" class="btn pri" onclick="A.open('${x.id}')">${t('tl_open')}</button>${tlCanStatus(x)?`<button type="button" class="btn" onclick="A.statusModal('${x.id}')">${t('tl_status')}</button>`:''}</div></div>`}
+function tlCard(){
+ const all=tlOpenSet().map(tlRow).sort((a,b)=>(a.n==null?1e9:a.n)-(b.n==null?1e9:b.n)||a.x.ref.localeCompare(b.x.ref));
+ const owners=isPartner()?[]:[...new Set(all.flatMap(r=>tlOwn(r.x)))];
+ if(UI.tlWho&&!owners.includes(UI.tlWho))UI.tlWho='';
+ const list=UI.tlWho?all.filter(r=>tlOwn(r.x).includes(UI.tlWho)):all;
+ const w=tlWin(),N=w.b-w.a,pc=v=>(Math.min(1,Math.max(0,(v-w.a)/N))*100).toFixed(2)+'%';
+ const shown=UI.tlAll?list:list.slice(0,TL_MAX);
+ const cur=shown.find(r=>r.x.id===UI.tlSel)||shown[0];
+ const y1=w.m1.getFullYear(),y2=w.m2.getFullYear(),yNow=new Date(TODAY0).getFullYear();
+ const range=lang()==='uk'?`${tlMon(w.m1)} – ${tlMon(w.m2)}`:`${tlMon(w.m1)} ve ${tlMon(w.m2)}`;
+ const yr=y1!==y2?`${y1} / ${y2}`:y1!==yNow?String(y1):'';
+ const ticks=[w.m1,w.m2].flatMap(d=>[[d,`1 ${tlMon(d,'short')}`,1],...[8,15,22].map(k=>[new Date(d.getFullYear(),d.getMonth(),k),String(k),k===15?1:0])]);
+ const inW=TODAY0>=w.a&&TODAY0<w.b,today=inW?`<i class="tl-now" style="left:${pc(TODAY0+DAY/2)}"></i>`:'';
+ const grid=ticks.map(k=>`<i class="tl-g" style="left:${pc(k[0].getTime())}"></i>`).join('');
+ const axis=`<div class="tl-ax" aria-hidden="true">${ticks.map(k=>`<span class="${k[2]?'':'min'}" style="left:${pc(k[0].getTime())}">${k[1]}</span>`).join('')}</div>`;
+ const rows=shown.map(r=>{const e=r.end+DAY,late=r.due&&r.due<TODAY0&&r.x.status!=='off';const vis=e>w.a&&r.start<w.b;
+  const bar=vis?`<i class="tl-bar ${r.won?'won':''}${late?' cut':''}" style="left:${pc(r.start)};width:calc(${pc(e)} - ${pc(r.start)})"></i>`:'';
+  const lt=late&&TODAY0>w.a&&e<w.b?`<i class="tl-late${vis?'':' solo'}" style="left:${pc(e)};width:calc(${pc(TODAY0+DAY/2)} - ${pc(e)})"></i>`:'';
+  const dm=r.off&&r.off>=w.a&&r.off<w.b?`<i class="tl-dm" style="left:${pc(r.off+DAY/2)}"></i>`:'';
+  const out=!vis&&!lt?`<em class="tl-out ${r.start>=w.b?'r':''}">${r.start>=w.b?fd(new Date(r.start+DAY/2).toISOString())+' ›':'‹ '+fd(r.x.deadline||r.x.offerDeadline||r.x.reqDate)}</em>`:'';
+  const on=cur&&r.x.id===cur.x.id,who=isPartner()?'':uName(r.x.ownerId).split(' ')[0],mo=on&&!UI.tlShut;
+  return`<div class="tl-it${on?' on':''}"><button type="button" class="tl-row" aria-pressed="${on}" onclick="A.tlSel('${r.x.id}')"><span class="tl-nm"><b>${esc(tx(r.x.title))}</b><small>${esc([r.x.ref,who].filter(Boolean).join(' · '))}</small><small class="tl-msg m ${r.tone}">${esc(r.msg)}</small></span><span class="tl-tr">${grid}${today}${bar}${lt}${dm}${out}</span></button>${mo?`<div class="tl-in">${tlDetail(r)}</div>`:''}</div>`}).join('');
+ const tag=typeof pmTag==='function'&&typeof PM!=='undefined'&&PM.find&&PM.find(m=>m.id==='tline'&&m.r);
+ return`<section class="card tl-card" aria-label="${esc(t('tl_title',{r:range}))}"><div class="tl-hd"><h2>${esc(t('tl_title',{r:range}))}${yr?` <small>${yr}</small>`:''}${tag?' '+pmTag(tag):''}</h2><div class="tl-nav"><button type="button" class="btn ico" aria-label="${t('tl_prev')}" title="${t('tl_prev')}" onclick="A.tlGo(-1)">${ic('chevron_left','s')}</button><button type="button" class="btn" ${UI.tlOff?'':'disabled'} onclick="A.tlGo(0)">${t('tl_today')}</button><button type="button" class="btn ico" aria-label="${t('tl_next')}" title="${t('tl_next')}" onclick="A.tlGo(1)">${ic('chevron_right','s')}</button></div>
+ ${owners.length>1?`<div class="tl-who" role="group" aria-label="${t('tl_who')}"><button type="button" aria-pressed="${!UI.tlWho}" onclick="A.tlWho('')">${t('tl_all')}</button>${owners.map(o=>`<button type="button" aria-pressed="${UI.tlWho===o}" onclick="A.tlWho('${o}')">${esc(uName(o).split(' ')[0])}</button>`).join('')}</div>`:''}</div>
+ ${list.length?`<div class="tl-bd"><div class="tl-top"><span>${t('tl_col')}</span>${axis}</div>${rows}</div>${list.length>TL_MAX?`<button type="button" class="btn ghost tl-more" onclick="A.tlAll()">${UI.tlAll?t('tl_less'):t('tl_more',{n:list.length})}</button>`:''}
+ <div class="tl-lg"><span><i class="k"></i>${t('tl_l_offer')}</span><span><i class="k won"></i>${t('tl_l_won')}</span><span><i class="k late"></i>${t('tl_l_late')}</span><span><i class="k dm"></i>${t('tl_l_due')}</span><span><i class="k now"></i>${t('tl_today')}, ${new Date(TODAY0).toLocaleDateString(LOC[lang()],{day:'numeric',month:'long'})}</span></div>
+ ${cur?`<div class="tl-out-dt">${tlDetail(cur)}</div>`:''}`:emptyBox('event_available',t('tl_none'))}</section>`}
+T.tl_col=['Talep','Request','Запит'];
+function tlCanStatus(x){try{return can('tender_status')&&!isPartner()}catch(_){return false}}
+// yalnız kart yeniden çizilir: sayfa başa atmaz
+function tlDraw(){const m=document.getElementById('main');if(!m||UI.route!=='dash')return;m.classList.add('tl-on');
+ let off=false;try{off=(JSON.parse(localStorage.getItem('es_dash_cfg')||'{}')||{}).tl===false}catch(_){}
+ const old=m.querySelector('.tl-card'),h=tlCard();
+ if(old)old.outerHTML=h;else{const a=m.querySelector('.wf-dash-dock')||m.querySelector('.ph');if(!a)return;a.insertAdjacentHTML('afterend',h)}
+ if(off)m.querySelector('.tl-card').style.display='none'}
+Object.assign(A,{
+ tlSel(id){const same=UI.tlSel===id||(!UI.tlSel&&document.querySelector('.tl-it.on .tl-row')===document.activeElement);UI.tlShut=same?!UI.tlShut:false;UI.tlSel=id;tlDraw();const b=document.querySelector('.tl-it.on .tl-row');if(b)b.focus({preventScroll:true})},
+ tlWho(o){UI.tlWho=o;UI.tlSel='';UI.tlAll=false;tlDraw()},
+ tlGo(n){UI.tlOff=n?(UI.tlOff||0)+n:0;tlDraw()},
+ tlAll(){UI.tlAll=!UI.tlAll;tlDraw()},
+});
+const _renderTL=render;render=function(){const r=_renderTL.apply(this,arguments);try{if(UI.uid&&UI.route==='dash')tlDraw()}catch(e){console.warn('tl',e)}return r};
+document.head.insertAdjacentHTML('beforeend',`<style id="tl-css">
+/* koyu tema: çizelge tasarımının renkleri */
+:root[data-theme=dark],:root[data-theme=dark] .pf-frame{--bg:#15181D;--bg2:#0F1115;--card:#1C2027;--accent:#FF8A4C;--card2:#262B34;--ink:#ECEFF3;--mut:#AEB6C2;--faint:#9BA4B1;--line:#2A2F38;--line2:#3A414D;--edge:#2A2F38;--acc:#FF8A4C;--acc-h:#FF9A62;--acc-soft:#3B2519;--acc-ink:#1C0D04;--p3-border:#2A2F38;--p3-subtle:#21262E;--p3-orange:#FF8A4C}
+:root[data-theme=dark] .pf-frame,:root[data-theme=dark] body{background:#15181D}
+:root[data-theme=dark] .pf-frame .pf-rail,:root[data-theme=dark] .pf-frame .pf-top{background:#0F1115}
+:root[data-theme=dark] .pf-frame .pf-top .pf-user{background:none}
+:root[data-theme=dark] .pf-frame .wf-dock-btn.pri,:root[data-theme=dark] .pf-frame .wf-dock-btn.pri *,:root[data-theme=dark] .pf-frame .chip.on,:root[data-theme=dark] .pf-frame .chip.on *{color:#1C0D04!important}
+:root[data-theme=dark] .pf-frame .gp-due.bad,:root[data-theme=dark] .pf-frame .knLate{color:#FF9C9C!important}
+.tl-card{--t-q:#3F74CF;--t-w:#23936A;--t-l:#D14343;--t-l2:#F6CFCF;--t-n:#D9531E;--t-d:#19191b;--t-bad:#B42323;--t-warn:#9A4A00;padding:20px 22px!important;margin-bottom:16px;min-width:0}
+:root[data-theme=dark] .tl-card{--t-q:#6E9BE8;--t-w:#6CC5A1;--t-l:#F47C7C;--t-l2:#6B2D33;--t-n:#FF8A4C;--t-d:#fff;--t-bad:#FF9C9C;--t-warn:#FFB48A}
+.tl-hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.tl-hd h2{margin:0;flex:1 1 260px;font-size:21px;line-height:1.25;font-weight:700;letter-spacing:-.015em}.tl-hd h2 small{font-size:14px;color:var(--mut);font-weight:500}.tl-hd h2 .pm-tag{vertical-align:middle;letter-spacing:0}
+.tl-nav{display:flex;gap:6px}.tl-nav .btn{min-height:40px}.tl-nav .btn.ico{width:40px}.tl-nav .btn:disabled{opacity:.55}
+.tl-who{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:10px;min-width:0}
+.tl-who button{min-height:36px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tl-who button[aria-pressed=true]{background:var(--card2);box-shadow:inset 0 0 0 1px var(--line2)}
+.tl-top,.tl-row{display:grid;grid-template-columns:minmax(200px,290px) minmax(0,1fr)}
+.tl-top{color:var(--mut);font-size:13px;font-weight:600;padding-bottom:8px}.tl-top>span{padding-left:8px}
+.tl-ax{position:relative;height:20px}.tl-ax span{position:absolute;white-space:nowrap}
+.tl-it{border-top:1px solid var(--line)}.tl-it.on{background:var(--card2)}
+.tl-row{width:100%;border:0;padding:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;align-items:stretch}
+@media(hover:hover){.tl-it:not(.on) .tl-row:hover{background:color-mix(in srgb,var(--card2) 55%,transparent)}}
+.tl-row:focus-visible,.tl-who button:focus-visible{outline:2px solid var(--t-n);outline-offset:-2px}
+.tl-nm{padding:11px 16px 11px 8px;min-width:0}.tl-nm b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.tl-nm small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.tl-nm .m{display:none}
+.tl-tr{position:relative;min-height:60px;overflow:hidden}.tl-tr>i{position:absolute;display:block}
+.tl-g{top:0;bottom:0;width:1px;background:var(--line)}
+.tl-now{top:0;bottom:0;width:2px;margin-left:-1px;background:var(--t-n)}
+.tl-bar,.tl-late{top:calc(50% - 8px);height:16px;border-radius:5px;min-width:4px}.tl-bar{background:var(--t-q)}.tl-bar.won{background:var(--t-w)}.tl-bar.cut{border-radius:5px 0 0 5px}
+.tl-late{border-radius:0 5px 5px 0}.tl-late.solo{border-radius:5px}.tl-late,.tl-lg .late{background:repeating-linear-gradient(135deg,var(--t-l) 0 4px,var(--t-l2) 4px 9px)}
+.tl-dm{top:calc(50% - 7px);width:14px;height:14px;margin-left:-7px;box-sizing:border-box;background:var(--t-d);border:3px solid var(--card);transform:rotate(45deg)}
+.tl-out{position:absolute;top:50%;left:6px;transform:translateY(-50%);font-style:normal;font-size:12.5px;color:var(--mut);background:var(--card);padding:0 4px;border-radius:4px}.tl-out.r{left:auto;right:6px}.tl-it.on .tl-out{background:var(--card2)}
+.tl-more{margin:10px 0 14px;min-height:40px}
+.tl-lg{display:flex;flex-wrap:wrap;gap:8px 22px;border-top:1px solid var(--line);padding-top:14px;color:var(--mut);font-size:13px}.tl-lg span{display:flex;align-items:center;gap:8px}
+.tl-lg i{width:22px;height:12px;border-radius:4px;background:var(--t-q);flex:none}.tl-lg i.won{background:var(--t-w)}.tl-lg i.dm{width:9px;height:9px;border-radius:0;background:var(--t-d);transform:rotate(45deg)}.tl-lg i.now{width:2px;height:14px;border-radius:0;background:var(--t-n)}
+.tl-in{display:none}.tl-out-dt{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
+.tl-dt{display:flex;flex-wrap:wrap;gap:16px 36px;align-items:center}.tl-dh{flex:1 1 300px;min-width:0}.tl-dh small{display:block;color:var(--mut);font-size:13px}.tl-dh b{display:block;font-size:18px;line-height:1.3;margin:2px 0 5px;overflow-wrap:anywhere}
+.tl-msg{font-weight:600;color:var(--mut)}.tl-nm .tl-msg{color:var(--mut)}.tl-msg.warn,.tl-nm .tl-msg.warn{color:var(--t-warn)}.tl-msg.bad,.tl-nm .tl-msg.bad{color:var(--t-bad)}
+.tl-dt dl{flex:1 1 320px;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:12px 16px}.tl-dt dt{color:var(--mut);font-size:13px}.tl-dt dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+.tl-act{display:flex;flex-wrap:wrap;gap:10px}.tl-act .btn{min-height:44px;padding:0 18px}
+/* eski tur açıklamaları panelde çizelgenin önünü kapatmasın; "Neler yeni?" listesinde duruyorlar */
+#main.tl-on .pm-note{display:none}#main.tl-on .pm-hl{outline:none!important;box-shadow:none!important}
+@media(max-width:820px){
+ .tl-card{padding:16px 0 14px!important}
+ .tl-hd{padding:0 14px;gap:10px;margin-bottom:12px}.tl-hd h2{font-size:18px;flex:1 1 100%}
+ .tl-nav{width:100%}.tl-nav .btn{min-height:44px;flex:1;justify-content:center}.tl-nav .btn.ico{width:auto}
+ .tl-who{width:100%;overflow-x:auto;scrollbar-width:none;box-sizing:border-box}.tl-who button{min-height:44px;flex:1 0 auto}
+ .tl-top{display:block;padding:0 14px 6px}.tl-top>span{display:none}.tl-ax{font-size:12px}
+ .tl-row{display:block;padding:12px 14px}.tl-nm{display:block;padding:0}.tl-nm .m{display:block}
+ .tl-tr{display:block;min-height:34px;margin-top:8px}
+ .tl-lg{padding:12px 14px 0;gap:8px 16px;font-size:12.5px}
+ .tl-more{margin:8px 14px;width:calc(100% - 28px);min-height:44px}
+ .tl-out-dt{display:none}.tl-in{display:block;padding:2px 14px 16px}
+ .tl-in .tl-dh{display:none}.tl-in .tl-dt{display:block}.tl-in .tl-act{margin-top:14px}.tl-in .tl-act .btn{flex:1;justify-content:center}
+}
+@media(max-width:480px){.tl-ax .min{display:none}}
+</style>`);
 
 // ================= CANLI: profil menüsünde "Çıkış yap" (yalnız build_live.py ile derlenir; prototipte yok) =================
 const _renderLgo=render;render=function(){const r=_renderLgo.apply(this,arguments);try{lgoPaint()}catch(_){}return r};
