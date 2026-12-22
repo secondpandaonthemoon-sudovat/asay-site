@@ -6628,6 +6628,12 @@ html[data-theme=dark] .pf-frame .pf-rail .es-nav-badge,html[data-theme=dark] .pf
 html[data-theme=dark] .pf-frame .pf-rail .es-nav-badge.ok,html[data-theme=dark] .pf-frame .pf-rail .p4-navitem.sel .es-nav-badge.ok{background:#123f33!important;color:#8ce8c8!important}
 html[data-theme=dark] .pf-frame .pf-rail .es-nav-badge.warn,html[data-theme=dark] .pf-frame .pf-rail .p4-navitem.sel .es-nav-badge.warn{background:#4a3408!important;color:#fcd98a!important}
 html[data-theme=dark] .pf-frame .pf-rail .es-nav-badge.bad,html[data-theme=dark] .pf-frame .pf-rail .p4-navitem.sel .es-nav-badge.bad{background:#51202a!important;color:#ffb9c4!important}
+/* toplu seçim kutusu: iki satırlı kayıtlarda üstte ayrı satıra düşmesin, solda ortada dursun */
+#main :is(#sec-items,#sec-sup) :has(>.bs-cb){position:relative;padding-inline-start:30px!important}
+#main :is(#sec-items,#sec-sup) .bs-cb{position:absolute!important;inset-inline-start:0;top:50%;transform:translateY(-50%);margin:0!important}
+/* kapalı bölüm satırında da kilit işareti görünsün */
+.pf-frame #main .dlay section.acc.shut>.acc-h>.lm-lock{display:inline-flex!important;margin-inline-start:0;position:static!important}
+.pf-frame #main .dlay section.acc.shut>.acc-h>:is(h2,h3):has(~.lm-lock){margin-inline-end:auto!important}
 </style>
 </head>
 <body>
@@ -9552,11 +9558,11 @@ function supSection(x){if(!spAllowed())return'';const E=spCanEdit();
   ${L.length||P.length?`<div class="pl-lns">${L.map(l=>plLine(x,l)).join('')}${P.map(l=>plLine(x,l)).join('')}</div>`:`<div class="pl-none">${t('isup_none')}</div>`}</div>`}).join('');
  const looseBlk=`<div class="pl-it pl-xt"><div class="pl-h"><span class="pl-ico">${ic('inventory_2','s')}</span><div class="pl-nm"><b>${t('px_extras')}</b>${loose.length?`<span class="xs mut"> · ${loose.length}</span>`:''}</div>${E?`<div class="pl-act"><button class="btn sm ghost" onclick="A.pxModal('${x.id}','','')">${ic('add','s')}<span>${t('px_add')}</span></button></div>`:''}</div>
   ${loose.length?`<div class="pl-lns">${loose.map(l=>plLine(x,l)).join('')}</div>`:`<div class="pl-none">${E?t('px_hint'):t('none')}</div>`}</div>`;
- const tot=curSums(links);
- const sum=Object.keys(bySup).length?`<div class="pl-sum"><div class="pl-sumh">${t('isup_by_sup')}</div>${Object.entries(bySup).map(([sid,L])=>{const s=supById(sid)||{name:'?'};return`<div class="pl-sr"><button class="lnk" onclick="A.spOpen('${sid}')">${esc(s.name)}</button><span class="xs mut">${t('isup_n_items',{n:L.length})}</span><b>${curSumTxt(curSums(L))}</b>${E?`<button class="btn ico ghost" title="${t('px_add')}" aria-label="${t('px_add')} · ${esc(s.name)}" onclick="A.pxModal('${x.id}','','','${sid}')">${ic('add','s')}</button>`:'<span></span>'}</div>`}).join('')}<div class="pl-grand"><span>${t('isup_total')}</span><b>${curSumTxt(tot)}</b></div></div>`:'';
+ const tot=curSums(links),bt=ovBuyOf(x);
+ const sum=Object.keys(bySup).length?`<div class="pl-sum"><div class="pl-sumh">${t('isup_by_sup')}</div>${Object.entries(bySup).map(([sid,L])=>{const s=supById(sid)||{name:'?'};return`<div class="pl-sr"><button class="lnk" onclick="A.spOpen('${sid}')">${esc(s.name)}</button><span class="xs mut">${t('isup_n_items',{n:L.length})}</span><b>${curSumTxt(curSums(L))}</b>${E?`<button class="btn ico ghost" title="${t('px_add')}" aria-label="${t('px_add')} · ${esc(s.name)}" onclick="A.pxModal('${x.id}','','','${sid}')">${ic('add','s')}</button>`:'<span></span>'}</div>`}).join('')}<div class="pl-grand"><span>${t('pv_buytot')}<small class="mut" style="display:block;font-weight:400">${t('pv_alltot')}: ${curSumTxt(tot)}</small></span><b>${bt.v==null?t('ov_nofx'):money(bt.v,tenderCur(x))}</b></div></div>`:'';
  return`<section class="card supsec" id="sec-sup"><div class="ch pl-top"><h2>${ic('storefront','s')} ${t('sup_title')}</h2>
  <div class="pl-tb"><span class="tag tsm" title="${t('sup_admin_only')}">${ic('lock','s')}<span class="hm">${t('sup_admin_only')}</span></span>${E&&items.length?`<label class="pl-all" title="${t('isup_sel_all')}"><input type="checkbox" aria-label="${t('isup_sel_all')}" ${allOn?'checked':''} onchange="A.iselAll('${x.id}',this.checked)"><span class="hm">${t('isup_sel_all')}</span></label>`:''}${E&&selIds.length?`<button class="btn sm pri" onclick="A.isupModal('${x.id}','${selIds.join(',')}')">${ic('playlist_add','s')} ${t('isup_assign_sel')} (${selIds.length})</button>`:''}${links.length?`<button class="btn sm ghost" title="${t('px_xl_export')}" onclick="A.pxExport('${x.id}')">${ic('download','s')}<span class="hm">${t('px_xl_export')}</span></button>`:''}${E?`<button class="btn sm" onclick="A.pxModal('${x.id}','','')">${ic('add','s')} ${t('px_add')}</button>`:`<span class="tag tsm">${ic('visibility','s')} ${t('area_view')}</span>`}<button class="btn ico ghost" title="${t('nav_suppliers')}" aria-label="${t('nav_suppliers')}" onclick="A.go('suppliers')">${ic('open_in_new','s')}</button></div></div>
- <div class="pl-stat"><span>${t('isup_n_items',{n:items.length})}</span>${extras.length?`<span>${t('px_n',{n:extras.length})}</span>`:''}${unassigned&&items.length?`<span class="pl-warn">${ic('info','s')} ${t('isup_unassigned',{n:unassigned})}</span>`:''}${Object.keys(tot).length?`<span class="pl-statt">${t('isup_total')}: <b>${curSumTxt(tot)}</b></span>`:''}</div>
+ <div class="pl-stat"><span>${t('isup_n_items',{n:items.length})}</span>${extras.length?`<span>${t('px_n',{n:extras.length})}</span>`:''}${unassigned&&items.length?`<span class="pl-warn">${ic('info','s')} ${t('isup_unassigned',{n:unassigned})}</span>`:''}${Object.keys(tot).length?`<span class="pl-statt">${t('pv_buytot')}: <b>${bt.v==null?t('ov_nofx'):money(bt.v,tenderCur(x))}</b></span>`:''}</div>
  <div class="pl">${blocks}${looseBlk}</div>${sum}</section>`}
 
 // ek ürün penceresi: firma seç, birden fazla ürün/parça + fiyat gir
@@ -10196,8 +10202,8 @@ function ovwSection(x){const tasks=S.tasks.filter(k=>k.tenderId===x.id&&(!isPart
  const inst=x.customerId?custName(x.customerId):x.institution;if(inst)B.push(box('sec-info','corporate_fare',t('ov_inst'),esc(inst),esc([x.countryCode?countryName(x.countryCode):x.country].filter(Boolean).join(''))));
  B.push(box('sec-items','inventory_2',t('ov_items'),(x.items||[]).length,secs>1?t('ov_sectors',{n:secs}):''));
  if(spAllowed()){const its=x.items||[];const a=its.filter(it=>isupOfItem(it.id).length).length;const links=(S.itemSups||[]).filter(l=>l.tenderId===x.id);
-  const sums=curSums(links);let tot=0,okc=Object.keys(sums).length>0;for(const c in sums){const v=fxConv(sums[c],c,cur);if(v==null){okc=false;break}tot+=v}
-  B.push(box('sec-sup','storefront',t('ov_buy'),okc?money(tot,cur):(Object.keys(sums).length?Object.keys(sums).map(c=>money(sums[c],c)).join(' + '):'—'),its.length?t('ov_assigned',{a,b:its.length}):'',a<its.length?'warn':''))}
+  const bt=ovBuyOf(x);
+  B.push(box('sec-sup','storefront',t('ov_buy'),!links.length||bt.none?'—':bt.v==null?t('ov_nofx'):money(bt.v,cur),its.length?t('ov_assigned',{a,b:its.length}):'',a<its.length?'warn':''))}
  if(areaOk('prf')){const p=profitOf(x);B.push(box('sec-profit','payments',t('ov_margin'),p.hasSale&&p.margin!=null?'%'+p.margin.toFixed(1):'—',p.hasSale?money(p.profit,p.base):t('ov_noprice'),p.hasSale?(p.profit>=0?'ok':'bad'):''))}
  const sa=shipAgg(x);B.push(box('sec-ship','local_shipping',t('ov_ship'),(x.batches||[]).length||'—',shipSummaryTxt(x),sa.st==='delivered'?'ok':''));
  B.push(box('sec-check','checklist',t('ov_tasks'),tasks.length?tasks.filter(k=>k.done).length+'/'+tasks.length:'—',''));
@@ -10225,14 +10231,17 @@ const _siv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=fun
 // Alım / satış / kâr tutarları: TL, USD, EUR, UAH ayrı ayrı (talep para birimi vurgulu)
 Object.assign(T,{ov_amounts:['Tutarlar (4 para birimi)','Amounts (4 currencies)','Суми (4 валюти)'],ov_sale:['Satış','Sales','Продаж'],ov_profit:['Kâr','Profit','Прибуток'],ov_nofx:['Kur yok','No rate','Немає курсу']});
 const OV_CUR=[['TRY','₺'],['USD','$'],['EUR','€'],['UAH','₴']];
-function ovMoneyTbl(x){const base=tenderCur(x);const rows=[];let ovBuy=0;
- const toAll=v=>OV_CUR.map(([c])=>v==null?null:fxConv(v,base,c));
- if(spAllowed()){const links=(S.itemSups||[]).filter(l=>l.tenderId===x.id);const sums=curSums(links);let tot=0,ok=true;
-  for(const c in sums){const v=fxConv(sums[c],c,base);if(v==null){ok=false;break}tot+=v}
-  if(Object.keys(sums).length)rows.push(['ov_buy',ok?toAll(tot):null,'']);ovBuy=Object.keys(sums).length?(ok?tot:null):0;}
- let ovFr=0;if(areaOk('frt')&&frOf(x).length){ovFr=frTotal(x,base);rows.push(['ov_freight',ovFr==null?null:toAll(ovFr),''])}
- if(spAllowed()&&areaOk('frt')&&rows.length>=2){rows.push(['ov_cost',ovBuy==null||ovFr==null?null:toAll((ovBuy||0)+(ovFr||0)),'tot'])}
- if(areaOk('prf')){const p=profitOf(x);if(p.hasSale&&!p.noRate){rows.push(['ov_sale',toAll(p.sale),'']);rows.push(['ov_profit',toAll(p.profit),p.profit>=0?'ok':'bad'])}}
+// Alım = yalnız alınacak satırlar (★ seçili, yoksa en ucuz) — girilmiş bütün tekliflerin toplamı değil; Kâr ile aynı temel (profitOf)
+function ovBuyOf(x){const L=(S.itemSups||[]).filter(l=>l.tenderId===x.id&&l.price!=null);const p=profitOf(x);const none=!L.length&&!p.invAdj;
+ return{none,p,v:none?0:p.noRate?null:p.rows.reduce((a,r)=>a+(r.costT||0),0)+(p.genEx||0)+(p.invAdj||0)}}
+Object.assign(T,{ov_other:['Diğer masraflar','Other costs','Інші витрати'],ov_adj:['Kur farkı ve diğer gelir','FX difference and other income','Курсова різниця та інші доходи']});
+function ovMoneyTbl(x){const base=tenderCur(x);const rows=[];let ovBuy=0;const prf=areaOk('prf');
+ const toAll=v=>OV_CUR.map(([c])=>v==null?null:fxConv(v,base,c));const B=spAllowed()?ovBuyOf(x):null;const P=B?B.p:prf?profitOf(x):null;
+ if(B&&!B.none){rows.push(['ov_buy',B.v==null?null:toAll(B.v),'']);ovBuy=B.v}
+ let ovFr=0;if(areaOk('frt')&&frOf(x).length){ovFr=P&&P.freight!=null?P.freight:frTotal(x,base);rows.push(['ov_freight',ovFr==null?null:toAll(ovFr),''])}
+ const oth=prf&&P?(P.other||0)+(P.bondFee||0):0;if(oth)rows.push(['ov_other',toAll(oth),'']);
+ if(spAllowed()&&areaOk('frt')&&rows.length>=2){rows.push(['ov_cost',ovBuy==null||ovFr==null?null:toAll((ovBuy||0)+(ovFr||0)+oth),'tot'])}
+ if(prf){const p=P;if(p.hasSale&&!p.noRate){rows.push(['ov_sale',toAll(p.sale),'']);const ad=(p.oinc||0)+(p.fxDiff||0);if(Math.abs(ad)>.005)rows.push(['ov_adj',toAll(ad),'keep']);rows.push(['ov_profit',toAll(p.profit),p.profit>=0?'ok':'bad'])}}
  OVM_EXTRA.forEach(fn=>{try{(fn(x,base)||[]).forEach(z=>rows.push([z[0],z[1]==null?null:toAll(z[1]),z[2]||'']))}catch(_){}});
  return ovmHtml(rows,base)}
 const OVM_EXTRA=[];
@@ -10438,6 +10447,7 @@ function pvLine(x,l,s){let h=plLine(x,l);const nm=esc(s?s.name:'?');
  if(l.itemId){const o=itemOf(l.itemId);const iname=o?esc(tx(o.it.name)):'?';h=h.replace(`<b>${nm}</b>`,`<b>${iname}</b>`)}
  else{h=h.replace(` <span class="mut">· ${nm}</span>`,'');const par=l.parentId?itemOf(l.parentId):null;if(par)h=h.replace('<div class="pl-who">',`<div class="pl-who"><span class="pl-for">${esc(t('pv_for',{i:tx(par.it.name)}))}</span>`)}
  return h}
+Object.assign(T,{pv_buytot:['Alım toplamı (seçilen firmalar)','Purchase total (chosen suppliers)','Сума закупівлі (обрані фірми)'],pv_alltot:['Girilen tüm teklifler','All quotes entered','Усі внесені пропозиції'],pv_dup:['Aynı teklif birden çok kez kayıtlı:','Same quote entered more than once:','Та сама пропозиція внесена кілька разів:'],pv_dup2:['Yıldızsız (★) olan fazla satırı silebilirsiniz.','You can delete the extra row without a ★.','Зайвий рядок без ★ можна видалити.']});
 function pvSupCards(x){const E=spCanEdit();const items=x.items||[];const links=(S.itemSups||[]).filter(l=>l.tenderId===x.id);const b=tenderCur(x);
  const by={};links.forEach(l=>{(by[l.supplierId]=by[l.supplierId]||[]).push(l)});
  const order=Object.keys(by).sort((a,c)=>{const sa=supById(a),sc=supById(c);return((sa&&sa.name)||'').localeCompare((sc&&sc.name)||'','tr')});
@@ -10453,8 +10463,11 @@ function pvSupCards(x){const E=spCanEdit();const items=x.items||[];const links=(
  const un=items.filter(it=>!isupOfItem(it.id).length);
  const unBlk=un.length?`<div class="pv-card pv-un"><div class="pv-h"><span class="pv-av warn" aria-hidden="true">!</span><div class="pv-nm"><b>${t('pv_unassigned')}</b><span class="xs mut">${un.length}</span></div>${E?`<div class="pv-act"><button class="btn sm pri" onclick="A.isupModal('${x.id}','${un.map(i=>i.id).join(',')}')">${ic('add_business','s')}<span class="hm"> ${t('isup_assign')}</span></button></div>`:''}</div>
   <div class="pl-lns">${un.map(it=>`<div class="pl-ln"><div class="pl-who"><b>${esc(tx(it.name))}</b> <span class="xs mut">· ${esc(it.qty)} ${esc(unitShort(it.unit))}</span></div><div></div><div></div>${E?`<div class="pl-a"><button class="btn sm ghost" onclick="A.isupModal('${x.id}','${it.id}')">${ic('add_business','s')}<span class="hm"> ${t('isup_assign')}</span></button></div>`:''}</div>`).join('')}</div></div>`:'';
- const grand=curSums(links);
- return`<div class="pv">${cards||''}${unBlk}${!cards&&!unBlk?`<div class="pl-none">${E?t('px_hint'):t('none')}</div>`:''}${Object.keys(grand).length?`<div class="pl-grand pv-grand"><span>${t('isup_total')}</span><b>${curSumTxt(grand)}</b></div>`:''}</div>`}
+ const grand=curSums(links);const bt=ovBuyOf(x);
+ // aynı firma + aynı kalem birden çok kez girilmişse uyar (toplamı şişirmez, ama biri silinmeli)
+ const seen={};links.filter(l=>l.itemId).forEach(l=>{const k=l.supplierId+'|'+l.itemId;(seen[k]=seen[k]||[]).push(l)});const dup=Object.values(seen).filter(a=>a.length>1);
+ const dupH=dup.length?`<div class="note warn pv-dup">${ic('warning')}<div class="sm"><b>${t('pv_dup')}</b> ${dup.map(a=>esc(((supById(a[0].supplierId)||{}).name||'?')+' · '+tx((items.find(i=>i.id===a[0].itemId)||{}).name)+' ('+a.length+')')).join('; ')}. ${t('pv_dup2')}</div></div>`:'';
+ return`<div class="pv">${dupH}${cards||''}${unBlk}${!cards&&!unBlk?`<div class="pl-none">${E?t('px_hint'):t('none')}</div>`:''}${Object.keys(grand).length?`<div class="pl-grand pv-grand"><span>${t('pv_buytot')}<small class="mut" style="display:block;font-weight:400">${t('pv_alltot')}: ${curSumTxt(grand)}</small></span><b>${bt.v==null?t('ov_nofx'):money(bt.v,b)}</b></div>`:''}</div>`}
 const _supSectionPv=supSection;
 supSection=function(x){let h=_supSectionPv(x);if(!h)return h;const v=UI.plView==='item'?'item':'sup';
  const sw=`<span class="rm-sw pv-sw" role="group" aria-label="${t('pv_by_sup')} / ${t('pv_by_item')}"><button aria-pressed="${v==='sup'}" onclick="UI.plView='sup';render()">${t('pv_by_sup')}</button><button aria-pressed="${v==='item'}" onclick="UI.plView='item';render()">${t('pv_by_item')}</button></span>`;
@@ -18150,7 +18163,7 @@ function tmApply(){if(UI.route!=='tender')return;const app=document.getElementBy
   const m=d.querySelector('.tm-menu');[xls,del].filter(Boolean).forEach(b=>{b.classList.add('tm-mi');m.appendChild(b)});row.appendChild(d);
   }
  // 3) özet satırları
- const ovm=app.querySelector('#sec-ovw .ovm');if(ovm&&!ovm.dataset.tm){ovm.dataset.tm='1';ovm.classList.toggle('tm-few',!UI.tmRows);const R=[...ovm.querySelectorAll('.ovm-r')];R.forEach((r,i)=>{if(r.classList.contains('ovm-h')||r.classList.contains('tot')||r.classList.contains('ok')||(R[i-1]&&R[i-1].classList.contains('tot')))r.classList.add('tm-k')});
+ const ovm=app.querySelector('#sec-ovw .ovm');if(ovm&&!ovm.dataset.tm){ovm.dataset.tm='1';ovm.classList.toggle('tm-few',!UI.tmRows);const R=[...ovm.querySelectorAll('.ovm-r')];R.forEach((r,i)=>{if(r.classList.contains('ovm-h')||r.classList.contains('tot')||r.classList.contains('ok')||r.classList.contains('bad')||r.classList.contains('keep')||(R[i+1]&&R[i+1].classList.contains('keep'))||(R[i-1]&&R[i-1].classList.contains('tot')))r.classList.add('tm-k')});
   const b=document.createElement('button');b.className='lnk xs tm-rows';b.textContent=UI.tmRows?t('tm_rows_few'):t('tm_rows_all');b.onclick=()=>{UI.tmRows=!UI.tmRows;render()};
   const tg=app.querySelector('#sec-ovw .ovm-tg');(tg||ovm).insertAdjacentElement('afterend',b)}}
 const _renderTM=render;render=function(){const r=_renderTM.apply(this,arguments);try{tmApply()}catch(e){console.warn('tm',e)}return r};
@@ -19765,6 +19778,7 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
   });
 
   const DASH_SECS = [
+    ['tl', 'Zaman Çizelgesi', 'Timeline', 'Графік'],
     ['bento', 'Finansal Kokpit (Nakit · Alacak · Borç · Net)', 'Financial Cockpit Strip', 'Фінансовий кокпіт'],
     ['kpis', 'Operasyonel KPI Kartları', 'Operational KPI Cards', 'Операційні KPI картки'],
     ['rem', 'Hatırlatmalar', 'Reminders', 'Нагадування'],
@@ -19795,6 +19809,7 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
     const m = document.querySelector('#main');
     const keys = new Set();
     if (!m) return keys;
+    if (m.querySelector('.tl-card')) keys.add('tl');
     if (m.querySelector('.es-bento-wrap')) keys.add('bento');
     if (m.querySelector('.grid.g4')) keys.add('kpis');
     if (m.querySelector('.rm-card')) keys.add('rem');
@@ -20287,6 +20302,7 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
     const show = k => cfg[k] !== false;
     const toggle = (el, k) => { if (el) el.style.display = show(k) ? '' : 'none'; };
 
+    toggle(mainEl.querySelector('.tl-card'), 'tl');
     toggle(mainEl.querySelector('.es-bento-wrap'), 'bento');
     toggle(mainEl.querySelector('.grid.g4'), 'kpis');
     toggle(mainEl.querySelector('.rm-card'), 'rem');
