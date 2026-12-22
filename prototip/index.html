@@ -7309,6 +7309,8 @@ function canSeeTender(x,u){u=u||me();if(!u)return false;if(isPartner(u))return x
 const visTenders=()=>S.tenders.filter(x=>canSeeTender(x));
 function canSeeTask(k,u){u=u||me();if(isPartner(u))return k.assigneeId===u.id;if(can('task_manage',u)&&can('tender_view_all',u))return true;return k.assigneeId===u.id||k.assignerId===u.id}
 const ACTIVE=['new','rev','off'];
+// son teklif tarihi yalnız teklif verilene kadar işler (gecikme, hatırlatma, takvim)
+const QUOTING=['new','rev','off'];
 function unreadCount(x){const u=me();if(!u)return 0;return x.messages.filter(m=>m.uid!==u.id&&!m.readBy.includes(u.id)).length}
 function logText(l){return t(l.k,fmtP(l.p))}
 function optLabel(fl,val){if(fl.type==='bool'){return val==='Evet'?t('yes'):val==='Hayır'?t('no'):val}if(fl.type==='select'){const o=fl.options.find(o=>o.tr===val);return o?tx(o):val}return val}
@@ -7390,7 +7392,7 @@ function vLogin(){
 function vDash(){
  const u=me(),tv=visTenders(),act=tv.filter(x=>ACTIVE.includes(x.status));
  const new7=tv.filter(x=>Date.now()-x.createdAt<=7*DAY);
- const due14=act.filter(x=>{const n=daysTo(x.offerDeadline);return n!==null&&n>=0&&n<=14});
+ const due14=act.filter(x=>{const n=QUOTING.includes(x.status)?daysTo(x.offerDeadline):null;return n!==null&&n>=0&&n<=14});
  const vt=S.tasks.filter(k=>canSeeTask(k));
  const late=vt.filter(k=>!k.done&&k.due&&daysTo(k.due)<0);
  const kp=(n,label,icon,bg,fg,go)=>`<button class="kpi" onclick="${go}"><span class="row sb"><span class="mut sm">${label}</span><span class="ki" style="background:${bg};color:${fg}">${ic(icon,'f')}</span></span><span class="n">${n}</span></button>`;
@@ -7433,7 +7435,7 @@ function vTenders(){
   <input class="in grow" id="tq" placeholder="${t('search')}" value="${esc(f.q)}" oninput="A.tQ(this.value)">
  ${tagFilterHtml()}
  ${isPartner()?'':`<select class="in" style="width:auto;max-width:240px" aria-label="${t('institution')}" onchange="A.tSet('customer',this.value)"><option value="">${t('all_customers')}</option>${custOptsGrouped(f.customer)}</select>`}
- <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${['new','rev','off','won','won_ship','won_dlv','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${s.startsWith('won_')?'— '+t('sf_'+s):t('s_'+s)}</option>`).join('')}</select></div></div>
+ <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${[...ACTIVE,'won','won_ship','won_dlv','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${s.startsWith('won_')?'— '+t('sf_'+s):t('s_'+s)}</option>`).join('')}</select></div></div>
  <div id="tlist">${tList()}</div></div>`)}
 function tList(){
  const a=filteredTenders(),f=UI.tf;const pages=Math.max(1,Math.ceil(a.length/10));if(f.page>pages)f.page=pages;
@@ -7448,9 +7450,9 @@ function tList(){
  const scl=x=>{const s=sectorById(x.sectorId);return (s?' sc sc-'+secColor(s):'')+rowState(x)};
  const stc=x=>stTag(x.status)+shipMini(x);
  const table=`<div class="scroll tdesk"><table class="tbl"><thead><tr><th>${t('ref')}</th><th>${t('title')}</th><th>${t('institution')}</th><th>${t('status')}</th><th>${t('offer_deadline')}</th><th class="r">${t('unread')}</th></tr></thead><tbody>
- ${rows.map(x=>{const tg=tagsOf(x),pt=partOf(x);return`<tr class="click${scl(x)}" onclick="A.open('${x.id}')"><td class="mono nw sm">${esc(x.ref)}</td><td><div class="ttl">${esc(tx(x.title))}</div><div class="tmeta">${meta(x)}</div>${tg?`<div class="ttags">${tg}</div>`:''}</td><td class="sm"><div>${instOf(x)||'—'}</div>${placeOf(x)?`<div class="xs mut">${placeOf(x)}</div>`:''}${pt?`<div class="xs mut">${ic('handshake','s')} ${pt}</div>`:''}</td><td><div class="col" style="gap:4px;align-items:flex-start">${stc(x)}</div></td><td class="nw">${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</td><td class="r">${unr(x)||'<span class="faint">—</span>'}</td></tr>`}).join('')}
+ ${rows.map(x=>{const tg=tagsOf(x),pt=partOf(x);return`<tr class="click${scl(x)}" onclick="A.open('${x.id}')"><td class="mono nw sm">${esc(x.ref)}</td><td><div class="ttl">${esc(tx(x.title))}</div><div class="tmeta">${meta(x)}</div>${tg?`<div class="ttags">${tg}</div>`:''}</td><td class="sm"><div>${instOf(x)||'—'}</div>${placeOf(x)?`<div class="xs mut">${placeOf(x)}</div>`:''}${pt?`<div class="xs mut">${ic('handshake','s')} ${pt}</div>`:''}</td><td><div class="col" style="gap:4px;align-items:flex-start">${stc(x)}</div></td><td class="nw">${dueTag(x.offerDeadline,!QUOTING.includes(x.status))}</td><td class="r">${unr(x)||'<span class="faint">—</span>'}</td></tr>`}).join('')}
  </tbody></table></div>`;
- const cards=`<div class="tcards">${rows.map(x=>{const tg=tagsOf(x),inst=instOf(x),pl=placeOf(x);return`<button class="tcard${scl(x)}" onclick="A.open('${x.id}')"><span class="row sb" style="gap:8px"><span class="mono xs mut">${esc(x.ref)}</span><span class="row" style="gap:4px">${stc(x)}</span></span><span class="ttl">${esc(tx(x.title))}</span>${inst||pl?`<span class="sm mut">${ic('apartment','s')} ${[inst,pl].filter(Boolean).join(' · ')}</span>`:''}<span class="tmeta">${meta(x)}</span>${tg?`<span class="ttags">${tg}</span>`:''}<span class="row sb" style="gap:8px">${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}${unr(x)}</span></button>`}).join('')}</div>`;
+ const cards=`<div class="tcards">${rows.map(x=>{const tg=tagsOf(x),inst=instOf(x),pl=placeOf(x);return`<button class="tcard${scl(x)}" onclick="A.open('${x.id}')"><span class="row sb" style="gap:8px"><span class="mono xs mut">${esc(x.ref)}</span><span class="row" style="gap:4px">${stc(x)}</span></span><span class="ttl">${esc(tx(x.title))}</span>${inst||pl?`<span class="sm mut">${ic('apartment','s')} ${[inst,pl].filter(Boolean).join(' · ')}</span>`:''}<span class="tmeta">${meta(x)}</span>${tg?`<span class="ttags">${tg}</span>`:''}<span class="row sb" style="gap:8px">${dueTag(x.offerDeadline,!QUOTING.includes(x.status))}${unr(x)}</span></button>`}).join('')}</div>`;
  return table+cards+`<div class="pager" style="justify-content:space-between"><span>${t('results',{n:a.length})}</span>${pager(a.length,f.page,'A.tPage').replace('<div class="pager">','<div class="row">')}</div>`}
 
 // ---------- talep detayı ----------
@@ -7465,7 +7467,7 @@ function vTender(){
  const showPrice=can('price_view')&&!isPartner();
  const docs=x.docs.filter(d=>d.kind!=='price'||showPrice);
  return shell(`<div class="crumb"><button onclick="A.go('tenders')">${t('nav_tenders')}</button>${ic('chevron_right','s')}<span class="mono">${esc(x.ref)}</span></div>
- ${ph(esc(tx(x.title)),`<span class="row" style="gap:8px">${stTag(x.status)} ${shipMini(x)} ${priTag(x.priority)} ${s?secTag(s):''} <span class="tag">${ic((x.coOwners||[]).length?'group':'person','s')} ${esc(uName(x.ownerId))}${(x.coOwners||[]).length?' +'+x.coOwners.length:''}</span> ${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</span>`,
+ ${ph(esc(tx(x.title)),`<span class="row" style="gap:8px">${stTag(x.status)} ${shipMini(x)} ${priTag(x.priority)} ${s?secTag(s):''} <span class="tag">${ic((x.coOwners||[]).length?'group':'person','s')} ${esc(uName(x.ownerId))}${(x.coOwners||[]).length?' +'+x.coOwners.length:''}</span> ${dueTag(x.offerDeadline,!QUOTING.includes(x.status))}</span>`,
  `<button class="btn" onclick="A.exportTender('${x.id}')">${ic('download')} ${t('xl_export')}</button>${isAdminUser()?`<button class="btn dan" onclick="A.deleteTender('${x.id}')">${ic('delete')} ${t('delete_tender')}</button>`:''}${can('tender_status')?`<button class="btn" onclick="A.statusModal('${x.id}')">${ic('swap_horiz')} ${t('change_status')}</button>`:''}${can('tender_edit')?`<button class="btn pri" onclick="A.editInfo('${x.id}')">${ic('edit')} ${t('edit_info')}</button>`:''}`)}
  ${s&&s.defense?`<div class="note warn" style="margin-bottom:14px">${ic('gavel')}<div>${t('defense_note')}</div></div>`:''}
  <div class="dlay"><div class="col" style="gap:16px">
@@ -8023,7 +8025,7 @@ kPick(id,due){UI.kf.d=due;if(UI.kf.z==='week')UI.kf.z='day';render();setTimeout(
   for(const fid of it.files){const m=S.fileMeta[fid];if(m){await SB.storage.from('files').remove([m.path]);await SB.from('files').delete().eq('id',fid)}}
   if(!await saveX(SB.from('items').delete().eq('id',iid)))return;await act(tid,'item_deleted',{x:it.name});await reload();render()})},
  // durum & bilgi
- statusModal(tid){const x=tenderById(tid);openModal(mHead(t('change_status'))+`<div class="mb col"><label class="f">${t('status')}<select class="in" id="sm_s">${['new','rev','off','won','lost','arc'].map(s=>`<option value="${s}" ${x.status===s?'selected':''}>${t('s_'+s)}</option>`).join('')}</select></label><label class="f">${t('status_note')}<textarea class="in" id="sm_n"></textarea></label><p class="xs mut" style="margin:0">${ic('translate','s')} ${t('auto_tr_note')}</p></div>`+mFoot(`A.saveStatus('${tid}')`),'nar')},
+ statusModal(tid){const x=tenderById(tid);openModal(mHead(t('change_status'))+`<div class="mb col"><label class="f">${t('status')}<select class="in" id="sm_s">${[...ACTIVE,'won','lost','arc'].map(s=>`<option value="${s}" ${x.status===s?'selected':''}>${t('s_'+s)}</option>`).join('')}</select></label><label class="f">${t('status_note')}<textarea class="in" id="sm_n"></textarea></label><p class="xs mut" style="margin:0">${ic('translate','s')} ${t('auto_tr_note')}</p></div>`+mFoot(`A.saveStatus('${tid}')`),'nar')},
  async saveStatus(tid){const x=tenderById(tid),ns=v('sm_s'),note=v('sm_n');if(ns===x.status){closeModal();return}
   if(!await saveX(SB.from('tenders').update({status:ns}).eq('id',tid)))return;
   const L0=lang();await act(tid,'st_changed',{a:'s_'+x.status,b:'s_'+ns},note?{_src:L0,[L0]:note}:{});
@@ -10131,7 +10133,7 @@ function rpData(){const from=rpRange();const sec=(UI.rp&&UI.rp.sec)||'';
  let sales=0,profit=0,hasSale=false,noRate=false;const rb=fxBase();if(areaOk('prf'))won.forEach(x=>{const p=profitOf(x);if(p.hasSale){const s1=fxConv(p.sale,p.base,rb),p1=fxConv(p.profit,p.base,rb);if(s1==null||p1==null){noRate=true;return}hasSale=true;sales+=s1;profit+=p1}if(p.noRate)noRate=true});
  const spend={};if(spAllowed()){const b=fxBase();a.filter(x=>x.status==='won').forEach(x=>{const d=tenderSupDebt(x);Object.keys(d).forEach(sid=>Object.keys(d[sid]).forEach(cu=>{const c=fxConv(d[sid][cu],cu,b);if(c!=null)spend[sid]=(spend[sid]||0)+c}))})}
  return{a,won,lost,months,
-  status:['new','rev','off','won','lost','arc'].map(s=>[t('s_'+s),a.filter(x=>x.status===s).length,s]).filter(z=>z[1]),
+  status:[...ACTIVE,'won','lost','arc'].map(s=>[t('s_'+s),a.filter(x=>x.status===s).length,s]).filter(z=>z[1]),
   sector:cnt(a,x=>{const s=sectorById(x.sectorId);return s?tx(s.name):''}),
   country:cnt(a,x=>x.countryCode?countryName(x.countryCode):x.country),
   cust:cnt(a,x=>x.customerId?custName(x.customerId):x.institution).slice(0,8),
@@ -10211,7 +10213,7 @@ function remList(u){u=u||me();const c=remCfg();const adm=isAdminUser(u);const R=
  const isMine=x=>x.ownerId===u.id||(x.coOwners||[]).includes(u.id)||x.createdBy===u.id;const mine=x=>UI.rmMine?isMine(x):true;
  const push=(x,kind,date,maxD)=>{if(!date)return;const d=daysTo(date);if(d===null)return;if(d<0||d<=maxD)R.push({x,kind,date,d})};
  visTenders().filter(mine).forEach(x=>{
-  if(ACTIVE.includes(x.status)){push(x,'offer',x.offerDeadline,Math.max(0,...c.offer));push(x,'app',x.appDeadline,Math.max(0,...c.app))}
+  if(QUOTING.includes(x.status)){push(x,'offer',x.offerDeadline,Math.max(0,...c.offer));push(x,'app',x.appDeadline,Math.max(0,...c.app))}
   if(x.status==='won'&&shipAgg(x).st!=='delivered')push(x,'due',x.deadline,Math.max(0,...c.due))});
  if(c.tasks)S.tasks.filter(k=>canSeeTask(k)&&!k.done&&k.due&&(UI.rmMine?k.assigneeId===u.id:true)).forEach(k=>{const d=daysTo(k.due);if(d!==null&&d<=0)R.push({k,kind:'task',date:k.due,d})});
  return R.sort((a,b)=>a.d-b.d)}
@@ -10309,7 +10311,7 @@ function accSave(){try{localStorage.setItem('acc_open',JSON.stringify(UI.accOpen
 function ovwSection(x){const tasks=S.tasks.filter(k=>k.tenderId===x.id&&(!isPartner()||k.assigneeId===UI.uid));const secs=tenderSecIds(x).length;const cur=tenderCur(x);
  const box=(sec,i,lbl,val,sub,cls='')=>`<button class="ovb ${cls}" onclick="A.accGo('${sec}')"><span class="ovb-i">${ic(i,'s')}</span><span class="ovb-l">${lbl}</span><span class="ovb-v">${val}</span>${sub?`<span class="ovb-s">${sub}</span>`:''}</button>`;
  const B=[];
- if(x.offerDeadline){const d=daysTo(x.offerDeadline);B.push(box('sec-info','alarm',t('ov_due'),fd(x.offerDeadline),d===0?t('ov_today'):d>0?t('ov_days',{n:d}):t('ov_past',{n:-d}),ACTIVE.includes(x.status)&&d>=0&&d<=7?'warn':''))}
+ if(x.offerDeadline){const d=daysTo(x.offerDeadline);B.push(box('sec-info','alarm',t('ov_due'),fd(x.offerDeadline),d===0?t('ov_today'):d>0?t('ov_days',{n:d}):t('ov_past',{n:-d}),QUOTING.includes(x.status)&&d>=0&&d<=7?'warn':''))}
  B.push(box('sec-info',(x.coOwners||[]).length?'group':'person',t('ov_owner'),esc(uName(x.ownerId)),(x.coOwners||[]).length?esc(x.coOwners.map(uName).join(', ')):''));
  const inst=x.customerId?custName(x.customerId):x.institution;if(inst)B.push(box('sec-info','corporate_fare',t('ov_inst'),esc(inst),esc([x.countryCode?countryName(x.countryCode):x.country].filter(Boolean).join(''))));
  B.push(box('sec-items','inventory_2',t('ov_items'),(x.items||[]).length,secs>1?t('ov_sectors',{n:secs}):''));
@@ -10513,7 +10515,7 @@ function remBucket(d){return d<0?'late':d<=1?'soon':d<=7?'week':'later'}
 function remWhen2(d){return d<0?t('rm_ago',{n:-d}):d===0?t('rm_today'):t('rm_in',{n:d})}
 // talebin bütün kilometre taşları (hatırlatma doğuranlar işaretli)
 function remMilestones(x,hit){const M=[];const add=(kind,date,icon,sec)=>{if(!date)return;const d=daysTo(date);if(d===null)return;M.push({kind,date,d,icon,sec,hit:hit.has(kind)})};
- if(ACTIVE.includes(x.status)){add('app',x.appDeadline,'how_to_reg','sec-info');add('offer',x.offerDeadline,'request_quote','sec-info')}
+ if(QUOTING.includes(x.status)){add('app',x.appDeadline,'how_to_reg','sec-info');add('offer',x.offerDeadline,'request_quote','sec-info')}
  if(x.status==='won'||hit.has('due'))add('due',x.deadline,'local_shipping','sec-ship');
  return M.filter(m=>m.hit||m.d>=0).sort((a,b)=>a.d-b.d)}
 function remGroups(){const R=remList();const G=new Map();const loose=[];
@@ -15179,7 +15181,7 @@ function filteredTenders(){
  if(f.preset==='active')a=a.filter(x=>ACTIVE.includes(x.status));
  if(f.preset==='new7')a=a.filter(x=>Date.now()-x.createdAt<=7*DAY);
  if(f.preset==='due7')a=a.filter(p7Next);if(f.preset==='late')a=a.filter(p10Late);if(f.preset==='today')a=a.filter(p10Today);if(f.preset==='mine')a=a.filter(p10Mine);
- if(f.preset==='due14')a=a.filter(x=>ACTIVE.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<14);
+ if(f.preset==='due14')a=a.filter(x=>QUOTING.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<14);
  if(f.q)a=a.filter(x=>p7Match(x,f.q));
  // "Sorumlu" (asıl + ortak sorumlu) ve "Sıralama" seçimleri: önceden listeye bağlı değildi (2026-12-22)
  if(f.owner)a=a.filter(x=>x.ownerId===f.owner||(x.coOwners||[]).includes(f.owner));
@@ -15198,7 +15200,7 @@ function vTenders(){
   <input class="in grow" id="tq" type="search" aria-label="${t('search')}" placeholder="${px('Referans, konu, ürün, kurum…','Код, назва, товар, клієнт…')}" value="${esc(f.q)}" oninput="A.tQ(this.value)">
  ${tagFilterHtml()}
  ${isPartner()?'':`<select class="in" style="width:auto;max-width:240px" aria-label="${t('institution')}" onchange="A.tSet('customer',this.value)"><option value="">${t('all_customers')}</option>${custOptsGrouped(f.customer)}</select>`}
- <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${['new','rev','off','won','won_ship','won_dlv','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${s.startsWith('won_')?'— '+t('sf_'+s):t('s_'+s)}</option>`).join('')}</select></div></div>
+ <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${[...ACTIVE,'won','won_ship','won_dlv','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${s.startsWith('won_')?'— '+t('sf_'+s):t('s_'+s)}</option>`).join('')}</select></div></div>
  <div id="tlist">${tList()}</div></div>`)}
 
 function tList(){
@@ -15848,7 +15850,7 @@ function knListBar(){
  const f=UI.tf,all=visTenders(),pins=knPins();
  const owners=[...new Set(all.flatMap(x=>[x.ownerId,...(x.coOwners||[])])).values()].filter(id=>id&&userById(id)).sort((a,b)=>uName(a).localeCompare(uName(b),LI?'uk':'tr'));
  const sel=f.pinned?'pins':f.preset||f.status||'';
- const sets=[['',t('all'),all.length],['mine',px('Bana atanan','Мої'),all.filter(p10Mine).length],['late',px('Geciken','Прострочені'),all.filter(p10Late).length],['today',t('today'),all.filter(p10Today).length],['active',knText('Aktif','Активні'),all.filter(x=>ACTIVE.includes(x.status)).length],['due7',knText('7 gün','7 днів'),all.filter(p7Next).length],['due14',knText('14 gün','14 днів'),all.filter(x=>ACTIVE.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<14).length],['won',knText('Kazanılan','Виграні'),all.filter(x=>x.status==='won').length],['pins',knText('Sabitler','Закріплені'),all.filter(x=>pins.has(x.id)).length]];
+ const sets=[['',t('all'),all.length],['mine',px('Bana atanan','Мої'),all.filter(p10Mine).length],['late',px('Geciken','Прострочені'),all.filter(p10Late).length],['today',t('today'),all.filter(p10Today).length],['active',knText('Aktif','Активні'),all.filter(x=>ACTIVE.includes(x.status)).length],['due7',knText('7 gün','7 днів'),all.filter(p7Next).length],['due14',knText('14 gün','14 днів'),all.filter(x=>QUOTING.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<14).length],['won',knText('Kazanılan','Виграні'),all.filter(x=>x.status==='won').length],['pins',knText('Sabitler','Закріплені'),all.filter(x=>pins.has(x.id)).length]];
  return `<div class="knListBar"><div class="knViews">${sets.map(([k,name,n])=>`<button aria-pressed="${sel===k}" onclick="A.p10Tab('${k}')" data-view="${k}">${name}<small>${n}</small></button>`).join('')}</div>
  <div class="knTools">${isPartner()?'':`<select class="in" aria-label="${knText('Sorumlu','Відповідальний')}" onchange="A.tSet('owner',this.value)"><option value="">${knText('Tüm sorumlular','Усі відповідальні')}</option>${owners.map(i=>`<option value="${esc(i)}" ${f.owner===i?'selected':''}>${esc(uName(i))}</option>`).join('')}</select>`}
  <select class="in" aria-label="${knText('Sıralama','Сортування')}" onchange="A.tSet('sort',this.value)"><option value="">${knText('Önce en yeni','Спочатку нові')}</option><option value="date" ${f.sort==='date'?'selected':''}>${knText('Son teklif tarihi','За терміном')}</option><option value="name" ${f.sort==='name'?'selected':''}>${knText('Başlık A–Z','За назвою')}</option></select>
@@ -15861,12 +15863,12 @@ function knSwitch(key,opts){
 
 function knDeadline(x){
  const n=daysTo(x.offerDeadline),d=x.offerDeadline?new Date(x.offerDeadline+'T12:00:00'):null;
- const tone=!ACTIVE.includes(x.status)||n===null?'neutral':n<0?'bad':n<=2?'warn':n<=7?'gold':'ok';
+ const tone=!QUOTING.includes(x.status)||n===null?'neutral':n<0?'bad':n<=2?'warn':n<=7?'gold':'ok';
  const label=n===null?'—':n===0?t('rm_today'):n<0?t('rm_late',{n:-n}):t('rm_in',{n});
  return `<div class="knDeadline ${tone}"><button onclick="A.open('${x.id}')">
  <span class="knCal"><strong>${d?String(d.getDate()).padStart(2,'0'):'–'}</strong><small>${d?d.toLocaleDateString(LI?'uk':'tr',{month:'short'}).replace('.',''):''}</small></span>
  <span class="knDText"><strong>${esc(tx(x.title))}</strong><small>${esc(x.ref)} · ${esc((x.customerId?custName(x.customerId):x.institution)||'—')}</small></span>
- <span class="knDue">${ACTIVE.includes(x.status)?esc(label):stTag(x.status)}</span></button>${knStar(x)}</div>`
+ <span class="knDue">${QUOTING.includes(x.status)?esc(label):stTag(x.status)}</span></button>${knStar(x)}</div>`
 }
 
 function knMetric(title,n,total,icon,tone,act,detail){
@@ -15876,7 +15878,7 @@ function knMetric(title,n,total,icon,tone,act,detail){
 
 function knDashboard(){
  const u=me(),tv=visTenders(),act=tv.filter(x=>ACTIVE.includes(x.status)),new7=tv.filter(x=>Date.now()-x.createdAt<=7*DAY);
- const due=act.filter(x=>x.offerDeadline&&daysTo(x.offerDeadline)>=0).sort(knCompare),soon=due.filter(x=>daysTo(x.offerDeadline)<14);
+ const due=act.filter(x=>QUOTING.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0).sort(knCompare),soon=due.filter(x=>daysTo(x.offerDeadline)<14);
  const vt=S.tasks.filter(k=>canSeeTask(k)&&!k.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
  const late=vt.filter(k=>k.due&&daysTo(k.due)<0),mine=vt.filter(k=>k.assigneeId===u.id),delegated=vt.filter(k=>k.assignerId===u.id&&k.assigneeId!==u.id);
  const own=UI.knTasks!=='byMe'||isPartner(),tasks=own?mine:delegated;
@@ -15914,7 +15916,7 @@ function knJump(L){
 function knWideText(){return document.body.classList.contains('knWide')?ic('chat','s')+' '+knText('Sohbeti göster','Показати чат'):ic('left_panel_close','s')+' '+knText('Tam genişlik','На всю ширину')}
 
 function knTerm(x){
- if(!x.offerDeadline||!ACTIVE.includes(x.status))return dueTag(x.offerDeadline,true);
+ if(!x.offerDeadline||!QUOTING.includes(x.status))return dueTag(x.offerDeadline,true);
  const n=daysTo(x.offerDeadline);if(n===null)return'';
  if(n<0)return `<span class="tag bad">${fd(x.offerDeadline)} · ${t('overdue_n',{n:-n})}</span>`;
  const hue=46+Math.min(14,n)*8;
@@ -17149,7 +17151,7 @@ function pfChart(tv,tasks){
 }
 
 A.pfDay=function(d){
- const ts=pxYes('tenders')?visTenders().filter(x=>ACTIVE.includes(x.status)&&x.offerDeadline===d):[],ks=pxYes('tasks')?S.tasks.filter(k=>canSeeTask(k)&&!k.done&&k.due===d):[];
+ const ts=pxYes('tenders')?visTenders().filter(x=>QUOTING.includes(x.status)&&x.offerDeadline===d):[],ks=pxYes('tasks')?S.tasks.filter(k=>canSeeTask(k)&&!k.done&&k.due===d):[];
  openModal(mHead(tcFull(d))+`<div class="mb col">${ts.map(x=>`<button class="btn" onclick="A.close();A.open('${x.id}')">${ic('request_quote','s')} ${esc(tx(x.title))}</button>`).join('')}${ks.map(k=>`<button class="btn" onclick="A.close();A.tcDetail('${tcCode(k.id)}')">${ic('task_alt','s')} ${esc(tx(k.title))}</button>`).join('')}${!ks.length&&!ts.length?t('none'):''}</div>`,'nar')
 };
 
@@ -17241,7 +17243,7 @@ function p7Icon(a){return knPaths['p7'+a.id]?ic('p7'+a.id):a.id==='tasks'?ic('ev
 
 const p7Mobile=matchMedia('(max-width:700px)');
 
-const p7Next=x=>ACTIVE.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<7;
+const p7Next=x=>QUOTING.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<7;
 
 function p7Match(x,q){return p10Search(x,q)}
 
@@ -17563,9 +17565,9 @@ function p9Resume(){
  }catch{}
 }
 
-const p10Late=x=>ACTIVE.includes(x.status)&&daysTo(x.offerDeadline)<0;
+const p10Late=x=>QUOTING.includes(x.status)&&daysTo(x.offerDeadline)<0;
 
-const p10Today=x=>ACTIVE.includes(x.status)&&daysTo(x.offerDeadline)===0;
+const p10Today=x=>QUOTING.includes(x.status)&&daysTo(x.offerDeadline)===0;
 
 const p10Mine=x=>[x.ownerId,...(x.coOwners||[])].includes(UI.uid);
 
@@ -18090,7 +18092,7 @@ const GP_RULES=[
 function gpHasKind(x,k){return(x.docs||[]).some(d=>d.kind===k)||(x.items||[]).some(i=>(i.files||[]).some(f=>f.kind===k))}
 function gpCfg(){let c={};try{c=JSON.parse(localStorage.getItem('asay.proto.gaps')||'{}')||{}}catch(_){}const on={};GP_RULES.forEach(r=>on[r.k]=c[r.k]===undefined?!!r.on:!!c[r.k]);return on}
 function gpRows(){const on=gpCfg(),mine=UI.gpMine;
- const L=(typeof visTenders==='function'?visTenders():S.tenders).filter(x=>ACTIVE.includes(x.status)&&(!mine||x.ownerId===UI.uid||(x.coOwners||[]).includes(UI.uid)));
+ const L=(typeof visTenders==='function'?visTenders():S.tenders).filter(x=>QUOTING.includes(x.status)&&(!mine||x.ownerId===UI.uid||(x.coOwners||[]).includes(UI.uid)));
  return L.map(x=>({x,miss:GP_RULES.filter(r=>on[r.k]&&r.test(x))})).filter(r=>r.miss.length)
   .sort((a,b)=>(a.x.offerDeadline||a.x.deadline||'9999').localeCompare(b.x.offerDeadline||b.x.deadline||'9999')||b.miss.length-a.miss.length)}
 function gpChip(r){return`<span class="gp-chip ${r.g}">${ic(r.g==='doc'?'description':'error','s')}${t('gp_c_'+r.k)}</span>`}
@@ -18168,7 +18170,7 @@ const _reloadGS=reload;reload=async function(){const r=await _reloadGS.apply(thi
  try{const res=await SB.from('tender_gaps').select('*');S.tGaps=(res.data||[]).map(g=>({id:g.id,tenderId:g.tender_id,keys:g.keys||[],other:g.other||'',done:g.done||[],by:g.updated_by,at:g.updated_at}))}catch(_){S.tGaps=[]}return r};
 // panel: elle seçilen eksikleri de göster
 const _gpRowsGS=gpRows;gpRows=function(){const base=_gpRowsGS();const on=gpCfg(),mine=UI.gpMine;
- const L=(typeof visTenders==='function'?visTenders():S.tenders).filter(x=>ACTIVE.includes(x.status)&&(!mine||x.ownerId===UI.uid||(x.coOwners||[]).includes(UI.uid)));
+ const L=(typeof visTenders==='function'?visTenders():S.tenders).filter(x=>QUOTING.includes(x.status)&&(!mine||x.ownerId===UI.uid||(x.coOwners||[]).includes(UI.uid)));
  const out=L.map(x=>{const auto=(base.find(b=>b.x.id===x.id)||{miss:[]}).miss;const man=gsOpen(x).filter(m=>!auto.some(a=>a.k===m.k));return{x,miss:[...man,...auto]}}).filter(r=>r.miss.length);
  return out.sort((a,b)=>(a.x.offerDeadline||a.x.deadline||'9999').localeCompare(b.x.offerDeadline||b.x.deadline||'9999')||b.miss.length-a.miss.length)};
 const _gpChipGS=gpChip;gpChip=function(r){if(!r.manual)return _gpChipGS(r);const lbl=r.label||t('gp_c_'+r.k);
@@ -19018,7 +19020,7 @@ Object.assign(T,{
  ux_cal:['Takvimde gör','Show in calendar','У календарі'],
 });
 function uxEvents(){if(isPartner()&&!pxYes('tenders'))return[];const E=[];const add=(x,due,k,icon)=>{if(!due)return;E.push({id:'ev:'+x.id+':'+k+':'+due,ev:1,evIcon:icon,tenderId:x.id,title:{tr:t(k)+' · '+x.ref},desc:{tr:tx(x.title)},due:String(due).slice(0,10),done:false,assignerId:'ev'})};
- (visTenders()||[]).forEach(x=>{if(ACTIVE.includes(x.status)){add(x,x.appDeadline,'ux_ev_app','flag');add(x,x.offerDeadline,'ux_ev_off','request_quote');if(!x.offerDeadline&&!x.appDeadline)add(x,x.deadline,'ux_ev_due','event')}
+ (visTenders()||[]).forEach(x=>{if(QUOTING.includes(x.status)){add(x,x.appDeadline,'ux_ev_app','flag');add(x,x.offerDeadline,'ux_ev_off','request_quote');if(!x.offerDeadline&&!x.appDeadline)add(x,x.deadline,'ux_ev_due','event')}
   if(x.status==='won'&&x.award&&x.award.due_on&&pxYes('contracts'))add(x,x.award.due_on,'ux_ev_aw','p7contracts');
   (pxYes('dispatch')&&!isPartner()?x.batches||[]:[]).forEach(b=>{if(b.eta&&b.stage!=='delivered')add(x,b.eta,'ux_ev_eta','local_shipping')})});
  try{if(qtCan()&&pxYes('quotes'))qtRows().filter(r=>r.x&&r.left!==null&&r.left>=0&&!r.won&&!r.lost&&r.until).forEach(r=>add(r.x,r.until,'ux_ev_val','description'))}catch(_){}
@@ -20381,6 +20383,7 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
     const tv = visTenders() || [];
     const act = tv.filter(x => typeof ACTIVE !== 'undefined' && ACTIVE.includes(x.status));
     const due7 = act.filter(x => {
+      if (!QUOTING.includes(x.status)) return false;
       const n = typeof daysTo === 'function' ? daysTo(x.offerDeadline) : null;
       return n !== null && n >= 0 && n <= 7;
     }).length;
@@ -20777,17 +20780,18 @@ function tlRow(x){const won=x.status==='won',off=tlDay(x.offerDeadline),due=tlDa
  if(won){const d=due==null?null:Math.round((due-TODAY0)/DAY);msg=d==null?t('tl_w_none'):d<0?t('tl_w_late',{n:-d}):d===0?t('tl_w_today'):t('tl_w_left',{n:d});tone=d!=null&&d<0?'bad':d!=null&&d<=7?'warn':''}
  else{msg=on==null?t('tl_o_none'):on<0?t('tl_o_late',{n:-on}):on===0?t('tl_o_today'):t('tl_o_left',{n:on});tone=on!=null&&on<0?'bad':on!=null&&on<=7?'warn':''}
  const closed=x.status==='lost'||x.status==='arc'||(won&&shipAgg(x).st==='delivered');
- if(closed){msg=won?t('sh_delivered'):t('s_'+x.status);tone=''}
- return{x,won,off,due,start,closed,cls:closed&&!won?'off':'',end:Math.max(start,due||off||start),n,msg,tone}}
+ if(closed){msg=won?t('sh_delivered'):t('s_'+x.status)+(x.status==='lost'&&x.lostReason?' · '+snReason(x.lostReason):'');tone=''}
+ const sent=x.status==='sent';if(sent){const m=snMsg(x);msg=m[0];tone=m[1]}
+ return{x,won,sent,off,due,start,closed,cls:closed&&!won?'off':sent?'sent':'',end:Math.max(start,due||off||start),n,msg,tone}}
 function tlDetail(r){const x=r.x,cust=x.customerId?custName(x.customerId):x.institution;const own=isPartner()?'':ownersTxt(x);
  return`<div class="tl-dt"><div class="tl-dh"><small>${esc([x.ref,cust].filter(Boolean).join(' · '))}</small><b>${esc(tx(x.title))}</b><span class="tl-msg ${r.tone}">${esc(r.msg)}</span></div>
  <dl>${own?`<div><dt>${t('tl_who')}</dt><dd>${esc(own)}</dd></div>`:''}<div><dt>${t('tl_offer')}</dt><dd>${fd(x.offerDeadline)}</dd></div><div><dt>${t('tl_due')}</dt><dd>${fd(x.deadline)}</dd></div></dl>
- <div class="tl-act"><button type="button" class="btn pri" onclick="A.open('${x.id}')">${t('tl_open')}</button>${tlCanStatus(x)?`<button type="button" class="btn" onclick="A.statusModal('${x.id}')">${t('tl_status')}</button>`:''}</div></div>`}
+ <div class="tl-act"><button type="button" class="btn pri" onclick="A.open('${x.id}')">${t('tl_open')}</button>${snBtn(x)}${tlCanStatus(x)?`<button type="button" class="btn" onclick="A.statusModal('${x.id}')">${t('tl_status')}</button>`:''}</div></div>`}
 const tlPc=(w,v)=>(Math.min(1,Math.max(0,(v-w.a)/(w.b-w.a)))*100).toFixed(2)+'%';
 function tlRange(w){const y1=w.m1.getFullYear(),y2=w.m2.getFullYear(),n=new Date(TODAY0).getFullYear();return{range:lang()==='uk'?`${tlMon(w.m1)} – ${tlMon(w.m2)}`:`${tlMon(w.m1)} ve ${tlMon(w.m2)}`,yr:y1!==y2?`${y1} / ${y2}`:y1!==n?String(y1):''}}
 const tlTicks=w=>[w.m1,w.m2].flatMap(d=>[[d,`1 ${tlMon(d,'short')}`,1],...[8,15,22].map(k=>[new Date(d.getFullYear(),d.getMonth(),k),String(k),k===15?1:0])]);
 const tlAxis=(w,T_)=>`<div class="tl-ax" aria-hidden="true">${T_.map(k=>`<span class="${k[2]?'':'min'}" style="left:${tlPc(w,k[0].getTime())}">${k[1]}</span>`).join('')}</div>`;
-function tlTrack(r,w,T_){const pc=v=>tlPc(w,v),e=r.end+DAY,late=!r.closed&&r.due&&r.due<TODAY0,vis=e>w.a&&r.start<w.b;
+function tlTrack(r,w,T_){const pc=v=>tlPc(w,v),e=r.end+DAY,late=!r.closed&&!r.sent&&r.due&&r.due<TODAY0,vis=e>w.a&&r.start<w.b;
  const today=TODAY0>=w.a&&TODAY0<w.b?`<i class="tl-now" style="left:${pc(TODAY0+DAY/2)}"></i>`:'';
  const bar=vis?`<i class="tl-bar ${r.cls||(r.won?'won':'')}${late?' cut':''}" style="left:${pc(r.start)};width:calc(${pc(e)} - ${pc(r.start)})"></i>`:'';
  const lt=late&&TODAY0>w.a&&e<w.b?`<i class="tl-late${vis?'':' solo'}" style="left:${pc(e)};width:calc(${pc(TODAY0+DAY/2)} - ${pc(e)})"></i>`:'';
@@ -20795,7 +20799,7 @@ function tlTrack(r,w,T_){const pc=v=>tlPc(w,v),e=r.end+DAY,late=!r.closed&&r.due
  const out=!vis&&!lt?`<em class="tl-out ${r.start>=w.b?'r':''}">${r.start>=w.b?fd(new Date(r.start+DAY/2).toISOString())+' ›':'‹ '+fd(r.x.deadline||r.x.offerDeadline||r.x.reqDate)}</em>`:'';
  return`<span class="tl-tr">${T_.map(k=>`<i class="tl-g" style="left:${pc(k[0].getTime())}"></i>`).join('')}${today}${bar}${lt}${dm}${out}</span>`}
 const tlNav=()=>`<div class="tl-nav"><button type="button" class="btn ico" aria-label="${t('tl_prev')}" title="${t('tl_prev')}" onclick="A.tlGo(-1)">${ic('chevron_left','s')}</button><button type="button" class="btn" ${UI.tlOff?'':'disabled'} onclick="A.tlGo(0)">${t('tl_today')}</button><button type="button" class="btn ico" aria-label="${t('tl_next')}" title="${t('tl_next')}" onclick="A.tlGo(1)">${ic('chevron_right','s')}</button></div>`;
-const tlLegend=()=>`<div class="tl-lg"><span><i class="k"></i>${t('tl_l_offer')}</span><span><i class="k won"></i>${t('tl_l_won')}</span><span><i class="k late"></i>${t('tl_l_late')}</span><span><i class="k dm"></i>${t('tl_l_due')}</span><span><i class="k now"></i>${t('tl_today')}, ${new Date(TODAY0).toLocaleDateString(LOC[lang()],{day:'numeric',month:'long'})}</span></div>`;
+const tlLegend=()=>`<div class="tl-lg"><span><i class="k"></i>${t('tl_l_offer')}</span><span><i class="k sent"></i>${t('s_sent')}</span><span><i class="k won"></i>${t('tl_l_won')}</span><span><i class="k late"></i>${t('tl_l_late')}</span><span><i class="k dm"></i>${t('tl_l_due')}</span><span><i class="k now"></i>${t('tl_today')}, ${new Date(TODAY0).toLocaleDateString(LOC[lang()],{day:'numeric',month:'long'})}</span></div>`;
 function tlCard(){
  const all=tlOpenSet().map(tlRow).sort((a,b)=>(a.n==null?1e9:Math.abs(a.n))-(b.n==null?1e9:Math.abs(b.n))||a.x.ref.localeCompare(b.x.ref));
  const owners=isPartner()?[]:[...new Set(all.flatMap(r=>tlOwn(r.x)))];
@@ -20858,13 +20862,13 @@ document.head.insertAdjacentHTML('beforeend',`<style id="tl-css">
 .tl-tr{position:relative;min-height:60px;overflow:hidden}.tl-tr>i{position:absolute;display:block}
 .tl-g{top:0;bottom:0;width:1px;background:var(--line)}
 .tl-now{top:0;bottom:0;width:2px;margin-left:-1px;background:var(--t-n)}
-.tl-bar,.tl-late{top:calc(50% - 8px);height:16px;border-radius:5px;min-width:4px}.tl-bar{background:var(--t-q)}.tl-bar.off{background:var(--faint);opacity:.6}.tl-bar.prep{background:var(--t-p)}.tl-bar.won{background:var(--t-w)}.tl-bar.cut{border-radius:5px 0 0 5px}
+.tl-bar,.tl-late{top:calc(50% - 8px);height:16px;border-radius:5px;min-width:4px}.tl-bar{background:var(--t-q)}.tl-bar.off{background:var(--faint);opacity:.6}.tl-bar.prep{background:var(--t-p)}.tl-bar.sent{background:var(--t-p)}.tl-bar.won{background:var(--t-w)}.tl-bar.cut{border-radius:5px 0 0 5px}
 .tl-late{border-radius:0 5px 5px 0}.tl-late.solo{border-radius:5px}.tl-late,.tl-lg .late{background:repeating-linear-gradient(135deg,var(--t-l) 0 4px,var(--t-l2) 4px 9px)}
 .tl-dm{top:calc(50% - 7px);width:14px;height:14px;margin-left:-7px;box-sizing:border-box;background:var(--t-d);border:3px solid var(--card);transform:rotate(45deg)}
 .tl-out{position:absolute;top:50%;left:6px;transform:translateY(-50%);font-style:normal;font-size:12.5px;color:var(--mut);background:var(--card);padding:0 4px;border-radius:4px}.tl-out.r{left:auto;right:6px}.tl-it.on .tl-out{background:var(--card2)}
 .tl-more{margin:10px 0 14px;min-height:40px}
 .tl-lg{display:flex;flex-wrap:wrap;gap:8px 22px;border-top:1px solid var(--line);padding-top:14px;color:var(--mut);font-size:13px}.tl-lg span{display:flex;align-items:center;gap:8px}
-.tl-lg i{width:22px;height:12px;border-radius:4px;background:var(--t-q);flex:none}.tl-lg i.won{background:var(--t-w)}.tl-lg i.dm{width:9px;height:9px;border-radius:0;background:var(--t-d);transform:rotate(45deg)}.tl-lg i.now{width:2px;height:14px;border-radius:0;background:var(--t-n)}
+.tl-lg i{width:22px;height:12px;border-radius:4px;background:var(--t-q);flex:none}.tl-lg i.sent{background:var(--t-p)}.tl-lg i.won{background:var(--t-w)}.tl-lg i.dm{width:9px;height:9px;border-radius:0;background:var(--t-d);transform:rotate(45deg)}.tl-lg i.now{width:2px;height:14px;border-radius:0;background:var(--t-n)}
 .tl-in{display:none}.tl-out-dt{margin-top:18px;border-top:1px solid var(--line);padding-top:18px}
 .tl-dt{display:flex;flex-wrap:wrap;gap:16px 36px;align-items:center}.tl-dh{flex:1 1 300px;min-width:0}.tl-dh small{display:block;color:var(--mut);font-size:13px}.tl-dh b{display:block;font-size:18px;line-height:1.3;margin:2px 0 5px;overflow-wrap:anywhere}
 .tl-msg{font-weight:600;color:var(--mut)}.tl-nm .tl-msg{color:var(--mut)}.tl-msg.warn,.tl-nm .tl-msg.warn{color:var(--t-warn)}.tl-msg.bad,.tl-nm .tl-msg.bad{color:var(--t-bad)}
@@ -20924,7 +20928,7 @@ function tlListDetail(r,job){const x=r.x,part=isPartner(),s=sectorById(x.sectorI
  const tags=part?'':(S.tags||[]).filter(g=>(x.tagIds||[]).includes(g.id)).map(g=>`<span class="tag ${esc(g.color)} tsm">${esc(tx(g.name))}</span>`).join('');
  const kv=[[t('tl_cust'),cust],[t('tl_place'),pl],part?['','']:[t('tl_who'),ownersTxt(x)],[t('tl_offer'),fd(x.offerDeadline)],[t('tl_due'),fd(x.deadline)]].filter(k=>k[1]);
  return`<div class="tl-dt"><div class="tl-tags">${awTag(x)}${shipMini(x)}${s?secTag(s,'tsm'):''}${xsecTags(x)}${priTag(x.priority)}${tags}${un?`<span class="tag bad tsm">${ic('chat','s')} ${un}</span>`:''}</div><dl>${kv.map(k=>`<div><dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd></div>`).join('')}</dl>
- <div class="tl-act"><button type="button" class="btn pri" onclick="A.open('${x.id}')">${t('tl_open')}</button>${tlCanStatus(x)?`<button type="button" class="btn" onclick="A.statusModal('${x.id}')">${t('tl_status')}</button>`:''}${job}</div></div>`}
+ <div class="tl-act"><button type="button" class="btn pri" onclick="A.open('${x.id}')">${t('tl_open')}</button>${snBtn(x)}${tlCanStatus(x)?`<button type="button" class="btn" onclick="A.statusModal('${x.id}')">${t('tl_status')}</button>`:''}${job}</div></div>`}
 const _tListTL=tList;tList=function(){
  const base=()=>_tListTL.apply(this,arguments);if(UI.route!=='tenders')return base();
  const a=filteredTenders(),f=UI.tf;
@@ -21288,9 +21292,9 @@ async function dlLoad(){if(!UI.uid)return;try{const r=await SB.from('page_access
 const _reloadDL=reload;reload=async function(){const r=await _reloadDL.apply(this,arguments);await dlLoad();return r};
 // ---------- eklentiler ----------
 function dwBody(i){const w=dlType(i.k);
- if(w==='upc'){const L=[];visTenders().forEach(x=>{const p=(d,l)=>{if(!d)return;const n=daysTo(d);if(n>=0&&n<=14)L.push({x,d,l,n})};if(ACTIVE.includes(x.status))p(x.offerDeadline,t('dw_offer'));if(x.status==='won'&&shipAgg(x).st!=='delivered')p(x.deadline,t('dw_due'))});L.sort((a,b)=>a.n-b.n);
+ if(w==='upc'){const L=[];visTenders().forEach(x=>{const p=(d,l)=>{if(!d)return;const n=daysTo(d);if(n>=0&&n<=14)L.push({x,d,l,n})};if(QUOTING.includes(x.status))p(x.offerDeadline,t('dw_offer'));if(x.status==='won'&&shipAgg(x).st!=='delivered')p(x.deadline,t('dw_due'))});L.sort((a,b)=>a.n-b.n);
   return L.length?L.slice(0,6).map(z=>`<button type="button" class="dw-r" onclick="A.open('${z.x.id}')"><span class="dw-g"><b>${esc(tx(z.x.title))}</b><small>${esc(z.x.ref)} · ${z.l} · ${fd(z.d)}</small></span><span class="tag ${z.n<=2?'bad':z.n<=7?'warn':''} tsm">${z.n?t('tl_in',{n:z.n}):t('tl_today')}</span></button>`).join(''):`<p class="mut sm">${t('dw_none')}</p>`}
- if(w==='stat'){const V=visTenders(),N=['new','rev','off','won','lost'].map(s=>[s,V.filter(x=>x.status===s).length]),m=Math.max(1,...N.map(n=>n[1]));return N.map(([s,n])=>`<button type="button" class="dw-b" onclick="A.dlStat('${s}')"><span>${t('s_'+s)}</span><i><u style="width:${n/m*100}%" class="${s}"></u></i><b>${n}</b></button>`).join('')}
+ if(w==='stat'){const V=visTenders(),N=[...ACTIVE,'won','lost'].map(s=>[s,V.filter(x=>x.status===s).length]),m=Math.max(1,...N.map(n=>n[1]));return N.map(([s,n])=>`<button type="button" class="dw-b" onclick="A.dlStat('${s}')"><span>${t('s_'+s)}</span><i><u style="width:${n/m*100}%" class="${s}"></u></i><b>${n}</b></button>`).join('')}
  if(w==='team'){if(isPartner()||!can('tender_view_all'))return null;const V=visTenders();const L=S.users.filter(u=>u.active!==false&&!isPartner(u)).map(u=>{const k=S.tasks.filter(z=>!z.done&&z.assigneeId===u.id);return{u,a:V.filter(x=>ACTIVE.includes(x.status)&&tlOwn(x).includes(u.id)).length,t:k.length,l:k.filter(z=>z.due&&daysTo(z.due)<0).length}}).filter(z=>z.a||z.t).sort((a,b)=>b.a+b.t-a.a-a.t);
   return L.length?L.slice(0,8).map(z=>`<div class="dw-r"><span class="dw-g"><b>${esc(z.u.name)}</b><small>${z.a} ${t('dw_a')} · ${z.t} ${t('dw_t')}</small></span>${z.l?`<span class="tag bad tsm">${z.l} ${t('dw_l')}</span>`:''}</div>`).join(''):`<p class="mut sm">${t('none')}</p>`}
  if(w==='fx'){if(!areaOk('fx'))return null;const b=fxCfg().base;return ['USD','EUR','TRY','UAH'].filter(c=>c!==b).map(c=>{const v=fxConv(1,c,b);return`<div class="dw-r"><span class="dw-g"><b>1 ${c==='TRY'?'TL':c}</b></span><b class="dw-n">${v==null?'—':v.toLocaleString(LOC[lang()],{maximumFractionDigits:4})} ${b==='TRY'?'TL':b}</b></div>`}).join('')+`<p class="xs mut" style="margin:8px 0 0">${esc(fxSrcTxt())}</p>`}
@@ -21402,6 +21406,47 @@ document.head.insertAdjacentHTML('beforeend',`<style id="dl-css">
 #main .tcards .ttags{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0;padding:0}#main .tcards :is(.ttags,.tmeta) .tag,#main .tcards .p10open>.row .tag{height:22px;min-height:0;margin:0;padding:0 8px;display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:1;box-sizing:border-box}
 #main .tcards .tcard>.p10open>.row.sb{width:auto;margin:0}
 </style>`);
+
+// ================= PROTOTİP · "Teklif verildi" durumu + kaybetme nedeni (2026-12-23) — YALNIZ prototip (build_live SKIP) =================
+// Durum kodu 'sent': aktif sayılır, ama son teklif tarihi artık işlemez (QUOTING dışında). Alanlar: tenders.sent_on (tarih), tenders.lost_reason (kod).
+// Canlıya alınırsa iki sütun için veritabanı değişikliği gerekir.
+Object.assign(T,{
+ s_sent:['Teklif verildi','Quote submitted','Пропозицію подано'],
+ sn_on:['Teklifin verildiği tarih','Date submitted','Дата подання'],sn_wait:['Teklif verildi, {n} gündür sonuç bekleniyor','Submitted, awaiting result for {n} days','Подано, очікуємо результат {n} дн.'],sn_wait0:['Teklif bugün verildi, sonuç bekleniyor','Submitted today, awaiting result','Подано сьогодні, очікуємо результат'],
+ sn_fut:['Tarih bugünden ileri olamaz','The date cannot be in the future','Дата не може бути в майбутньому'],sn_need:['Kaybetme nedenini seçin','Choose the reason','Оберіть причину'],sn_date:['Teklif tarihini girin','Enter the date','Вкажіть дату'],
+ lr_t:['Neden kaybedildi?','Why was it lost?','Чому програно?'],lr_rep:['Kaybetme nedenleri','Reasons for losses','Причини програшу'],lr_pick:['Seçin','Choose','Оберіть'],lr_:['Neden girilmemiş','No reason entered','Причину не вказано'],
+ lr_price:['Fiyat','Price','Ціна'],lr_time:['Teslim süresi','Delivery time','Термін поставки'],lr_doc:['Evrak eksiği','Missing documents','Бракувало документів'],lr_tech:['Teknik şartnameye uymadı','Did not meet the specification','Не відповідало специфікації'],lr_pay:['Ödeme veya teminat koşulları','Payment or guarantee terms','Умови оплати чи гарантії'],lr_late:['Teklif zamanında verilmedi','Quote not submitted in time','Пропозицію не подано вчасно'],lr_cancel:['İhale iptal edildi','Tender cancelled','Тендер скасовано'],lr_other:['Diğer','Other','Інше'],
+});
+const SN_WHY=['price','time','doc','tech','pay','late','cancel','other'];
+if(!ACTIVE.includes('sent'))ACTIVE.push('sent');
+const snReason=k=>SN_WHY.includes(k)?t('lr_'+k):t('lr_');
+const snDays=x=>x.sentOn?Math.max(0,-daysTo(x.sentOn)):null;
+function snMsg(x){const n=snDays(x);return n==null?[t('s_sent'),'']:n===0?[t('sn_wait0'),'']:[t('sn_wait',{n}),n>=14?'warn':'']}
+const snBtn=x=>QUOTING.includes(x.status)&&tlCanStatus(x)?`<button type="button" class="btn" onclick="A.statusModal('${x.id}','sent')">${ic('send','s')} ${t('s_sent')}</button>`:'';
+const snToday=()=>{const d=new Date(TODAY0);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const _reloadSN=reload;reload=async function(){const r=await _reloadSN.apply(this,arguments);try{const q=await SB.from('tenders').select('*');const m=new Map((q.data||[]).map(z=>[z.id,z]));(S.tenders||[]).forEach(x=>{const z=m.get(x.id)||{};x.sentOn=z.sent_on||'';x.lostReason=z.lost_reason||''})}catch(e){console.warn('uk sn',e)}return r};
+// durum penceresi: "Teklif verildi" tarihi, "Kaybedildi" nedeni sorar
+function snPaint(tid){const x=tenderById(tid),b=document.getElementById('sn_x'),s=v('sm_s');if(!x||!b)return;
+ b.innerHTML=s==='sent'?`<label class="f"><span class="req">${t('sn_on')}</span><input class="in" type="date" id="sn_d" max="${snToday()}" value="${esc(x.sentOn||snToday())}"></label>`
+ :s==='lost'?`<label class="f"><span class="req">${t('lr_t')}</span><select class="in" id="sn_r"><option value="">${t('lr_pick')}</option>${SN_WHY.map(k=>`<option value="${k}" ${x.lostReason===k?'selected':''}>${t('lr_'+k)}</option>`).join('')}</select></label>`:''}
+const _statusModalSN=A.statusModal;A.statusModal=function(tid,pre){const r=_statusModalSN.apply(this,arguments);const s=document.getElementById('sm_s');if(!s)return r;
+ if(pre)s.value=pre;s.closest('label').insertAdjacentHTML('afterend','<div id="sn_x"></div>');s.addEventListener('change',()=>snPaint(tid));snPaint(tid);return r};
+const _saveStatusSN=A.saveStatus;A.saveStatus=async function(tid){const x=tenderById(tid),ns=v('sm_s');if(!x)return;const p={};
+ if(ns==='sent'){const d=v('sn_d');if(!d)return toast(t('sn_date'),'bad');if(d>snToday())return toast(t('sn_fut'),'bad');if(d!==x.sentOn)p.sent_on=d}
+ else if(QUOTING.includes(ns)&&x.sentOn)p.sent_on=null;
+ if(ns==='lost'){const k=v('sn_r');if(!k)return toast(t('sn_need'),'bad');if(k!==x.lostReason)p.lost_reason=k}else if(x.lostReason)p.lost_reason=null;
+ // kazanım kaydı olan işin durumu kilitli: ek alanlar da yazılmaz
+ if(x.award&&ns!=='won')return _saveStatusSN.apply(this,arguments);
+ if(ns!=='won'&&Object.keys(p).length){if(!await saveX(SB.from('tenders').update(p).eq('id',tid)))return;if(ns===x.status){closeModal();toast(t('saved'),'ok');await reload();return render()}}
+ return _saveStatusSN.apply(this,arguments)};
+// raporlar: kaybetme nedenleri
+const snWhyRows=L=>{const m={};L.forEach(x=>{const k=SN_WHY.includes(x.lostReason)?x.lostReason:'';m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[t('lr_'+k),n])};
+function snRep(){const m=document.getElementById('main'),g=m&&m.querySelector('.rpg');if(!g||g.querySelector('.sn-rep'))return;const L=rpData().lost;if(!L.length)return;const a=g.children[1];
+ (a||g.lastElementChild).insertAdjacentHTML('afterend',`<section class="card sn-rep"><div class="ch"><h3>${ic('block','s')} ${t('lr_rep')}</h3></div><div class="cp" style="padding-top:4px">${rpBars(snWhyRows(L))}</div></section>`)}
+const _renderSN=render;render=function(){const r=_renderSN.apply(this,arguments);try{if(UI.route==='reports')snRep()}catch(e){console.warn('uk sn',e)}return r};
+if(!knPaths.send)knPath('send','M21 3 10 14M21 3l-7 18-4-7-7-4z');
+PR_NEW.unshift(['send','Yeni durum: Teklif verildi','Teklifi verince durumu "Teklif verildi" yapın: talep Geciken listesinden çıkar, kaç gündür sonuç beklediğiniz görünür. "Kaybedildi" seçince nedeni sorulur; nedenler Raporlar sayfasında toplanır.','tenders']);
+document.head.insertAdjacentHTML('beforeend',`<style id="sn-css">.st.sent{background:var(--cyan-soft,#DDF3F8);color:var(--cyan,#0B6478)}:root[data-theme=dark] .st.sent{background:#12363F;color:#8FD6E6}.dw-b u.sent,.hb-t i.st-sent{background:#7A5BC7}#sn_x:empty{display:none}</style>`);
 
 // ================= CANLI: profil menüsünde "Çıkış yap" (yalnız build_live.py ile derlenir; prototipte yok) =================
 const _renderLgo=render;render=function(){const r=_renderLgo.apply(this,arguments);try{lgoPaint()}catch(_){}return r};
