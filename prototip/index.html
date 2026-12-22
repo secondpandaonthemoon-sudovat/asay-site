@@ -2941,7 +2941,7 @@ html,body{background:var(--bg)}body{font-family:var(--font)}
 @media(max-width:1050px){.p4-presence span:last-child{display:none}}
 @media(max-width:700px){.pf-frame .pf-body,.pf-frame.p4-expanded .pf-body{display:block}.pf-frame .pf-rail{display:none}.pf-frame.p4-expanded .pf-rail{position:fixed;z-index:150;display:flex;top:75px;left:12px;width:min(250px,82vw);height:calc(100dvh - 160px);padding:10px;border:1px solid var(--line);background:var(--card);border-radius:20px;box-shadow:0 20px 65px #0004}.pf-frame.p4-expanded .p4-nav{max-height:none;width:100%}.pf-frame.p4-expanded .p4-rail-toggle{align-self:flex-end}.p4-presence{padding:8px}.p4-presence span:last-child{display:none}}
 /* Explicit theme palette keeps manual choices consistent across supported browsers. */
-:root[data-theme=light]{--bg:#eaeaea;--bg2:#f3f3f3;--card:#fff;--card2:#f6f6f6;--ink:#19191b;--mut:#69696f;--faint:#78787c;--line:#ececed;--line2:#e2e2e2;--acc:#c94114;--acc-h:#b53711;--acc-soft:#fff0e9;--acc-ink:white;--p3-border:#e9e9e8;--p3-subtle:#f6f6f5;--p3-orange:#e85624}
+:root[data-theme=light]{--bg:#eaeaea;--bg2:#f3f3f3;--card:#fff;--card2:#f6f6f6;--ink:#19191b;--mut:#626268;--faint:#6c6c71;--line:#ececed;--line2:#e2e2e2;--acc:#c94114;--acc-h:#b53711;--acc-soft:#fff0e9;--acc-ink:white;--p3-border:#e9e9e8;--p3-subtle:#f6f6f5;--p3-orange:#e85624}
 :root[data-theme=dark]{--bg:#101011;--bg2:#1a1a1c;--card:#252527;--card2:#303033;--ink:#fafafa;--mut:#bdbdc4;--faint:#aaa;--line:#3b3b3d;--line2:#444;--acc:#ff926a;--acc-h:#ffab82;--acc-soft:#4a2b20;--acc-ink:#171717;--p3-border:#3a3a3b;--p3-subtle:#29292b;--p3-orange:#ff9068}
 /* P5 Keep each lock attached to its own menu item while the list scrolls. */
 .pf-frame .p4-nav{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
@@ -6723,6 +6723,16 @@ section.rec-fold.rec-shut>.ch{border-bottom:0!important}
 .prog.shprog{position:relative}
 .prog.shprog i{position:absolute;left:0;top:0;bottom:0}
 .prog.shprog i.sent{background:color-mix(in srgb,var(--ok) 35%,transparent)}
+
+/* Menü sayı rozetleri: açık ve koyu temada okunur (4.5:1 üstü) */
+html .pf-frame .pf-rail .es-nav-badge,html .pf-frame .pf-rail .p4-navitem.sel .es-nav-badge{background:#e8eaee!important;color:#30384a!important}
+html .pf-frame .pf-rail .es-nav-badge.ok,html .pf-frame .pf-rail .p4-navitem.sel .es-nav-badge.ok{background:#d5f0e6!important;color:#0b5a42!important}
+html .pf-frame .pf-rail .es-nav-badge.warn,html .pf-frame .pf-rail .p4-navitem.sel .es-nav-badge.warn{background:#fdecc8!important;color:#7a4500!important}
+html .pf-frame .pf-rail .es-nav-badge.bad,html .pf-frame .pf-rail .p4-navitem.sel .es-nav-badge.bad{background:#fbdde1!important;color:#9b1c31!important}
+html[data-theme=dark] .pf-frame .pf-rail .es-nav-badge,html[data-theme=dark] .pf-frame .pf-rail .p4-navitem.sel .es-nav-badge{background:#343a46!important;color:#e6e9ef!important}
+html[data-theme=dark] .pf-frame .pf-rail .es-nav-badge.ok,html[data-theme=dark] .pf-frame .pf-rail .p4-navitem.sel .es-nav-badge.ok{background:#123f33!important;color:#8ce8c8!important}
+html[data-theme=dark] .pf-frame .pf-rail .es-nav-badge.warn,html[data-theme=dark] .pf-frame .pf-rail .p4-navitem.sel .es-nav-badge.warn{background:#4a3408!important;color:#fcd98a!important}
+html[data-theme=dark] .pf-frame .pf-rail .es-nav-badge.bad,html[data-theme=dark] .pf-frame .pf-rail .p4-navitem.sel .es-nav-badge.bad{background:#51202a!important;color:#ffb9c4!important}
 </style>
 </head>
 <body>
@@ -9035,13 +9045,16 @@ function shipAgg(x){const bs=x.batches||[];
  const pct=tot?Math.round(dl/tot*100):(allDel?100:0);
  let st='none';
  if(bs.length){if(tot?(dl>=tot):allDel)st='delivered';else if(bs.some(b=>b.stage==='delivered'))st='partial';else st=SB_STAGES[Math.max(...bs.map(b=>SB_STAGES.indexOf(b.stage)))]}
- return{rows,tot,dl,sn,pct,st,bs,allSent:tot>0&&sn>=tot}}
+ // yola çıkan: yalnız "yolda" ve "teslim edildi" partileri (hazırlık/üretim/hazır sayılmaz)
+ const gone=rows.reduce((a,r)=>{if(r.ord==null)return a;const g=bs.reduce((z,b)=>{if(b.stage!=='transit'&&b.stage!=='delivered')return z;const i=b.items.find(y=>y.itemId===r.it.id);return z+(i?i.qty:0)},0);return a+Math.min(g,r.ord)},0);
+ const gpct=tot?Math.min(100,Math.round(gone/tot*100)):0;
+ return{rows,tot,dl,sn,gone,gpct,pct,st,bs,allSent:tot>0&&sn>=tot}}
 // talep listesi: kazanılan (sevkiyat sürüyor) ve teslim edilen talepler ayrı renkte
 function rowState(x){if(x.status!=='won')return'';return shipAgg(x).st==='delivered'?' rs-dlv':' rs-won'}
 function shipMini(x){if(x.status!=='won')return'';const a=shipAgg(x);if(a.st==='none')return`<span class="tag tsm">${ic('hourglass_empty','s')} ${t('sh_waiting')}</span>`;
  return`<span class="tag tsm ${a.st==='delivered'?'indigo':'acc'}">${ic(SH_ICONS[a.st],'s')} ${t('sh_'+a.st)}${a.tot&&a.st!=='delivered'?' · %'+a.pct:''}</span>`}
 function shipSummaryTxt(x){const a=shipAgg(x);if(!a.bs.length)return'';return[t('sh_'+a.st),t('sb_batches',{n:a.bs.length}),a.tot?t('sb_pct',{n:a.pct}):'',a.bs.map(b=>b.tracking+(b.plate?' '+b.plate:'')).join(', ')].filter(Boolean).join(' · ')}
-function shipBar(p,s){return`<div class="prog shprog" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" title="${s?'%'+s+' yola çıktı · ':''}%${p} teslim">${s?`<i class="sent" style="width:${s}%"></i>`:''}<i style="width:${p}%"></i></div>`}
+function shipBar(p,s){return`<div class="prog shprog" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" title="${s?esc(t('sh_sent_pct',{n:s}))+' · ':''}${esc(t('sb_pct',{n:p}))}">${s?`<i class="sent" style="width:${s}%"></i>`:''}<i style="width:${p}%"></i></div>`}
 function batchItemsTxt(x,b){return b.items.map(r=>{const it=x.items.find(i=>i.id===r.itemId);return it?`${tx(it.name)} × ${shFmt(r.qty)} ${unitShort(it.unit)}`.trim():''}).filter(Boolean).join(', ')}
 
 function shipSection(x){
@@ -9049,7 +9062,7 @@ function shipSection(x){
  const man=canShip();UI.shOpen=UI.shOpen||{};
  const head=`<div class="ch"><h2>${ic('local_shipping','s')} ${t('sh_title')}</h2>${man&&!a.allSent?`<button class="btn sm pri" onclick="A.shipModal('${x.id}')">${ic('add','s')} ${t('sb_new')}</button>`:''}</div>`;
  if(!a.bs.length)return`<section class="card" id="sec-ship">${head}<div class="cp"><div class="sm mut">${t('sh_none')}</div></div></section>`;
- const sum=`<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">${shipTag(a.st==='none'?'prep':a.st)}<span class="sm"><b>${t('sb_batches',{n:a.bs.length})}</b></span>${a.tot?`<span class="sm mut">${t('sb_pct',{n:a.pct})}</span>`:''}</div>${a.tot?shipBar(a.pct):''}`;
+ const sum=`<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">${shipTag(a.st==='none'?'prep':a.st)}<span class="sm"><b>${t('sb_batches',{n:a.bs.length})}</b></span>${a.tot?`<span class="sm mut">${t('sb_pct',{n:a.pct})}${a.gpct?' · '+t('sh_sent_pct',{n:a.gpct}):''}</span>`:''}</div>${a.tot?shipBar(a.pct,a.gpct):''}`;
  const itbl=a.rows.length?`<div class="scroll"><table class="tbl shtbl"><thead><tr><th>${t('sb_item')}</th><th class="r">${t('sb_ordered')}</th><th class="r">${t('sb_sent')}</th><th class="r">${t('sb_delivered')}</th><th class="r">${t('sb_left')}</th></tr></thead><tbody>${a.rows.map(r=>`<tr><td>${esc(tx(r.it.name))}</td><td class="r nw">${shFmt(r.ord)} <span class="xs mut">${esc(unitShort(r.it.unit))}</span></td><td class="r nw">${shFmt(r.sent)}</td><td class="r nw">${shFmt(r.dlv)}</td><td class="r nw">${r.left===0?`<span class="tag ok tsm">${ic('check','s')} 0</span>`:shFmt(r.left)}</td></tr>`).join('')}</tbody></table></div>${a.allSent?`<div class="xs mut">${ic('check_circle','s')} ${t('sb_all_sent')}</div>`:''}`:'';
  const cards=a.bs.slice().reverse().map(b=>{const ci=SB_STAGES.indexOf(b.stage);const open=!!UI.shOpen[b.id];const own=b.by===UI.uid||isAdminUser();
   const kv=[[t('sh_eta'),b.eta?fd(b.eta):''],[t('sh_carrier'),b.carrier],[t('sh_plate'),b.plate],[t('sb_items'),batchItemsTxt(x,b)]].filter(r=>r[1]);
@@ -9075,7 +9088,7 @@ function shipDashCard(){
  return`<section class="card" style="margin-top:16px" id="dash-ship"><div class="ch"><div><h3 style="margin:0">${ic('local_shipping','s')} ${t('sh_title')}</h3><div class="xs mut">${t('sh_dash_sub')}</div></div></div>
  <div class="shstats">${keys.map(k=>`<div class="shstat${cnt(k)?'':' zero'}"><span>${ic(k==='none'?'hourglass_empty':SH_ICONS[k],'s')}</span><b>${cnt(k)}</b><small>${esc(k==='none'?t('sh_waiting'):t('sh_'+k))}</small></div>`).join('')}</div>
  <div class="subh" style="padding:4px 18px 0">${t('sh_active_list')}</div>
- ${act.length?act.slice(0,8).map(x=>{const a=ag.get(x.id);const eta=a.bs.map(z=>z.eta).filter(Boolean).sort()[0];return`<div class="li click" onclick="A.openShip('${x.id}')"><div class="grow"><div class="row" style="gap:8px"><span class="mono xs mut">${esc(x.ref)}</span><b>${esc(tx(x.title))}</b></div><div class="xs mut">${esc([(x.customerId?custName(x.customerId):x.institution)||'',a.bs.length?t('sb_batches',{n:a.bs.length}):'',a.tot&&a.bs.length?t('sb_pct',{n:a.pct})+' · '+t('sh_sent_pct',{n:Math.min(100,Math.round(a.sn/a.tot*100))}):'',eta?t('sh_eta')+': '+fd(eta):''].filter(Boolean).join(' · '))}</div>${a.tot&&a.bs.length?shipBar(a.pct,a.sn!=null?Math.min(100,Math.round(a.sn/a.tot*100)):0):''}</div>${a.st!=='none'?shipTag(a.st):`<span class="tag">${ic('hourglass_empty','s')} ${t('sh_waiting')}</span>`}</div>`}).join(''):emptyBox('check_circle',t('sh_all_done'))}
+ ${act.length?act.slice(0,8).map(x=>{const a=ag.get(x.id);const eta=a.bs.map(z=>z.eta).filter(Boolean).sort()[0];return`<div class="li click" onclick="A.openShip('${x.id}')"><div class="grow"><div class="row" style="gap:8px"><span class="mono xs mut">${esc(x.ref)}</span><b>${esc(tx(x.title))}</b></div><div class="xs mut">${esc([(x.customerId?custName(x.customerId):x.institution)||'',a.bs.length?t('sb_batches',{n:a.bs.length}):'',a.tot&&a.bs.length?t('sb_pct',{n:a.pct})+(a.gpct?' · '+t('sh_sent_pct',{n:a.gpct}):''):'',eta?t('sh_eta')+': '+fd(eta):''].filter(Boolean).join(' · '))}</div>${a.tot&&a.bs.length?shipBar(a.pct,a.gpct):''}</div>${a.st!=='none'?shipTag(a.st):`<span class="tag">${ic('hourglass_empty','s')} ${t('sh_waiting')}</span>`}</div>`}).join(''):emptyBox('check_circle',t('sh_all_done'))}
  </section>`}
 
 function shStageTiles(sel){return`<div class="f">${t('sh_stage')}<div class="shpick sp5" role="radiogroup" aria-label="${t('sh_stage')}">${SB_STAGES.map(s=>`<label class="shopt"><input type="radio" name="sh_st" value="${s}" ${s===sel?'checked':''}><span class="shbox"><span class="shico">${ic(SH_ICONS[s])}</span><span class="shlbl">${t('sh_'+s)}</span></span></label>`).join('')}</div></div>`}
@@ -14989,7 +15002,7 @@ A.mvQ=v=>{UI.mv.q=v;mvPaint()};
 A.mvTog=(id,on)=>{on?UI.mv.sel.add(id):UI.mv.sel.delete(id);mvPaint()};
 A.mvAll=()=>{mvList().forEach(p=>UI.mv.sel.add(p.id));mvPaint()};
 A.mvClear=()=>{UI.mv.sel.clear();mvPaint()};
-A.mvSec=v=>{UI.mv.sec=v;UI.mv.cat='';$('#mv_c').outerHTML=mvCatSel()};
+A.mvSec=v=>{UI.mv.sec=v;UI.mv.cat='';const l=$('#mv_c').closest('label');l.outerHTML=mvCatSel()};
 A.mvCat=v=>{UI.mv.cat=v};
 A.mvOpen=mvOpen;
 A.mvGo=async()=>{if(!mvGuard())return;const ids=[...UI.mv.sel];const catId=UI.mv.cat;const s=sectorOfCat(catId);
@@ -15109,7 +15122,7 @@ async function reload(){window.knStore();
  N.tasks=ta.data.map(k=>({id:k.id,tenderId:k.tender_id||'',watchId:k.watch_id||'',title:k.title||{},desc:k.descr||{},assigneeId:k.assignee_id,assignerId:k.assigner_id,due:k.due||'',priority:k.priority,done:k.done,doneAt:ts(k.done_at),createdAt:ts(k.created_at)}));
  N.notifs=no.data.map(n=>({id:n.id,to:n.to_user,at:ts(n.created_at),k:n.k,p:n.p,link:n.link,read:n.read}));
  N.products=pd.data.map(p=>({id:p.id,name:p.name||{},sectorId:p.sector_id,catId:p.cat_id,desc:p.descr||{},specs:p.specs||{},partnerVisible:p.partner_visible,image:p.image||'',extra:!!p.extra,xspecs:Array.isArray(p.extra_specs)?p.extra_specs:[],docs:fi.data.filter(f=>f.owner_type==='product'&&f.owner_id===p.id).map(f=>({fileId:f.id,kind:f.kind}))}));
- const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at'),g('user_perms').order('created_at'),g('item_sales'),g('tender_freight').order('created_at'),g('tender_payments').order('paid_on'),g('ledger_entries'),g('supplier_quotes'),g('doc_drafts'),g('cash_accounts'),g('cash_moves'),g('cash_transfers'),g('invoices'),g('pay_plans'),g('bonds'),g('purchase_orders'),g('fin_log'),g('purchase_confirms'),g('customer_notes'),g('tender_extras').order('created_at'),g('catalogs').order('created_at'),g('offer_access'),window.KN8_SAMPLE?null:SB.rpc('kn10_offer_lines'),g('work_awards')]);
+ const gx=await Promise.all([g('geo_countries'),g('geo_cities'),g('customers'),g('tags'),g('tender_tags'),g('company_contacts').order('sort'),g('tender_shipments').order('created_at'),g('shipments').order('no'),g('shipment_items'),g('suppliers').order('name'),g('tender_suppliers').order('created_at'),g('item_suppliers').order('created_at'),g('user_perms').order('created_at'),g('item_sales'),g('tender_freight').order('created_at'),g('tender_payments').order('paid_on'),g('ledger_entries'),g('supplier_quotes'),g('doc_drafts'),g('cash_accounts'),g('cash_moves'),g('cash_transfers'),g('invoices'),g('pay_plans'),g('bonds'),g('purchase_orders'),g('fin_log'),g('purchase_confirms'),g('customer_notes'),g('tender_extras').order('created_at'),g('catalogs').order('created_at'),g('offer_access'),null,g('work_awards')]);
  N.geoCountries=(gx[0].data||[]).map(c=>({code:c.code,name:c.name||{},sort:c.sort??1000}));
  N.geoCities=(gx[1].data||[]).map(c=>({id:c.id,countryCode:c.country_code,name:c.name||{}}));
  N.customers=(gx[2].data||[]).map(c=>({id:c.id,name:c.name||{},countryCode:c.country_code||'',cityId:c.city_id||'',kind:c.kind||'inst',contact:c.contact||'',phone:c.phone||'',email:c.email||'',address:c.address||'',taxNo:c.tax_no||'',website:c.website||'',note:c.note||''}));
@@ -21089,6 +21102,15 @@ function lgoPaint(){document.querySelectorAll('.pf-popup.profile .pf-links').for
   return out};
 })();
 
+// ================= Hata kaydı: sessiz kalan hatalar client_errors tablosuna yazılır (yalnız canlı; oturum başına en çok 20, aynı hata bir kez) =================
+const _er={n:0,seen:new Set()};
+function erLog(kind,msg){try{if(window.__PROTO||_er.n>=20||!SB||typeof UI==='undefined'||!UI.uid)return;
+ msg=String(msg||'').replace(/[?#][^\s]*/g,'').slice(0,600);const k=kind+msg;if(!msg||_er.seen.has(k))return;_er.seen.add(k);_er.n++;
+ SB.from('client_errors').insert({kind,msg,route:String(UI.route||'').slice(0,80),ua:navigator.userAgent.slice(0,200)}).then(()=>{},()=>{})}catch(_){}}
+async function erFetch(u,o){const r=await fetch(u,o);try{const s=String((u&&u.url)||u);if(r.status>=400&&s.includes('/rest/v1/')&&!s.includes('client_errors')){const p=s.split('?')[0].split('/rest/v1/')[1];
+  r.clone().json().then(b=>erLog('db',((o&&o.method)||'GET')+' '+p+' '+r.status+' '+((b&&(b.message||b.code))||'')),()=>erLog('db',p+' '+r.status))}}catch(_){}return r}
+window.addEventListener('error',e=>{if(e.message&&e.message!=='Script error.')erLog('js',e.message+' @'+(e.lineno||''))});
+window.addEventListener('unhandledrejection',e=>{const x=e.reason;if(x&&!x.code)erLog('promise',x.message||x)});
 
 // ---------- açılış ----------
 (async function boot(){
@@ -21102,7 +21124,7 @@ function lgoPaint(){document.querySelectorAll('.pf-popup.profile .pf-links').for
  try{document.fonts.load('20px "Material Symbols Rounded"').then(f=>{if(!f.length)document.documentElement.classList.add('noic')}).catch(()=>{})}catch(_){}
  render();
  if(!window.supabase){UI.loading=false;$('#app').innerHTML=`<div class="lock card cp" style="margin-top:20vh">${ic('cloud_off','l')}<p>${t('err_generic')}</p></div>`;return}
- SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+ SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true},global:{fetch:erFetch}});
  try{await loadSettings()}catch(_){}
  if(!localStorage.getItem('agc_lang'))LI=Math.max(0,LANGS.indexOf(S.settings.defLang));
  const{data}=await SB.auth.getSession();
