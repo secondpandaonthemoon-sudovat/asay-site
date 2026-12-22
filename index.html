@@ -6613,6 +6613,11 @@ section.rec-fold.rec-shut>:not(.ch){display:none!important}
 section.rec-fold.rec-shut>.ch{border-bottom:0!important}
 /* Kokpit kutularındaki alt notlar kesilmez, alt satıra kayar */
 .es-bento-wrap .es-tile-sub,.es-bento-wrap .es-tile-lbl>span,.es-bento-wrap .es-tile-val{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+
+/* Sevkiyat ilerleme çubuğu: açık ton = yola çıkan, koyu = teslim edilen */
+.prog.shprog{position:relative}
+.prog.shprog i{position:absolute;left:0;top:0;bottom:0}
+.prog.shprog i.sent{background:color-mix(in srgb,var(--ok) 35%,transparent)}
 </style>
 </head>
 <body>
@@ -8931,7 +8936,7 @@ function rowState(x){if(x.status!=='won')return'';return shipAgg(x).st==='delive
 function shipMini(x){if(x.status!=='won')return'';const a=shipAgg(x);if(a.st==='none')return`<span class="tag tsm">${ic('hourglass_empty','s')} ${t('sh_waiting')}</span>`;
  return`<span class="tag tsm ${a.st==='delivered'?'indigo':'acc'}">${ic(SH_ICONS[a.st],'s')} ${t('sh_'+a.st)}${a.tot&&a.st!=='delivered'?' · %'+a.pct:''}</span>`}
 function shipSummaryTxt(x){const a=shipAgg(x);if(!a.bs.length)return'';return[t('sh_'+a.st),t('sb_batches',{n:a.bs.length}),a.tot?t('sb_pct',{n:a.pct}):'',a.bs.map(b=>b.tracking+(b.plate?' '+b.plate:'')).join(', ')].filter(Boolean).join(' · ')}
-function shipBar(p){return`<div class="prog shprog" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>`}
+function shipBar(p,s){return`<div class="prog shprog" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" title="${s?'%'+s+' yola çıktı · ':''}%${p} teslim">${s?`<i class="sent" style="width:${s}%"></i>`:''}<i style="width:${p}%"></i></div>`}
 function batchItemsTxt(x,b){return b.items.map(r=>{const it=x.items.find(i=>i.id===r.itemId);return it?`${tx(it.name)} × ${shFmt(r.qty)} ${unitShort(it.unit)}`.trim():''}).filter(Boolean).join(', ')}
 
 function shipSection(x){
@@ -8965,7 +8970,7 @@ function shipDashCard(){
  return`<section class="card" style="margin-top:16px" id="dash-ship"><div class="ch"><div><h3 style="margin:0">${ic('local_shipping','s')} ${t('sh_title')}</h3><div class="xs mut">${t('sh_dash_sub')}</div></div></div>
  <div class="shstats">${keys.map(k=>`<div class="shstat${cnt(k)?'':' zero'}"><span>${ic(k==='none'?'hourglass_empty':SH_ICONS[k],'s')}</span><b>${cnt(k)}</b><small>${esc(k==='none'?t('sh_waiting'):t('sh_'+k))}</small></div>`).join('')}</div>
  <div class="subh" style="padding:4px 18px 0">${t('sh_active_list')}</div>
- ${act.length?act.slice(0,8).map(x=>{const a=ag.get(x.id);const eta=a.bs.map(z=>z.eta).filter(Boolean).sort()[0];return`<div class="li click" onclick="A.openShip('${x.id}')"><div class="grow"><div class="row" style="gap:8px"><span class="mono xs mut">${esc(x.ref)}</span><b>${esc(tx(x.title))}</b></div><div class="xs mut">${esc([(x.customerId?custName(x.customerId):x.institution)||'',a.bs.length?t('sb_batches',{n:a.bs.length}):'',a.tot&&a.bs.length?t('sb_pct',{n:a.pct}):'',eta?t('sh_eta')+': '+fd(eta):''].filter(Boolean).join(' · '))}</div>${a.tot&&a.bs.length?shipBar(a.pct):''}</div>${a.st!=='none'?shipTag(a.st):`<span class="tag">${ic('hourglass_empty','s')} ${t('sh_waiting')}</span>`}</div>`}).join(''):emptyBox('check_circle',t('sh_all_done'))}
+ ${act.length?act.slice(0,8).map(x=>{const a=ag.get(x.id);const eta=a.bs.map(z=>z.eta).filter(Boolean).sort()[0];return`<div class="li click" onclick="A.openShip('${x.id}')"><div class="grow"><div class="row" style="gap:8px"><span class="mono xs mut">${esc(x.ref)}</span><b>${esc(tx(x.title))}</b></div><div class="xs mut">${esc([(x.customerId?custName(x.customerId):x.institution)||'',a.bs.length?t('sb_batches',{n:a.bs.length}):'',a.tot&&a.bs.length?t('sb_pct',{n:a.pct})+' · '+t('sh_sent_pct',{n:Math.min(100,Math.round(a.sn/a.tot*100))}):'',eta?t('sh_eta')+': '+fd(eta):''].filter(Boolean).join(' · '))}</div>${a.tot&&a.bs.length?shipBar(a.pct,a.sn!=null?Math.min(100,Math.round(a.sn/a.tot*100)):0):''}</div>${a.st!=='none'?shipTag(a.st):`<span class="tag">${ic('hourglass_empty','s')} ${t('sh_waiting')}</span>`}</div>`}).join(''):emptyBox('check_circle',t('sh_all_done'))}
  </section>`}
 
 function shStageTiles(sel){return`<div class="f">${t('sh_stage')}<div class="shpick sp5" role="radiogroup" aria-label="${t('sh_stage')}">${SB_STAGES.map(s=>`<label class="shopt"><input type="radio" name="sh_st" value="${s}" ${s===sel?'checked':''}><span class="shbox"><span class="shico">${ic(SH_ICONS[s])}</span><span class="shlbl">${t('sh_'+s)}</span></span></label>`).join('')}</div></div>`}
@@ -14732,23 +14737,28 @@ Object.assign(T,{
 });
 function catAll(){return S.sectors.flatMap(s=>s.cats)}
 function catKids(id){return catAll().filter(c=>c.parentId===id)}
+// bir sektörün kategorileri: üst kategori, hemen altında alt kategorileri (sort, sonra ada göre), seviye bilgisiyle
+function catOrdered(s){const ids=new Set(s.cats.map(c=>c.id));const byS=(a,b)=>((a.sort||0)-(b.sort||0))||String(tx(a.name)).localeCompare(String(tx(b.name)),'tr');
+ const out=[],seen=new Set();
+ const walk=(pid,lvl)=>{s.cats.filter(c=>((c.parentId&&ids.has(c.parentId))?c.parentId:'')===pid).sort(byS).forEach(c=>{if(seen.has(c.id))return;seen.add(c.id);out.push({c,lvl});walk(c.id,lvl+1)})};
+ walk('',0);s.cats.filter(c=>!seen.has(c.id)).sort(byS).forEach(c=>{seen.add(c.id);out.push({c,lvl:0})});return out}
+// seçim listesi seçenekleri: alt kategoriler girintili ve "↳" işaretiyle
+function catOpts(s,sel,skip){return catOrdered(s).filter(({c})=>!(skip&&skip.includes(c.id))).map(({c,lvl})=>`<option value="${c.id}" ${sel===c.id?'selected':''}>${'\u2003'.repeat(lvl)}${lvl?'↳ ':''}${esc(tx(c.name))}</option>`).join('')}
 // kategori + tüm alt kategorileri (döngüye karşı korumalı)
 function catDesc(id,seen){seen=seen||new Set();if(seen.has(id))return[];seen.add(id);const out=[id];catKids(id).forEach(k=>out.push(...catDesc(k.id,seen)));return out}
-function ceParentField(c){const sid=UI.ce.sid;const ex=c?catDesc(c.id):[];const s=S.sectors.find(z=>z.id===sid);const opts=s?s.cats.filter(x=>!ex.includes(x.id)):[];
- return`<label class="f">${t('parent_cat')}<select class="in" id="ce_p"><option value="">${t('parent_none')}</option>${opts.map(x=>`<option value="${x.id}" ${(c?c.parentId:(UI.ce&&UI.ce.pid))===x.id?'selected':''}>${esc(tx(x.name))}</option>`).join('')}</select></label>`}
+function ceParentField(c){const sid=UI.ce.sid;const ex=c?catDesc(c.id):[];const s=S.sectors.find(z=>z.id===sid);const selP=c?c.parentId:(UI.ce&&UI.ce.pid);
+ return`<label class="f">${t('parent_cat')}<select class="in" id="ce_p"><option value="">${t('parent_none')}</option>${s?catOpts(s,selP,ex):''}</select></label>`}
 // katalog menüsünde bir sektörün kategori ağacı (alt kategoriler girintili)
-function ctSubTree(s,inS,f){const inIds=new Set(s.cats.map(c=>c.id));
+function ctSubTree(s,inS,f){
  const cnt=id=>{const ids=catDesc(id);return inS.filter(p=>ids.includes(p.catId)).length};
- const row=(c,lvl)=>{
-  return`<button class="ct-tn ct-sub ${f.cat===c.id?'on':''}" style="padding-left:${12+lvl*14}px" onclick="A.ctF('${s.id}','${c.id}')"><span class="grow">${esc(tx(c.name))}</span><span class="xs mut">${cnt(c.id)}</span></button>`+
-   catKids(c.id).filter(k=>inIds.has(k.id)).map(k=>row(k,lvl+1)).join('')};
- return s.cats.filter(c=>!c.parentId||!inIds.has(c.parentId)).map(c=>row(c,0)).join('')}
+ return catOrdered(s).map(({c,lvl})=>`<button class="ct-tn ct-sub ${f.cat===c.id?'on':''}" style="padding-left:${12+lvl*14}px" onclick="A.ctF('${s.id}','${c.id}')"><span class="grow">${lvl?'↳ ':''}${esc(tx(c.name))}</span><span class="xs mut">${cnt(c.id)}</span></button>`).join('')}
 
 // admin: kategori ağacı (üst kategori > alt kategori), girintili
 function admCatRows(s,pid,lvl){
  const ids=new Set(s.cats.map(x=>x.id));
  const parentOf=c=>(c.parentId&&ids.has(c.parentId))?c.parentId:'';
- return s.cats.filter(c=>parentOf(c)===(pid||'')).map(c=>{
+ const byS=(a,b)=>((a.sort||0)-(b.sort||0))||String(tx(a.name)).localeCompare(String(tx(b.name)),'tr');
+ return s.cats.filter(c=>parentOf(c)===(pid||'')).sort(byS).map(c=>{
   const kids=s.cats.filter(k=>k.parentId===c.id).length;
   return`<div style="margin-left:${lvl*22}px;${lvl?'border-left:2px solid var(--line);padding-left:10px':''}"><div class="row sb" style="padding:6px 0;border-bottom:1px dashed var(--line)"><div><b>${esc(tx(c.name))}</b> <span class="xs mut">· ${t('unit')}: ${esc(unitLabel(c.unit))} · ${t('fields_n',{n:c.fields.length})}${kids?` · ${t('sub_n',{n:kids})}`:''}</span><div class="row xs" style="gap:4px;margin-top:4px">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')}</div></div><div class="row" style="gap:2px"><button class="btn ico ghost" aria-label="${t('add_cat')}" title="${t('add_cat')}" onclick="A.catModal('${s.id}','','${c.id}')">${ic('subdirectory_arrow_right','s')}</button><button class="btn ico ghost" aria-label="${t('edit')}" title="${t('edit')}" onclick="A.catModal('${s.id}','${c.id}')">${ic('edit','s')}</button><button class="btn ico ghost dan" aria-label="${t('del')}" title="${t('del')}" onclick="A.delCat('${s.id}','${c.id}')">${ic('delete','s')}</button></div></div>${admCatRows(s,c.id,lvl+1)}</div>`}).join('')
 }
@@ -14780,7 +14790,7 @@ function mvOpen(){if(!mvGuard())return;UI.mv={sel:new Set(),q:'',sec:'',cat:''};
  mvPaint();
 }
 function mvSecSel(){return`<label class="f">${t('mv_target_sec')}<select class="in" id="mv_s" onchange="A.mvSec(this.value)"><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}" ${UI.mv.sec===s.id?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select></label>`}
-function mvCatSel(){const s=sectorById(UI.mv.sec);const cats=s?s.cats:[];return`<label class="f">${t('mv_target_cat')}<select class="in" id="mv_c" onchange="A.mvCat(this.value)" ${s?'':'disabled'}><option value="">${t('select')}</option>${cats.map(c=>`<option value="${c.id}" ${UI.mv.cat===c.id?'selected':''}>${esc(tx(c.name))}</option>`).join('')}</select></label>`}
+function mvCatSel(){const s=sectorById(UI.mv.sec);return`<label class="f">${t('mv_target_cat')}<select class="in" id="mv_c" onchange="A.mvCat(this.value)" ${s?'':'disabled'}><option value="">${t('select')}</option>${s?catOpts(s,UI.mv.cat):''}</select></label>`}
 function mvList(){const q=_in(UI.mv.q||'');return S.products.filter(p=>!q||_in(tx(p.name)).includes(q)).sort((a,b)=>tx(a.name).localeCompare(tx(b.name),LOC[lang()]))}
 function mvPaint(){const L=$('#mv_list');if(!L)return;const rows=mvList();
  L.innerHTML=rows.length?rows.map(p=>{const s=sectorById(p.sectorId),c=catById(p.catId);return`<label class="li chk" style="align-items:center;cursor:pointer"><input type="checkbox" ${UI.mv.sel.has(p.id)?'checked':''} onchange="A.mvTog('${p.id}',this.checked)"><span class="grow"><b>${esc(tx(p.name))}</b><br><span class="xs mut">${ic('lens','s')} ${esc(s?tx(s.name):'—')} › ${esc(c?tx(c.name):'—')}</span></span></label>`}).join(''):`<div class="empty">${t('none')}</div>`;
@@ -19738,6 +19748,7 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
     wf_tbl_ph: ['Tabloda hızlı ara...', 'Quick filter table...', 'Швидкий пошук у таблиці...'],
     wf_rows: ['{v} / {t} satır', '{v} / {t} rows', '{v} / {t} рядків'],
     wf_top: ['Yukarı', 'Top', 'Вгору'],
+    sh_sent_pct: ['%{n} yola çıktı', '{n}% dispatched', '{n}% відправлено'],
   });
 
   const DASH_SECS = [
@@ -19764,6 +19775,22 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
     try {
       localStorage.setItem('es_dash_cfg', JSON.stringify(cfg));
     } catch (_) {}
+  }
+
+  // Kullanıcının yetkisine göre panelde gerçekten oluşmuş bölümler (yetkisiz bölüm listede çıkmaz)
+  function dashRenderedKeys() {
+    const m = document.querySelector('#main');
+    const keys = new Set();
+    if (!m) return keys;
+    if (m.querySelector('.es-bento-wrap')) keys.add('bento');
+    if (m.querySelector('.grid.g4')) keys.add('kpis');
+    if (m.querySelector('.rm-card')) keys.add('rem');
+    if (m.querySelector('.gp-card')) keys.add('gaps');
+    if (m.querySelector('#dash-ship')) keys.add('ship');
+    if (m.querySelector('.fs-card')) keys.add('fin');
+    if (m.querySelector('.knRecent')) keys.add('recent');
+    if ([...m.querySelectorAll(':scope > .grid.g2')].some(g => !g.querySelector('#dash-ship'))) keys.add('ops');
+    return keys;
   }
 
   function applyDensity(mode) {
@@ -19977,7 +20004,8 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
     wfCustomize() {
       const cfg = getDashCfg();
       const idx = typeof LI === 'number' && LI >= 0 && LI <= 2 ? LI + 1 : 1;
-      const rows = DASH_SECS.map(item => {
+      const avail = dashRenderedKeys();
+      const rows = DASH_SECS.filter(item => avail.has(item[0])).map(item => {
         const key = item[0], label = item[idx] || item[1];
         const checked = cfg[key] !== false;
         return `<label class="es-cust-row"><span>${esc(label)}</span><input type="checkbox" ${checked ? 'checked' : ''} onchange="A.wfToggleSec('${key}',this.checked)"></label>`;
