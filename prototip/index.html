@@ -37,7 +37,7 @@ const areaOf=(t,r)=>{if(t==='tender_extras'){const ro=r&&Array.isArray(r.roles)?
 let OPQ=[],SHARED=true,LAST=0,FLUSH=null,POLL=null;const MINE=new Set();
 function rec(t,op,r){if(!UID||!SHARED||t==='proto_ops')return;OPQ.push({tbl:t,op,k:keyOf(t,r),row:op==='put'?JSON.parse(JSON.stringify(r)):null,area:areaOf(t,r)});if(!FLUSH)FLUSH=setTimeout(flush,60)}
 async function flush(){FLUSH=null;if(!OPQ.length||!real)return;const b=OPQ.splice(0,200);
- try{const r=await real.from('proto_ops').insert(b).select('id');if(r.error){if(/proto_ops|permission|policy|relation/i.test(r.error.message||''))SHARED=false;console.warn('ortak kayıt yazılamadı',r.error.message);if(typeof window.__protoErr==='function')window.__protoErr(r.error.message);return}(r.data||[]).forEach(x=>MINE.add(x.id))}catch(e){console.warn(e)}
+ try{const r=await real.from('proto_ops').insert(b).select('id');if(r.error){if(/proto_ops|permission|policy|relation/i.test(r.error.message||''))SHARED=false;unsynced(UID,true);console.warn('ortak kayıt yazılamadı',r.error.message);if(typeof window.__protoErr==='function')window.__protoErr(r.error.message);return}(r.data||[]).forEach(x=>MINE.add(x.id))}catch(e){unsynced(UID,true);console.warn(e)}
  if(OPQ.length)FLUSH=setTimeout(flush,60)}
 function applyOp(o){const t=o.tbl;if(!DB[t])DB[t]=[];const T=DB[t];if(o.k==='undefined'&&o.row){if(PK[t])o.k=keyOf(t,o.row);else{if(o.row.id==null)o.row.id='legacy-'+o.id;o.k=String(o.row.id)}}const i=T.findIndex(r=>keyOf(t,r)===o.k);
  if(o.op==='put'){if(i>=0)T[i]=o.row;else T.push(o.row)}else if(i>=0){T.splice(i,1);if(t==='shipments'){DB.shipment_items=DB.shipment_items.filter(r=>r.shipment_id!==o.k);DB.tender_shipments=DB.tender_shipments.filter(r=>r.shipment_id!==o.k)}}}
@@ -69,11 +69,18 @@ function audit(t,op,o,n){const F=AUD[t];if(!F)return;const ch={};F.forEach(k=>{c
  const al={id:uuid(),at:now(),uid:UID,tbl:t,op,row_id:r.id,tender_id:t==='items'?r.tender_id:(r.tender_id||null),item_id:t==='items'?r.id:(r.item_id||r.parent_item_id||null),supplier_id:t==='item_suppliers'?(n||o).supplier_id:null,name:t==='item_suppliers'?(r.name||''):'',changes:ch};DB.audit_log.push(al);rec('audit_log','put',al)}
 function save(){if(!UID)return;try{localStorage.setItem(KEY(UID),JSON.stringify({at:DB.__at,db:DB,last:LAST,v:3}))}catch(e){console.warn('prototip kaydedilemedi',e)}}
 function load(u){try{const s=localStorage.getItem(KEY(u));return s?JSON.parse(s):null}catch(_){return null}}
-async function snapshot(list){const d={};TABLES.forEach(t=>d[t]=[]);
- await Promise.all(list.map(async t=>{try{const r=await real.from(t).select('*');if(!r.error&&Array.isArray(r.data))d[t]=r.data}catch(_){}}));
- d.__at=now();return d}
+async function snapshot(list){const d={};TABLES.forEach(t=>d[t]=[]);const ok=new Set();
+ await Promise.all(list.map(async t=>{try{const r=await real.from(t).select('*');if(!r.error&&Array.isArray(r.data)){d[t]=r.data;ok.add(t)}}catch(_){}}));
+ Object.defineProperty(d,'__ok',{value:ok,enumerable:false});d.__at=now();return d}
+// Canlı kopya eskidiyse açılışta kendiliğinden yenilenir (önce eskiden yalnız "Canlıdan yenile" ile yenileniyordu; kişiler farklı tarihli kopya görüyordu).
+const STALE=30*60*1000,UNS=u=>'proto_unsynced_'+u;
+const unsynced=(u,v)=>{try{if(v===undefined)return localStorage.getItem(UNS(u))==='1';if(v)localStorage.setItem(UNS(u),'1');else localStorage.removeItem(UNS(u))}catch(_){return false}};
+async function renew(u,c){const age=Date.now()-(Date.parse(c.at||(c.db&&c.db.__at)||0)||0);if(age<STALE||unsynced(u))return null;
+ const d=await snapshot(TABLES);if(!['tenders','profiles','roles','settings'].every(t=>d.__ok.has(t))||!d.profiles.length)return null;
+ TABLES.forEach(t=>{if(!d.__ok.has(t)&&(c.db[t]||[]).length)d[t]=c.db[t]});return d}
 async function openUser(u,fresh){UID=u;SHARED=true;const c=fresh?null:load(u);
- if(c&&c.db&&c.v===3){DB=c.db;LAST=c.last||0;TABLES.forEach(t=>{if(!DB[t])DB[t]=[]})}
+ if(fresh)unsynced(u,false);
+ if(c&&c.db&&c.v===3){const N=await renew(u,c);if(N){DB=N;LAST=0}else{DB=c.db;LAST=c.last||0}TABLES.forEach(t=>{if(!DB[t])DB[t]=[]})}
  else{const S0=await snapshot(TABLES);
   // eski (yalnız bu tarayıcıdaki) prototip değişiklikleri bir kez ortak kayda aktarılır: yeni/değişmiş satırlar
   if(c&&c.db){TABLES.forEach(t=>{const L=c.db[t]||[],R=new Map((S0[t]||[]).map(r=>[keyOf(t,r),JSON.stringify(r)]));L.forEach(r=>{const k=keyOf(t,r);if(R.get(k)!==JSON.stringify(r))rec(t,'put',r)})});await flush();while(OPQ.length)await flush()}
@@ -7720,7 +7727,7 @@ function vSectors(){
  <div class="grid g2" id="slist" style="align-items:start">${ss.map(s=>{const op=secIsOpen(s.id);const act=tv.filter(x=>x.sectorId===s.id&&ACTIVE.includes(x.status)),tot=tv.filter(x=>x.sectorId===s.id),prods=pv.filter(p=>p.sectorId===s.id);return`<section class="card seccard${op?' open':''}">
  <div class="ch"><button class="sechead" aria-expanded="${op}" onclick="A.secExp('${s.id}')"><span class="sic sc-${secColor(s)}">${ic(s.icon)}</span><div><h3>${esc(tx(s.name))}</h3><div class="row xs mut" style="gap:10px;margin-top:3px"><span>${s.cats.length} ${t('n_cats').toLowerCase()}</span>${inner?`<span>${act.length} ${t('n_active').toLowerCase()}</span><span>${tot.length} ${t('n_total').toLowerCase()}</span>`:''}<span>${prods.length} ${t('n_products').toLowerCase()}</span></div></div>${ic(op?'expand_less':'expand_more')}</button>${inner?`<button class="btn sm" onclick="A.tSector('${s.id}')">${t('nav_tenders')} ${ic('chevron_right','s')}</button>`:''}</div>
  ${op?`${s.defense?`<div class="note warn" style="margin:12px 18px 0">${ic('gavel','s')}<div class="sm">${t('defense_note')}</div></div>`:''}
- ${s.cats.map(c=>`<details class="cat" open><summary><b class="grow">${esc(tx(c.name))}</b><span class="tag">${t('unit')}: ${esc(unitLabel(c.unit))}</span><span class="tag">${t('fields_n',{n:c.fields.length})}</span><button class="btn sm ghost" title="${t('tpl_pick')}" onclick="event.preventDefault();event.stopPropagation();A.impTemplate('${s.id}','${c.id}')">${ic('download','s')} Excel</button>${inner?`<span class="tag acc">${t('used_n',{n:used(c.id)})}</span>`:''}</summary><div style="padding:0 18px 12px 44px" class="row xs">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')||`<span class="faint">${t('no_fields')}</span>`}</div></details>`).join('')}
+ ${catOrdered(s).map(({c,lvl})=>`<details class="cat" open style="margin-inline-start:${lvl*18}px"><summary><b class="grow">${lvl?'↳ ':''}${esc(tx(c.name))}</b><span class="tag">${t('unit')}: ${esc(unitLabel(c.unit))}</span><span class="tag">${t('fields_n',{n:c.fields.length})}</span><button class="btn sm ghost" title="${t('tpl_pick')}" onclick="event.preventDefault();event.stopPropagation();A.impTemplate('${s.id}','${c.id}')">${ic('download','s')} Excel</button>${inner?`<span class="tag acc">${t('used_n',{n:used(c.id)})}</span>`:''}</summary><div style="padding:0 18px 12px 44px" class="row xs">${c.fields.map(fl=>`<span class="tag">${esc(tx(fl.label))}${fl.req?' *':''}</span>`).join('')||`<span class="faint">${t('no_fields')}</span>`}</div></details>`).join('')}
  ${inner&&tot.length?`<div style="border-top:1px solid var(--line);padding:10px 18px"><div class="xs mut" style="margin-bottom:6px">${t('recent_tenders')}</div>${tot.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,3).map(x=>`<div class="row sm" style="padding:4px 0;cursor:pointer" onclick="A.open('${x.id}')"><span class="mono faint">${esc(x.ref)}</span><span class="grow">${esc(tx(x.title))}</span>${stTag(x.status)}</div>`).join('')}</div>`:''}
  ${prods.length?`<div style="border-top:1px solid var(--line);padding:10px 18px"><div class="xs mut" style="margin-bottom:6px">${t('nav_catalog')}</div><div class="chips">${prods.map(p=>`<button class="chip" onclick="A.go('catalog');A.cSel('${p.id}')">${ic('description','s')} ${esc(tx(p.name))}</button>`).join('')}</div></div>`:''}`:''}
  </section>`}).join('')||`<div class="card">${emptyBox('search_off',t('none'))}</div>`}</div>`)}
@@ -7796,7 +7803,7 @@ function fieldInput(fl,val,pre){const id=pre+fl.id,r=fl.req?'req':'';let inp;
 function fieldsBlock(catId,specs,pre){const c=catById(catId);if(!c)return`<div class="note">${ic('info','s')}<div class="sm">${t('pick_cat_first')}</div></div>`;if(!c.fields.length)return`<div class="xs faint">${t('no_fields')}</div>`;return`<div class="fg">${c.fields.map(fl=>fieldInput(fl,specs&&specs[fl.id],pre)).join('')}</div>`}
 function readSpecs(catId,pre){const c=catById(catId),specs={},miss=[];if(!c)return{specs,miss};c.fields.forEach(fl=>{const el=document.getElementById(pre+fl.id);const val=el?String(el.value).trim():'';if(val!=='')specs[fl.id]=val;if(fl.req&&val===''){miss.push(tx(fl.label));el&&el.classList.add('err')}else el&&el.classList.remove('err')});return{specs,miss}}
 function markReq(ids){let bad=[];ids.forEach(id=>{const e=document.getElementById(id);if(!e)return;const ok=String(e.value).trim()!=='';e.classList.toggle('err',!ok);if(!ok)bad.push(id)});return bad.length===0}
-function catOpts(sectorId,sel){const s=sectorById(sectorId);if(!s)return`<option value="">${t('select_sector_first')}</option>`;return`<option value="">${t('select')}</option>`+s.cats.map(c=>`<option value="${c.id}" ${sel===c.id?'selected':''}>${esc(tx(c.name))}</option>`).join('')}
+function catOpts(sectorId,sel){const s=sectorById(sectorId);if(!s)return`<option value="">${t('select_sector_first')}</option>`;return`<option value="">${t('select')}</option>`+catTree(s,sel)}
 const internalUsers=()=>S.users.filter(u=>u.active&&!isPartner(u));
 
 function umScope(r,u){const dept=r.scope==='partner'?'':`<label class="f">${t('dept')}<select class="in" id="um_d">${S.departments.map(d=>`<option value="${d.id}" ${u&&u.deptId===d.id?'selected':''}>${esc(tx(d.name))}</option>`).join('')}</select></label>`;const comp=`<label class="f">${r.scope==='partner'?`<span class="req">${t('company')}</span>`:t('company')}<select class="in" id="um_c"><option value="">${t('select')}</option>${S.companies.filter(c=>c.active||(u&&u.companyId===c.id)).map(c=>`<option value="${c.id}" ${u&&u.companyId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>`;return dept+comp}
@@ -9369,7 +9376,7 @@ async function tplBuildBasic(sectorId,catId){const s=sectorById(sectorId);const 
 async function tplDownload(sectorId,catId){if(!sectorById(sectorId))return toast(t('imp_need_sector'),'bad');
  try{const r=await tplBuildXJ(sectorId,catId);tplSave(r.buf,r.name)}catch(e){await tplBuildBasic(sectorId,catId)}}
 function tplPickHtml(sid,small){const s=sectorById(sid);
- return`<select class="in ${small?'tplsel':''}" aria-label="${t('tpl_pick')}" onchange="if(this.value){A.impTemplate(${sid?`'${sid}'`:`v('nt_sector')`},this.value==='__all'?'':this.value)};this.value=''"><option value="">${t('tpl_pick')}</option>${s?`<option value="__all">${t('tpl_all')}</option>${s.cats.map(c=>`<option value="${c.id}">${esc(tx(c.name))}</option>`).join('')}`:`<option value="__all">${t('tpl_all')}</option>`}</select>`}
+ return`<select class="in ${small?'tplsel':''}" aria-label="${t('tpl_pick')}" onchange="if(this.value){A.impTemplate(${sid?`'${sid}'`:`v('nt_sector')`},this.value==='__all'?'':this.value)};this.value=''"><option value="">${t('tpl_pick')}</option>${s?`<option value="__all">${t('tpl_all')}</option>${catTree(s,'')}`:`<option value="__all">${t('tpl_all')}</option>`}</select>`}
 Object.assign(A,{impTemplate(sid,catId){if(!sectorById(sid))return toast(t('imp_need_sector'),'bad');tplDownload(sid,catId||'')}});
 
 // ---------- Talep sahipleri: Kurumlar ve Müşteriler (ayrı sekmeler, iletişim bilgileri, kayıt sayfasında talepleri) ----------
@@ -9617,11 +9624,11 @@ function itemSecSummary(x){const ids=tenderSecIds(x);if(ids.length<2)return'';
  const n=id=>x.items.filter(it=>{const s=catSector(it.catId);return(s?s.id:x.sectorId)===id}).length;
  return`<span class="row grow" style="gap:6px;flex-wrap:wrap;margin-left:10px">${ids.map(id=>{const s=sectorById(id);return s?`${secTag(s,'tsm')}<span class="xs mut">${n(id)}</span>`:''}).join(' ')}</span>`}
 function itemCatOpts(sid,sel){const main=sectorById(sid);
- const og=(s,lbl)=>`<optgroup label="${esc(lbl)}">${s.cats.map(c=>`<option value="${c.id}" ${sel===c.id?'selected':''}>${esc(tx(c.name))}</option>`).join('')}</optgroup>`;
+ const og=(s,lbl)=>`<optgroup label="${esc(lbl)}">${catTree(s,sel)}</optgroup>`;
  return`<option value="">${t('select')}</option>`+(main&&main.cats.length?og(main,tx(main.name)+' · '+t('xs_main')):'')+S.sectors.filter(s=>s.id!==sid&&s.cats.length).map(s=>og(s,tx(s.name))).join('')}
 // şablon seçici: önce talebin sektörü, sonra diğer sektörler
 function tplPickHtml(sid,small){const main=sectorById(sid);
- const grp=s=>`<option value="${s.id}|__all">${esc(tx(s.name))} · ${t('tpl_all')}</option>${s.cats.map(c=>`<option value="${s.id}|${c.id}">${esc(tx(c.name))}</option>`).join('')}`;
+ const grp=s=>`<option value="${s.id}|__all">${esc(tx(s.name))} · ${t('tpl_all')}</option>${catTree(s,'',null,s.id+'|')}`;
  const others=S.sectors.filter(s=>s.id!==sid&&s.cats.length);
  return`<select class="in ${small?'tplsel':''}" aria-label="${t('tpl_pick')}" onchange="if(this.value){const p=this.value.split('|');A.impTemplate(p[0],p[1]==='__all'?'':p[1])};this.value=''"><option value="">${t('tpl_pick')}</option>${main?`<optgroup label="${esc(tx(main.name))} · ${esc(t('xs_main'))}">${grp(main)}</optgroup>`:''}${others.length?`<optgroup label="${esc(t('tpl_other'))}">${others.map(grp).join('')}</optgroup>`:''}</select>`}
 
@@ -11128,7 +11135,7 @@ Object.assign(A,{
   const specs=Object.assign({},p.specs||{});const r=await SB.from('items').insert({tender_id:tid,name:nm,cat_id:p.catId||(x.items[0]&&x.items[0].catId)||null,qty:String(q),unit:v('cta_u')||'adet',specs}).select('id').single();if(r.error)return toast(errText(r.error),'bad');
   try{await act(tid,'item_added',{x:nm})}catch(_){}UI.cta=null;closeModal();toast(t('cg_added',{r:x?x.ref:''}),'ok');await reload();render()},
 });
-function ctCatOpts(sid,cur){const s=sectorById(sid);return`<option value="">${t('ct_none_cat')}</option>`+(s?s.cats.map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${esc(tx(c.name))}</option>`).join(''):'')}
+function ctCatOpts(sid,cur){const s=sectorById(sid);return`<option value="">${t('ct_none_cat')}</option>`+(s?catTree(s,cur):'')}
 function ctXHtml(){const M=UI.ctm;return`<div class="ct-xs">${M.xs.map((r,i)=>`<div class="ct-x"><input class="in" id="ctx_k_${i}" placeholder="${esc(t('ct_spec_k'))}" value="${esc(r.k)}" aria-label="${esc(t('ct_spec_k'))}"><input class="in" id="ctx_v_${i}" placeholder="${esc(t('ct_spec_v'))}" value="${esc(r.v)}" aria-label="${esc(t('ct_spec_v'))}"><button type="button" class="btn ico ghost dan" aria-label="${t('remove')}" onclick="A.ctmX(${i},'del')">${ic('close','s')}</button></div>`).join('')}</div><button type="button" class="btn sm ghost" onclick="A.ctmX(-1)">${ic('add','s')} ${t('ct_spec_add')}</button>`}
 function ctmSyncX(){const M=UI.ctm;if(!M)return;M.xs=M.xs.map((r,i)=>({k:(document.getElementById('ctx_k_'+i)||{value:r.k}).value,v:(document.getElementById('ctx_v_'+i)||{value:r.v}).value}))}
 ['ctmSave','ctAdd','ctSave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
@@ -12396,7 +12403,7 @@ function tfUkName(o){if(!o)return'';if(o.uk&&String(o.uk).trim())return String(o
 function tfQuickHtml(){const secs=(S.sectors||[]).filter(s=>s&&s.name);if(!secs.length)return'';const F=UI.tfd;const cur=secs.find(s=>s.id===F.qs);
  return`<div class="tf-qk"><div class="row sb" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="xs mut">${ic('bolt','s')} ${t('tf_quick')}</span></div>
  <div class="tf-qs" style="margin-top:6px">${secs.map(s=>`<button class="chip ${F.qs===s.id?'on':''}" aria-pressed="${F.qs===s.id}" onclick="UI.tfd.qs=UI.tfd.qs==='${s.id}'?'':'${s.id}';render()">${ic(s.icon||'category','s')} ${esc(tx(s.name))} <span class="xs mut">${(s.cats||[]).length}</span></button>`).join('')}</div>
- ${cur?`<div class="tf-qs tf-qc">${(cur.cats||[]).map(c=>`<button class="chip" onclick="A.tfQuick('${cur.id}','${c.id}')">${esc(tx(c.name))}</button>`).join('')}<button class="chip ghost" onclick="A.tfQuick('${cur.id}','')">${ic('search','s')} ${t('tf_quick_sec')}</button></div>`:`<p class="xs faint" style="margin:4px 0 0">${t('tf_quick_h')}</p>`}</div>`}
+ ${cur?`<div class="tf-qs tf-qc">${catOrdered(cur).map(o=>o.c).map(c=>`<button class="chip" onclick="A.tfQuick('${cur.id}','${c.id}')">${esc(tx(c.name))}</button>`).join('')}<button class="chip ghost" onclick="A.tfQuick('${cur.id}','')">${ic('search','s')} ${t('tf_quick_sec')}</button></div>`:`<p class="xs faint" style="margin:4px 0 0">${t('tf_quick_h')}</p>`}</div>`}
 const _vTFindQK=vTFind;vTFind=function(){let h=_vTFindQK.apply(this,arguments);const qk=tfQuickHtml();if(!qk)return h;
  const i0=h.indexOf('<div class="card tf-box">');if(i0<0)return h;let end=h.indexOf('<div class="tf-list">',i0);if(end<0)end=h.length;const j=h.lastIndexOf('</div></div>',end);if(j<i0)return h;
  return h.slice(0,j)+qk+h.slice(j)};
@@ -13385,7 +13392,7 @@ function pkFiltered(){const f=UI.ct;let L=pkProds();if(f.sec)L=L.filter(p=>f.sec
 function pkBody(){const L=pkFiltered();if(!L.length)return`<div class="card">${emptyBox(UI.ct.q?'search_off':'inventory_2',UI.ct.q?t('no_products'):t('pk_empty'))}</div>`;const list=UI.ct.view==='list';
  const secs=[...S.sectors.map(s=>s.id),''];let h='';
  for(const sid of secs){const inS=L.filter(p=>(p.sectorId||'')===sid);if(!inS.length)continue;const s=sectorById(sid);
-  const cats=[...(s?s.cats.map(c=>c.id):[]),''];let g='';
+  const cats=[...(s?catOrdered(s).map(o=>o.c.id):[]),''];let g='';
   for(const cid of cats){const inC=inS.filter(p=>(p.catId||'')===cid||(cid===''&&p.catId&&!(s&&s.cats.some(c=>c.id===p.catId))));if(!inC.length)continue;const c=catById(cid);
    g+=`<div class="pk-cg"><h3 class="pk-ch">${esc(c?tx(c.name):t('pk_grp_none'))} <span class="xs mut">${inC.length}</span></h3>${list?`<div class="card ct-list">${inC.map(ctRow).join('')}</div>`:`<div class="ct-grid">${inC.map(ctCard).join('')}</div>`}</div>`}
   h+=`<section class="pk-sg"><h2 class="pk-sh">${s?`<span class="sic sc-${secColor(s)} ct-ti">${ic(s.icon,'s')}</span> ${esc(tx(s.name))}`:`${ic('category','s')} ${t('ct_none_sec')}`} <span class="xs mut">${t('ct_n',{n:inS.length})}</span></h2>${g}</section>`}
@@ -14913,11 +14920,13 @@ function catOrdered(s){const ids=new Set(s.cats.map(c=>c.id));const byS=(a,b)=>(
  const walk=(pid,lvl)=>{s.cats.filter(c=>((c.parentId&&ids.has(c.parentId))?c.parentId:'')===pid).sort(byS).forEach(c=>{if(seen.has(c.id))return;seen.add(c.id);out.push({c,lvl});walk(c.id,lvl+1)})};
  walk('',0);s.cats.filter(c=>!seen.has(c.id)).sort(byS).forEach(c=>{seen.add(c.id);out.push({c,lvl:0})});return out}
 // seçim listesi seçenekleri: alt kategoriler girintili ve "↳" işaretiyle
-function catOpts(s,sel,skip){return catOrdered(s).filter(({c})=>!(skip&&skip.includes(c.id))).map(({c,lvl})=>`<option value="${c.id}" ${sel===c.id?'selected':''}>${'\u2003'.repeat(lvl)}${lvl?'↳ ':''}${esc(tx(c.name))}</option>`).join('')}
+function catTree(s,sel,skip,pre){return catOrdered(s).filter(({c})=>!(skip&&skip.includes(c.id))).map(({c,lvl})=>`<option value="${(pre||'')+c.id}" ${sel===c.id?'selected':''}>${'\u2003'.repeat(lvl)}${lvl?'↳ ':''}${esc(tx(c.name))}</option>`).join('')}
+// "Kazan › Katı yakıtlı" gibi tam yol
+function catPath(id){const out=[],seen=new Set();let c=catById(id);while(c&&!seen.has(c.id)){seen.add(c.id);out.unshift(tx(c.name));c=c.parentId?catById(c.parentId):null}return out.join(' › ')}
 // kategori + tüm alt kategorileri (döngüye karşı korumalı)
 function catDesc(id,seen){seen=seen||new Set();if(seen.has(id))return[];seen.add(id);const out=[id];catKids(id).forEach(k=>out.push(...catDesc(k.id,seen)));return out}
 function ceParentField(c){const sid=UI.ce.sid;const ex=c?catDesc(c.id):[];const s=S.sectors.find(z=>z.id===sid);const selP=c?c.parentId:(UI.ce&&UI.ce.pid);
- return`<label class="f">${t('parent_cat')}<select class="in" id="ce_p"><option value="">${t('parent_none')}</option>${s?catOpts(s,selP,ex):''}</select></label>`}
+ return`<label class="f">${t('parent_cat')}<select class="in" id="ce_p"><option value="">${t('parent_none')}</option>${s?catTree(s,selP,ex):''}</select></label>`}
 // katalog menüsünde bir sektörün kategori ağacı (alt kategoriler girintili)
 function ctSubTree(s,inS,f){
  const cnt=id=>{const ids=catDesc(id);return inS.filter(p=>ids.includes(p.catId)).length};
@@ -14960,7 +14969,7 @@ function mvOpen(){if(!mvGuard())return;UI.mv={sel:new Set(),q:'',sec:'',cat:''};
  mvPaint();
 }
 function mvSecSel(){return`<label class="f">${t('mv_target_sec')}<select class="in" id="mv_s" onchange="A.mvSec(this.value)"><option value="">${t('select')}</option>${S.sectors.map(s=>`<option value="${s.id}" ${UI.mv.sec===s.id?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select></label>`}
-function mvCatSel(){const s=sectorById(UI.mv.sec);return`<label class="f">${t('mv_target_cat')}<select class="in" id="mv_c" onchange="A.mvCat(this.value)" ${s?'':'disabled'}><option value="">${t('select')}</option>${s?catOpts(s,UI.mv.cat):''}</select></label>`}
+function mvCatSel(){const s=sectorById(UI.mv.sec);return`<label class="f">${t('mv_target_cat')}<select class="in" id="mv_c" onchange="A.mvCat(this.value)" ${s?'':'disabled'}><option value="">${t('select')}</option>${s?catTree(s,UI.mv.cat):''}</select></label>`}
 function mvList(){const q=_in(UI.mv.q||'');return S.products.filter(p=>!q||_in(tx(p.name)).includes(q)).sort((a,b)=>tx(a.name).localeCompare(tx(b.name),LOC[lang()]))}
 function mvPaint(){const L=$('#mv_list');if(!L)return;const rows=mvList();
  L.innerHTML=rows.length?rows.map(p=>{const s=sectorById(p.sectorId),c=catById(p.catId);return`<label class="li chk" style="align-items:center;cursor:pointer"><input type="checkbox" ${UI.mv.sel.has(p.id)?'checked':''} onchange="A.mvTog('${p.id}',this.checked)"><span class="grow"><b>${esc(tx(p.name))}</b><br><span class="xs mut">${ic('lens','s')} ${esc(s?tx(s.name):'—')} › ${esc(c?tx(c.name):'—')}</span></span></label>`}).join(''):`<div class="empty">${t('none')}</div>`;
@@ -18215,7 +18224,7 @@ vTFind=function(){if(!can('tender_create')&&!can('tender_view_all'))return shell
    <button class="btn pri" ${F.busy?'disabled':''}>${ic('search','s')} ${F.busy?'…':t('tf_go')}</button>
    <button type="button" class="btn" onclick="A.tf2Save()">${ic('bookmark_add','s')} ${t('tf_save')}</button>
    <button type="button" class="btn" onclick="A.tf2Clear()">${ic('restart_alt','s')} ${t('tf2_clear')}</button></form>
-  ${cur&&(cur.cats||[]).length?`<div class="tf2-cats"><span class="xs mut">${t('tf2_cats')}:</span>${cur.cats.map(c=>`<button class="chip" onclick="A.tfQuick('${cur.id}','${c.id}')">${esc(tx(c.name))}</button>`).join('')}</div>`:''}
+  ${cur&&(cur.cats||[]).length?`<div class="tf2-cats"><span class="xs mut">${t('tf2_cats')}:</span>${catOrdered(cur).map(o=>o.c).map(c=>`<button class="chip" onclick="A.tfQuick('${cur.id}','${c.id}')">${esc(tx(c.name))}</button>`).join('')}</div>`:''}
   <div class="tf2-opt"><label class="chk xs"><input type="checkbox" ${F.open?'checked':''} onchange="UI.tfd.open=this.checked"> ${t('tf_open_only')}</label>${lang()!=='uk'?`<label class="chk xs"><input type="checkbox" ${F.tr!==false?'checked':''} onchange="A.tfTrAll(this.checked)"> ${ic('translate','s')} ${t('tf_tr_all')}</label>`:''}</div>
   <p class="tf2-info">${ic('info','s')} ${t('tf2_info')} <a href="https://prozorro.gov.ua/" target="_blank" rel="noopener">Prozorro ↗</a></p>
   ${sv.length?`<div class="tf2-sv"><span class="xs mut">${t('tf_saved')}:</span>${sv.map(s=>{const i=tfSaved().indexOf(tfSaved().find(z=>z.src===s.src&&z.q===s.q));return`<span class="chip-x"><button class="chip" onclick="UI.tfd.q=${esc(JSON.stringify(s.q))};A.tfSearch()">${esc(s.q)}${s.nNew?` <b class="tf-new">${t('tf_new',{n:s.nNew})}</b>`:''}</button><button class="chip-del" aria-label="${t('remove')}" onclick="A.tfUnsave(${i})">×</button></span>`}).join('')}</div>`:''}
@@ -19904,9 +19913,9 @@ function pkIsShut(key){return !UI.ct.q&&!!pkShut()[key]}
 pkBody=function(){const L=pkFiltered();if(!L.length)return`<div class="card">${emptyBox(UI.ct.q?'search_off':'inventory_2',UI.ct.q?t('no_products'):t('pk_empty'))}</div>`;const list=UI.ct.view==='list';
  const secs=[...S.sectors.map(s=>s.id),''];let h='';const keys=[];
  for(const sid of secs){const inS=L.filter(p=>(p.sectorId||'')===sid);if(!inS.length)continue;const s=sectorById(sid);const sk='s:'+(sid||'_');keys.push(sk);
-  const cats=[...(s?s.cats.map(c=>c.id):[]),''];let g='';let nc=0;
+  const cats=[...(s?catOrdered(s).map(o=>o.c.id):[]),''];let g='';let nc=0;
   for(const cid of cats){const inC=inS.filter(p=>(p.catId||'')===cid||(cid===''&&p.catId&&!(s&&s.cats.some(c=>c.id===p.catId))));if(!inC.length)continue;nc++;const c=catById(cid);const ck='c:'+(sid||'_')+':'+(cid||'_');keys.push(ck);const cs=pkIsShut(ck);
-   g+=`<div class="pk-cg ${cs?'shut':''}"><h3 class="pk-ch"><button class="pk-tg" aria-expanded="${!cs}" onclick="A.pkFold('${ck}')" title="${cs?t('pk_open_t'):t('pk_fold_t')}">${ic(cs?'chevron_right':'expand_more','s')}<span>${esc(c?tx(c.name):t('pk_grp_none'))}</span> <span class="xs mut">${inC.length}</span></button></h3>${cs?'':list?`<div class="card ct-list">${inC.map(ctRow).join('')}</div>`:`<div class="ct-grid">${inC.map(ctCard).join('')}</div>`}</div>`}
+   g+=`<div class="pk-cg ${cs?'shut':''}"><h3 class="pk-ch"><button class="pk-tg" aria-expanded="${!cs}" onclick="A.pkFold('${ck}')" title="${cs?t('pk_open_t'):t('pk_fold_t')}">${ic(cs?'chevron_right':'expand_more','s')}<span>${esc(c?catPath(c.id):t('pk_grp_none'))}</span> <span class="xs mut">${inC.length}</span></button></h3>${cs?'':list?`<div class="card ct-list">${inC.map(ctRow).join('')}</div>`:`<div class="ct-grid">${inC.map(ctCard).join('')}</div>`}</div>`}
   const ss=pkIsShut(sk);
   h+=`<section class="pk-sg ${ss?'shut':''}"><h2 class="pk-sh"><button class="pk-tg pk-tg-s" aria-expanded="${!ss}" onclick="A.pkFold('${sk}')" title="${ss?t('pk_open_t'):t('pk_fold_t')}">${ic(ss?'chevron_right':'expand_more','s')}${s?`<span class="sic sc-${secColor(s)} ct-ti">${ic(s.icon,'s')}</span> <span>${esc(tx(s.name))}</span>`:`${ic('category','s')} <span>${t('ct_none_sec')}</span>`} <span class="xs mut">${t('ct_n',{n:inS.length})}${nc>1?' · '+t('pk_cat_n',{n:nc}):''}</span></button></h2>${ss?'':g}</section>`}
  UI.pkKeys=keys;
@@ -20747,7 +20756,7 @@ Object.assign(T,{
  tl_status:['Durumu gir','Set status','Вказати статус'],tl_open:['Talebi aç','Open request','Відкрити запит'],tl_more:['Tümünü göster ({n})','Show all ({n})','Показати всі ({n})'],tl_less:['Daha az göster','Show less','Показати менше'],
  tl_none:['Açık talep yok.','No open requests.','Немає відкритих запитів.'],
 });
-const TL_MAX=8;
+const TL_MAX=5;
 const tlIso=(y,m,d)=>new Date(y,m,d).getTime();
 const tlDay=s=>s?new Date(String(s).slice(0,10)+'T00:00:00').getTime():null;
 // iki aylık pencere: 10 gün öncesinin ayından başlar; ok düğmeleri birer ay kaydırır
@@ -20783,24 +20792,24 @@ function tlTrack(r,w,T_){const pc=v=>tlPc(w,v),e=r.end+DAY,late=!r.closed&&r.due
 const tlNav=()=>`<div class="tl-nav"><button type="button" class="btn ico" aria-label="${t('tl_prev')}" title="${t('tl_prev')}" onclick="A.tlGo(-1)">${ic('chevron_left','s')}</button><button type="button" class="btn" ${UI.tlOff?'':'disabled'} onclick="A.tlGo(0)">${t('tl_today')}</button><button type="button" class="btn ico" aria-label="${t('tl_next')}" title="${t('tl_next')}" onclick="A.tlGo(1)">${ic('chevron_right','s')}</button></div>`;
 const tlLegend=()=>`<div class="tl-lg"><span><i class="k"></i>${t('tl_l_offer')}</span><span><i class="k won"></i>${t('tl_l_won')}</span><span><i class="k late"></i>${t('tl_l_late')}</span><span><i class="k dm"></i>${t('tl_l_due')}</span><span><i class="k now"></i>${t('tl_today')}, ${new Date(TODAY0).toLocaleDateString(LOC[lang()],{day:'numeric',month:'long'})}</span></div>`;
 function tlCard(){
- const all=tlOpenSet().map(tlRow).sort((a,b)=>(a.n==null?1e9:a.n)-(b.n==null?1e9:b.n)||a.x.ref.localeCompare(b.x.ref));
+ const all=tlOpenSet().map(tlRow).sort((a,b)=>(a.n==null?1e9:Math.abs(a.n))-(b.n==null?1e9:Math.abs(b.n))||a.x.ref.localeCompare(b.x.ref));
  const owners=isPartner()?[]:[...new Set(all.flatMap(r=>tlOwn(r.x)))];
  if(UI.tlWho&&!owners.includes(UI.tlWho))UI.tlWho='';
  const list=UI.tlWho?all.filter(r=>tlOwn(r.x).includes(UI.tlWho)):all;
  const w=tlWin();
- const shown=UI.tlAll?list:list.slice(0,TL_MAX);
- const cur=shown.find(r=>r.x.id===UI.tlSel)||shown[0];
+ const shown=list.slice(0,TL_MAX);
+ const cur=shown.find(r=>r.x.id===UI.tlSel);
  const {range,yr}=tlRange(w);
  const ticks=tlTicks(w),axis=tlAxis(w,ticks);
  const rows=shown.map(r=>{
   const on=cur&&r.x.id===cur.x.id,who=isPartner()?'':uName(r.x.ownerId).split(' ')[0],mo=on&&!UI.tlShut;
-  return`<div class="tl-it${on?' on':''}"><button type="button" class="tl-row" aria-pressed="${on}" onclick="A.tlSel('${r.x.id}')"><span class="tl-nm"><b>${esc(tx(r.x.title))}</b><small>${esc([r.x.ref,who].filter(Boolean).join(' · '))}</small><small class="tl-msg m ${r.tone}">${esc(r.msg)}</small></span>${tlTrack(r,w,ticks)}</button>${mo?`<div class="tl-in">${tlDetail(r)}</div>`:''}</div>`}).join('');
+  return`<div class="tl-it${on?' on':''}"><button type="button" class="tl-row" aria-expanded="${!!on}" data-tl="${esc(r.x.id)}" title="${esc(tx(r.x.title))}" onclick="A.tlSel('${r.x.id}')"><span class="tl-nm"><b>${esc(tx(r.x.title))}</b><small>${esc([r.x.ref,who].filter(Boolean).join(' · '))}</small><small class="tl-msg m ${r.tone}">${esc(r.msg)}</small></span>${tlTrack(r,w,ticks)}</button>${mo?`<div class="tl-in">${tlDetail(r)}</div>`:''}</div>`}).join('');
  const tag=typeof pmTag==='function'&&typeof PM!=='undefined'&&PM.find&&PM.find(m=>m.id==='tline'&&m.r);
- return`<section class="card tl-card" aria-label="${esc(t('tl_title',{r:range}))}"><div class="tl-hd"><h2>${esc(t('tl_title',{r:range}))}${yr?` <small>${yr}</small>`:''}${tag?' '+pmTag(tag):''}</h2>${tlNav()}
+ return`<section class="card tl-card tl-mini" aria-label="${esc(t('tl_title',{r:range}))}"><div class="tl-hd"><h2>${esc(t('tl_title',{r:range}))}${yr?` <small>${yr}</small>`:''}${tag?' '+pmTag(tag):''}</h2>${tlNav()}
  ${owners.length>1?`<div class="tl-who" role="group" aria-label="${t('tl_who')}"><button type="button" aria-pressed="${!UI.tlWho}" onclick="A.tlWho('')">${t('tl_all')}</button>${owners.map(o=>`<button type="button" aria-pressed="${UI.tlWho===o}" onclick="A.tlWho('${o}')">${esc(uName(o).split(' ')[0])}</button>`).join('')}</div>`:''}</div>
- ${list.length?`<div class="tl-bd"><div class="tl-top"><span>${t('tl_col')}</span>${axis}</div>${rows}</div>${list.length>TL_MAX?`<button type="button" class="btn ghost tl-more" onclick="A.tlAll()">${UI.tlAll?t('tl_less'):t('tl_more',{n:list.length})}</button>`:''}
- ${tlLegend()}
- ${cur?`<div class="tl-out-dt">${tlDetail(cur)}</div>`:''}`:emptyBox('event_available',t('tl_none'))}</section>`}
+ ${list.length?`<div class="tl-bd"><div class="tl-top"><span>${t('tl_col')}</span>${axis}</div>${rows}</div>
+ <div class="tl-ft">${tlLegend()}<button type="button" class="btn sm ghost tl-all" onclick="UI.tf.page=1;A.go('tenders')">${t('tl_allreq',{a:shown.length,b:list.length})} ${ic('chevron_right','s')}</button></div> `:emptyBox('event_available',t('tl_none'))}</section>`}
+T.tl_allreq=['Tüm talepler ({a} / {b})','All requests ({a} / {b})','Усі запити ({a} / {b})'];
 T.tl_col=['Talep','Request','Запит'];
 function tlCanStatus(x){try{return can('tender_status')&&!isPartner()}catch(_){return false}}
 // yalnız kart yeniden çizilir: sayfa başa atmaz
@@ -20810,7 +20819,7 @@ function tlDraw(){const m=document.getElementById('main');if(!m||UI.route!=='das
  if(old)old.outerHTML=h;else{const a=m.querySelector('.wf-dash-dock')||m.querySelector('.ph');if(!a)return;a.insertAdjacentHTML('afterend',h)}
  if(off)m.querySelector('.tl-card').style.display='none'}
 Object.assign(A,{
- tlSel(id){const same=UI.tlSel===id||(!UI.tlSel&&document.querySelector('.tl-it.on .tl-row')===document.activeElement);UI.tlShut=same?!UI.tlShut:false;UI.tlSel=id;tlDraw();const b=document.querySelector('.tl-it.on .tl-row');if(b)b.focus({preventScroll:true})},
+ tlSel(id){UI.tlShut=false;UI.tlSel=UI.tlSel===id?'':id;tlDraw();const b=[...document.querySelectorAll('.tl-card .tl-row[data-tl]')].find(e=>e.dataset.tl===id);if(b)b.focus({preventScroll:true})},
  tlWho(o){UI.tlWho=o;UI.tlSel='';UI.tlAll=false;tlDraw()},
  tlGo(n){UI.tlOff=n?(UI.tlOff||0)+n:0;UI.route==='tenders'?tlListDraw():tlDraw()},
  tlAll(){UI.tlAll=!UI.tlAll;tlDraw()},
@@ -20872,6 +20881,23 @@ document.head.insertAdjacentHTML('beforeend',`<style id="tl-css">
  .tl-in .tl-dh{display:none}.tl-in .tl-dt{display:block}.tl-in .tl-act{margin-top:14px}.tl-in .tl-act .btn{flex:1;justify-content:center}
 }
 @media(max-width:480px){.tl-ax .min{display:none}}
+
+/* kontrol paneli: kısa çizelge — tek sıra satır, ayrıntı yalnız tıklayınca satırın altında */
+.tl-mini{padding:14px 18px 10px!important}.tl-mini .tl-hd{margin-bottom:8px;gap:8px}.tl-mini .tl-hd h2{font-size:16px}.tl-mini .tl-hd h2 small{font-size:13px}
+.tl-mini .tl-nav .btn{min-height:32px!important;padding:0 10px}.tl-mini .tl-nav .btn.ico{width:32px;min-width:32px;padding:0}.tl-mini .tl-who button{min-height:28px!important;padding:0 10px;font-size:12.5px}
+.tl-mini .tl-top,.tl-mini .tl-row{grid-template-columns:minmax(230px,340px) minmax(0,1fr)}.tl-mini .tl-top{font-size:12px;padding-bottom:4px}
+.tl-mini .tl-nm{display:flex;align-items:center;gap:8px;padding:0 12px 0 8px}.tl-mini .tl-nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;flex:0 1 auto;min-width:0}.tl-mini .tl-nm small{margin:0;font-size:12px;white-space:nowrap;flex:none}.tl-mini .tl-nm small.m{display:none}
+.tl-mini .tl-tr{min-height:34px}.tl-mini .tl-bar,.tl-mini .tl-late{height:12px;top:calc(50% - 6px)}.tl-mini .tl-dm{width:12px;height:12px;margin-left:-6px;top:calc(50% - 6px)}
+.tl-mini .tl-in{display:block;padding:8px 12px 12px 8px}.tl-mini .tl-in .tl-dh small,.tl-mini .tl-in .tl-dh b{display:none}.tl-mini .tl-in .tl-dh{flex:0 1 auto}.tl-mini .tl-in .tl-dt{gap:10px 28px}.tl-mini .tl-in .tl-act .btn{min-height:36px}
+.tl-ft{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}.tl-ft .tl-lg{border:0;padding:0;gap:4px 16px;font-size:12px}.tl-ft .tl-lg i{width:16px;height:9px}.tl-ft .tl-lg i.dm{width:8px;height:8px}.tl-ft .tl-lg i.now{width:2px;height:12px}
+.tl-mini .tl-bd{margin-bottom:0}
+@media(max-width:820px){
+ .tl-mini{padding:12px 0 8px!important}.tl-mini .tl-hd{padding:0 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.tl-mini .tl-hd h2{font-size:15px;flex:none}.tl-mini .tl-hd h2 small{display:none}
+ .tl-mini .tl-nav{width:auto}.tl-mini .tl-nav .btn{min-height:40px!important;flex:none}.tl-mini .tl-nav .btn.ico{width:40px}.tl-mini .tl-who{grid-column:1/-1}.tl-mini .tl-who button{min-height:36px!important}
+ .tl-mini .tl-row{display:block;padding:7px 14px}.tl-mini .tl-nm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:0}.tl-mini .tl-nm small.m{display:block;grid-column:1/-1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .tl-mini .tl-tr{min-height:22px;margin-top:2px}.tl-mini .tl-in{padding:4px 14px 12px}.tl-mini .tl-in .tl-dh{display:none}
+ .tl-mini .tl-ft{margin:0 14px}.tl-mini .tl-ft .tl-lg{display:none}.tl-mini .tl-all{width:100%;justify-content:center}
+}
 </style>`);
 
 // ================= PROTOTİP · Çizelge: Talep ve ihaleler listesi + talebin içi (2026-12-22) — YALNIZ prototip (build_live SKIP) =================
