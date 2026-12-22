@@ -15030,7 +15030,12 @@ function filteredTenders(){
  if(f.preset==='due7')a=a.filter(p7Next);if(f.preset==='late')a=a.filter(p10Late);if(f.preset==='today')a=a.filter(p10Today);if(f.preset==='mine')a=a.filter(p10Mine);
  if(f.preset==='due14')a=a.filter(x=>ACTIVE.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<14);
  if(f.q)a=a.filter(x=>p7Match(x,f.q));
- return a.sort((x,y)=>y.createdAt-x.createdAt)}
+ // "Sorumlu" (asıl + ortak sorumlu) ve "Sıralama" seçimleri: önceden listeye bağlı değildi (2026-12-22)
+ if(f.owner)a=a.filter(x=>x.ownerId===f.owner||(x.coOwners||[]).includes(f.owner));
+ const nw=(x,y)=>y.createdAt-x.createdAt;
+ if(f.sort==='date')return a.sort((x,y)=>String(x.offerDeadline||'9999').localeCompare(String(y.offerDeadline||'9999'))||nw(x,y));
+ if(f.sort==='name')return a.sort((x,y)=>tx(x.title).localeCompare(tx(y.title),LI?'uk':'tr')||nw(x,y));
+ return a.sort(nw)}
 
 function vTenders(){
  const f=UI.tf;
@@ -17740,7 +17745,7 @@ A.pfDue=()=>A.knList('due7');
 A.p10Tab=function(k){
  const f=UI.tf;f.preset=['mine','active','due7','due14','late','today'].includes(k)?k:'';
  f.status=k==='won'?'won':'';f.pinned=k==='pins';f.page=1;
- if(['late','due7','due14'].includes(k))f.sort='date';
+ if(['late','due7','due14'].includes(k)){if(!f.sort){f.sort='date';f.tabSort=true}}else if(f.tabSort){f.sort='';f.tabSort=false}
  if(k==='mine')f.owner='';
  render()
 };

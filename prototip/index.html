@@ -15181,7 +15181,12 @@ function filteredTenders(){
  if(f.preset==='due7')a=a.filter(p7Next);if(f.preset==='late')a=a.filter(p10Late);if(f.preset==='today')a=a.filter(p10Today);if(f.preset==='mine')a=a.filter(p10Mine);
  if(f.preset==='due14')a=a.filter(x=>ACTIVE.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<14);
  if(f.q)a=a.filter(x=>p7Match(x,f.q));
- return a.sort((x,y)=>y.createdAt-x.createdAt)}
+ // "Sorumlu" (asıl + ortak sorumlu) ve "Sıralama" seçimleri: önceden listeye bağlı değildi (2026-12-22)
+ if(f.owner)a=a.filter(x=>x.ownerId===f.owner||(x.coOwners||[]).includes(f.owner));
+ const nw=(x,y)=>y.createdAt-x.createdAt;
+ if(f.sort==='date')return a.sort((x,y)=>String(x.offerDeadline||'9999').localeCompare(String(y.offerDeadline||'9999'))||nw(x,y));
+ if(f.sort==='name')return a.sort((x,y)=>tx(x.title).localeCompare(tx(y.title),LI?'uk':'tr')||nw(x,y));
+ return a.sort(nw)}
 
 function vTenders(){
  const f=UI.tf;
@@ -17891,7 +17896,7 @@ A.pfDue=()=>A.knList('due7');
 A.p10Tab=function(k){
  const f=UI.tf;f.preset=['mine','active','due7','due14','late','today'].includes(k)?k:'';
  f.status=k==='won'?'won':'';f.pinned=k==='pins';f.page=1;
- if(['late','due7','due14'].includes(k))f.sort='date';
+ if(['late','due7','due14'].includes(k)){if(!f.sort){f.sort='date';f.tabSort=true}}else if(f.tabSort){f.sort='';f.tabSort=false}
  if(k==='mine')f.owner='';
  render()
 };
@@ -20901,16 +20906,18 @@ document.head.insertAdjacentHTML('beforeend',`<style id="tl-css">
 </style>`);
 
 // ================= PROTOTİP · Çizelge: Talep ve ihaleler listesi + talebin içi (2026-12-22) — YALNIZ prototip (build_live SKIP) =================
-Object.assign(T,{
+Object.assign(T,{tl_f_own:['Sorumlu','Owner','Відповідальний'],tl_f_sec:['Sektör','Sector','Сектор'],tl_f_cus:['Kurum / müşteri','Customer','Клієнт'],tl_f_st:['Durum','Status','Статус'],tl_quick:['Tabloda hızlı ara…','Quick search in table…','Швидкий пошук у таблиці…'],
  tl_v_ch:['Çizelge','Timeline','Графік'],tl_v_li:['Liste','List','Список'],tl_view:['Görünüm','View','Вигляд'],tl_flt:['Filtreler','Filters','Фільтри'],
  tl_cnt:['{a} / {b} talep','{a} / {b} requests','{a} / {b} запитів'],tl_l_prep:['Hazırlanan parti','Batch in preparation','Партія готується'],tl_l_ship:['Yolda / teslim','In transit / delivered','У дорозі / доставлено'],tl_l_off:['Kapandı','Closed','Закрито'],
  tl_ttl:['Süreç çizelgesi','Process timeline','Хід запиту'],tl_m_req:['Talep tarihi','Request date','Дата запиту'],tl_m_app:['Son başvuru','Application deadline','Подання заявки'],tl_m_eta:['Parti {n} varış','Batch {n} arrival','Прибуття партії {n}'],
  tl_ago:['{n} gün geçti','{n} days ago','{n} дн. тому'],tl_in:['{n} gün kaldı','{n} days left','ще {n} дн.'],tl_nodate:['Girilmemiş','Not set','Не вказано'],tl_place:['Yer','Place','Місце'],tl_cust:['Kurum / müşteri','Customer','Клієнт'],
 });
-const TL_FK='asay.proto.tenderFilters';
+const TL_FK='asay.proto.tenderFlt2';
 // sayfa her açılışta liste olarak gelir; çizelge yalnız o ziyarette seçilir, sayfadan çıkınca sıfırlanır
 const tlChart=()=>UI.tlView==='chart';
 function tlListDraw(){const e=document.getElementById('tlist');if(!e)return;e.innerHTML=tList();post()}
+// liste satırı: sayı + tabloda hızlı ara + görünüm seçimi tek sırada (ortak tablo çubuğu bu sayfada gizli)
+function tlBar(a,b,q){return`<div class="tl-bar2"><span class="tl-cnt" role="status" data-b="${b}">${t('tl_cnt',{a,b})}</span>${q?`<label class="tl-q">${ic('search','s')}<input type="search" placeholder="${t('tl_quick')}" aria-label="${t('tl_quick')}" oninput="A.tlQ(this)"></label>`:''}${tlSwitch()}</div>`}
 function tlSwitch(){const c=tlChart();return`<div class="tl-who tl-sw" role="group" aria-label="${t('tl_view')}"><button type="button" aria-pressed="${!c}" onclick="A.tlView('list')">${ic('table_view','s')} ${t('tl_v_li')}</button><button type="button" aria-pressed="${c}" onclick="A.tlView('chart')">${ic('event','s')} ${t('tl_v_ch')}</button></div>`}
 function tlListDetail(r,job){const x=r.x,part=isPartner(),s=sectorById(x.sectorId),un=unreadCount(x);
  const cust=x.customerId?custName(x.customerId):x.institution,pl=[x.cityId?cityName(x.cityId):x.city,x.countryCode?countryName(x.countryCode):x.country].filter(Boolean).join(', ');
@@ -20921,7 +20928,7 @@ function tlListDetail(r,job){const x=r.x,part=isPartner(),s=sectorById(x.sectorI
 const _tListTL=tList;tList=function(){
  const base=()=>_tListTL.apply(this,arguments);if(UI.route!=='tenders')return base();
  const a=filteredTenders(),f=UI.tf;
- if(!a.length||!tlChart())return`<div class="tl-bar2"><span class="tl-cnt" role="status">${t('tl_cnt',{a:a.length,b:visTenders().length})}</span>${tlSwitch()}</div>`+base();
+ if(!a.length||!tlChart())return tlBar(a.length,visTenders().length,a.length>1)+base();
  const pages=Math.max(1,Math.ceil(a.length/10));if(f.page>pages)f.page=pages;
  const xs=a.slice((f.page-1)*10,f.page*10),w=tlWin(),T_=tlTicks(w),{range,yr}=tlRange(w);const jobOn=p10TaskAccess(),jobs=jobOn?p10Jobs(xs):new Map();
  const rows=xs.map(tlRow).map(r=>{const x=r.x,on=UI.tlLSel===x.id,who=isPartner()?'':uName(x.ownerId).split(' ')[0];
@@ -20949,10 +20956,24 @@ function tlTender(x){const r=tlRow(x);
 function tlPage(){const m=document.getElementById('main');if(!m)return;
  if(UI.route==='tender'){const x=tenderById(UI.param);if(!x||!canSeeTender(x))return;const d=m.querySelector('.dlay');if(!d)return;m.classList.add('tl-on','tl-tp');m.querySelector('.tl-tc')?.remove();d.insertAdjacentHTML('beforebegin',tlTender(x))}
  if(UI.route==='tenders'){m.classList.add('tl-on');const c=m.querySelector('.knTenders'),q=c&&c.querySelector('#tq');if(!q||c.querySelector('.tl-fb'))return;
-  const f=UI.tf||{},n=[f.sector,f.customer,f.status&&!['won'].includes(f.status),f.owner,(f.tags||[]).length,f.sort].filter(Boolean).length;let op=false;try{op=localStorage.getItem(TL_FK)==='1'}catch(_){}
+  const L=c.querySelector('.knListBar'),vw=L&&L.querySelector('.knViews');
+  const f=UI.tf||{},n=[f.sector,f.customer,f.status&&!['won'].includes(f.status),f.owner,(f.tags||[]).length,f.sort].filter(Boolean).length;let op=false;try{const v=localStorage.getItem(TL_FK);op=v==null?window.innerWidth>820:v==='1'}catch(_){}
   c.classList.add('tl-lf');c.classList.toggle('flt-on',op);
-  q.insertAdjacentHTML('afterend',`<button type="button" class="btn tl-fb" aria-expanded="${op}" onclick="A.tlFlt(this)">${ic('filter_alt','s')} ${t('tl_flt')}${n?` <b class="tl-fn">${n}</b>`:''}</button>`)}}
+  // arama ve Filtreler, sekmelerle aynı sırada
+  const sf=document.createElement('div');sf.className='tl-sf';if(vw)vw.after(sf);else q.before(sf);sf.appendChild(q);
+  sf.insertAdjacentHTML('beforeend',`<button type="button" class="btn tl-fb" aria-expanded="${op}" onclick="A.tlFlt(this)">${ic('filter_alt','s')} ${t('tl_flt')}${n?` <b class="tl-fn">${n}</b>`:''}</button>`);
+  // bütün süzgeçler tek ince satırda; etkin olan renkli, "Temizle" yalnız süzgeç varken
+  const fr=document.createElement('div');fr.className='tl-fr';L.after(fr);const tb=c.querySelector('.tfbar'),kt=c.querySelector('.knTools');
+  const sec=document.createElement('select');sec.className='in';sec.setAttribute('aria-label',t('nav_sectors'));sec.setAttribute('onchange',"A.tSet('sector',this.value)");sec.innerHTML=`<option value="">${t('all_sectors')}</option>${S.sectors.map(z=>`<option value="${esc(z.id)}" ${f.sector===z.id?'selected':''}>${esc(tx(z.name))}</option>`).join('')}`;
+  const own=kt?[...kt.querySelectorAll('select')]:[],bt=kt?[...kt.querySelectorAll('button')]:[],rest=tb?[...tb.children].filter(e=>!e.matches('.tag.acc')):[];
+  const st=rest.filter(e=>e.tagName==='SELECT'),oth=rest.filter(e=>e.tagName!=='SELECT');
+  [...own.slice(0,-1),sec,...st,...oth,...own.slice(-1),...bt].filter(Boolean).forEach(e=>fr.appendChild(e));
+  fr.querySelectorAll('select').forEach((e,i)=>{e.removeAttribute('style');const k=e===sec?'sec':e===own[0]&&own.length>1?'own':e===st[st.length-1]?'st':st.includes(e)?'cus':'';if(k){const o=e.querySelector('option[value=""]');if(o)o.textContent=t('tl_f_'+k)}e.classList.toggle('on',!!e.value&&e!==own[own.length-1])});
+  bt.forEach((b,i)=>{const l=b.textContent.trim();b.className='btn sm ghost ico tl-fx';b.title=l;b.setAttribute('aria-label',l);b.innerHTML=ic(i?'restart_alt':'save','s');b.hidden=i===1&&!(n||f.q||f.preset||f.pinned)});
+  const p=tb&&tb.querySelector('.tag.acc');if(p)fr.prepend(p)}}
 Object.assign(A,{
+ tlQ(i){const q=i.value.trim().toLocaleLowerCase('tr'),R=[...document.querySelectorAll('#tlist table.tbl tbody tr')];let n=0;R.forEach(e=>{const ok=!q||e.textContent.toLocaleLowerCase('tr').includes(q);e.style.display=ok?'':'none';if(ok)n++});
+  const c=document.querySelector('.tl-bar2 .tl-cnt');if(c)c.textContent=t('tl_cnt',{a:q?n:filteredTenders().length,b:c.dataset.b})},
  tlView(v){UI.tlView=v;UI.tlLSel='';const y=window.scrollY;render();window.scrollTo(0,y)},
  tlLSel(id){UI.tlLSel=UI.tlLSel===id?'':id;tlListDraw();const b=[...document.querySelectorAll('.tl-row[data-tl]')].find(e=>e.dataset.tl===id);if(b)b.focus({preventScroll:true})},
  tlFlt(b){const c=b.closest('.knTenders'),on=c.classList.toggle('flt-on');b.setAttribute('aria-expanded',on);try{localStorage.setItem(TL_FK,on?'1':'0')}catch(_){}},
@@ -20966,7 +20987,7 @@ document.head.insertAdjacentHTML('beforeend',`<style id="tl2-css">
 .tl-list .tl-nm{padding-left:42px}.tl-list .tl-top>span{padding-left:42px}.tl-mt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:4px}.tl-mt small{margin:0}
 .tl-list .tl-in{display:block;padding:4px 16px 18px 42px}.tl-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 1 100%}.tl-tags:empty{display:none}
 .tl-act .p10job{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tl-lg i.off{background:var(--faint);opacity:.6}
-.tl-lf:not(.flt-on) :is(.knTools,.p10views,.secbox,#secchips),.tl-lf:not(.flt-on) .tfbar>*:not(#tq):not(.tl-fb):not(.tag.acc){display:none!important}
+.tl-lf .knTools,.tl-lf>.ch,.tl-lf:not(.flt-on) :is(.tl-fr,.p10views){display:none!important}
 .tl-fb{min-height:42px}.tl-fn{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:var(--acc-ink);font-size:12px}
 .tl-lf .tfbar{align-items:center}
 .tl-lf .p10result{display:none}.tl-list .tl-lg{border-top:0;padding-top:16px}.tl-list .pager,.tl-list .pager>*{border-top:0!important}
@@ -20992,6 +21013,19 @@ document.head.insertAdjacentHTML('beforeend',`<style id="tl2-css">
  .tl-lf:not(.flt-on) .tfbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px}.tl-lf:not(.flt-on) .tfbar #tq{width:100%!important;min-width:0;max-width:none}.tl-lf .tl-fb{min-height:44px;width:auto!important}.tl-lf:not(.flt-on) .tfbar #tq{grid-column:1!important;min-height:44px}.tl-lf:not(.flt-on) .tfbar .tl-fb{grid-column:2!important}.tl-lf:not(.flt-on) .tfbar .tag.acc{grid-column:1/-1;justify-self:start}
  .tl-act .p10job,.tl-act .p10add{flex:1 1 100%}.tl-act .p10add{min-height:44px!important;justify-content:center}.tl-list .pager .btn{min-height:44px!important}
 }
+/* sekmeler + arama + Filtreler tek sıra; sayı + hızlı ara + görünüm tek sıra */
+.pf-frame .knTenders.tl-lf .knListBar{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap;gap:8px 12px;padding:10px 16px}.pf-frame .knTenders.tl-lf .knViews{width:auto;flex:0 1 auto;gap:2px}
+.tl-sf{display:flex;gap:8px;flex:1 1 260px;min-width:0;align-items:center}.pf-frame .tl-sf #tq{flex:1 1 auto;width:100%;min-width:0;max-width:none;min-height:38px;margin:0}.tl-sf .tl-fb{flex:none;min-height:38px;white-space:nowrap}
+.tl-lf .es-tbl-bar{display:none!important}.tl-lf #tlist .pager:not(:has(button)){display:none}.tl-lf #tlist .tl-bar2+*~.pager>span:first-child:not(:only-child){visibility:hidden}
+.tl-lf .tl-bar2{padding:10px 16px;flex-wrap:nowrap}.tl-q{display:flex;align-items:center;gap:8px;flex:0 1 340px;min-width:0;height:38px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--mut);margin-right:auto;box-sizing:border-box}.tl-q input{border:0!important;background:none!important;box-shadow:none!important;outline:0;color:var(--ink);font:inherit;font-size:14px;width:100%;min-width:0;padding:0;height:auto;min-height:0}.tl-q:focus-within{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}.tl-cnt{white-space:nowrap}
+@media(max-width:1700px) and (min-width:821px){.pf-frame main .knTenders.tl-lf .knViews button{padding:6px 5px;gap:4px;font-size:12px}.pf-frame main .knTenders.tl-lf .knViews small{padding:1px 4px}.tl-sf{flex-basis:230px}}
+@media(max-width:1171px){.tl-q{display:none}.tl-bar2 .tl-sw{margin-left:auto}}
+@media(max-width:820px){.tl-lf .tl-bar2{padding:10px 14px}.pf-frame .knTenders.tl-lf .knViews{width:100%}.tl-sf{flex:1 1 100%}.pf-frame .tl-sf #tq,.tl-sf .tl-fb{min-height:44px}}
+.tl-fr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+.pf-frame #main .tl-fr select.in{width:auto;field-sizing:content;flex:0 1 auto;min-width:0;max-width:190px;min-height:32px;height:32px;padding:0 28px 0 10px;font-size:13px;border:1px solid transparent;border-radius:8px;background-color:transparent;color:var(--ink);text-overflow:ellipsis;cursor:pointer}
+.pf-frame #main .tl-fr select.in:hover{background-color:var(--uk-well,var(--card2))}.pf-frame #main .tl-fr select.in.on{background-color:var(--acc-soft);color:var(--acc);font-weight:600}
+.pf-frame #main .tl-fr :is(.btn,.chip,summary):not(.ico){min-height:32px;font-size:13px}.pf-frame #main .tl-fr .tl-fx{color:var(--mut);padding:0;width:32px;min-width:32px;height:32px;min-height:32px;flex:none}.tl-fr [hidden]{display:none!important}
+@media(max-width:820px){.tl-fr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 14px}.pf-frame #main .tl-fr select.in{width:100%;field-sizing:fixed;max-width:none;height:44px;min-height:44px;border-color:var(--line2);font-size:16px}.pf-frame #main .tl-fr .tl-fx{width:44px;height:44px;min-height:44px;margin:0;grid-column:auto}.pf-frame #main .tl-fr .tfilt .chip{min-height:44px}}
 /* çizelge görünümü: kontrol panelindeki kısa çizelgeyle aynı satır */
 .tl-list.tl-mini{padding:12px 18px 10px!important}.tl-list.tl-mini .tl-top,.tl-list.tl-mini .tl-row{grid-template-columns:minmax(260px,400px) minmax(0,1fr)}
 .tl-list.tl-mini .tl-st{top:0;left:0}.tl-list.tl-mini .tl-st .knStar{width:34px;height:34px;min-height:0}.tl-list.tl-mini .tl-nm{padding-left:38px}.tl-list.tl-mini .tl-top>span{padding-left:38px}
@@ -21319,7 +21353,7 @@ Object.assign(A,{
  dlStat(s){UI.tf=Object.assign(UI.tf||{},{status:s,page:1,preset:'',pinned:false});A.go('tenders')},
 });
 if(!knPaths.drag_indicator)knPath('drag_indicator','M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1');
-PR_NEW.unshift(['receipt_long','Talep ve ihaleler: önce liste, kısa çizelge','Sayfa her açılışta liste olarak gelir. "Çizelge"ye geçince satırlar kontrol panelindeki gibi tek sıradır; ayrıntı satıra tıklayınca açılır.','tenders'],['dashboard','Panel düzenini kendiniz kurun','Kontrol paneli › "Panel Düzeni": bölümleri sürükleyin ya da oklarla taşıyın, yarım ya da tam genişlik seçin, eklenti ekleyin. Yönetici aynı düzeni herkes, bir rol veya bir kişi için kaydedebilir.','dash']);
+PR_NEW.unshift(['filter_alt','Talep ve ihaleler: iki sade satır','Sekmeler ve arama tek sırada; altında sorumlu, sektör, kurum, durum, etiket ve sıralama ince bir satırda ("Filtreler" ile gizlenir); talep sayısı, tabloda hızlı ara ve Liste / Çizelge tek sırada. Tekrarlanan satır sayıları kaldırıldı.','tenders'],['receipt_long','Talep ve ihaleler: önce liste, kısa çizelge','Sayfa her açılışta liste olarak gelir. "Çizelge"ye geçince satırlar kontrol panelindeki gibi tek sıradır; ayrıntı satıra tıklayınca açılır.','tenders'],['dashboard','Panel düzenini kendiniz kurun','Kontrol paneli › "Panel Düzeni": bölümleri sürükleyin ya da oklarla taşıyın, yarım ya da tam genişlik seçin, eklenti ekleyin. Yönetici aynı düzeni herkes, bir rol veya bir kişi için kaydedebilir.','dash']);
 document.head.insertAdjacentHTML('beforeend',`<style id="dl-css">
 #dl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}#dl-grid>*{grid-column:1/-1;margin:0!important;min-width:0}#main #dl-grid>*,#main #dl-grid>.dash-ship-top{margin:0!important}#dl-grid>.dl-h{grid-column:span 1}
 #dl-grid>.dl-h.grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}#dl-grid>.dl-h .es-bento-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#dl-grid>.dl-h .shstats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
