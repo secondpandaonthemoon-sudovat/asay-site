@@ -10741,52 +10741,6 @@ Object.assign(T,{
  pr_new_t:['Prototipte denenecekler','What to try in the prototype','Що спробувати в прототипі'],
 });
 const PR_NEW=[
- ['menu_book','YENİ · Ürün kataloğu: PDF kataloglar, ekle / düzenle / sil, teknik bilgileri aç-kapat','Katalog sayfasında en üstte "Kataloglar" (PDF): Katalog yükle ile mevcut ya da yeni ürüne PDF ekleyin; Ürün ekle penceresinde de PDF seçilebilir. Her kartta düzenle / sil (talepten gelen ürünler önce kataloğa kaydedilir; silinince taleplere dokunulmaz). "Teknik bilgileri gizle" genel paylaşım görünümü verir. Otomatik teknik özet dosyası kaldırılabilir.','catalog'],
- ['local_shipping','DÜZELTME · Telefonda sevkiyat tabloları','Sevkiyat takibi, parti içeriği ve yeni sevkiyat penceresindeki tablolar telefonda kart düzeninde: kalem adı tam genişlikte, altında etiketli Sipariş / Sevk edilen / Teslim edilen / Kalan.','tenders'],
- ['delete','YENİ · Kurum / müşteri silme','Kurum ve müşteriler listesindeki her kartta ve kayıt sayfasında "Sil" düğmesi. Talebi, cari hareketi, faturası veya vade planı olan kayıt silinmez; neyin kullandığı ve bağlı talepler listelenir. Görüşme notları kayıtla birlikte silinir (onayda yazar).','customers'],
- ['groups','YENİ · Kurum ve müşteriler yenilendi','Üstte özet kutuları (kayıt, açık talebi olan, takip bekleyen, kazanılan; tıklayınca süzer). Ülke ve sıralama seçimi, hızlı filtreler. Telefona uygun kartlar: etiketli talep sayıları, gecikmiş/bugünkü takip, tek dokunuşla Ara / E-posta / Not ekle, cari bakiye (Kısıtlı alan). Detayda özet şeridi ve hızlı işlemler.','customers'],
- ['playlist_add_check','YENİ · Firma listesinden toplu ekle','Talep › Ürün kalemleri › "Firma listesinden ekle" (admin): alım yapılacak firma listesindeki ek ürünlerin ve talep dışı ürünlerin hepsini ya da seçtiklerinizi tek seferde ürün kalemlerine ekleyin. Firma fiyatları bağlanır, aynı ürün iki kez kaydedilmez.','tenders'],
- ['playlist_add','YENİ · Yükleme planında ek ürün seç','Yükleme planı › Ek ürünler › "Ürün seç / ekle": talepteki ek ürünlerden ve talep dışı ürünlerden plana girecekleri işaretleyin (arama, tümü). Admin buradan yeni talep dışı ürün de ekleyebilir. Ölçüsü olmayanlar için ölçü girme ekranı açılır.','load'],
- ['groups','YENİ · Prototip artık ekipçe ortak','Prototipte girdiğiniz her şey (yükleme ölçüleri, notlar, ek ürünler…) prototipi kullanan ekip arkadaşlarınızda da görünür; 15 sn içinde kendiliğinden gelir. Canlıya yine yazılmaz. Kısıtlı alan verileri yalnız yetkililere gider; iş ortakları ortak veriyi almaz.','dash'],
- ['playlist_add','YENİ · Ürün kalemlerinde ek ürünler','Talep › Ürün kalemleri › "Ek ürün ekle" (admin): yeni yazın ya da alım yapılacak firma listesindeki ek ürünlerden seçin (aynı ürün iki kez kaydedilmez). "Kimler görebilir?" ile rollere açın; hiçbiri seçilmezse Kısıtlı alan.','tenders'],
- ['unfold_less','YENİ · Karşılaştırmada ek ürünler katlanır','Firma karşılaştırma › "Ek ürünler" başlığına tıklayın: küçülür/açılır. "Ek ürünlerde en uygununu seç" her ek üründe en ucuz firmayı ★ yapar.','tenders'],
- ['inventory_2','YENİ · Ek ürünler yükleme planında','Yükleme planı › Ölçüleri düzenle › "Ek ürünler ve talep dışı ürünler": "Plana dahil et" ile seçin, koli ölçüsü veya dökme bilgisi girin. Seçilenler araç hesabına, 3B görünüme ve "Boşluğa ekle" listesine girer (Kısıtlı alan).','load'],
- ['add_box','YENİ · Yükleme planında boşluğa ekle','Seçili aracın altında "Boşluğa ekle": talepteki koliler, Euro/endüstriyel/yarım palet ve standart koli ölçüleri; tıklayınca boşluğa (önce zemine, öne) yerleşir. Özel ölçü, adet, tek tek ya da toplu kaldırma.','load'],
- ['tune','Özel araçlar: birden çok, düzenle / sil','Taşıma seçeneklerinde özel araçları adıyla tanımlayın; satırdaki kalem ile düzenleyin, çöp kutusuyla silin.','load'],
- ['delete','Cariyi sil','Cari hesaplarda kullanılmayan tedarikçi ve müşteri carileri silinebilir; kullanılıyorsa nerede kullanıldığı listelenir.','ledger'],
- ['lock','Kısıtlı alan işaretleri','Yalnız admin (ve adminin izin verdiği kişilerin) gördüğü her menü, bölüm, kutu ve düğmede kilit / "Kısıtlı alan" işareti.','dash'],
- ['compare','Sade ek ürün karşılaştırması','Ek ürünler ayrı başlık altında; hücrede yalnız fiyat ve ★. Farklı adla yazılmış aynı ürün için zincir simgesi → "Aynı ürün mü?" penceresi.','tenders'],
- ['view_module','Özet kutuları 2 sıra','Talep özeti kutuları en fazla iki sıra; telefonda yatay kaydırma ve para tablosunda yalnız talep para birimi.','tenders'],
- ['compare','YENİ · Ek ürünler karşılaştırmada','Firma karşılaştırmasında talep dışı ek ürünler de satır olarak çıkar ("Ek ürünleri dahil et"). Aynı adla girilenler otomatik eşleşir, farklı yazılanlar "Eşleştir" ile birleşir; en ucuz yeşil, ★ ile seçilir. Kâr ve alım hesabı her ek üründe yalnız seçilen (yoksa en ucuz) firmayı sayar.','tenders'],
- ['density_small','Daha kompakt görünüm','Kartlar, tablolar, menü ve başlıklar sıkılaştırıldı; telefonda dokunma alanları korunur.','dash'],
- ['sailing','YENİ · Gemi ambarı ve dökme yük','Yükleme planı: koster, Handysize ve Supramax gemi ambarları eklendi (ambar başına hesap). Kalemlerde "Dökme (ambalajsız)" seçilince ton ve yoğunluk (t/m³) girilir; hacim, gereken araç/ambar ve 3B görünüm buna göre çıkar. 3B görünümde kolilerin üstünde ürün adı, her kalemde ad ve koli ölçüsü yazar ("İsimler" ve "Ölçüler" düğmeleri).','load'],
- ['forum','YENİ · İletişim & Görüşme Notları','Kurum ve müşteriler › kurum › talepler listesinde bir talebe tıklayın: altında o talebe ait görüşme notları açılır. Telefon, toplantı, e-posta, ziyaret, mesaj; tarih-saat, görüşülen kişi, sonraki adım ve tarihi. Kurumun tüm notları sayfanın altında, talebe bağlı notlar talep sayfasında da görünür.','customers'],
- ['view_in_ar','YENİ · Yükleme planı sayfası (3B)','Sol menü › Yükleme planı: talebi seçin, koli ölçülerini ve boşluk paylarını (koli arası, duvar, tavan, kapı) girin; tır, konteyner, vagon ve özel araç için gereken araç sayısı, doluluk, tonaj, ağırlık merkezi ve döndürülebilir 3B yerleşim görünür. 3B görünümde araç ölçüleri, boşluk payları, kalan boşluklar ve koli ölçüleri yazılıdır; bir koliye tıklayınca konumu ve çevresindeki boşluklar (cm) çıkar.','load'],
- ['account_balance','YENİ · Cari kayıt aç (alım onayı)','Teklif girmek artık borç doğurmaz. Talep › Alım yapılacak firma: gerçekten alım yaptığınız firmada "Cari kayıt aç" deyin, alınan kalemleri işaretleyin; borç yalnız o firmanın carisine yazılır. Kalemleri iki firmaya bölebilir, kaydı düzenleyip geri alabilirsiniz.','tenders'],
- ['add_box','YENİ · Ekstra ürün ve ürün detayları','Yeni talep › Kalemler: "Ekstra ürün ekle" ile kategori dışı ürün eklenir; her kaleme "Detay ekle" ile serbest özellik (Marka, Güç, Hacim…) yazılır. Katalogdaki ekstra ürünler kendi detaylarıyla gelir. Detaylar talep sayfasında etiket olarak görünür.','tenders'],
- ['travel_explore','YENİ · İhale bul (Prozorro + EKAP)','Sol menü › İhale bul: Prozorro (Ukrayna) ve EKAP (Türkiye) ihalelerinde kelimeyle arayın, ayrıntı ve belgelere bakın, "Talep olarak ekle" ile başlık, son tarih, bağlantı, ihale no ve kalemler yeni talep formuna dolsun. Aramaları kaydedebilirsiniz.','tfind'],
- ['mail','YENİ · Belgeyi e-postayla gönder','Belge oluştur › "E-posta ile gönder": alıcı, konu, mesaj; belge PDF olarak eklenir. E-posta servisi bağlanana kadar "PDF indir" ve "E-posta uygulamasında aç" çalışır.','tenders'],
- ['notifications_active','YENİ · Telefona anlık bildirim','Bildirimler sayfası › "Bu cihazda aç". Onay bekleyen ödeme (adminlere) ve size atanan görev için bildirim gelir. iPhone\'da önce Ana Ekrana Ekle. Sunucu anahtarı admin tarafından bir kez tanımlanır.','notifs'],
- ['dashboard','Özet ve bölüm çubuğu düzenlendi','Talep özetindeki kutular ve 4 para birimli tablo tek görünümde; bölüm çipleri masaüstünde alt satıra geçer, telefonda "Bölüme git" listesi olur.','tenders'],
- ['lock','YENİ · Kur sabitleme ve kur farkı','Talep "Kazanıldı" olunca kur kilitlenir (Kârlılık bölümünden elle de kilitlenir/açılır). Kâr bu kurla hesaplanır; farklı kurla yapılan ödeme/tahsilatın farkı "Kur farkı" olarak görünür. Planlanan kâr saklanır.','tenders'],
- ['receipt_long','YENİ · Faturalar ve vade planı','Talep › Ödemeler: her firma ve müşteri için fatura (no, tarih, vade, PDF) ve vade planı (%100 peşin, %30/%70 …). Fatura girilince teklif borcunun yerini alır. Ödemeler vadelere sırayla düşülür; geciken vade hatırlatmalarda ve caride.','tenders'],
- ['verified_user','YENİ · Teminat mektupları','Talepte geçici/kesin/avans teminatı: banka, bitiş, iade, komisyon (talep maliyetine ve banka hesabına işlenir). Bitişe 30 gün kala ve kaybedilen talepte iade için hatırlatma.','tenders'],
- ['shopping_cart_checkout','YENİ · Tedarikçi siparişleri','Alım › firma kartı › "Sipariş oluştur": PO numarası, onaylanan miktar, söz verilen teslim, durum; gecikme uyarısı, "Belgeye aktar".','tenders'],
- ['trending_up','YENİ · Nakit akışı, yaşlandırma, planlanan/gerçekleşen kâr','Raporlar ve Banka ve kasa sayfasında 30/60/90 günlük nakit tahmini (eksiye düşme uyarısı), alacak/borç yaşlandırma, talep bazında planlanan ve gerçekleşen kâr.','reports'],
- ['manage_history','YENİ · Finans geçmişi ve ödeme onayı','Analiz › Finans geçmişi: kim, ne zaman, neyi ekledi/değiştirdi/sildi; silineni geri al. Banka ve kasa › "Ödeme onayı": eşik üstü tedarikçi ödemeleri admin onayına gider.','finlog'],
- ['expand','Talep sayfasında bölüm çubuğu','Sayfanın üstündeki çiplerle istediğiniz bölüme atlayın.','tenders'],
- ['local_shipping','YENİ · Nakliyeci = firma','Talep › Sevkiyat › Nakliye / navlun maliyeti: "Nakliye firması" seçilir ya da "+ Yeni nakliye firması ekle". Talep kazanılınca navlun bu firmanın carisine borç yazılır, ödemesi talepten yapılır. Firmalara tür verildi: Tedarikçi · Nakliye / lojistik · Hizmet; Cari\'de türe göre süzülür.','ledger'],
- ['auto_awesome','YENİ · Arayüz toparlandı','Kart başlıkları ve düğmeler tek boyda; tutarlar satır kırmadan; talep sayfasında içerik daha geniş, sohbet dar; ödeme satırları ve cari ekstresi sadeleşti; telefonda panel kartları ikili, filtreler alt alta.','dash'],
- ['savings','YENİ · Banka ve kasa','Banka hesapları ve kasalar (her biri kendi para biriminde), açılış bakiyesi, para giriş/çıkışı (masraf, vergi, maaş…), hesaplar arası virman (farklı para biriminde kur otomatik). Talepteki ödeme/tahsilatlarda ve carideki ödemelerde "Banka / kasa hesabı" seçilir, bakiye kendiliğinden işlenir. Excel.','cash'],
- ['account_balance','YENİ · Tedarikçiler artık Cari hesaplar içinde','Ayrı Tedarikçiler sayfası kaldırıldı. Cari hesaplar › Tedarikçiler: firma ekle/düzenle, Ekstre · Fiyat geçmişi · Firma bilgileri sekmeleri. Borç yalnız "Kazanıldı" taleplerden ve ★ seçilen (yoksa en ucuz) firmaya yazılır. Talep seçerek girilen ödeme talebin Ödemeler bölümüne de işlenir.','ledger'],
- ['contacts','Müşteri cari','Cari hesaplar › Müşteriler: kazanılan taleplerin satışları ve tahsilatlar; elle fatura/tahsilat; kurum kartından "Cari hesabı" ile geçiş.','ledger'],
- ['edit_document','YENİ · Belgeye talep dışı kalemler','Belge oluştur › Kalemler: alım listesindeki "Ek ürün / ekipman" satırları (talepte olmayan) tek tek veya "Tümünü ekle" ile belgeye eklenir; fiyata dahil olanlar işaretlenir.','tenders'],
- ['space_dashboard','YENİ · Panelde finans özeti','Kontrol panelinde banka-kasa toplamı, tedarikçilere borç, müşterilerden alacak ve net durum.','dash'],
- ['format_size','Yazı boyutları düzenlendi','Tüm ekranlarda yazı boyutları tek bir ölçeğe indirildi (12 · 13 · 14 · 15 · 16 · 18…).','dash'],
- ['local_shipping','Detaylı sevkiyat','Talep › Sevkiyat › parti kartında "Ayrıntıları düzenle": taşıma, Incoterms, belgeler, gümrük, tarihler (zaman çizelgesi, gecikme), koli/ağırlık/hacim.','tenders'],
- ['dynamic_form','Yeni talep sihirbazı','4 adım; kalemler katalogdan veya Excel ile; "Tek sayfa görünüm" seçeneği.','tenders'],
- ['menu_book','Ürün kataloğu','Sektör ağacı, arama, ızgara/liste; tek "Ürün ekle" düğmesi (resim ve özelliklerle).','catalog'],
- ['compare','Firma karşılaştırma','Talep › Alım: kalem × firma tablosu, en iyi kombinasyon, teklif şartları, "En ucuzları seç".','tenders'],
 ];
 function protoBarHtml(){const P=window.__PROTO;const logged=!!(P&&P.uid&&S&&S.users&&S.users.length);
  const at=P&&P.at?new Date(P.at).toLocaleString(LOC[lang()],{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
@@ -17987,219 +17941,8 @@ const _renderTB=render;render=function(){const r=_renderTB.apply(this,arguments)
 try{if(typeof knPath==='function'){if(!knPaths.auto_awesome)knPath('auto_awesome','M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 15l1 2 2 1-2 1-1 2-1-2-2-1 2-1z');if(!knPaths.account_tree)knPath('account_tree','M3 4h6v5H3zM15 15h6v5h-6zM15 4h6v5h-6zM9 6.5h6M6 9v8.5h9')}}catch(_){}
 const PM_VER='2026-12-15';
 const PM_DATE='15.12.2026';
+// 2026-12-22: kullanıcı isteğiyle tüm YENİ / FARK işaretleri sıfırlandı (eski liste git geçmişinde: 53db9aa)
 const PM=[
- {id:'tline2',route:'tenders',src:'İstek',icon:'event',title:'Talep listesinde çizelge',
-  desc:'Çizelge / Liste düğmesiyle görünüm seçilir. Satıra dokununca ayrıntı altında açılır. Süzgeçler "Filtreler" düğmesinde toplandı.',
-  sel:'.tl-card-yok'},
- {id:'tline3',route:'tender',src:'İstek',icon:'event',title:'Talep içinde tarih çizelgesi',
-  desc:'Talep, teklif, teslim ve sevkiyat partileri tek çizelgede; altında kilit tarihler. Bölümler sadeleşti.',
-  sel:'.tl-card-yok'},
- {id:'tline',route:'dash',src:'İstek',icon:'event',title:'Zaman çizelgesi ve yeni koyu tema',
-  desc:'Açık talepler tarih çizelgesinde. Satıra dokununca ayrıntı açılır; oklar ay değiştirir, isimler sorumluya göre süzer. "Panel düzeni" ile gizlenebilir.',
-  sel:'.tl-card-yok'},
- {id:'look',route:'dash',src:'P10',icon:'auto_awesome',title:'Yeni görünüm, menü ve ikonlar',
-  desc:'Tüm ekranlar P10 görsel diline geçti. Sol menü daraltılıp genişletilebilir (sol üstteki düğme), ikonlar her cihazda görünür.',
-  sel:'.p4-rail-toggle',global:1},
- {id:'inc',route:'incoming',src:'P10',icon:'storefront',title:'Gelen teklifler sayfası',
-  desc:'Her satır bir firmanın tek talep için verdiği teklif. Açık işler, seçim yapılan ve süresi dolan filtreleri; tedarikçi seçimi ve arama. Satıra tıklayınca kalem fiyatları açılır.',
-  sel:'.knListBar'},
- {id:'incmail',route:'incoming',src:'P10',icon:'attach_file',title:'E-posta ve PDF ekleme',
-  desc:'Teklifin e-posta bağlantısını kaydedin veya PDF, EML, MSG, DOCX dosyasını sürükleyip bırakın. Prototipte bu yalnız bu tarayıcıda saklanır.',
-  sel:'#app button',text:'E-posta ve PDF'},
- {id:'aw',route:'contracts',src:'P10',icon:'description',title:'Sözleşmeler sayfası',
-  desc:'Kazanılan işler tek listede: imza durumu (İmza bekliyor, İmzalandı, Kısmi kazanım), teslim tarihi ve ilerlemesi, sözleşme evrakları. Şirket filtresi ve arama.',
-  sel:'.knListBar, #app .card'},
- {id:'ship',route:'dispatch',src:'P10',icon:'local_shipping',title:'Sevkiyatlar sayfası',
-  desc:'Kazanılan işlerin sevkiyat durumu: devam eden, geciken, plansız, teslim edilen. Nakliyeci, plaka veya takip numarasıyla arama.',
-  sel:'.knListBar, #app .card'},
- {id:'cal2',route:'tasks',src:'İstek',icon:'event',title:'Görevler: ana uygulamadaki takvim',
-  desc:'Görevler sayfası ana uygulamadaki takvime döndü: solda küçük takvim, yaklaşan görevler, filtre ve renkler; sağda Gün / Hafta / Ay görünümü.',
-  sel:'.tk-main'},
- {id:'perm',route:'admin',src:'P10',icon:'admin_panel_settings',title:'Roller ve yetkiler: izin matrisi',
-  desc:'Sayfa ve alan bazında kısıtlama: her sayfa için rol veya kişi seçin, "İzinliler hariç kısıtla" ile yalnız seçilenlere açın.',
-  sel:'#app button',text:'Roller ve yetkiler'},
- {id:'subcat',route:'admin',src:'Canlıdan',icon:'account_tree',title:'Alt kategoriler',
-  desc:'Kategori eklerken "Üst kategori" seçilebilir. Alt kategoriler üst kategorinin teknik alanlarını miras alır.',
-  sel:'#app button',text:'Sektör ve kategoriler'},
- {id:'move',route:'catalog',src:'Canlıdan',icon:'swap_horiz',title:'Ürünleri taşı',
-  desc:'Ürünler sekmesinde (admin): ürünleri toplu veya tek tek başka sektöre / kategoriye taşıyın.',
-  sel:'#app button',text:'Ürünleri taşı'},
- {id:'paydocs',route:'paydocs',src:'Düzeltme',icon:'event_note',title:'Ödeme planı Finans grubunda',
-  desc:'Ödeme planı menüde artık Finans başlığı altında, Banka ve kasa ile Finans geçmişi arasında.',
-  sel:'.ph'},
- {id:'icons',route:'dash',src:'Düzeltme',icon:'check',title:'İkonlar düzeltildi',
-  desc:'Kare kutu olarak görünen ikonlar (sektörler, menü, durumlar, düğmeler) gerçek çizimleriyle gösteriliyor. Talep sayfasının açılmama sorunu giderildi.',
-  sel:'.p3-metrics, #app .card',global:0},
- {id:'dashswap',route:'dash',src:'İstek',icon:'swap_horiz',title:'Sevkiyat takibi yukarıda',
-  desc:'Kontrol panelinde "Sevkiyat takibi" ile "Son hareketler" yer değiştirdi: sevkiyat takibi görevlerin yanında, son hareketler en altta.',
-  sel:'#dash-ship'},
- {id:'gaps2',route:'dash',src:'İstek',icon:'assignment_late',title:'Talep eksikleri',
-  desc:'Yeni talep eklerken (ve Bilgileri düzenle\'de) "Eksik evraklar" bölümünden eksikleri işaretleyin; burada görünür. Dosyası yüklenen evrak kendiliğinden kapanır, diğerlerini etiketteki ✓ ile kapatın. Açık taleplerde eksik evrak (teknik şartname vb.) ve bilgiler (sorumlu, son tarih, tedarikçi teklifi) talep no ve sorumlu kişiyle listelenir. Hangi eksiklerin aranacağını "Kurallar" ile seçin; satıra tıklayınca talep açılır.',
-  sel:'.gp-card'},
- {id:'tf2',route:'tfind',src:'İstek',icon:'travel_explore',title:'İhale bul: yeni düzen',
-  desc:'Sayfa gönderdiğiniz görseldeki gibi: "İhale ara" ve "İhale İzleme" sekmeleri, tek satırda arama + sektör + Ara / Aramayı kaydet / Temizle, altta "İhale listesi". Her satırda son teklif tarihi rozeti, bedel, "Detay" ve "İzle". Talep olarak ekleme ve çeviri Detay içinde.',
-  sel:'#app .tb-tabs + *'},
- {id:'tmenu',route:'tenders',src:'İstek',icon:'request_quote',title:'Menü adı: Talep ve ihaleler',
-  desc:'"Talepler" menüsünün adı "Talep ve ihaleler" oldu.',sel:'#app .ph + *'},
- {id:'lgk',route:'ledger',src:'Düzeltme',icon:'account_balance',title:'Cari hesaplar: firma türleri ve toplu cari kayıt',
-  desc:'Tedarikçi listesinde Tümü / Tedarikçi / Nakliye / Hizmet sekmeleri geri geldi. Kazanılmış talepte cari kaydı açılmamış alım varsa üstte uyarı ve "Toplu cari kayıt aç" düğmesi çıkar. Ödeme vadesi bölümü de geri geldi.',
-  sel:'.lg-kf'},
- {id:'tmin',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası sadeleşti',
-  desc:'17 bölüm düğmesi yerine tek "Bölüme git" seçimi; Excel indir ve Talebi sil "⋯" menüsünde; Özet tablosunda yalnız Toplam maliyet, Satış, Kâr (tümü "Tüm satırlar" ile); kapalı bölüm başlıkları ince, araç düğmeleri bölüm açılınca görünür.',
-  sel:'.tm-jump'},
- {id:'exp',route:'export',src:'İstek',icon:'assignment_turned_in',title:'İhracat takibi',
-  desc:'Yeni sayfa (Operasyon › İhracat takibi): her gümrük beyannamesi bir satır. Talep, beyanname no / tarihi, gümrük idaresi, ihracat bedeli, gelen ödemeler (tarih + tutar), İBKB kutucuğu ve beyanname / gümrük / fatura / CMR görselleri. Filtreler: İBKB bekleyen, bedeli bekleyen, beyannamesi eksik, tamamlanan.',
-  sel:'#app .ph + *'},
- {id:'ibkb',route:'export',src:'İstek',icon:'verified',title:'İBKB onayı (kayıttan sonra)',
-  desc:'Her beyannamenin sonunda "İBKB onayla": İBKB no + tarih girilir, bedelin tahsil edilmeyen kısmı varsa uyarı çıkar. Onaylayan kişi ve tarih kaydedilir; satırda yeşil "✓ İBKB". Onayı yalnız admin geri alabilir.',
-  sel:'.ex-okr, .ex-okd'},
- {id:'plock',route:'admin',src:'İstek',icon:'lock',title:'Sayfa erişimi: ortak sayfa kilidi',
-  desc:'Yönetim › Sayfa erişimi: menüdeki her sayfa (yeni eklenenler kendiliğinden) listede. Anahtarla kilitle, "Kimler görebilir?" ile rol ve kişi seç. Kilit tüm kullanıcılarda ve cihazlarda geçerli; kilitli sayfa izinsiz kişinin menüsünde görünmez, açılmaz. Telefonda da kullanılır.',
-  sel:'#pl-card'},
- {id:'cmcol',route:'tender',src:'İstek',icon:'palette',title:'Firma karşılaştırma: renkli sütunlar',
-  desc:'Her firma kendi renginde: başlıkta renkli şerit ve nokta, sütun açık tonda, firmalar arasında dikey çizgi. Her dolu hücrede firmanın kısa adı küçük renkli etiketle yazar; uzun listede firmalar karışmaz.',
-  sel:'#sec-cmp .cm'},
- {id:'igrp',route:'incoming',src:'İstek',icon:'request_quote',title:'Gelen teklifler: taleplere göre',
-  desc:'Teklifler artık her talep için ayrı kartta: talep no, başlık, teklif sayısı, en düşük toplam ve Karşılaştır. İçinde firmalar karşılaştırma tablosundaki renkleriyle; toplam, kapsam, şartlar, geçerlilik; en düşük teklif işaretli. Kartlar daraltılabilir.',
-  sel:'.ig-g'},
- {id:'tgrp',route:'quotes',src:'İstek',icon:'request_quote',title:'Verilen teklifler: taleplere göre',
-  desc:'Teklif ve proformalar her talep için ayrı kartta; başlıkta talep no, başlık, müşteri, belge sayısı ve son teklif tutarı. Kartlar daraltılabilir.',
-  sel:'.tgx-g'},
- {id:'tgrp2',route:'export',src:'İstek',icon:'assignment_turned_in',title:'İhracat takibi: taleplere göre',
-  desc:'Beyannameler her talep için ayrı kartta; başlıkta beyanname sayısı, tahsil edilen / toplam bedel ve İBKB durumu (örn. 1/2).',
-  sel:'.tgx-g'},
- {id:'tgrp3',route:'contracts',src:'İstek',icon:'description',title:'Sözleşmeler: taleplere göre',
-  desc:'Her sözleşme kendi talep kartında; başlıkta talep no, başlık, müşteri, sözleşme durumu ve teslim yüzdesi.',
-  sel:'.tgx-g'},
- {id:'lkm',route:'tender',src:'İstek',icon:'lock',title:'Kısıtlı yerlerde kilit işareti',
-  desc:'Yönetici, kısıtladığı her yerde turuncu kilit görür: ekrandan "Alanı kısıtla" ile seçilen alanlar, Rol ve yetkilerdeki kısıtlı alanlar (fiyat, tedarikçi, ödeme, karşılaştırma…), kilitli / kısıtlı sayfalar (menüde ve sayfa başlığında). Kilidin üstüne gelince açıklama çıkar. Diğer kullanıcılar kilidi görmez.',
-  sel:'.lm-lock'},
- {id:'uacc',route:'admin',src:'İstek',icon:'admin_panel_settings',title:'Erişim tek sekmede',
-  desc:'Yönetim › Erişim: Sayfalar (sayfa kilidi), Kısıtlı alanlar (rol × alan), Kişiye / role göre (ayrıntı ve önizleme) ve Ekrandan alan seç tek yerde. Roller ve yetkiler sekmesinde yalnız roller kaldı.',
-  sel:'.acc-top'},
- {id:'uexp',route:'export',src:'İstek',icon:'payments',title:'İhracat tahsilatı = talep tahsilatı',
-  desc:'Beyannameye girilen ödeme talebin Ödemeler ve tahsilatlar bölümüne de yazılır (iki kez girilmez); talepte daha önce girilmiş tahsilatlar beyannameye "Bağla" ile eklenir. Beyanname bir sevkiyat partisine bağlanabilir.',
-  sel:'.tgx-g'},
- {id:'utnd',route:'tender',src:'İstek',icon:'link',title:'Talep sayfasında birleşik bilgiler',
-  desc:'Kontrol listesinin başında bu talebin eksik evrak / bilgileri ("Görev yap", "Tamamlandı"); Sevkiyat bölümünde gümrük beyannameleri; Ödemelerde beyannameye bağlı tahsilat rozeti; bölüm başlıklarında ilgili listeye (bu talebe süzülmüş) geçiş düğmesi.',
-  sel:'#sec-check .ux-gaps, #sec-ship .ux-decls'},
- {id:'ucal',route:'tasks',src:'İstek',icon:'event',title:'Takvimde talep tarihleri',
-  desc:'Görevler takviminde son başvuru, teklif son tarihi, sözleşme teslimi, sevkiyat varışı ve verilen teklif geçerlilik sonu da görünür ("Talep tarihleri" ile aç / kapat). Hatırlatmalar kartında "Takvimde gör".',
-  sel:'.ux-evt'},
- {id:'udash',route:'dash',src:'İstek',icon:'lock',title:'Kontrol paneli kısıtlamaları çalışıyor',
-  desc:'Erişim › Kişiye / role göre › Kontrol paneli listesi artık gerçek kartlara bağlı: 4 kutu, Hatırlatmalar, Talep eksikleri, Finans özeti, Yaklaşan son tarihler, görev kartları, Sevkiyat takibi, Son hareketler. Talep eksikleri kuralları herkes için ortak.',
-  sel:'.gp-card'},
- {id:'audfl',route:'finlog',src:'Denetim',icon:'history',title:'Finans geçmişi okunur',
-  desc:'Değişiklikler artık alan adlarıyla (Firma, Tutar, Hesap, Vade…) ve okunur değerlerle görünür: firma / talep / hesap / kişi adı, biçimli tutar ve tarih. Önceden "supplier_id", uzun kimlik ve "77400" gibi ham değerler çıkıyordu.',
-  sel:'.fl-d'},
- {id:'audall',route:'dash',src:'Denetim',icon:'check',title:'Genel denetim düzeltmeleri',
-  desc:'Tüm roller × masaüstü / telefon × Türkçe / Ukraynaca tarandı. Düzeltilenler: telefonda Son hareketler taşması, 7 eksik simge, eksik çeviriler ("Sil" ipucu, zorunlu alan uyarısı), Ukraynaca telefonda Görevler görünüm düğmeleri taşması, Finans geçmişi okunurluğu.',
-  sel:'.ph'},
- {id:'dfin',route:'dash',src:'İstek',icon:'account_balance_wallet',title:'Finans özeti: ayrıntılı ve sade',
-  desc:'Kutular kalktı, ince çizgilerle ayrılan tek satır. Her başlıkta: hesap / firma / müşteri sayısı, para birimine göre dağılım, en büyük bakiye; Net durumda formül, alacak / borç çubuğu ve alacağın borcu karşılama oranı. Borç kırmızı, alacak yeşil.',
-  sel:'.fs-card'},
- {id:'drec',route:'dash',src:'İstek',icon:'history',title:'Son hareketler: sade',
-  desc:'Her hareket tek satır: kişi baş harfi, talep no, ne yapıldığı, kişi ve saat. İlk 6 hareket görünür, "Tümü" ile hepsi açılır. Kart eskisinin yaklaşık üçte biri kadar yer kaplar.',
-  sel:'.rc-min'},
- {id:'pkmod',route:'catalog',src:'İstek',icon:'inventory_2',title:'Ürünler ve kataloglar: ayrı bölümler',
-  desc:'Ürünler ve Kataloglar üstte iki renkli bölüm kartıyla ayrıldı (Ürünler mavi, Kataloglar turuncu), her birinde sayı ve kısa açıklama; düğmeler yalnız o bölüme ait. Ürün ağacında boş ürün çeşitleri gizli ("Boş çeşitleri göster").',
-  sel:'.pk-sw'},
- {id:'mbadd',route:'dash',src:'İstek',icon:'add',title:'Telefonda alt menüde "Yeni talep"',
-  desc:'Telefonda alttaki menüde Talepler ile Takvim arasında turuncu "+" düğmesi: dokununca yeni talep penceresi açılır. Talep ekleme yetkisi olanlarda görünür.',
-  sel:'.pf-add',global:true},
- {id:'brand',route:'dash',src:'İstek',icon:'image',title:'Sol üstte kendi ikonunuz',
-  desc:'Sol üstteki turuncu ok yerine Sistem ayarlarında yüklediğiniz ana ekran ikonu (yoksa şirket logosu) görünür; yeni ikon yükleyince kendiliğinden değişir.',
-  sel:'.p7-home',global:true},
- {id:'stui',route:'admin',src:'İstek',icon:'tune',title:'Sistem ayarları sadeleşti',
-  desc:'Kartlar iki sütunda: solda Genel (şirket adı, logo, dil, sınırlar) ve Hatırlatma ayarları; sağda Ana ekran ikonu ve Döviz kurları; altta tam genişlikte Giriş ekranı görünümü. Boş alanlar kalktı.',
-  sel:'.st-grid'},
- {id:'inst',route:'dash',src:'İstek',icon:'add_to_home_screen',title:'Ana ekrana ekle',
-  desc:'Telefonda Kontrol panelinin üstünde "Ana ekrana ekle" şeridi; profil menüsünde ve Sistem ayarları › Ana ekran ikonu kartında da düğme. Android / bilgisayarda (Chrome, Edge, Samsung) tek dokunuşla cihazın "Yükle" penceresi açılır; iPhone\'da Apple izin vermediği için 3 adımlı rehber çıkar. Uygulama zaten ekliyse düğme görünmez.',
-  sel:'.in-banner',global:true},
- {id:'rmmin',route:'dash',src:'İstek',icon:'notifications',title:'Hatırlatmalar sade, Açık görevlerim yanında',
-  desc:'Her talep tek satır: talep no, başlık, en yakın tarih (+ diğerlerinin sayısı) ve gecikme / kalan gün rozeti; üzerine gelince tüm tarihler görünür. İlk 5 talep, "Tümü" ile hepsi. Kart, Açık görevlerim ile yan yana; hemen altında Sevkiyat takibi.',
-  sel:'.rm-min'},
- {id:'fixbox',route:'tender',src:'Düzeltme',icon:'check',title:'Kutu taşmaları ve yazı olarak görünen simgeler',
-  desc:'Talep özetindeki kutular artık kaydırmalı şerit değil, karta sığan ızgara: sağda da kenar boşluğu var, kesilmiyor. Telefondaki "Bölüme git" kutularında ve "Bölümler" düğmesinde simge yerine yazı ("inf", "toc") çıkıyordu; çizim simgeler kondu, "&amp;" düzeldi. Tüm sayfalar 4 ekran genişliğinde tarandı.',
-  sel:'#sec-ovw'},
- {id:'bonds',route:'bonds',src:'İstek',icon:'verified_user',title:'Teminat mektupları takibi',
-  desc:'Finans menüsünde yeni sayfa: tüm taleplerdeki teminat mektupları tek listede (Dikkat / Aktif / Kapanan). Bitişe 30 ve 7 gün kala, süre dolunca ve iade beklenirken yöneticilere bildirim düşer; panelde de tek satır uyarı çıkar. Kayıtlar talep içindeki Teminat mektupları bölümüyle aynıdır.',
-  sel:'.bdt-l'},
- {id:'bdlog',route:'bonds',src:'İstek',icon:'history',title:'Teminat kayıt geçmişi · menü açık açılır',
-  desc:'Teminat mektupları sayfasında "Kayıt geçmişi": her ekleme, düzenleme ve silme kim yaptı / ne zaman / ne değişti ile görünür; silinen teminat geri getirilebilir. Bilgisayarda sol menü artık her açılışta açık gelir.',
-  sel:'.bdt-log'},
- {id:'mobfix',route:'quotes',src:'Düzeltme',icon:'smartphone',title:'Telefonda taşan ve harf harf kırılan yazılar',
-  desc:'Verilen teklifler, Sözleşmeler ve İhracat takibindeki talep kartları telefonda üç sütuna bölünüp yazıyı harf harf kırıyordu (canlıdaki "Bölüme git" kutularıyla sınıf adı çakışması); düzeldi. YENİ açıklama kutuları artık hiçbir yerde sütun gibi daralmaz. Süzgeç düğmeleri dar ekranda alt satıra geçer; Raporlar tablosunda talep sütunu sıkışmaz. Teminat, İhracat ve Ödeme planı sayfaları Alanlar\'dan kısıtlanınca menüde kilit çıkar.',
-  sel:'#qtList'},
- {id:'pins',route:'tenders',src:'İstek',icon:'flag',title:'Sabitleme: Acil / Normal',
-  desc:'Yıldıza basınca iki seçenek: Acil (kırmızı bayrak, en üstte) veya Normal (sarı yıldız). Sabitlenen talepler her görünümde listenin üstünde durur. "Sabitler" sekmesi artık gerçekten süzüyor (önce tüm talepleri gösteriyordu); yanında "Acil" sekmesi var. Sabitlemeler ORTAK: tüm ekip aynı Acil/Normal işaretlerini görür; yıldızın üstünde kim ve ne zaman sabitlediği yazar.',
-  sel:'.knListBar'},
- {id:'lkmod',route:'admin',src:'Düzeltme',icon:'lock',title:'Pencere içinde kısıtlanan alanlara da kilit',
-  desc:'Bir pencerenin (ör. kayıt penceresi) içinden seçip kısıtladığınız öğe, pencere başka bir sayfadan açılınca kilitsiz görünüyor ve yetkisiz kullanıcıdan gizlenmiyordu. Artık pencere hangi sayfadan açılırsa açılsın kilit çıkar ve gizlenir. Tüm sayfa, bölüm ve alan kısıtlamaları gerçek ayarlarınızla tek tek tarandı.',
-  sel:'#main .ph'},
- {id:'lkview',route:'admin',src:'İstek',icon:'lock',title:'Kilitler tek mantıkta: kim görür / kim göremez',
-  desc:'Erişim\'in ilk sekmesi "Tüm kilitler": sayfa kilitleri, kişiye özel sayfa kuralları, rolden kapatılan alanlar ve ekrandan seçilen alanlar tek listede. Her satırda kilit ve isim isim "Göremez" (kırmızı) / "Görür" (yeşil); isme basınca o kişinin gördüğü ekranı önizlersiniz. Sayfalar ve Kısıtlı alanlar sekmelerinde de "1 kişi" yerine isimler ve kilit işareti var; kişiye özel kapalı sayfalar artık kilitsiz görünmez. Ayrıca metin çakışmaları düzeldi: Sayfalar kartı "Fiyat listeleri" yazıyordu, vade planı penceresi fiyat listesi metinleri gösteriyordu, genel arama ipucu bozuktu.',
-  sel:'.lk-card'},
- {id:'lkfix',route:'admin',src:'Düzeltme',icon:'lock_open',title:'Sayfa kilidi: tek anahtar, kim görebilir listesi',
-  desc:'Sayfalar sekmesinde anahtar artık sayfanın HER kuralını gösterir: kişiye özel kapalı sayfa da "kilitli". Anahtarı kapatınca o sayfanın bütün kuralları kalkar; açınca "Kim görebilir?" listesinden kişileri işaretlersiniz (Herkes = kilit yok). Bir kişi rolünde yetki olmadığı için göremiyorsa etiketinde "rol" yazar; o Kısıtlı alanlardan açılır. Kişi etiketleri satırı bozuyordu (düğme içinde düğme); düzeldi.',
-  sel:'.pl-card'},
- {id:'lkone',route:'admin',src:'İstek',icon:'lock',title:'Kilit işareti = yönetim panelindeki kilit',
-  desc:'Ekrandaki her kilit artık tek kaynaktan gelir: Yönetim › Erişim › Tüm kilitler. Orada kilitli olan her yerde (menü, sayfa başlığı, talep bölümleri, kısayollar, özet kutuları, navlun, kur düğmesi, genel arama) kilit çıkar; kilidi kaldırınca hepsi kalkar. Canlıdan gelen ve kilit olmasa da hep görünen sabit "Kısıtlı alan" işaretleri kaldırıldı.',
-  sel:'.lk-card'},
- {id:'lkopen',route:'admin',src:'Düzeltme',icon:'lock_open',title:'Kilidi kaldır = gerçekten herkes görür',
-  desc:'Sayfa anahtarı artık ekrandaki kilidin aynısını gösterir (sayfa kuralı veya rol yetkisi). Kapatınca sayfa kuralları silinir ve sayfanın bağlı olduğu alan (Teminat, Kasa, Cari, Raporlar, Ödemeler, teklifler) kapalı olan rollere "Görür" açılır — ne açılacağı onay penceresinde yazar. Tüm kilitler listesinde her satırda "Kilidi kaldır" var. Yönetim ve Finans geçmişi yalnız yöneticiye sabittir.',
-  sel:'.lk-card'},
- {id:'pxh',route:'dash',src:'Düzeltme',icon:'ads_click',title:'Seçili alanlar başlığıyla tanınır',
-  desc:'"Ekrandan alan seç" ile kilitlenen kartlar sıra numarasıyla ("2. kart") kaydediliyordu; panel düzeni değişince yanlış kartları gizliyordu (Igor ve Ismail\'in "Açık görevlerim", "Talep eksikleri", "Atadığım görevler" kartları kaybolmuştu). Artık kartlar başlığıyla tanınır; eski seçim "Finans özeti" adıyla eşlendi.',
-  sel:'.knDash'},
- {id:'fin30',route:'bonds',src:'İstek',icon:'task_alt',title:'Kalan eksikler tamamlandı',
-  desc:'Teminat mektupları sayfası kilitlenince talep içindeki Teminat bölümü, kasadaki teminat listesi, hatırlatma ve bildirimler de kapanır. Sayfa kuralı artık yetki VERMEZ: "Kim görebilir?" listesindeki kişi, rolünde yetkisi yoksa sayfayı görmez (yetkisiz kişi listede işaretlenemez). Ukraynaca: katalog terimleri ve Kapı teslim maliyet mevzuat listesi çevrildi. Telefonda Raporlar ve Banka-kasa tabloları kart olarak. Teminat bildirimlerinin okundu bilgisi tüm cihazlarda aynı.',
-  sel:'.bdt-l'},
- {id:'hubs',route:'dispatch',src:'İstek',icon:'tab',title:'Birleşik sayfalar',
-  desc:'Menüde iki yeni satır: "Teklifler ve sözleşmeler" (Gelen teklifler · Verilen teklifler · Sözleşmeler) ve "Sevkiyat ve lojistik" (Sevkiyatlar · Yükleme planı · Kapı teslim maliyet). Sayfanın üstünde sekmeler; her sekme kendi kilidini ve yetkisini korur — görülemeyen sekme çıkmaz, kilitli sekmede yöneticiye kilit görünür. Menü satırı en son açtığınız sekmeye gider.',
-  sel:'.hub-tabs'},
- {id:'pkfold',route:'catalog',src:'İstek',icon:'unfold_less',title:'Sektörler açılır / kapanır',
-  desc:'Ürünlerde her sektör ve her ürün çeşidi (Jeneratör, Kazan, Katı yakıtlı…) başlığına basınca küçülür; yalnız başlık ve ürün sayısı kalır. Soldaki listede sektör satırına, telefonda üstteki sektör düğmesine (ör. Enerji) basınca da açılır / kapanır. Üstte "Tümünü daralt / aç". Durum hatırlanır; arama yaparken hepsi açık gösterilir.',
-  sel:'.pk-fbar'},
- {id:'mbtf',route:'tfind',src:'İstek',icon:'travel_explore',title:'Telefonda alt menüde İhale bul',
-  desc:'Telefonun alt menüsünde Takvim yerine "İhale bul" var. Takvime Görevler sayfasındaki görünüm düğmesinden ulaşılır. İhale bul\'u göremeyen kişide Takvim yerinde kalır.',
-  sel:'.pf-bottom'},
- {id:'rail',route:'dash',src:'İstek',icon:'view_sidebar',title:'Sol menü: geniş, grup adları dikey',
-  desc:'Sol menü genişledi (uzun adlar tek satırda). Çalışma alanı, Ticaret, Operasyon, Finans ve Yönetim adları her grubun solunda dikey şerit olarak duruyor; bulunduğunuz sayfanın grubu turuncu.',
-  sel:'.pf-rail'},
- {id:'ovpay',route:'tender',src:'İstek',icon:'payments',title:'Özette Tahsilat ve Ödeme',
-  desc:'Talep özetinde kutuların altında iki ayrı panel: yeşil Tahsilat (satış tutarı, tahsil edilen, kalan tahsilat) ve turuncu Ödeme (tedarikçilere borç, ödenen, kalan ödeme), her birinde ilerleme çubuğu. Panele basınca Ödemeler bölümü açılır. Yalnız Ödemeler yetkisi olanlar görür.',
-  sel:'#sec-ovw .ovp-w'},
- {id:'esdock',route:'dash',src:'İstek',icon:'bolt',title:'Hızlı işlemler ve panel düzeni',
-  desc:'Kontrol panelinin üstünde Yeni talep, Kasa ve banka, Cari hesaplar, Görevler, Raporlar düğmeleri (yetkinize göre). "Panel düzeni" ile paneldeki kutuları gizleyip gösterebilirsiniz (bu tarayıcıda hatırlanır). Eski sürümde bu çubuk yoktu. Telefonda düğmeler 3 sütunda, hepsi tam görünür.',
-  sel:'.wf-dash-dock'},
- {id:'eskpk',route:'dash',src:'İstek',icon:'monitoring',title:'Finansal kokpit (tek finans kutusu)',
-  desc:'Eski sürümde ayrı bir "Finans özeti" kartı vardı. Şimdi yalnız Finansal kokpit: kasa, müşterilerden alacak, tedarikçilere borç ve net durum; USD / EUR / TRY / UAH seçilebilir. Kasa ve cari yetkisi olmayanlar eskisi gibi Finans özetini görür. Telefonda KPI kutularının altında, kapalı başlar.',
-  sel:'.es-bento-wrap'},
- {id:'escalc',route:'dash',src:'İstek',icon:'calculate',title:'Kur ve marj hesaplayıcı',
-  desc:'Üst çubuktaki hesap makinesi simgesi (Alt+M). Maliyet, hedef marj ve döviz girin; önerilen satış fiyatı marj satış fiyatı üzerinden hesaplanır (%18 marj: maliyet ÷ 0,82). Maliyete eklenen oran ayrıca gösterilir.',
-  sel:'.wf-dash-dock'},
- {id:'estbl',route:'cash',src:'İstek',icon:'filter_alt',title:'Tablolarda hızlı arama, Excel, CSV, Yazdır',
-  desc:'Tablolu sayfalarda tablonun üstünde anında süzme kutusu ve satır sayacı; başlıkta Excel indir, CSV ve Yazdır. Excel dosyasında sayılar sayı olarak gelir. Talep içeriği gibi tablosu olmayan sayfalarda bu düğmeler çıkmaz.',
-  sel:'.es-tbl-bar'},
- {id:'esside',route:'dash',src:'İstek',icon:'push_pin',title:'Menüde sayı rozetleri',
-  desc:'Eski sürümde menüde sayı yoktu. Şimdi talepler, sevkiyat ve kasa yanında sayı; görevlerde açık (yeşil) ve gecikmiş (kırmızı) iki ayrı rozet.',
-  sel:'#main .grid.g4'},
- {id:'escut',route:'dash',src:'İstek',icon:'notes',title:'Kesilen yazı yok',
-  desc:'Eski sürümde uzun talep ve görev başlıkları, "En büyük: …" satırları ve telefonda sayfa açıklamaları üç noktayla kesiliyordu (taramada 97 yer). Şimdi alt satıra kayıyor; sayfa yolu ve menü adları hiçbir genişlikte kısalmıyor.',
-  sel:'.rm-card'},
- {id:'esrec',route:'dash',src:'İstek',icon:'history',title:'Son hareketler kapalı başlar',
-  desc:'Eski sürümde Son hareketler her zaman açıktı ve yer kaplıyordu. Şimdi kapalı başlar; başlığa ya da "Aç" düğmesine dokununca açılır. Seçiminiz bu tarayıcıda hatırlanır.',
-  sel:'section.rec-fold'},
- {id:'tmin2',route:'tender',src:'İstek',icon:'tune',title:'Talep sayfası: 2. sadeleştirme',
-  desc:'Ek ürünlerde "Kısıtlı alan" yerine düzenle düğmesinin yanında kilit; Yükleme planı bölümü kaldırıldı (menüden açılır); Firma karşılaştırma ve Nakliye / navlun maliyeti sadeleşti; Talep bilgilerinde herkes etiket ekleyip yeni etiket oluşturabilir.',
-  sel:'.tm-jump'},
- {id:'qv',route:'quotes',src:'İstek',icon:'visibility',title:'Verilen teklifler: önizleme ve sade liste',
-  desc:'"Önizle" (veya satıra tıklama) kayıtlı belgenin yalnız önizlemesini açar; yazdır / PDF / e-posta oradan. Kaydedilmiş belgeyi yalnızca admin "Düzenle" ile değiştirebilir veya silebilir. Liste tek satırlık; tutar her satırda sağda, üstte kısa özet.',
-  sel:'#qtList'},
- {id:'px2',route:'admin',src:'İstek',icon:'admin_panel_settings',title:'Roller ve yetkiler: sade erişim ekranı',
-  desc:'Teklif erişimi, Modüller, Çevrim içi görünürlük ve Kısıtlı alanlar tek kartta: üstte iki ayar anahtarı, altında bölüm × rol tablosu. Kişiye özel izinler son sütunda; tıklayınca küçük pencerede eklenir / değiştirilir.',
-  sel:'#px2-card'},
 ];
 Object.assign(T,{
  pm_new:['YENİ','NEW','НОВЕ'],
@@ -18245,45 +17988,8 @@ const _pmRender=render;render=function(){const r=_pmRender.apply(this,arguments)
 
 // ================= Düzenleme turları: her tur ayrı renk =================
 const PM_ROUNDS=[
- {n:1, d:'15 Ara', t:'P10 aktarımı ve canlıdan gelenler', c:'#0d9488', ids:['look','inc','incmail','aw','ship','perm','subcat','move']},
- {n:2, d:'15 Ara', t:'Menü, ikon ve panel düzeltmeleri', c:'#d97706', ids:['paydocs','icons','dashswap','gaps2']},
- {n:3, d:'16 Ara', t:'Menü adı, İhale bul, Cari, Görevler takvimi', c:'#db2777', ids:['tmenu','tf2','lgk','cal2']},
- {n:4, d:'16 Ara', t:'Roller ve yetkiler, Verilen teklifler', c:'#7c3aed', ids:['px2','qv']},
- {n:5, d:'16 Ara', t:'Talep sayfası sadeleşmesi', c:'#4f46e5', ids:['tmin','tmin2']},
- {n:6, d:'16 Ara', t:'İhracat takibi', c:'#0d9488', ids:['exp']},
- {n:7, d:'16 Ara', t:'İBKB onayı ve sayfa kilidi', c:'#16a34a', ids:['ibkb','plock']},
- {n:8, d:'17 Ara', t:'Karşılaştırma renkleri, Gelen teklifler', c:'#2563eb', ids:['cmcol','igrp']},
- {n:9, d:'17 Ara', t:'Taleplere göre listeler', c:'#0891b2', ids:['tgrp','tgrp2','tgrp3']},
- {n:10,d:'17 Ara', t:'Kısıtlı yerlerde kilit işareti', c:'#a16207', ids:['lkm']},
- {n:11,d:'17 Ara', t:'Benzer bölümlerin birleştirilmesi', c:'#e11d48', ids:['uacc','uexp','utnd','ucal','udash']},
- {n:12,d:'17 Ara', t:'Genel denetim düzeltmeleri', c:'#9333ea', ids:['audfl','audall']},
- {n:13,d:'17 Ara', t:'Finans özeti ve Son hareketler', c:'#0f766e', ids:['dfin','drec']},
- {n:14,d:'17 Ara', t:'Ürünler ve kataloglar ayrı bölümler', c:'#1d4ed8', ids:['pkmod']},
- {n:15,d:'17 Ara', t:'Telefonda Yeni talep düğmesi', c:'#0f766e', ids:['mbadd']},
- {n:16,d:'17 Ara', t:'Marka ikonu ve Sistem ayarları', c:'#0369a1', ids:['brand','stui']},
- {n:17,d:'17 Ara', t:'Ana ekrana ekle', c:'#be185d', ids:['inst']},
- {n:18,d:'17 Ara', t:'Hatırlatmalar ve görevler yan yana', c:'#4d7c0f', ids:['rmmin']},
- {n:19,d:'17 Ara', t:'Kutu taşmaları düzeltildi', c:'#7e22ce', ids:['fixbox']},
- {n:20,d:'17 Ara', t:'Teminat mektupları takibi', c:'#b45309', ids:['bonds']},
- {n:21,d:'17 Ara', t:'Teminat kayıt geçmişi, menü açık', c:'#0e7490', ids:['bdlog']},
- {n:22,d:'17 Ara', t:'Telefon düzeni ve kilit düzeltmeleri', c:'#be123c', ids:['mobfix']},
- {n:23,d:'17 Ara', t:'Sabitleme: Acil / Normal (ortak)', c:'#6d28d9', ids:['pins']},
- {n:24,d:'17 Ara', t:'Pencere içi kilitler', c:'#047857', ids:['lkmod']},
- {n:25,d:'17 Ara', t:'Kilitler: kim görür / göremez', c:'#b91c1c', ids:['lkview']},
- {n:26,d:'17 Ara', t:'Sayfa kilidi tek anahtar', c:'#0369a1', ids:['lkfix']},
- {n:27,d:'17 Ara', t:'Kilit işareti = paneldeki kilit', c:'#9d174d', ids:['lkone']},
- {n:28,d:'17 Ara', t:'Kilidi kaldır = herkes görür', c:'#15803d', ids:['lkopen']},
- {n:29,d:'17 Ara', t:'Seçili alanlar başlıkla', c:'#0f766e', ids:['pxh']},
- {n:30,d:'17 Ara', t:'Kalan eksikler', c:'#0f766e', ids:['fin30']},
- {n:31,d:'17 Ara', t:'Birleşik sayfalar', c:'#7c3aed', ids:['hubs']},
- {n:32,d:'17 Ara', t:'Sektörler açılır kapanır', c:'#b45309', ids:['pkfold']},
- {n:33,d:'17 Ara', t:'Alt menüde İhale bul', c:'#0e7490', ids:['mbtf']},
- {n:34,d:'18 Ara', t:'Sol menü dikey grup adları', c:'#4338ca', ids:['rail']},
- {n:35,d:'18 Ara', t:'Özette Tahsilat ve Ödeme', c:'#15803d', ids:['ovpay']},
- {n:36,d:'18 Ara', t:'Eski sürüme göre farklar: yeni araçlar (bizim görünümümüzle)', c:'#0e7490', lbl:'diff', ids:['esdock','eskpk','escalc','estbl','esside','escut','esrec']},
- {n:37,d:'22 Ara', t:'Zaman çizelgesi ve koyu tema', c:'#c2410c', ids:['tline','tline2','tline3']},
 ];
-const PM_LAST=PM_ROUNDS[PM_ROUNDS.length-1].n;
+const PM_LAST=(PM_ROUNDS[PM_ROUNDS.length-1]||{n:0}).n;
 PM.forEach(m=>{const r=PM_ROUNDS.find(z=>z.ids.includes(m.id))||PM_ROUNDS[0];m.r=r});
 Object.assign(T,{pm_round:['Tur','Round','Етап'],pm_latest:['EN YENİ','NEWEST','НАЙНОВІШЕ'],pm_diff:['FARK','DIFF','ЗМІНА'],pm_legend:['Renkler düzenleme turlarını gösterir; her tur ayrı renkte.','Colours show edit rounds.','Кольори — етапи змін.']});
 // Bir tur 'lbl:"diff"' ise işaretlerde YENİ yerine FARK yazar (eski sürümle karşılaştırılan değişiklikler)
@@ -21103,7 +20809,7 @@ document.head.insertAdjacentHTML('beforeend',`<style id="tl-css">
 :root[data-theme=dark] .pf-frame,:root[data-theme=dark] body{background:#15181D}
 :root[data-theme=dark] .pf-frame .pf-rail,:root[data-theme=dark] .pf-frame .pf-top{background:#0F1115}
 :root[data-theme=dark] .pf-frame .pf-top .pf-user{background:none}
-:root[data-theme=dark] .pf-frame .wf-dock-btn.pri,:root[data-theme=dark] .pf-frame .wf-dock-btn.pri *,:root[data-theme=dark] .pf-frame .chip.on,:root[data-theme=dark] .pf-frame .chip.on *{color:#1C0D04!important}
+:root[data-theme=dark] .pf-frame .wf-dock-btn.pri,:root[data-theme=dark] .pf-frame .wf-dock-btn.pri *{color:#1C0D04!important}
 :root[data-theme=dark] .pf-frame .gp-due.bad,:root[data-theme=dark] .pf-frame .knLate{color:#FF9C9C!important}
 .tl-card{--t-q:#3F74CF;--t-w:#23936A;--t-p:#7A5BC7;--t-l:#D14343;--t-l2:#F6CFCF;--t-n:#D9531E;--t-d:#19191b;--t-bad:#B42323;--t-warn:#9A4A00;padding:20px 22px!important;margin-bottom:16px;min-width:0}
 :root[data-theme=dark] .tl-card{--t-q:#6E9BE8;--t-w:#6CC5A1;--t-p:#A993E8;--t-l:#F47C7C;--t-l2:#6B2D33;--t-n:#FF8A4C;--t-d:#fff;--t-bad:#FF9C9C;--t-warn:#FFB48A}
@@ -21246,6 +20952,154 @@ document.head.insertAdjacentHTML('beforeend',`<style id="tl2-css">
  .tl-lf:not(.flt-on) .tfbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px}.tl-lf:not(.flt-on) .tfbar #tq{width:100%!important;min-width:0;max-width:none}.tl-lf .tl-fb{min-height:44px;width:auto!important}.tl-lf:not(.flt-on) .tfbar #tq{grid-column:1!important;min-height:44px}.tl-lf:not(.flt-on) .tfbar .tl-fb{grid-column:2!important}.tl-lf:not(.flt-on) .tfbar .tag.acc{grid-column:1/-1;justify-self:start}
  .tl-act .p10job,.tl-act .p10add{flex:1 1 100%}.tl-act .p10add{min-height:44px!important;justify-content:center}.tl-list .pager .btn{min-height:44px!important}
 }
+</style>`);
+
+// ================= PROTOTİP · UI kit katmanı + sayfa eksikleri (2026-12-22) — YALNIZ prototip (build_live SKIP) =================
+// Tek ölçü seti: denetim 40px, köşe 10/14/18, tek düğme / bölmeli seçim / çip / kutu / tablo / pencere görünümü. Sınıf adları değişmedi, yalnız görünüm.
+Object.assign(T,{
+ uk_copy:['Canlı kopya · {t}','Live copy · {t}','Копія · {t}'],
+ uk_k_open:['Açık görev','Open tasks','Відкриті'],uk_k_late:['Geciken','Overdue','Прострочені'],uk_k_today:['Bugün biten','Due today','Сьогодні'],uk_k_week:['7 gün içinde','Within 7 days','За 7 днів'],
+ uk_ship:['Sevkiyat çizelgesi','Shipment timeline','Графік відправлень'],uk_ship_none:['Yolda ya da hazırlanan parti yok.','No batches in preparation or transit.','Немає партій у роботі.'],uk_batch:['Parti {n}','Batch {n}','Партія {n}'],
+ uk_eta_late:['Varış tarihi {n} gün geçti','Arrival {n} days late','Прибуття прострочено на {n} дн.'],uk_eta_in:['Varışa {n} gün','{n} days to arrival','До прибуття {n} дн.'],uk_eta_today:['Bugün varıyor','Arrives today','Прибуває сьогодні'],uk_eta_no:['Varış tarihi girilmemiş','No arrival date','Немає дати прибуття'],
+ uk_fsearch:['Tutar, talep, firma veya kişi ara…','Search amount, request, company, person…','Пошук…'],uk_rows:['{a} / {b} kayıt','{a} / {b} records','{a} / {b} записів'],
+ uk_wk_show:['Boş haftaları göster ({n})','Show empty weeks ({n})','Показати порожні ({n})'],uk_wk_hide:['Boş haftaları gizle','Hide empty weeks','Сховати порожні'],
+ uk_sug:['Sizin ürünlerinizden:','From your products:','З ваших товарів:'],uk_none:['Eşleşen kayıt yok.','No matches.','Немає збігів.'],
+ uk_e_pay:['Henüz ödeme planı yok','No payment plan yet','Плану платежів немає'],uk_e_pay2:['Vadeli çek, senet, havale veya akreditif ekleyin; vadesi yaklaşınca burada ve panelde görünür.','Add a cheque, note, transfer or L/C; upcoming dues appear here and on the dashboard.','Додайте чек, вексель або переказ.'],
+ uk_e_bond:['Bu görünümde teminat yok','No guarantees in this view','Немає гарантій'],uk_e_bond2:['Teminat ekleyince bitiş, iade ve komisyon tarihleri burada izlenir.','Expiry, return and commission dates are tracked here.','Тут відстежуються строки.'],
+ uk_e_exp:['Henüz beyanname yok','No declarations yet','Декларацій немає'],uk_e_exp2:['Beyanname ekleyince ihracat bedeli ve İBKB durumu burada izlenir.','Export proceeds are tracked here.','Тут відстежується експортна виручка.'],
+});
+knPath('key','M15 3a6 6 0 1 0 .1 0M10.8 13.2 3 21M6 18l3 3M16 8h.1');knPath('edit_note','M4 6h12M4 11h8M4 16h5M13 19l1-3.5 6-6 2.5 2.5-6 6z');knPath('note_add','M5 2h9l5 5v15H5zM14 2v6h5M12 11v7M8.5 14.5h7');
+PR_NEW.push(
+ ['dashboard','Yeni görünüm: tek UI kit','Bütün sayfalarda düğme, giriş alanı, seçim, kart, tablo ve pencereler aynı ölçü ve biçimde. Açık ve koyu temada çalışır.','dash'],
+ ['event','Kontrol paneli','Özet kutuları en üstte, altında zaman çizelgesi. Çizelgeyle aynı bilgiyi veren "Yaklaşan son tarihler" kartı kaldırıldı.','dash'],
+ ['local_shipping','Sevkiyat çizelgesi','Sevkiyatlar sayfasında her parti çıkış ve varış tarihiyle çubuk olarak görünür; geciken kısım taralı.','dispatch'],
+ ['task_alt','Görev özetleri','Açık, geciken, bugün biten ve 7 gün içindeki görev sayıları. Açık ve Geciken kutuları listeyi süzer.','tasks'],
+ ['account_balance','Cari hesaplar','Bilgisayarda ilk hesap kendiliğinden açılır; firma adları kırılmadan okunur.','ledger'],
+ ['history','Finans geçmişinde arama','Tutar, talep, firma veya kişiye göre arama; süzgeçler tek satırda.','finlog'],
+ ['savings','Nakit akışı','Hareket olmayan haftalar gizlenir; istenince açılır.','cash'],
+ ['travel_explore','İhale bul önerileri','Taleplerinizdeki ürünlerden hazır arama düğmeleri.','tfind']);
+// üst şerit: tek satır; uzun açıklama ipucunda ve "Neler yeni?" penceresinde
+const _protoBarUK=protoBarHtml;protoBarHtml=function(){const P=window.__PROTO,on=!!(P&&P.uid&&S&&S.users&&S.users.length);if(!on)return _protoBarUK();
+ const at=P.at?new Date(P.at).toLocaleString(LOC[lang()],{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';const tip=P.shared?t('pr_shared'):t('pr_safe');
+ return`<div class="pb-in"><span class="pb-tag">${ic('science','s')} ${t('pr_bar')}</span><span class="pb-txt" title="${esc(tip)}">${t('uk_copy',{t:at})}<span class="pb-long"> · ${esc(tip)}</span></span><span class="pb-act"><button onclick="A.prNew()" aria-label="${t('pr_new')}">${ic('auto_awesome','s')}<span>${t('pr_new')}</span></button><button onclick="A.prRefresh()" aria-label="${t('pr_refresh')}">${ic('sync','s')}<span>${t('pr_refresh')}</span></button></span></div>`};
+const ukQ=(s,r)=>(r||document.getElementById('main')||document).querySelector(s);
+function ukDash(m){
+ const k=[...m.children].find(e=>e.matches('.grid.g4')&&e.querySelector('.kpi')),d=ukQ('.wf-dash-dock',m)||ukQ('.ph',m);if(k&&d&&d.nextElementSibling!==k)d.after(k);
+ // çizelge aynı bilgiyi verdiği için "Yaklaşan son tarihler" yalnız çizelge görünürken kaldırılır
+ const tl=ukQ('.tl-card',m);if(tl&&tl.style.display!=='none')m.querySelectorAll('.grid.g2>.card').forEach(c=>{const h=c.querySelector('h3');if(h&&h.textContent.trim().endsWith(t('up_deadlines'))){const g=c.parentElement;c.remove();if(g.children.length===1)g.classList.add('uk-one');if(!g.children.length)g.remove()}})}
+function ukTasks(m){if(ukQ('.uk-kpi',m))return;const h=ukQ('.ph',m);if(!h)return;const me_=UI.uid,adm=isAdminUser(me());
+ const a=S.tasks.filter(k=>!k.done&&(adm||k.assigneeId===me_||k.assignerId===me_)),n=k=>k.due?daysTo(k.due):null;
+ const c=(f,l,v,i,tn,go)=>`<${go?'button type="button"':'div'} class="uk-k ${v&&tn?tn:''}" ${go?`onclick="${go}"`:''}><span class="uk-i">${ic(i,'s')}</span><span><b>${v}</b><small>${l}</small></span></${go?'button':'div'}>`;
+ h.insertAdjacentHTML('afterend',`<div class="uk-kpi">${c('',t('uk_k_open'),a.length,'task_alt','',"A.kFilter('all')")}${c('',t('uk_k_late'),a.filter(k=>n(k)!=null&&n(k)<0).length,'warning','bad',"A.kFilter('late')")}${c('',t('uk_k_today'),a.filter(k=>n(k)===0).length,'schedule','warn')}${c('',t('uk_k_week'),a.filter(k=>n(k)!=null&&n(k)>0&&n(k)<=7).length,'event','')}</div>`)}
+function ukShip(m){if(ukQ('.uk-ship',m))return;const c=ukQ('.knShip',m);if(!c)return;
+ const w=tlWin(),T_=tlTicks(w),{range,yr}=tlRange(w);const L=visTenders().filter(x=>x.status==='won').flatMap(x=>(x.batches||[]).filter(b=>b.stage!=='delivered').map(b=>{const d=b.detail||{},go=b.stage==='transit';const st=tlDay(d.atd||d.etd)||tlMid(b.at||Date.now()),et=tlDay(d.ata||d.eta||b.eta),en=Math.max(st,et||TODAY0),n=et==null?null:Math.round((et-TODAY0)/DAY);
+   return{t:x,b,n,r:{x:{status:'won',deadline:et?iso(new Date(et)):''},won:true,cls:go?'won':'prep',off:null,due:et,start:st,end:en},msg:n==null?t('uk_eta_no'):n<0?t('uk_eta_late',{n:-n}):n===0?t('uk_eta_today'):t('uk_eta_in',{n}),tone:n!=null&&n<0?'bad':n!=null&&n<=7?'warn':''}})).sort((a,b)=>(a.n==null?1e9:a.n)-(b.n==null?1e9:b.n));
+ const h=`<section class="card tl-card uk-ship"><div class="tl-hd"><h2>${t('uk_ship')} <small>${esc(range)}${yr?' '+yr:''}</small></h2>${tlNav()}</div>${L.length?`<div class="tl-bd"><div class="tl-top"><span>${t('tl_col')}</span>${tlAxis(w,T_)}</div>${L.slice(0,12).map(z=>`<div class="tl-it"><button type="button" class="tl-row" onclick="A.knTrack('${z.t.id}')"><span class="tl-nm"><b>${esc(tx(z.t.title))}</b><small>${esc([z.t.ref,t('uk_batch',{n:z.b.no}),t('sh_'+z.b.stage)].join(' · '))}</small><small class="tl-msg ${z.tone}">${esc(z.msg)}</small></span>${tlTrack(z.r,w,T_)}</button></div>`).join('')}</div><div class="tl-lg"><span><i class="k prep"></i>${t('tl_l_prep')}</span><span><i class="k won"></i>${t('sh_transit')}</span><span><i class="k late"></i>${t('uk_k_late')}</span><span><i class="k now"></i>${t('tl_today')}</span></div>`:`<p class="mut uk-p">${t('uk_ship_none')}</p>`}</section>`;
+ c.insertAdjacentHTML('beforebegin',h)}
+function ukFin(m){const b=ukQ('.tfbar',m);if(!b||ukQ('#uk_fq',m))return;b.classList.add('uk-fl');b.insertAdjacentHTML('afterbegin',`<input class="in" id="uk_fq" type="search" value="${esc(UI.ukFq||'')}" placeholder="${esc(t('uk_fsearch'))}" aria-label="${esc(t('uk_fsearch'))}" oninput="A.ukFq(this.value)">`);b.insertAdjacentHTML('beforeend','<span class="xs mut" id="uk_fn" role="status"></span>');A.ukFq(UI.ukFq||'')}
+function ukWeeks(m){m.querySelectorAll('table.cf-t').forEach(tb=>{if(tb.dataset.uk)return;tb.dataset.uk=1;const R=[...tb.querySelectorAll('tbody tr')].filter((r,i)=>i>0&&r.cells.length>=4&&!r.cells[1].textContent.replace(/[—–-]/g,'').trim()&&!r.cells[2].textContent.replace(/[—–-]/g,'').trim());if(R.length<2)return;
+  R.forEach(r=>r.classList.add('uk-wk'));tb.classList.toggle('uk-wkon',!!UI.ukWk);(tb.closest('.scroll')||tb).insertAdjacentHTML('afterend',`<button type="button" class="btn sm ghost uk-wkb" data-n="${R.length}" onclick="A.ukWk()">${t(UI.ukWk?'uk_wk_hide':'uk_wk_show',{n:R.length})}</button>`)})}
+function ukTfind(m){const f=ukQ('.tf2-f',m);if(!f||ukQ('.uk-sug',m)||(UI.tfd&&UI.tfd.res))return;const cnt=new Map();visTenders().forEach(x=>(x.items||[]).forEach(i=>{let c=null;try{c=catById(i.catId)}catch(_){}const n=c?tx(c.name):'';if(n)cnt.set(n,(cnt.get(n)||0)+1)}));
+ const L=[...cnt].sort((a,b)=>b[1]-a[1]).slice(0,6).map(z=>z[0]);if(!L.length)return;f.insertAdjacentHTML('afterend',`<div class="uk-sug"><span class="xs mut">${t('uk_sug')}</span>${L.map(n=>`<button type="button" class="chip" data-q="${esc(n)}" onclick="A.ukSug(this.dataset.q)">${ic('search','s')} ${esc(n)}</button>`).join('')}</div>`)}
+function ukEmpty(m){const M={paydocs:['#pdBody','uk_e_pay','event',0],bonds:['#bdtList','uk_e_bond','verified_user',0],export:['#exList','uk_e_exp','request_quote',0]}[UI.route];if(!M)return;const e=ukQ(M[0]+' .empty',m);if(!e||e.dataset.uk)return;e.dataset.uk=1;
+ // düğme, sayfa başlığındaki yetkili düğmenin aynısı; yetki yoksa çıkmaz
+ const p=ukQ('.ph .btn.pri',m);e.classList.add('uk-empty');e.innerHTML=`<span class="uk-ei">${ic(M[2])}</span><b>${t(M[1])}</b><p>${t(M[1]+'2')}</p>`;if(p&&p.getAttribute('onclick')){const c=p.cloneNode(true);c.querySelectorAll('.lm-lock').forEach(z=>z.remove());e.appendChild(c)}}
+let ukAuto='';
+function ukLedger(m){const L=UI.lg;if(!L||L.sel||window.innerWidth<=900)return;const b=ukQ('.lg-left .lg-p',m);if(!b)return;const k=L.tab+'|'+(L.q||'');if(L.q||ukAuto===k)return;ukAuto=k;b.click()}
+function ukPaint(){const m=document.getElementById('main');if(!m||!UI.uid)return;const R={dash:ukDash,tasks:ukTasks,dispatch:ukShip,finlog:ukFin,tfind:ukTfind,ledger:ukLedger}[UI.route];if(R)R(m);if(UI.route==='cash'||UI.route==='reports')ukWeeks(m);ukEmpty(m)}
+Object.assign(A,{
+ ukFq(v){UI.ukFq=v;const q=v.trim().toLocaleLowerCase('tr'),r=[...document.querySelectorAll('#main .fl-r')];let n=0;r.forEach(e=>{const on=!q||e.textContent.toLocaleLowerCase('tr').includes(q);e.style.display=on?'':'none';if(on)n++});const c=document.getElementById('uk_fn');if(c)c.textContent=n?t('uk_rows',{a:n,b:r.length}):t('uk_none')},
+ ukWk(){UI.ukWk=!UI.ukWk;document.querySelectorAll('table.cf-t').forEach(x=>x.classList.toggle('uk-wkon',UI.ukWk));document.querySelectorAll('.uk-wkb').forEach(b=>{b.textContent=t(UI.ukWk?'uk_wk_hide':'uk_wk_show',{n:b.dataset.n})})},
+ ukSug(q){const e=document.getElementById('tfq');if(e)e.value=q;UI.tfd.q=q;A.tfSearch()},
+});
+const _tlGoUK=A.tlGo;A.tlGo=function(n){if(UI.route!=='dispatch')return _tlGoUK(n);UI.tlOff=n?(UI.tlOff||0)+n:0;const o=document.querySelector('#main .uk-ship');if(o)o.remove();ukShip(document.getElementById('main'))};
+const _renderUK=render;render=function(){const r=_renderUK.apply(this,arguments);try{ukPaint()}catch(e){console.warn('uk',e)}return r};
+// yüklenemeyen ürün görseli: kırık resim yerine simge
+document.addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||!i.closest('#main')||i.dataset.uk)return;i.dataset.uk=1;const s=document.createElement('span');s.className='uk-img';s.innerHTML=ic('inventory_2');i.replaceWith(s)},true);
+document.head.insertAdjacentHTML('beforeend',`<style id="uk-css">
+:root{--uk-h:40px;--uk-r1:10px;--uk-r2:14px;--uk-r3:18px;--uk-btn:#C2410C;--uk-btn-h:#A93709;--uk-btn-ink:#fff;--uk-field:#fff;--uk-well:#EEF0F3;--uk-pop:#fff;--uk-sh:0 1px 2px rgb(16 24 40/.05);--uk-hair:#E4E7EC}
+:root[data-theme=dark]{--uk-btn:#FF8A4C;--uk-btn-h:#FF9F6C;--uk-btn-ink:#1C0D04;--uk-field:#15181D;--uk-well:#12151A;--uk-pop:#2B313B;--uk-sh:none;--uk-hair:#2A2F38}
+/* açık tema: küçük yazıda okunurluk */
+:root[data-theme=light],:root[data-theme=light] .pf-frame{--acc:#B23A08;--ok:#14713A}
+:root[data-theme=light] .pf-frame :is(.tb-tabs button.on,.tf2-info a){color:#B23A08!important}:root[data-theme=light] .pf-frame :is(.cu-won,.cu-pos){color:#14713A!important}:root[data-theme=light] .pf-frame .tag.orange{color:#8A4500!important}
+/* üst çubuk: uzun sayfa adında profil taşmasın */
+.pf-frame .pf-top>*:first-child{min-width:0}@media(min-width:701px) and (max-width:1000px){.pf-frame .p9-direct{font-size:0!important;gap:0!important}.pf-frame .p7-who,.pf-frame .pf-user>span:not(:first-child){display:none!important}}
+@media(max-width:360px){.pf-frame .tm-menu{left:0!important;right:auto!important;max-width:calc(100vw - 32px)}}
+/* üst şerit */
+.protobar{background:#0F1115!important;color:#D5DAE1;border-bottom:1px solid #2A2F38}.pb-in{flex-wrap:nowrap!important;padding:4px 16px!important;min-height:36px!important}.pb-tag{background:#FF8A4C!important;color:#1C0D04!important;border-radius:6px!important}
+.pb-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pb-act button{background:transparent!important;border:1px solid #3A414D!important;color:#ECEFF3!important;border-radius:8px!important}
+/* düğme */
+.pf-frame .btn,.modal .btn{border-radius:var(--uk-r1)!important;font-weight:600!important;min-height:var(--uk-h);box-shadow:none!important;transition:background-color .15s,border-color .15s}
+.pf-frame .btn.sm,.modal .btn.sm{min-height:34px}.pf-frame .btn.ico,.modal .btn.ico{min-width:34px}
+.pf-frame .btn:not(.pri):not(.dan),.modal .btn:not(.pri):not(.dan){background:var(--card);border:1px solid var(--line2);color:var(--ink)}
+.pf-frame .btn.ghost:not(.pri):not(.dan){background:transparent}
+.pf-frame .btn.pri,.modal .btn.pri,.pf-frame .p3-create,.pf-frame .wf-dock-btn.pri{background:var(--uk-btn)!important;background-image:none!important;border-color:transparent!important;color:var(--uk-btn-ink)!important}
+.pf-frame .btn.pri *,.modal .btn.pri *{color:inherit}
+@media(hover:hover){.pf-frame .btn.pri:hover,.modal .btn.pri:hover{background:var(--uk-btn-h)!important;filter:none!important}.pf-frame .btn:not(.pri):hover,.modal .btn:not(.pri):hover{border-color:var(--line2);background:var(--card2)}}
+.pf-frame :is(.btn,.chip,.in,select,button,a):focus-visible,.modal :is(.btn,.chip,.in,select,button,a):focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
+/* giriş alanı */
+.pf-frame :is(input.in,select.in),.modal :is(input.in,select.in),.pf-frame .ct-q{min-height:var(--uk-h);border-radius:var(--uk-r1)!important;border:1px solid var(--line2)!important;background-color:var(--uk-field)!important;box-shadow:none!important}
+.pf-frame textarea.in,.modal textarea.in{border-radius:var(--uk-r1)!important;background-color:var(--uk-field)!important;border-color:var(--line2)!important}
+.pf-frame .ct-q input.in{border:0!important;background:transparent!important;min-height:38px}
+/* bölmeli seçim: tek görünüm */
+.pf-frame :is(.seg,.knSwitch,.es-cur-tabs,.tl-who,.hub-sw,.rm-sw,.tk-tabs){background:var(--uk-well)!important;border:0!important;border-radius:var(--uk-r1)!important;padding:3px!important;gap:2px!important}
+.pf-frame :is(.seg,.knSwitch,.es-cur-tabs,.tl-who,.hub-sw,.rm-sw,.tk-tabs)>button{border:0!important;border-radius:8px!important;background:transparent!important;color:var(--mut)!important;font-weight:600!important;box-shadow:none!important;min-height:34px}
+.pf-frame :is(.seg,.knSwitch,.es-cur-tabs,.tl-who,.hub-sw,.rm-sw,.tk-tabs)>button:is(.on,.active,[aria-pressed=true],[aria-selected=true]){background:var(--uk-pop)!important;color:var(--ink)!important;box-shadow:0 1px 2px rgb(0 0 0/.12)!important}
+/* çip ve sekme */
+.pf-frame :is(.chip,.cg-chip){border-radius:999px!important;border:1px solid var(--uk-hair)!important;background:transparent!important;color:var(--mut)!important;font-weight:600;min-height:34px}
+.pf-frame :is(.chip,.cg-chip):is(.on,[aria-pressed=true]),.pf-frame :is(.chip,.cg-chip):is(.on,[aria-pressed=true]) *{color:var(--acc)!important}
+.pf-frame :is(.chip,.cg-chip):is(.on,[aria-pressed=true]){background:var(--acc-soft)!important;border-color:transparent!important}
+.pf-frame .knViews button,.pf-frame .tabs>button{border-radius:8px!important;font-weight:600}
+.pf-frame .tabs>button.on,.pf-frame .tabs>button[aria-selected=true]{background:var(--acc-soft)!important;color:var(--acc)!important}.pf-frame .tabs>button.on *{color:inherit!important}
+/* kart */
+.pf-frame :is(.card,.es-bento-wrap,.wf-dash-dock,.hub-tabs){border-radius:var(--uk-r3)!important;border:1px solid var(--uk-hair)!important;box-shadow:var(--uk-sh)!important}
+.pf-frame .card .card{border-radius:var(--uk-r2)!important}
+.pf-frame .card>.ch{padding:14px 18px!important;border-color:var(--uk-hair)!important}.pf-frame .card>.ch h3{font-size:16px!important;letter-spacing:-.01em}
+.pf-frame .ph{margin-bottom:18px}.pf-frame .ph h1{font-size:28px!important;letter-spacing:-.025em!important}
+/* özet kutuları: tek kalıp */
+.pf-frame :is(.kpi,.cu-k,.cs-k,.lg-k,.pd-k,.rk,.uk-k){border:1px solid var(--uk-hair)!important;border-radius:var(--uk-r2)!important;background:var(--card)!important;padding:14px 16px!important;box-shadow:var(--uk-sh)!important;min-width:0}
+.pf-frame :is(.cu-k,.cs-k,.lg-k,.pd-k) b,.pf-frame .rk-v,.pf-frame .es-tile-val{font-size:20px!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pf-frame :is(.cs-k,.lg-k,.pd-k) small,.pf-frame .rk-l{font-size:13px!important;color:var(--mut)!important}
+.pf-frame .lg-k.on{border-color:var(--acc)!important}
+.pf-frame .es-tile{border-radius:var(--uk-r2)!important;border:1px solid var(--uk-hair)!important;background:var(--bg)!important;box-shadow:none!important}.pf-frame .es-tile-lbl{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;color:var(--mut)!important;font-weight:500!important}
+.uk-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.uk-k{display:flex;align-items:center;gap:12px;font:inherit;color:var(--ink);text-align:left}button.uk-k{cursor:pointer}.uk-k b{display:block;font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums}.uk-k small{color:var(--mut);font-size:13px}
+.uk-i{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc);flex:none}.uk-k.bad .uk-i{background:var(--bad-soft);color:var(--bad)}.uk-k.warn .uk-i{background:var(--warn-soft);color:var(--warn)}
+/* menü: grup adları sade */
+.pf-frame .p4-navitem{border-radius:var(--uk-r1)!important}.pf-frame.p4-expanded .pf-rail .p7-label{background:transparent!important;border-right:0!important;border-left:0!important;color:var(--mut)!important}
+.pf-frame.p4-expanded .pf-rail .p7-group:has(.p4-navitem.sel)>.p7-label{color:var(--acc)!important}
+/* tablo */
+.pf-frame .tbl th{background:transparent!important;color:var(--mut)!important;font-size:13px!important;font-weight:600!important;text-transform:none!important;letter-spacing:0!important;border-bottom:1px solid var(--uk-hair)!important}
+.pf-frame .tbl td{border-color:var(--uk-hair)!important}@media(hover:hover){.pf-frame .tbl tbody tr:hover td{background:color-mix(in srgb,var(--card2) 60%,transparent)}}
+.pf-frame .es-tbl-bar{background:transparent!important;border:0!important}
+/* pencere ve bildirim */
+.modal{border-radius:var(--uk-r3)!important;border-color:var(--uk-hair)!important}.modal .mh{padding:18px 22px}.modal .mh h2,.modal .mh h3{font-size:18px;letter-spacing:-.015em}.modal .mf{background:transparent!important;padding:14px 22px}
+.toast{border-radius:12px!important;border-left-width:1px!important}
+/* sayfa düzeltmeleri */
+.uk-one{grid-template-columns:minmax(0,1fr)!important}
+.uk-ship{margin-bottom:16px}.uk-ship .tl-nm .tl-msg{display:block}.uk-ship .tl-lg i.prep{background:var(--t-p)}.uk-p{margin:0;padding:0 2px 6px}
+.pf-frame .uk-fl{display:grid!important;grid-template-columns:minmax(220px,1.6fr) repeat(3,minmax(0,1fr)) auto;align-items:center}.pf-frame .uk-fl .in{width:100%!important}
+.uk-wk{display:none!important}.uk-wkon .uk-wk{display:table-row!important}.uk-wkb{margin:10px 0}
+.uk-sug{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.uk-empty{display:flex!important;flex-direction:column;align-items:center;gap:6px;padding:44px 20px!important;text-align:center}.uk-empty b{font-size:16px;color:var(--ink)}.uk-empty p{margin:0 0 10px;max-width:46ch;color:var(--mut);font-size:14px}.uk-ei{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc);margin-bottom:6px}.uk-empty .btn .ic{margin:0!important;font-size:18px!important;display:inline-block!important;color:inherit!important}.uk-ei .ic{margin:0!important;color:inherit!important}
+.ct-tw .uk-img{min-height:110px}.uk-img{display:grid;place-items:center;width:100%;height:100%;min-height:48px;background:var(--card2);color:var(--faint)}
+@media(min-width:1101px){.pf-frame .lg-lay{grid-template-columns:minmax(340px,400px) minmax(0,1fr)!important}}
+.pf-frame .lg-p{align-items:flex-start!important}.pf-frame .lg-pn b{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal!important;overflow-wrap:break-word}
+.pf-frame #rp-cf{margin-top:16px}
+.pf-frame .ct-tw .ct-src{width:fit-content!important;bottom:auto!important;justify-self:start!important;align-self:flex-start!important;flex:none!important;right:auto!important;max-width:calc(100% - 20px);white-space:nowrap}
+.pf-frame .pk-s{border-radius:var(--uk-r2)!important;border:1px solid var(--uk-hair)!important;background:var(--card)!important;box-shadow:none!important}.pf-frame .pk-s::after,.pf-frame .pk-s::before{display:none!important}.pf-frame .pk-s.on{border-color:var(--acc)!important}.pf-frame .pk-s.on .pk-sn{color:var(--acc)!important}.pf-frame .pk-s .pk-si{background:var(--acc-soft)!important;color:var(--acc)!important}
+.pf-frame .pf-icon.sel{background:var(--acc-soft)!important;color:var(--acc)!important}
+@media(max-width:900px){.pf-frame .lg-lay{grid-template-columns:minmax(0,1fr)}.pf-frame .uk-fl{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-frame .uk-fl #uk_fq{grid-column:1/-1}.uk-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.pb-long{display:none}}
+@media(max-width:700px){
+ .pb-in{padding:4px 12px!important}.pb-act button{min-height:32px;min-width:36px}
+ .pf-frame .ph h1{font-size:25px!important}.pf-frame .cs-kpi,.pf-frame .rkg{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pf-frame .cs-kpi .cs-k:is(.tot,.cur){grid-column:1/-1}
+ .pf-frame :is(.kpi,.cu-k,.cs-k,.lg-k,.pd-k,.rk,.uk-k){padding:12px!important}.pf-frame :is(.cs-k,.lg-k,.pd-k) b,.pf-frame .rk-v{font-size:17px!important;overflow-wrap:anywhere}
+ .pf-frame .btn,.modal .btn{min-height:44px}.pf-frame .btn.sm,.modal .btn.sm{min-height:38px}.pf-frame :is(input.in,select.in),.modal :is(input.in,select.in){min-height:44px;font-size:16px!important}
+ .pf-frame :is(.chip,.cg-chip){min-height:38px}.pf-frame :is(.seg,.knSwitch,.es-cur-tabs,.hub-sw)>button{min-height:38px}
+ .pf-frame #main>.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}.pf-frame #main>.grid.g3>.card.cp{flex-direction:column;align-items:flex-start;padding:12px!important;gap:8px}.pf-frame #main>.grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tf2-info{flex-wrap:wrap}.pf-frame #main>.row:has(>#sq){flex-wrap:wrap!important}.pf-frame #sq{flex:1 1 100%!important;order:-1}
+ .uk-wkon tr.uk-wk{display:block!important}
+}
+@media(prefers-reduced-motion:reduce){.pf-frame .btn,.modal .btn{transition:none}}
 </style>`);
 
 // ================= CANLI: profil menüsünde "Çıkış yap" (yalnız build_live.py ile derlenir; prototipte yok) =================
