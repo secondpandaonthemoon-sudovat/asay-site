@@ -29,3 +29,4 @@ module.exports=async(req,res)=>{const c=cfg();
  const out=[];for(const s of subs){try{out.push({endpoint:s.endpoint,...await push(s,msg,c)})}catch(e){out.push({endpoint:s.endpoint,ok:false,err:String(e.message||e)})}}
  return send(res,200,{ok:out.some(o=>o.ok),results:out})};
 module.exports._encrypt=encrypt;module.exports._jwt=jwt;
+module.exports._push=push;module.exports._cfg=cfg;
