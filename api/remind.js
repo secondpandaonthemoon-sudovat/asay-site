@@ -14,6 +14,6 @@ module.exports=async(req,res)=>{
  if(!Array.isArray(job))return send(res,403,{ok:false,code:'denied'});
  const all=[];for(const m of job){for(const s of m.subs||[])all.push({s,msg:{title:m.title,body:m.body,url:m.url,tag:m.tag}})}
  const out=await Promise.all(all.map(async({s,msg})=>{let host='';try{host=new URL(s.endpoint).hostname}catch(_){}
-  try{const r=await push(s,msg,c);return{id:s.id,host,ok:r.ok,status:r.status}}catch(e){return{id:s.id,host,ok:false,status:0,err:String(e.message||e).slice(0,120)}}}));
+  try{const r=await push(s,msg,c,'high');return{id:s.id,host,ok:r.ok,status:r.status}}catch(e){return{id:s.id,host,ok:false,status:0,err:String(e.message||e).slice(0,120)}}}));
  try{await rpc('digest_done',{p_nonce:nonce,p_result:out})}catch(_){}
  return send(res,200,{ok:true,sent:out.filter(o=>o.ok).length,total:out.length})};

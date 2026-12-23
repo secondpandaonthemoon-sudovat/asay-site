@@ -16,9 +16,9 @@ function encrypt(sub,payload){const ua=ub64(sub.keys.p256dh),auth=ub64(sub.keys.
  const ikm=hkdf(auth,shared,Buffer.concat([Buffer.from('WebPush: info\0'),ua,as]),32);const cek=hkdf(salt,ikm,Buffer.from('Content-Encoding: aes128gcm\0'),16);const nonce=hkdf(salt,ikm,Buffer.from('Content-Encoding: nonce\0'),12);
  const c=crypto.createCipheriv('aes-128-gcm',cek,nonce);const ct=Buffer.concat([c.update(Buffer.concat([Buffer.from(payload),Buffer.from([2])])),c.final(),c.getAuthTag()]);
  const rs=Buffer.alloc(4);rs.writeUInt32BE(4096);return Buffer.concat([salt,rs,Buffer.from([as.length]),as,ct])}
-async function push(sub,msg,c){let u;try{u=new URL(sub.endpoint)}catch(_){return{ok:false,status:0,err:'bad_endpoint'}}
+async function push(sub,msg,c,urgency){let u;try{u=new URL(sub.endpoint)}catch(_){return{ok:false,status:0,err:'bad_endpoint'}}
  if(u.protocol!=='https:'||!HOSTS.some(r=>r.test(u.hostname)))return{ok:false,status:0,err:'host_not_allowed'};
- const r=await fetch(sub.endpoint,{method:'POST',headers:{TTL:'86400',Urgency:'normal','Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream',Authorization:`vapid t=${jwt(u.origin,c)}, k=${c.pubS}`},body:encrypt(sub,JSON.stringify(msg))});
+ const r=await fetch(sub.endpoint,{method:'POST',headers:{TTL:'86400',Urgency:urgency==='high'?'high':'normal','Content-Encoding':'aes128gcm','Content-Type':'application/octet-stream',Authorization:`vapid t=${jwt(u.origin,c)}, k=${c.pubS}`},body:encrypt(sub,JSON.stringify(msg))});
  return{ok:r.status>=200&&r.status<300,status:r.status,gone:r.status===404||r.status===410}}
 module.exports=async(req,res)=>{const c=cfg();
  if(req.method==='GET')return c?send(res,200,{ok:true,key:c.pubS}):send(res,501,{ok:false,code:'not_configured'});
