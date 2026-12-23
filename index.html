@@ -8326,7 +8326,7 @@ Object.assign(A,{
 });
 
 // ---------- Excel dışa aktarım ----------
-const ymd=()=>new Date().toISOString().slice(0,10);
+const ymd=()=>iso(new Date());
 async function xlsxDownload(name,sheets){
  await loadLib(XLSX_URL);
  const wb=XLSX.utils.book_new();
@@ -9655,7 +9655,7 @@ Object.assign(A,{
 });
 
 function sortSup(){return(S.suppliers||[]).slice().sort((a,b)=>a.name.localeCompare(b.name,LOC[lang()]))}
-function spLinks(sid){return(S.itemSups||[]).filter(l=>l.supplierId===sid).map(l=>{const o=(l.itemId?itemOf(l.itemId):null)||{};const par=l.parentId?itemOf(l.parentId):null;const cat=o.it?catById(o.it.catId):null;return{l,x:o.x||tenderById(l.tenderId),it:o.it,par:par?par.it:null,nm:o.it?tx(o.it.name):l.name,unit:linkUnit(l),cat,sec:o.it?catSector(o.it.catId):null,date:new Date(l.up||l.at||Date.now()).toISOString().slice(0,10)}}).sort((a,b)=>(b.l.up||b.l.at)-(a.l.up||a.l.at))}
+function spLinks(sid){return(S.itemSups||[]).filter(l=>l.supplierId===sid).map(l=>{const o=(l.itemId?itemOf(l.itemId):null)||{};const par=l.parentId?itemOf(l.parentId):null;const cat=o.it?catById(o.it.catId):null;return{l,x:o.x||tenderById(l.tenderId),it:o.it,par:par?par.it:null,nm:o.it?tx(o.it.name):l.name,unit:linkUnit(l),cat,sec:o.it?catSector(o.it.catId):null,date:iso(new Date(l.up||l.at||Date.now()))}}).sort((a,b)=>(b.l.up||b.l.at)-(a.l.up||a.l.at))}
 function spRows(){const q=_in(UI.sp.q||'');return sortSup().map(s=>{const L=(S.itemSups||[]).filter(l=>l.supplierId===s.id);return{s,n:L.length,reqs:new Set(L.map(l=>l.tenderId)).size,sum:curSums(L),last:L.reduce((m,l)=>Math.max(m,l.up||l.at||0),0)}}).filter(r=>!q||_in([r.s.name,r.s.contact,r.s.country,r.s.email].join(' ')).includes(q))}
 function spListHtml(rows){if(!rows.length)return emptyBox('storefront',t((S.suppliers||[]).length?'cu_empty':'sp_empty'));
  return`<div class="scroll"><table class="tbl stack"><thead><tr><th>${t('sup_name')}</th><th>${t('country')}</th><th>${t('sup_contact')}</th><th class="r">${t('sp_items')}</th><th class="r">${t('sp_reqs')}</th><th class="r">${t('sp_totals')}</th><th>${t('sp_last')}</th><th></th></tr></thead><tbody>
@@ -9983,7 +9983,7 @@ function docFormHtml(){const D=UI.doc;const x=tenderById(D.tid);
  <label class="f w">${t('dg_note')}<textarea class="in" rows="2" onchange="UI.doc.note=this.value">${esc(D.note)}</textarea></label></div>`}
 function docPrices(D){const x=tenderById(D.tid);const P={};const pr=areaOk('prf');(x.items||[]).forEach(it=>{const sp=pr?saleOf(it):null;P[it.id]=sp?fxConv(sp.price,sp.cur,D.cur):null});return P}
 Object.assign(A,{
- docModal(tid,kind){if(!areaOk('doc'))return;const x=tenderById(tid);const no=docNo(kind);const v=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+ docModal(tid,kind){if(!areaOk('doc'))return;const x=tenderById(tid);const no=docNo(kind);const v=iso(new Date(Date.now()+30*864e5));
   UI.doc={tid,kind,lang:x.srcLang&&DOCL[x.srcLang]?x.srcLang:'en',cur:tenderCur(x),no:no.txt,nometa:no,sel:{},price:{},inco:'',place:x.place||'',pay:'',lead:'',valid:v,note:''};
   (x.items||[]).forEach(it=>UI.doc.sel[it.id]=true);UI.doc.price=docPrices(UI.doc);
   openModal(mHead((kind==='quote'?t('dg_quote'):t('dg_proforma'))+' · '+esc(x.ref))+`<div class="mb" id="dgform">${docFormHtml()}</div><div class="mf"><button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" onclick="A.docPreview()">${ic('visibility','s')} ${t('dg_preview')}</button></div>`,'wide')},
@@ -10546,13 +10546,13 @@ Object.assign(A,{
   ${dir==='out'?`<label class="f w">${t('py_sup')}<select class="in" id="py_sup"><option value="">${t('py_none_sup')}</option>${sups.length?`<optgroup label="${esc(t('sup_title'))}">${sups.map(s=>`<option value="${s.id}" ${s.id===supSel?'selected':''}>${esc(s.name)}</option>`).join('')}</optgroup>`:''}${all.length?`<optgroup label="${esc(t('nav_suppliers'))}">${all.map(s=>`<option value="${s.id}" ${s.id===supSel?'selected':''}>${esc(s.name)}</option>`).join('')}</optgroup>`:''}</select></label>`:''}
   <label class="f"><span class="req">${t('fr_amount')}</span><input class="in" id="py_amt" type="text" inputmode="decimal" placeholder="0,00" value="${p?dec(p.amount):''}"></label>
   <label class="f">${t('set_cur')}<select class="in" id="py_cur">${FX_CUR.map(c=>`<option ${c===cur?'selected':''}>${c}</option>`).join('')}</select></label>
-  <label class="f">${t('py_date')}<input class="in" id="py_on" type="date" value="${esc(p?p.on:new Date().toISOString().slice(0,10))}"></label>
+  <label class="f">${t('py_date')}<input class="in" id="py_on" type="date" value="${esc(p?p.on:iso(new Date()))}"></label>
   <label class="f">${t('py_method')}<select class="in" id="py_m">${PY_METHODS.map(m=>`<option value="${m}" ${p&&p.method===m?'selected':''}>${t('py_m_'+m)}</option>`).join('')}</select></label>
   <label class="f w">${t('isup_note')}<input class="in" id="py_note" value="${esc(p?p.note:'')}" placeholder="${esc(t('py_note_ph'))}"></label></div></div>`+mFoot('A.paySave()'));
   setTimeout(()=>{const e=document.getElementById('py_amt');if(e)e.focus()},50)},
  async paySave(){const F=UI.pay;if(!F||!areaEdit('pay'))return;const e=document.getElementById('py_amt');const n=decNum(e?e.value:'');
   if(n==null||n<=0){if(e)e.classList.add('bad');return toast(t('py_need'),'bad')}
-  const rec={amount:n,currency:v('py_cur'),paid_on:v('py_on')||new Date().toISOString().slice(0,10),method:v('py_m'),note:v('py_note').trim()};
+  const rec={amount:n,currency:v('py_cur'),paid_on:v('py_on')||iso(new Date()),method:v('py_m'),note:v('py_note').trim()};
   if(F.dir==='out')rec.supplier_id=(document.getElementById('py_sup')||{}).value||null;
   const ok=F.pid?await saveX(SB.from('tender_payments').update(rec).eq('id',F.pid)):await saveX(SB.from('tender_payments').insert({...rec,tender_id:F.tid,direction:F.dir}));
   if(!ok)return;UI.pay=null;closeModal();await reload();render()},
@@ -10662,11 +10662,11 @@ function lgCur(){return UI.lg.cur||fxBase()}
 function lgEntries(pt,pid){const E=[];const tens=visTenders();
  if(pt==='sup'){
   tens.forEach(x=>{const L=(S.itemSups||[]).filter(l=>l.tenderId===x.id&&l.supplierId===pid&&!l.incl);const sums={};L.forEach(l=>{const v=linkTotal(l);if(v!=null)sums[l.cur]=(sums[l.cur]||0)+v});
-   Object.keys(sums).forEach(c=>E.push({auto:1,on:(x.createdAt?new Date(x.createdAt).toISOString().slice(0,10):''),desc:t('lg_auto_buy',{r:x.ref}),tid:x.id,dir:'debit',amount:sums[c],cur:c,docNo:''}))});
+   Object.keys(sums).forEach(c=>E.push({auto:1,on:(x.createdAt?iso(new Date(x.createdAt)):''),desc:t('lg_auto_buy',{r:x.ref}),tid:x.id,dir:'debit',amount:sums[c],cur:c,docNo:''}))});
   (S.payments||[]).filter(p=>p.dir==='out'&&p.supId===pid).forEach(p=>{const x=tenderById(p.tenderId);E.push({auto:1,on:p.on,desc:t('lg_auto_pay',{r:x?x.ref:''})+(p.note?' · '+p.note:''),tid:p.tenderId,dir:'credit',amount:p.amount,cur:p.cur,docNo:''})})}
  else{
   tens.filter(x=>x.customerId===pid).forEach(x=>{const sums={};(x.items||[]).forEach(it=>{const s=(S.itemSales||{})[it.id];if(s&&s.price!=null)sums[s.cur]=(sums[s.cur]||0)+s.price*itemQtyN(it)});
-   Object.keys(sums).forEach(c=>E.push({auto:1,on:(x.createdAt?new Date(x.createdAt).toISOString().slice(0,10):''),desc:t('lg_auto_sale',{r:x.ref}),tid:x.id,dir:'debit',amount:sums[c],cur:c,docNo:''}))});
+   Object.keys(sums).forEach(c=>E.push({auto:1,on:(x.createdAt?iso(new Date(x.createdAt)):''),desc:t('lg_auto_sale',{r:x.ref}),tid:x.id,dir:'debit',amount:sums[c],cur:c,docNo:''}))});
   (S.payments||[]).filter(p=>p.dir==='in').forEach(p=>{const x=tenderById(p.tenderId);if(!x||x.customerId!==pid)return;E.push({auto:1,on:p.on,desc:t('lg_auto_coll',{r:x.ref})+(p.note?' · '+p.note:''),tid:p.tenderId,dir:'credit',amount:p.amount,cur:p.cur,docNo:''})})}
  (S.ledger||[]).filter(e=>e.pt===pt&&e.pid===pid).forEach(e=>E.push({id:e.id,on:e.on,desc:t('lg_k_'+(e.kind||'adjust'))+(e.note?' · '+e.note:''),tid:e.tenderId,dir:e.dir,amount:e.amount,cur:e.cur,docNo:e.docNo}));
  return E.sort((a,b)=>String(a.on).localeCompare(String(b.on)))}
@@ -10715,14 +10715,14 @@ Object.assign(A,{
   <label class="f">${t('lg_kind')}<select class="in" id="lg_kind">${lgKindOpts(pt,dir,e&&e.kind)}</select></label>
   <label class="f"><span class="req">${t('fr_amount')}</span><input class="in" id="lg_amt" type="text" inputmode="decimal" placeholder="0,00" value="${e?esc(String(e.amount).replace('.',',')):''}"></label>
   <label class="f">${t('set_cur')}<select class="in" id="lg_cur">${FX_CUR.map(c=>`<option ${c===(e?e.cur:lgCur())?'selected':''}>${c}</option>`).join('')}</select></label>
-  <label class="f">${t('lg_date')}<input class="in" type="date" id="lg_on" value="${esc(e?e.on:new Date().toISOString().slice(0,10))}"></label>
+  <label class="f">${t('lg_date')}<input class="in" type="date" id="lg_on" value="${esc(e?e.on:iso(new Date()))}"></label>
   <label class="f">${t('lg_docno')}<input class="in" id="lg_doc" value="${esc(e?e.docNo:'')}"></label>
   <label class="f w">${t('lg_req')}<select class="in" id="lg_t"><option value="">${t('lg_no_req')}</option>${tens.map(x=>`<option value="${x.id}" ${e&&e.tenderId===x.id?'selected':''}>${esc(x.ref)} · ${esc(tx(x.title))}</option>`).join('')}</select></label>
   <label class="f w">${t('isup_note')}<input class="in" id="lg_note" value="${esc(e?e.note:'')}"></label></div></div>`+mFoot('A.lgSave()'));
   setTimeout(()=>{const z=document.getElementById('lg_amt');if(z)z.focus()},50)},
  lgDir(d){const M=UI.lgm;if(!M)return;M.dir=d;const k=document.getElementById('lg_kind');if(k)k.innerHTML=lgKindOpts(M.pt,d,'')},
  async lgSave(){const M=UI.lgm;if(!M)return;const a=document.getElementById('lg_amt');const n=decNum(a?a.value:'');if(n==null||n<=0){if(a)a.classList.add('bad');return toast(t('py_need'),'bad')}
-  const rec={party_type:M.pt,party_id:M.pid,dir:v('lg_dir'),kind:v('lg_kind'),amount:n,currency:v('lg_cur'),on_date:v('lg_on')||new Date().toISOString().slice(0,10),doc_no:v('lg_doc').trim(),tender_id:v('lg_t')||null,note:v('lg_note').trim()};
+  const rec={party_type:M.pt,party_id:M.pid,dir:v('lg_dir'),kind:v('lg_kind'),amount:n,currency:v('lg_cur'),on_date:v('lg_on')||iso(new Date()),doc_no:v('lg_doc').trim(),tender_id:v('lg_t')||null,note:v('lg_note').trim()};
   const ok=M.eid?await saveX(SB.from('ledger_entries').update(rec).eq('id',M.eid)):await saveX(SB.from('ledger_entries').insert(rec));if(!ok)return;UI.lgm=null;closeModal();await reload();render()},
  lgDel(id){A.confirm(t('lg_del_q'),async()=>{if(!await saveX(SB.from('ledger_entries').delete().eq('id',id)))return;await reload();render()})},
  async lgXl(pt,pid){const par=lgParties(pt).find(p=>p.id===pid);const E=lgEntries(pt,pid);const to=lgCur();let run=0;
@@ -11039,7 +11039,7 @@ function cmSection(x){if(!areaOk('cmp')||!spAllowed())return'';const D=cmData(x)
   return`<td class="${best?'cm-best':''}${c.l.sel?' cm-sel':''}"><b>${money(c.l.price,c.l.cur)}</b>${c.l.cur!==to&&c.u!=null?`<small>≈ ${money(c.u,to)}</small>`:''}<small class="mut">${t('isup_total')}: ${money(linkTotal(c.l),c.l.cur)}</small>${c.l.sel?`<span class="pl-tag sel">★</span>`:''}${best?`<span class="pl-tag ok">${t('pf_cheapest')}</span>`:(pct>0?`<span class="xs cm-pct">+%${pct}</span>`:'')}${E&&r.x&&!c.l.sel&&r.cs.filter(z=>z.l).length>1?`<button class="lnk xs" onclick="A.xSel('${x.id}','${c.l.id}')">☆ ${t('cm_x_sel')}</button>`:''}</td>`}).join('')}</tr>`).join('');
  const q=D.sids.map(sid=>cmQuote(x,sid));
  const termRow=(k,f)=>`<tr class="cm-t"><th class="cm-sticky">${t(k)}</th>${q.map(f).join('')}</tr>`;
- const today=new Date().toISOString().slice(0,10);
+ const today=iso(new Date());
  const foot=`<tr class="cm-tot"><th class="cm-sticky">${t('cm_total')}</th>${D.tot.map(z=>`<td><b>${z.sum==null?'—':money(z.sum,to)}</b>${D.full&&D.full.sid===z.sid?`<span class="pl-tag ok">${t('pf_cheapest')}</span>`:''}</td>`).join('')}</tr>
   <tr class="cm-t"><th class="cm-sticky">${t('cm_cover')}</th>${D.tot.map(z=>`<td><span class="${z.n===D.N?'cm-full':'mut'}">${t('cm_cover_n',{a:z.n,b:D.N})}</span></td>`).join('')}</tr>
   ${termRow('cm_lead',z=>`<td>${esc(z.lead_time||'—')}</td>`)}${termRow('cm_pay',z=>`<td>${esc(z.payment||'—')}</td>`)}${termRow('cm_inco',z=>`<td>${esc(z.incoterms||'—')}</td>`)}
@@ -11148,7 +11148,7 @@ function dbLines(x,L,cur){const pr=areaOk('prf');return(x.items||[]).map(it=>{co
  const p=sp?fxConv(sp.price,sp.cur,cur):null;return{name:nameIn(it.name,L),spec,qty:String(itemQtyN(it)).replace('.',','),unit:unitIn(it.unit,L),price:p==null?'':String(Math.round(p*100)/100).replace('.',',')}})}
 function dbNew(tid,kind){const x=tenderById(tid);const L=['tr','en','uk'].includes(x.srcLang)?(x.srcLang==='uk'?'uk':'tr'):'tr';const cur=tenderCur(x);const lh=dbLH();
  const cu=x.customerId?(S.customers||[]).find(c=>c.id===x.customerId):null;const n=(S.docDrafts||[]).filter(d=>d.tender_id===tid&&d.kind===kind).length+1;
- return{id:'',tid,kind,lang:L,cur,no:`${DB_PFX[kind]}-${x.ref}-${n}`,date:new Date().toISOString().slice(0,10),title:'',lh,
+ return{id:'',tid,kind,lang:L,cur,no:`${DB_PFX[kind]}-${x.ref}-${n}`,date:iso(new Date()),title:'',lh,
   cust:{name:cu?tx(cu.name):(x.institution||''),addr:cu?[cu.address,typeof countryName==='function'?countryName(cu.countryCode):''].filter(Boolean).join(', '):'',att:cu?cu.contact:'',tax:cu?cu.taxNo:''},
   cols:{no:1,spec:1,unit:1,price:kind!=='delivery',total:kind!=='delivery'},lines:dbLines(x,L,cur),extras:[],vat:'',
   terms:{validity:kind==='quote'?'30 gün':'',payment:'',delivery:'',inco:'',origin:'',notes:''},show:{logo:1,company:1,cust:1,bank:kind==='proforma'?1:0,stamp:1,sig:1,validity:kind==='quote'?1:0,payment:1,delivery:1,inco:1,origin:0,notes:1,ref:1},
@@ -11273,7 +11273,7 @@ function tenderSupDebt(x){const out={};const add=(sid,cur,v)=>{if(!sid||v==null)
  purConfOf(x).forEach(c=>{const ids=new Set(c.links||[]);(S.itemSups||[]).filter(l=>l.tenderId===x.id&&l.supplierId===c.supId&&ids.has(l.id)&&!l.incl).forEach(l=>add(c.supId,l.cur,linkTotal(l)))});return out}
 function lgWon(x){return x.status==='won'}
 supOwed=function(x,sid,to){const d=tenderSupDebt(x)[sid];if(!d)return 0;let s=0;for(const c in d){const v=fxConv(d[c],c,to);if(v==null)return null;s+=v}return s};
-lgEntries=function(pt,pid){const E=[];const tens=visTenders();const dt=x=>x.createdAt?new Date(x.createdAt).toISOString().slice(0,10):'';
+lgEntries=function(pt,pid){const E=[];const tens=visTenders();const dt=x=>x.createdAt?iso(new Date(x.createdAt)):'';
  if(pt==='sup'){
   tens.forEach(x=>{const d=tenderSupDebt(x)[pid];const pc=purConfOf(x,pid)[0];if(d)Object.keys(d).forEach(c=>E.push({auto:1,on:pc&&pc.on?pc.on:dt(x),desc:t('lg_auto_buy',{r:x.ref}),tid:x.id,dir:'debit',amount:d[c],cur:c,docNo:''}))});
   (S.payments||[]).filter(p=>p.dir==='out'&&p.supId===pid).forEach(p=>{const x=tenderById(p.tenderId);E.push({auto:1,pay:p.id,acc:p.accId,on:p.on,desc:t('lg_auto_pay',{r:x?x.ref:''})+(p.note?' · '+p.note:''),tid:p.tenderId,dir:'credit',amount:p.amount,cur:p.cur,docNo:''})})}
@@ -11348,9 +11348,9 @@ A.lgSave=async function(){const M=UI.lgm;if(!M)return;const a=document.getElemen
  const dir=v('lg_dir'),kind=v('lg_kind'),tid=v('lg_t')||null,cashy=dir==='credit'&&LG_CASH_KINDS.includes(kind);const ac=cashy&&document.getElementById('cs_acc')?csAccRead('lg_cur'):{account_id:null,account_amount:null};
  // talebe bağlı yeni ödeme/tahsilat → talebin ödemeler bölümüne (tek kaynak)
  if(cashy&&tid&&!M.eid){const x=tenderById(tid);if(M.pt==='cust'&&x&&x.customerId&&x.customerId!==M.pid)return toast(t('err_generic'),'bad');
-  const rec={tender_id:tid,direction:M.pt==='sup'?'out':'in',amount:n,currency:v('lg_cur'),paid_on:v('lg_on')||new Date().toISOString().slice(0,10),method:'transfer',note:[t('lg_k_'+kind),v('lg_doc').trim(),v('lg_note').trim()].filter(Boolean).join(' · '),...ac};
+  const rec={tender_id:tid,direction:M.pt==='sup'?'out':'in',amount:n,currency:v('lg_cur'),paid_on:v('lg_on')||iso(new Date()),method:'transfer',note:[t('lg_k_'+kind),v('lg_doc').trim(),v('lg_note').trim()].filter(Boolean).join(' · '),...ac};
   if(M.pt==='sup')rec.supplier_id=M.pid;if(!await saveX(SB.from('tender_payments').insert(rec)))return;UI.lgm=null;closeModal();toast(t('saved'),'ok');await reload();render();return}
- const rec={party_type:M.pt,party_id:M.pid,dir,kind,amount:n,currency:v('lg_cur'),on_date:v('lg_on')||new Date().toISOString().slice(0,10),doc_no:v('lg_doc').trim(),tender_id:tid,note:v('lg_note').trim(),...ac};
+ const rec={party_type:M.pt,party_id:M.pid,dir,kind,amount:n,currency:v('lg_cur'),on_date:v('lg_on')||iso(new Date()),doc_no:v('lg_doc').trim(),tender_id:tid,note:v('lg_note').trim(),...ac};
  const ok=M.eid?await saveX(SB.from('ledger_entries').update(rec).eq('id',M.eid)):await saveX(SB.from('ledger_entries').insert(rec));if(!ok)return;UI.lgm=null;closeModal();await reload();render()};
 A.lgDir=function(d){const M=UI.lgm;if(!M)return;M.dir=d;const k=document.getElementById('lg_kind');if(k)k.innerHTML=lgKindOpts(M.pt,d,'');lgCashSync()};
 ['lgSave'].forEach(k=>{const f=A[k];A[k]=async function(...a){if(_busy[k])return;_busy[k]=true;try{return await f.apply(this,a)}finally{_busy[k]=false}}});
@@ -11454,7 +11454,7 @@ const _payModalCs=A.payModal;A.payModal=function(tid,dir,pid,sid){_payModalCs.ap
  const m=document.getElementById('py_m');const lab=m&&m.closest('label');if(lab){lab.insertAdjacentHTML('afterend',h);csBindField('py_cur','py_amt')}};
 A.paySave=async function(){const F=UI.pay;if(!F||!areaEdit('pay'))return;const e=document.getElementById('py_amt');const n=decNum(e?e.value:'');
  if(n==null||n<=0){if(e)e.classList.add('bad');return toast(t('py_need'),'bad')}
- const rec={amount:n,currency:v('py_cur'),paid_on:v('py_on')||new Date().toISOString().slice(0,10),method:v('py_m'),note:v('py_note').trim()};
+ const rec={amount:n,currency:v('py_cur'),paid_on:v('py_on')||iso(new Date()),method:v('py_m'),note:v('py_note').trim()};
  if(F.dir==='out')rec.supplier_id=(document.getElementById('py_sup')||{}).value||null;
  if(document.getElementById('cs_acc')){const ac=csAccRead('py_cur');if(ac.account_id&&csAcc(ac.account_id).cur!==rec.currency&&(ac.account_amount==null||ac.account_amount<=0))return toast(t('py_need'),'bad');Object.assign(rec,ac)}
  const ok=F.pid?await saveX(SB.from('tender_payments').update(rec).eq('id',F.pid)):await saveX(SB.from('tender_payments').insert({...rec,tender_id:F.tid,direction:F.dir}));
@@ -11468,7 +11468,7 @@ Object.assign(A,{
   <label class="f csa-bank" ${k==='bank'?'':'hidden'}>${t('cs_bank_name')}<input class="in" id="csa_bank" value="${esc(a?a.bank:'')}"></label>
   <label class="f csa-bank" ${k==='bank'?'':'hidden'}>${t('cs_iban')}<input class="in mono" id="csa_iban" value="${esc(a?a.iban:'')}"></label>
   <label class="f">${t('cs_open')}<input class="in" id="csa_open" inputmode="decimal" value="${a&&a.open?esc(String(a.open).replace('.',',')):''}" placeholder="0,00"></label>
-  <label class="f">${t('cs_open_on')}<input class="in" type="date" id="csa_on" value="${esc(a?a.openOn:new Date().toISOString().slice(0,10))}"></label>
+  <label class="f">${t('cs_open_on')}<input class="in" type="date" id="csa_on" value="${esc(a?a.openOn:iso(new Date()))}"></label>
   <label class="f w">${t('isup_note')}<input class="in" id="csa_note" value="${esc(a?a.note:'')}"></label>
   <label class="chk w"><input type="checkbox" id="csa_act" ${!a||a.active?'checked':''}> ${t('cs_active')}</label></div>
   ${a&&!csMoves().some(m=>m.acc===a.id)?`<div style="margin-top:12px"><button class="btn sm ghost dan" onclick="A.csAccDel('${a.id}')">${ic('delete','s')} ${t('del')}</button></div>`:''}</div>`+mFoot('A.csAccSave()'))},
@@ -11486,13 +11486,13 @@ Object.assign(A,{
   <label class="f">${t('lg_type')}<select class="in" id="csm_dir" onchange="A.csMvDir(this.value)"><option value="in" ${dir==='in'?'selected':''}>${t('cs_in')}</option><option value="out" ${dir==='out'?'selected':''}>${t('cs_out')}</option></select></label>
   <label class="f">${t('cs_mv_kind')}<select class="in" id="csm_kind">${kinds(dir)}</select></label>
   <label class="f"><span class="req">${t('fr_amount')}</span><input class="in" id="csm_amt" inputmode="decimal" placeholder="0,00" value="${m?esc(String(m.amount).replace('.',',')):''}"></label>
-  <label class="f">${t('lg_date')}<input class="in" type="date" id="csm_on" value="${esc(m?m.on:new Date().toISOString().slice(0,10))}"></label>
+  <label class="f">${t('lg_date')}<input class="in" type="date" id="csm_on" value="${esc(m?m.on:iso(new Date()))}"></label>
   <label class="f w">${t('lg_req')}<select class="in" id="csm_t"><option value="">${t('lg_no_req')}</option>${visTenders().map(x=>`<option value="${x.id}" ${m&&m.tenderId===x.id?'selected':''}>${esc(x.ref)} · ${esc(tx(x.title))}</option>`).join('')}</select></label>
   <label class="f w">${t('isup_note')}<input class="in" id="csm_note" value="${esc(m?m.note:'')}"></label></div></div>`+mFoot('A.csMvSave()'));
   setTimeout(()=>{const z=document.getElementById('csm_amt');if(z)z.focus()},50)},
  csMvDir(d){const k=document.getElementById('csm_kind');if(k)k.innerHTML=(d==='in'?CS_IN:CS_OUT).map(x=>`<option value="${x}">${t('cs_k_'+x)}</option>`).join('')},
  async csMvSave(){const F=UI.csm;if(!F)return;const n=decNum(v('csm_amt'));if(n==null||n<=0){document.getElementById('csm_amt').classList.add('bad');return toast(t('py_need'),'bad')}
-  const rec={account_id:v('csm_acc'),dir:v('csm_dir'),kind:v('csm_kind'),amount:n,on_date:v('csm_on')||new Date().toISOString().slice(0,10),tender_id:v('csm_t')||null,note:v('csm_note').trim()};
+  const rec={account_id:v('csm_acc'),dir:v('csm_dir'),kind:v('csm_kind'),amount:n,on_date:v('csm_on')||iso(new Date()),tender_id:v('csm_t')||null,note:v('csm_note').trim()};
   const ok=F.id?await saveX(SB.from('cash_moves').update(rec).eq('id',F.id)):await saveX(SB.from('cash_moves').insert(rec));if(!ok)return;UI.csm=null;closeModal();await reload();render()},
  csMvDel(id){A.confirm(t('cs_mv_del_q'),async()=>{if(!await saveX(SB.from('cash_moves').delete().eq('id',id)))return;await reload();render()})},
  csTrModal(id,fromId){if(!areaEdit('cash'))return;const r=id?(S.cashTr||[]).find(z=>z.id===id):null;const L=csAccs(false);[r&&r.from,r&&r.to].forEach(x=>{const a=csAcc(x);if(a&&!L.includes(a))L.push(a)});
@@ -11503,7 +11503,7 @@ Object.assign(A,{
   <div class="cs-tra" aria-hidden="true">${ic('arrow_downward')}</div>
   <div class="cs-trs"><label class="f">${t('cs_to')}<select class="in" id="cst_to" onchange="A.csTrCalc(1)">${opts(to)}</select></label><label class="f" id="cst_f2"><span class="req" id="cst_l2">${t('cs_amt_to')}</span><input class="in" id="cst_a2" inputmode="decimal" placeholder="0,00" value="${r?esc(String(r.amtTo).replace('.',',')):''}" oninput="A.csTrCalc(0)"></label></div>
   <p class="xs mut" id="cst_rate" style="margin:4px 0 0"></p><p class="xs" id="cst_warn" style="margin:4px 0 0;color:var(--warn)"></p>
-  <div class="fg" style="margin-top:8px"><label class="f">${t('lg_date')}<input class="in" type="date" id="cst_on" value="${esc(r?r.on:new Date().toISOString().slice(0,10))}"></label><label class="f">${t('isup_note')}<input class="in" id="cst_note" value="${esc(r?r.note:'')}"></label></div></div>
+  <div class="fg" style="margin-top:8px"><label class="f">${t('lg_date')}<input class="in" type="date" id="cst_on" value="${esc(r?r.on:iso(new Date()))}"></label><label class="f">${t('isup_note')}<input class="in" id="cst_note" value="${esc(r?r.note:'')}"></label></div></div>
   ${r?`<div style="margin-top:12px"><button class="btn sm ghost dan" onclick="A.csTrDel('${r.id}')">${ic('delete','s')} ${t('del')}</button></div>`:''}</div>`+mFoot('A.csTrSave()'));A.csTrCalc(r?0:1)},
  csTrCalc(fromSide){const fa=csAcc(v('cst_from')),ta=csAcc(v('cst_to'));if(!fa||!ta)return;const a1=document.getElementById('cst_a1'),a2=document.getElementById('cst_a2');
   document.getElementById('cst_l1').textContent=t('cs_amt_from')+' ('+fa.cur+')';document.getElementById('cst_l2').textContent=t('cs_amt_to')+' ('+ta.cur+')';
@@ -11516,7 +11516,7 @@ Object.assign(A,{
   if(fa.id===ta.id)document.getElementById('cst_warn').textContent=t('cs_same')},
  async csTrSave(){const F=UI.cst;if(!F)return;const f=v('cst_from'),to=v('cst_to');if(f===to)return toast(t('cs_same'),'bad');const fa=csAcc(f),ta=csAcc(to);
   const a1=decNum(v('cst_a1'));let a2=fa.cur===ta.cur?a1:decNum(v('cst_a2'));if(a1==null||a1<=0||a2==null||a2<=0){document.getElementById(a1==null||a1<=0?'cst_a1':'cst_a2').classList.add('bad');return toast(t('py_need'),'bad')}
-  const rec={from_account:f,to_account:to,amount_from:a1,amount_to:a2,on_date:v('cst_on')||new Date().toISOString().slice(0,10),note:v('cst_note').trim()};
+  const rec={from_account:f,to_account:to,amount_from:a1,amount_to:a2,on_date:v('cst_on')||iso(new Date()),note:v('cst_note').trim()};
   const ok=F.id?await saveX(SB.from('cash_transfers').update(rec).eq('id',F.id)):await saveX(SB.from('cash_transfers').insert(rec));if(!ok)return;UI.cst=null;closeModal();toast(t('saved'),'ok');await reload();render()},
  csTrDel(id){A.confirm(t('cs_tr_del_q'),async()=>{if(!await saveX(SB.from('cash_transfers').delete().eq('id',id)))return;closeModal();await reload();render()})},
  async csXl(id){const M=csMoves();const accs=id?[csAcc(id)]:csAccs(true);const rows=[[t('cs_acc_col'),t('lg_date'),t('lg_desc'),t('lg_req'),t('cs_inflow'),t('cs_outflow'),t('set_cur'),t('cs_bal')]];
@@ -11653,7 +11653,7 @@ const _profitOfFin=profitOf;profitOf=function(x){return fxWith(x,()=>{const p=_p
  p.cost+=adj+c.out+c.bond;p.profit=p.sale-p.cost+c.inc+fd.v;p.margin=p.sale?p.profit/p.sale*100:null;return p})};
 // kilit anındaki planlanan kâr
 function fxLockNow(x){const R=fxLive();const p=(()=>{const prev=x.fxLock;x.fxLock={rates:R};try{return profitOf(x)}finally{x.fxLock=prev}})();
- return{on:new Date().toISOString().slice(0,10),rates:{...R},by:UI.uid,cur:tenderCur(x),planned:{sale:p.sale,cost:p.cost,profit:p.profit,margin:p.margin}}}
+ return{on:iso(new Date()),rates:{...R},by:UI.uid,cur:tenderCur(x),planned:{sale:p.sale,cost:p.cost,profit:p.profit,margin:p.margin}}}
 // ---- vade planı ve vadeler ----
 function partyTotal(x,pt,pid,b){// talep para biriminde toplam borç/alacak
  if(pt==='sup'){const d=tenderSupDebt(x)[pid]||{};let s=0;for(const c in d){const v=fxConv(d[c],c,b);if(v==null)return null;s+=v}return s}
@@ -11745,7 +11745,7 @@ paySection=function(x){if(!areaOk('pay'))return'';return fxWith(x,()=>{const E=a
 const _paySaveFin=A.paySave;
 A.paySave=async function(){const F=UI.pay;if(!F||!areaEdit('pay'))return;const e=document.getElementById('py_amt');const n=decNum(e?e.value:'');
  if(n==null||n<=0){if(e)e.classList.add('bad');return toast(t('py_need'),'bad')}
- const rec={amount:n,currency:v('py_cur'),paid_on:v('py_on')||new Date().toISOString().slice(0,10),method:v('py_m'),note:v('py_note').trim()};
+ const rec={amount:n,currency:v('py_cur'),paid_on:v('py_on')||iso(new Date()),method:v('py_m'),note:v('py_note').trim()};
  if(F.dir==='out')rec.supplier_id=(document.getElementById('py_sup')||{}).value||null;
  if(document.getElementById('cs_acc')){const ac=csAccRead('py_cur');if(ac.account_id&&csAcc(ac.account_id).cur!==rec.currency&&(ac.account_amount==null||ac.account_amount<=0))return toast(t('py_need'),'bad');Object.assign(rec,ac)}
  const old=F.pid?(S.payments||[]).find(z=>z.id===F.pid):null;
@@ -11767,7 +11767,7 @@ Object.assign(A,{
   const B=(x.batches||[]);const nm=pt==='sup'?(supById(pid)||{}).name:custName(pid);
   openModal(mHead((i?t('inv_edit'):t('inv_add'))+' · '+esc(nm||''))+`<div class="mb"><div class="fg">
   <label class="f"><span class="req">${t('inv_no')}</span><input class="in mono" id="iv_no" value="${esc(i?i.no:'')}"></label>
-  <label class="f">${t('inv_date')}<input class="in" type="date" id="iv_on" value="${esc(i?i.on:new Date().toISOString().slice(0,10))}"></label>
+  <label class="f">${t('inv_date')}<input class="in" type="date" id="iv_on" value="${esc(i?i.on:iso(new Date()))}"></label>
   <label class="f"><span class="req">${t('fr_amount')}</span><input class="in" id="iv_amt" inputmode="decimal" placeholder="0,00" value="${i?esc(String(i.amount).replace('.',',')):''}"></label>
   <label class="f">${t('set_cur')}<select class="in" id="iv_cur">${FX_CUR.map(c=>`<option ${c===(i?i.cur:b)?'selected':''}>${c}</option>`).join('')}</select></label>
   <label class="f">${t('inv_due')}<input class="in" type="date" id="iv_due" value="${esc(i?i.due:'')}"></label>
@@ -11785,13 +11785,13 @@ Object.assign(A,{
  invFile(id){const i=(S.invoices||[]).find(z=>z.id===id);if(!i||!i.fileData)return;try{const [h,b64]=i.fileData.split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const bin=atob(b64);const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);const url=URL.createObjectURL(new Blob([u],{type:mime}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(_){toast(t('err_generic'),'bad')}},
  // vade planı
  plModal(tid,pt,pid){if(!areaEdit('pay'))return;const x=tenderById(tid);const b=tenderCur(x);const tot=fxWith(x,()=>partyTotal(x,pt,pid,b));const P=planOf(x,pt,pid);
-  UI.pl={tid,pt,pid,b,tot:tot||0,rows:P.length?P.map(r=>({due:r.due,pct:r.pct,amount:r.amount,note:r.note})):[{due:new Date().toISOString().slice(0,10),pct:100,amount:tot||0,note:t('pl_upfront')}]};
+  UI.pl={tid,pt,pid,b,tot:tot||0,rows:P.length?P.map(r=>({due:r.due,pct:r.pct,amount:r.amount,note:r.note})):[{due:iso(new Date()),pct:100,amount:tot||0,note:t('pl_upfront')}]};
   const nm=pt==='sup'?(supById(pid)||{}).name:custName(pid);
   openModal(mHead(t('pl_edit')+' · '+esc(nm||''))+`<div class="mb"><p class="sm" style="margin:0 0 8px">${t('pl_total',{v:tot==null?'—':money(tot,b)})}</p>
   <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="xs mut">${t('pl_pre')}:</span>${Object.keys(PL_PRE).map(k=>`<button class="btn sm ghost" onclick="A.plPre('${k}')">${t('pl_'+k)}</button>`).join('')}</div>
   <div id="plRows"></div><button class="btn sm ghost" onclick="A.plAdd()" style="margin-top:6px">${ic('add','s')} ${t('pl_row_add')}</button><p class="xs mut" id="plSum" style="margin:8px 0 0"></p>
   ${P.length?`<div style="margin-top:12px"><button class="btn sm ghost dan" onclick="A.plClear()">${ic('delete','s')} ${t('pl_clear')}</button></div>`:''}</div>`+mFoot('A.plSave()'));plPaint()},
- plPre(k){const F=UI.pl;const d0=new Date();F.rows=PL_PRE[k].map(([p,l,dd])=>{const d=new Date(d0.getTime()+dd*864e5);return{due:d.toISOString().slice(0,10),pct:p,amount:Math.round(F.tot*p)/100,note:t(l)}});plPaint()},
+ plPre(k){const F=UI.pl;const d0=new Date();F.rows=PL_PRE[k].map(([p,l,dd])=>{const d=new Date(d0.getTime()+dd*864e5);return{due:iso(d),pct:p,amount:Math.round(F.tot*p)/100,note:t(l)}});plPaint()},
  plAdd(){plRead();UI.pl.rows.push({due:'',pct:null,amount:0,note:''});plPaint()},
  plDel(i){plRead();UI.pl.rows.splice(i,1);plPaint()},
  plPct(i){plRead();const F=UI.pl;const r=F.rows[i];if(r.pct!=null)r.amount=Math.round(F.tot*r.pct)/100;plPaint()},
@@ -11879,7 +11879,7 @@ Object.assign(A,{
   <label class="f">${t('bd_bank')}<input class="in" id="bd_bank" value="${esc(b?b.bank:'')}"></label>
   <label class="f"><span class="req">${t('fr_amount')}</span><input class="in" id="bd_amt" inputmode="decimal" placeholder="0,00" value="${b?esc(String(b.amount).replace('.',',')):''}"></label>
   <label class="f">${t('set_cur')}<select class="in" id="bd_cur">${FX_CUR.map(c=>`<option ${c===cur?'selected':''}>${c}</option>`).join('')}</select></label>
-  <label class="f">${t('bd_issued')}<input class="in" type="date" id="bd_iss" value="${esc(b?b.issued:new Date().toISOString().slice(0,10))}"></label>
+  <label class="f">${t('bd_issued')}<input class="in" type="date" id="bd_iss" value="${esc(b?b.issued:iso(new Date()))}"></label>
   <label class="f"><span class="req">${t('bd_expires')}</span><input class="in" type="date" id="bd_exp" value="${esc(b?b.expires:'')}"></label>
   <label class="f">${t('bd_st')}<select class="in" id="bd_st" onchange="document.getElementById('bd_retf').hidden=this.value==='active'">${BD_S.map(k=>`<option value="${k}" ${b&&b.status===k?'selected':''}>${t('bd_s_'+k)}</option>`).join('')}</select></label>
   <label class="f" id="bd_retf" ${b&&b.status!=='active'?'':'hidden'}>${t('bd_returned')}<input class="in" type="date" id="bd_ret" value="${esc(b?b.returned:'')}"></label>
@@ -11890,7 +11890,7 @@ Object.assign(A,{
   ${b?`<div style="margin-top:12px"><button class="btn sm ghost dan" onclick="A.bdDel('${b.id}')">${ic('delete','s')} ${t('del')}</button></div>`:''}</div>`+mFoot('A.bdSave()'))},
  async bdSave(){const F=UI.bd;if(!F)return;const n=decNum(v('bd_amt')),exp=v('bd_exp');if(n==null||n<=0||!exp){if(n==null||n<=0)document.getElementById('bd_amt').classList.add('bad');if(!exp)document.getElementById('bd_exp').classList.add('bad');return toast(t('bd_need'),'bad')}
   const st=v('bd_st');const acc=(document.getElementById('bd_acc')||{}).value||null;const fee=decNum(v('bd_fee'));
-  const rec={tender_id:F.tid,kind:v('bd_kind'),no:v('bd_no').trim(),bank:v('bd_bank').trim(),amount:n,currency:v('bd_cur'),issued_on:v('bd_iss')||null,expires_on:exp,status:st,returned_on:st==='active'?null:(v('bd_ret')||new Date().toISOString().slice(0,10)),fee:fee||null,fee_currency:acc?csAcc(acc).cur:v('bd_fcur'),account_id:fee?acc:null,note:v('bd_note').trim()};
+  const rec={tender_id:F.tid,kind:v('bd_kind'),no:v('bd_no').trim(),bank:v('bd_bank').trim(),amount:n,currency:v('bd_cur'),issued_on:v('bd_iss')||null,expires_on:exp,status:st,returned_on:st==='active'?null:(v('bd_ret')||iso(new Date())),fee:fee||null,fee_currency:acc?csAcc(acc).cur:v('bd_fcur'),account_id:fee?acc:null,note:v('bd_note').trim()};
   const ok=F.id?await saveX(SB.from('bonds').update(rec).eq('id',F.id)):await saveX(SB.from('bonds').insert(rec));if(!ok)return;UI.bd=null;closeModal();toast(t('saved'),'ok');await reload();render()},
  bdDel(id){A.confirm(t('bd_del_q'),async()=>{if(!await saveX(SB.from('bonds').delete().eq('id',id)))return;closeModal();await reload();render()})},
 });
@@ -11900,7 +11900,7 @@ const _vCashBd=vCash;vCash=function(){let h=_vCashBd.apply(this,arguments);if(!a
  const box=`<section class="card bd-all"><div class="ch"><h2>${ic('verified_user','s')} ${t('bd_active_all')} <span class="xs mut" style="font-weight:500">· ${curSumTxt(sums)}</span></h2></div><div class="cp"><div class="bd-ls">${L.sort((a,b)=>String(a.expires).localeCompare(String(b.expires))).map(b=>{const x=tenderById(b.tenderId);const s=bdState(b,x);return`<div class="bd-r"><div class="grow" style="min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><button class="lnk" onclick="A.remGo('${x.id}','sec-bond')">${esc(x.ref)}</button><b class="sm">${t('bd_k_'+b.kind)}</b><span class="due-ch ${s.cls}">${s.txt}</span></div><div class="xs mut">${esc([b.bank,b.no,fd(b.expires)].filter(Boolean).join(' · '))}</div></div><b class="nw">${money(b.amount,b.cur)}</b></div>`}).join('')}</div></div></section>`;
  const k='<div class="lg-lay';const i=h.indexOf(k);return i<0?h+box:h.slice(0,i)+box+h.slice(i)};
 REM_FIN.push(x=>{if(!areaOk('bond'))return[];const R=[];bdOf(x).filter(b=>b.status==='active').forEach(b=>{const s=bdState(b,x);const d=daysTo(b.expires);
- if(s.txt===t('bd_await'))R.push({kind:'bd_r_'+b.id,date:new Date().toISOString().slice(0,10),icon:'verified_user',sec:'sec-bond',label:t('bd_rm_ret')+' · '+t('bd_k_'+b.kind)+' · '+money(b.amount,b.cur)});
+ if(s.txt===t('bd_await'))R.push({kind:'bd_r_'+b.id,date:iso(new Date()),icon:'verified_user',sec:'sec-bond',label:t('bd_rm_ret')+' · '+t('bd_k_'+b.kind)+' · '+money(b.amount,b.cur)});
  else if(d!=null&&d<=30)R.push({kind:'bd_e_'+b.id,date:b.expires,icon:'verified_user',sec:'sec-bond',label:t('bd_rm_exp')+' · '+t('bd_k_'+b.kind)+(b.bank?' · '+b.bank:'')})});return R});
 // ---- siparişler ----
 function poOf(x,sid){return(S.pos||[]).filter(p=>p.tenderId===x.id&&(!sid||p.supId===sid)).sort((a,b)=>String(a.on).localeCompare(String(b.on)))}
@@ -11917,14 +11917,14 @@ Object.assign(A,{
   UI.po={tid,sid,id:id||'',lines:p?JSON.parse(JSON.stringify(p.lines||[])):poDefaultLines(x,sid)};const E=spCanEdit();
   openModal(mHead((p?t('po_edit'):t('po_add'))+' · '+esc(s?s.name:''))+`<div class="mb"><div class="fg">
   <label class="f">${t('po_no')}<input class="in mono" id="po_no" value="${esc(p?p.no:poNext())}"></label>
-  <label class="f">${t('po_date')}<input class="in" type="date" id="po_on" value="${esc(p?p.on:new Date().toISOString().slice(0,10))}"></label>
+  <label class="f">${t('po_date')}<input class="in" type="date" id="po_on" value="${esc(p?p.on:iso(new Date()))}"></label>
   <label class="f">${t('po_promised')}<input class="in" type="date" id="po_pr" value="${esc(p?p.promised:'')}"></label>
   <label class="f">${t('bd_st')}<select class="in" id="po_st">${PO_S.map(k=>`<option value="${k}" ${(p?p.status:'draft')===k?'selected':''}>${t('po_s_'+k)}</option>`).join('')}</select></label>
   <label class="f w">${t('isup_note')}<input class="in" id="po_note" value="${esc(p?p.note:'')}"></label></div>
   <div class="subh" style="margin-top:12px">${t('po_lines')}</div><div id="poLines"></div></div>
   <div class="mf">${p?`<button class="btn ghost dan" onclick="A.poDel('${p.id}')">${ic('delete','s')} ${t('del')}</button>`:''}<span class="grow"></span>${areaOk('doc')?`<button class="btn" onclick="A.poDoc()">${ic('description','s')} ${t('po_doc')}</button>`:''}<button class="btn" onclick="closeModal()">${t('cancel')}</button>${E?`<button class="btn pri" onclick="A.poSave()">${t('save')}</button>`:''}</div>`);poPaint()},
  async poSave(){poRead();const F=UI.po;if(!F)return;const st=v('po_st');const old=F.id?(S.pos||[]).find(z=>z.id===F.id):null;
-  const rec={tender_id:F.tid,supplier_id:F.sid,no:v('po_no').trim()||poNext(),po_date:v('po_on')||null,promised_on:v('po_pr')||null,status:st,lines:F.lines,note:v('po_note').trim(),delivered_on:st==='delivered'?(old&&old.deliveredOn||new Date().toISOString().slice(0,10)):null};
+  const rec={tender_id:F.tid,supplier_id:F.sid,no:v('po_no').trim()||poNext(),po_date:v('po_on')||null,promised_on:v('po_pr')||null,status:st,lines:F.lines,note:v('po_note').trim(),delivered_on:st==='delivered'?(old&&old.deliveredOn||iso(new Date())):null};
   const ok=F.id?await saveX(SB.from('purchase_orders').update(rec).eq('id',F.id)):await saveX(SB.from('purchase_orders').insert(rec));if(!ok)return;UI.po=null;closeModal();toast(t('saved'),'ok');await reload();render()},
  poDel(id){A.confirm(t('po_del_q'),async()=>{if(!await saveX(SB.from('purchase_orders').delete().eq('id',id)))return;closeModal();await reload();render()})},
  poDoc(){poRead();const F=UI.po;if(!F)return;const s=supById(F.sid);const no=v('po_no').trim();const pr=v('po_pr');closeModal();A.docModal(F.tid,'order');const D=UI.db;if(!D)return;
@@ -11963,7 +11963,7 @@ function cfData(days){const M=csMoves();const open={};csAccs(true).forEach(a=>{o
  const curs=[...new Set([...Object.keys(open),...D.map(d=>d.b)])];const per={};curs.forEach(c=>{per[c]=Array.from({length:W},()=>({in:0,out:0}))});
  D.forEach(d=>{const w=Math.min(W-1,wk(d.days));const c=per[d.b];if(d.pt==='cust')c[w].in+=d.open;else c[w].out+=d.open});return{open,per,curs,W,D,today}}
 function cfHtml(){if(!areaOk('cash')||!areaOk('acc'))return'';const C=UI.cfl;const days=C.days;const to=C.cur||fxBase();const d=cfData(days);
- const wd=k=>{const z=new Date(d.today.getTime()+k*7*864e5);return fd(z.toISOString().slice(0,10))};
+ const wd=k=>{const z=new Date(d.today.getTime()+k*7*864e5);return fd(iso(z))};
  let bal=d.curs.reduce((s,c)=>s+(fxConv(d.open[c]||0,c,to)||0),0);const rows=[];
  for(let k=0;k<d.W;k++){let i=0,o=0;d.curs.forEach(c=>{i+=fxConv(d.per[c][k].in,c,to)||0;o+=fxConv(d.per[c][k].out,c,to)||0});bal+=i-o;rows.push({k,i,o,bal})}
  const warn=[];d.curs.forEach(c=>{let b=d.open[c]||0;for(let k=0;k<d.W;k++){b+=d.per[c][k].in-d.per[c][k].out;if(b<-0.005){warn.push(t('cf_neg',{c,d:wd(k),v:money(b,c)}));break}}});
@@ -12322,11 +12322,11 @@ Object.assign(A,{
   const row=l=>{const it=l.itemId?itemOf(l.itemId):null;const nm=it?tx(it.it.name):l.name;const oth=purOtherOwner(x,l,sid);const tot=linkTotal(l);
    return`<label class="pc-r"><input type="checkbox" class="pc-c" value="${l.id}" ${sel.has(l.id)?'checked':''} onchange="purSum()"><span class="grow" style="min-width:0"><b class="sm">${esc(nm)}</b>${l.itemId?'':` <span class="tag tsm">${t('pc_extra')}</span>`}${l.sel?` <span class="tag tsm ok">★</span>`:''}<span class="xs mut">${esc([l.spec,linkQty(l)+' '+unitShort(l.unit||(it?it.it.unit:'')||''),l.incl?t('pc_incl'):(l.price!=null?money(l.price,l.cur):'')].filter(Boolean).join(' · '))}</span>${oth?`<span class="xs warn-t">${ic('warning','s')} ${t('pc_other',{f:esc(oth.name)})}</span>`:''}</span><b class="nw sm">${l.incl||tot==null?'':money(tot,l.cur)}</b></label>`};
   openModal(mHead(t('pc_title',{f:esc(s?s.name:'')}))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${ic('info','s')} ${t('pc_hint')}</p><div class="pc-ls">${L.map(row).join('')||`<p class="sm mut">${t('po_none_lines')}</p>`}</div>
-  <p class="sm" id="pcSum" style="margin:10px 0"></p><div class="fg"><label class="f">${t('pc_date')}<input class="in" type="date" id="pc_on" value="${esc(ex?ex.on:new Date().toISOString().slice(0,10))}"></label><label class="f">${t('isup_note')}<input class="in" id="pc_note" value="${esc(ex?ex.note:'')}"></label>
+  <p class="sm" id="pcSum" style="margin:10px 0"></p><div class="fg"><label class="f">${t('pc_date')}<input class="in" type="date" id="pc_on" value="${esc(ex?ex.on:iso(new Date()))}"></label><label class="f">${t('isup_note')}<input class="in" id="pc_note" value="${esc(ex?ex.note:'')}"></label>
   <label class="chk w"><input type="checkbox" id="pc_star" checked> ${t('pc_star')}</label></div></div>
   <div class="mf">${ex?`<button class="btn ghost dan" onclick="A.purDel('${ex.id}')">${ic('delete','s')} ${t('pc_del')}</button>`:''}<span class="grow"></span><button class="btn" onclick="closeModal()">${t('cancel')}</button><button class="btn pri" onclick="A.purSave()">${ic('account_balance','s')} ${ex?t('save'):t('pc_open')}</button></div>`);purSum()},
  async purSave(){const F=UI.pc;if(!F)return;const ids=[...document.querySelectorAll('.pc-c:checked')].map(e=>e.value);if(!ids.length)return toast(t('pc_need'),'bad');
-  const rec={tender_id:F.tid,supplier_id:F.sid,link_ids:ids,confirmed_on:v('pc_on')||new Date().toISOString().slice(0,10),note:v('pc_note').trim()};
+  const rec={tender_id:F.tid,supplier_id:F.sid,link_ids:ids,confirmed_on:v('pc_on')||iso(new Date()),note:v('pc_note').trim()};
   const ok=F.id?await saveX(SB.from('purchase_confirms').update(rec).eq('id',F.id)):await saveX(SB.from('purchase_confirms').insert(rec));if(!ok)return;
   if(document.getElementById('pc_star').checked){const x=tenderById(F.tid);const L=(S.itemSups||[]).filter(l=>ids.includes(l.id)&&l.itemId);
    for(const l of L){if(!l.sel)await SB.from('item_suppliers').update({selected:true}).eq('id',l.id);for(const o of (S.itemSups||[]).filter(z=>z.itemId===l.itemId&&z.id!==l.id&&z.sel))await SB.from('item_suppliers').update({selected:false}).eq('id',o.id)}}
@@ -12369,10 +12369,10 @@ Object.assign(A,{
   openModal(mHead(t('pb_title'))+`<div class="mb"><p class="xs mut" style="margin:0 0 10px">${ic('info','s')} ${t('pb_hint')}</p>
    <label class="chk sm" style="margin-bottom:6px"><input type="checkbox" id="pbAll" checked onchange="document.querySelectorAll('.pb-c').forEach(e=>e.checked=this.checked);pbSum()"> ${t('pb_all')}</label>
    <div class="pc-ls">${C.map(row).join('')}</div><p class="sm" id="pbSum" style="margin:10px 0"></p>
-   <div class="fg"><label class="f">${t('pc_date')}<input class="in" type="date" id="pb_on" value="${new Date().toISOString().slice(0,10)}"></label><label class="f">${t('isup_note')}<input class="in" id="pb_note" value="${esc(t('pb_note_def'))}"></label></div></div>
+   <div class="fg"><label class="f">${t('pc_date')}<input class="in" type="date" id="pb_on" value="${iso(new Date())}"></label><label class="f">${t('isup_note')}<input class="in" id="pb_note" value="${esc(t('pb_note_def'))}"></label></div></div>
    <div class="mf"><span class="grow"></span><button class="btn" onclick="closeModal()">${t('cancel')}</button><button class="btn pri" onclick="A.pbSave()">${ic('account_balance','s')} ${t('pb_save')}</button></div>`);pbSum()},
  async pbSave(){const on=new Set([...document.querySelectorAll('.pb-c:checked')].map(e=>e.value));const C=(UI.pbC||[]).filter(c=>on.has(c.key));if(!C.length)return toast(t('pc_need'),'bad');
-  const d=v('pb_on')||new Date().toISOString().slice(0,10),note=v('pb_note').trim();let n=0;
+  const d=v('pb_on')||iso(new Date()),note=v('pb_note').trim();let n=0;
   for(const c of C){if(purConfOf(c.x,c.sid).length)continue;if(!await saveX(SB.from('purchase_confirms').insert({tender_id:c.x.id,supplier_id:c.sid,link_ids:c.links,confirmed_on:d,note})))break;n++}
   UI.pbC=null;closeModal();toast(t('pb_done',{n}),'ok');await reload();render()},
 });
@@ -12750,7 +12750,7 @@ function cnLocalNow(){const d=new Date();d.setSeconds(0,0);return new Date(d.get
 function cnToLocal(iso){const d=new Date(iso);if(isNaN(d))return cnLocalNow();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}
 function cnCanEdit(){return can('tender_edit')||can('tender_create')}
 function cnMine(n){return n.by===UI.uid||isAdminUser()}
-function cnDueTag(n){if(!n.nextOn||n.done)return'';const td=new Date().toISOString().slice(0,10);const cls=n.nextOn<td?'bad':n.nextOn===td?'warn':'';return`<span class="tag tsm ${cls}">${ic('event','s')} ${t('cn_due',{d:fd(n.nextOn)})}</span>`}
+function cnDueTag(n){if(!n.nextOn||n.done)return'';const td=iso(new Date());const cls=n.nextOn<td?'bad':n.nextOn===td?'warn':'';return`<span class="tag tsm ${cls}">${ic('event','s')} ${t('cn_due',{d:fd(n.nextOn)})}</span>`}
 function cnItem(n,showReq){const k=CN_KINDS.find(z=>z[0]===n.kind)||CN_KINDS[5];const u=userById(n.by);const x=n.tenderId?tenderById(n.tenderId):null;const E=cnCanEdit()&&cnMine(n);
  return`<li class="cn-i" data-id="${n.id}"><span class="cn-ic">${ic(k[1],'s')}</span><div class="cn-b"><div class="cn-h"><b class="sm">${t('cn_k_'+k[0])}</b><span class="xs mut">${cnWhen(n.at)}</span>${n.contact?`<span class="xs">· ${ic('person','s')} ${esc(n.contact)}</span>`:''}${showReq&&x?`<button class="lnk xs" onclick="A.cnRow('${x.id}',1)">${esc(x.ref||'')} · ${esc(tx(x.title))}</button>`:''}</div>
   <div class="cn-t">${cnTxt(n.textI18n,n.text)}</div>${n.next||n.nextOn?`<div class="cn-nx">${ic('arrow_forward','s')} <span class="sm">${cnTxt(n.nextI18n,n.next)}</span> ${cnDueTag(n)}${n.done?`<span class="tag tsm ok">${ic('check','s')} ${t('cn_done')}</span>`:''}${E&&!n.done&&(n.next||n.nextOn)?`<button class="btn sm ghost" onclick="A.cnDone('${n.id}')">${ic('check','s')} ${t('cn_done')}</button>`:''}</div>`:''}
@@ -13565,7 +13565,7 @@ const pdIc=k=>(PD_INSTR.find(z=>z[0]===k)||['','event_note'])[1];
 UI.pd=UI.pd||{dir:'',st:'open',ins:'',q:''};
 function pdCan(){return areaOk('pay')||areaOk('acc')}
 function pdEdit(){return areaEdit('pay')||areaEdit('acc')}
-const pdToday=()=>new Date().toISOString().slice(0,10);
+const pdToday=()=>iso(new Date());
 function pdDays(d){if(!d)return null;return Math.round((new Date(d+'T00:00:00')-new Date(pdToday()+'T00:00:00'))/86400000)}
 function pdPartyName(pt,pid){return typeof csPartyName==='function'?csPartyName(pt,pid):'—'}
 // birleşik liste: pay_docs + kapanmamış vade planı satırları
@@ -13578,7 +13578,7 @@ function pdFiltered(){const F=UI.pd;let L=pdRows();if(F.dir)L=L.filter(r=>r.dir=
  return L.sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')))}
 function pdSum(L,to){return L.reduce((s,r)=>{const v=fxConv(r.amount,r.cur,to);return v==null?s:s+v},0)}
 function pdStats(){const to=fxBase();const O=pdRows().filter(r=>r.status==='open');const over=O.filter(r=>r.due&&pdDays(r.due)<0);const week=O.filter(r=>{const d=pdDays(r.due);return d!=null&&d>=0&&d<=7});
- const mEnd=new Date();mEnd.setMonth(mEnd.getMonth()+1,0);const me=mEnd.toISOString().slice(0,10);const inM=O.filter(r=>r.due&&r.due<=me);
+ const mEnd=new Date();mEnd.setMonth(mEnd.getMonth()+1,0);const me=iso(mEnd);const inM=O.filter(r=>r.due&&r.due<=me);
  return{to,over,week,inM:inM.filter(r=>r.dir==='in'),outM:inM.filter(r=>r.dir==='out'),port:O.filter(r=>r.dir==='in'&&(r.instr==='cheque'||r.instr==='note'))}}
 function pdDueTag(r){if(r.status!=='open')return`<span class="xs mut">${fd(r.paidOn||r.due)}</span>`;const d=pdDays(r.due);if(d==null)return'—';
  return`<b class="nw">${fd(r.due)}</b><span class="xs ${d<0?'pd-red':d<=7?'warn-t':'mut'}">${d<0?t('pd_late',{n:-d}):d===0?t('pd_today'):t('pd_left',{n:d})}</span>`}
@@ -13815,9 +13815,9 @@ const _cmTermsQT=A.cmTerms;if(_cmTermsQT)A.cmTerms=function(){const o=openModal;
 // ================= Verilen teklifler bölümü =================
 UI.qt=UI.qt||{kind:'quote',st:'',q:''};
 function qtCan(){return areaOk('doc')}
-const qtToday=()=>new Date().toISOString().slice(0,10);
+const qtToday=()=>iso(new Date());
 function qtRow(d){const D=d.data||{};const x=tenderById(d.tender_id);const C=(()=>{try{return dbCalc(D)}catch(_){return{grand:0}}})();
- const days=qtDays(D.terms&&D.terms.validity);const until=days&&D.date?new Date(new Date(D.date+'T00:00:00').getTime()+days*86400000).toISOString().slice(0,10):'';
+ const days=qtDays(D.terms&&D.terms.validity);const until=days&&D.date?iso(new Date(new Date(D.date+'T00:00:00').getTime()+days*86400000)):'';
  const left=until?Math.round((new Date(until+'T00:00:00')-new Date(qtToday()+'T00:00:00'))/86400000):null;
  return{id:d.id,kind:d.kind,no:D.no||'',date:D.date||'',lang:D.lang||'tr',cur:D.cur||'TRY',total:C.grand||0,
   cust:(D.cust&&D.cust.name)||(x?custName(x.customerId):'')||'',x,until,left,
@@ -14133,7 +14133,7 @@ function lndTxt(){const D=UI.lnd,R=lndCalc(D),m=x=>money(x,D.cur);
 function lndSheets(){const D=UI.lnd,R=lndCalc(D);const c=D.cur;const uah=x=>{const v=lndUah(x,c);return v==null?'':Math.round(v*100)/100};
   const S1=[];const add=(a,b,d,e)=>S1.push([a,b===undefined?'':b,d===undefined?'':d,e===undefined?'':e]);
   add(t('lnd_title'),'','','');
-  add(t('qt_date'),new Date().toISOString().slice(0,10),t('qt_by'),(me()&&me().name)||'');
+  add(t('qt_date'),iso(new Date()),t('qt_by'),(me()&&me().name)||'');
   add('','','','');
   add(t('lnd_g_sale'),t('lnd_cur'),c,'');
   add(t('lnd_amt'),R.amt,uah(R.amt),'UAH');
@@ -15486,7 +15486,7 @@ Object.assign(A,{
   const B=(x.batches||[]);const nm=pt==='sup'?(supById(pid)||{}).name:custName(pid);
   openModal(mHead((i?t('inv_edit'):t('inv_add'))+' · '+esc(nm||''))+`<div class="mb"><div class="fg">
   <label class="f"><span class="req">${t('inv_no')}</span><input class="in mono" id="iv_no" value="${esc(i?i.no:'')}"></label>
-  <label class="f">${t('inv_date')}<input class="in" type="date" id="iv_on" value="${esc(i?i.on:new Date().toISOString().slice(0,10))}"></label>
+  <label class="f">${t('inv_date')}<input class="in" type="date" id="iv_on" value="${esc(i?i.on:iso(new Date()))}"></label>
   <label class="f"><span class="req">${t('fr_amount')}</span><input class="in" id="iv_amt" inputmode="decimal" placeholder="0,00" value="${i?esc(String(i.amount).replace('.',',')):''}"></label>
   <label class="f">${t('set_cur')}<select class="in" id="iv_cur">${FX_CUR.map(c=>`<option ${c===(i?i.cur:b)?'selected':''}>${c}</option>`).join('')}</select></label>
   <label class="f">${t('inv_due')}<input class="in" type="date" id="iv_due" value="${esc(i?i.due:'')}"></label>
@@ -15505,13 +15505,13 @@ Object.assign(A,{
  invFile(id){const i=[...(S.invoices||[]),...(S.invoiceDrafts||[])].find(z=>z.id===id);if(!i||!i.fileData)return;try{const [h,b64]=i.fileData.split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const bin=atob(b64);const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);const url=URL.createObjectURL(new Blob([u],{type:mime}));window.open(url,'_blank');setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(_){toast(t('err_generic'),'bad')}},
  // vade planı
  plModal(tid,pt,pid){if(!areaEdit('pay'))return;const x=tenderById(tid);const b=tenderCur(x);const tot=fxWith(x,()=>partyTotal(x,pt,pid,b));const P=planOf(x,pt,pid);
-  UI.pl={tid,pt,pid,b,tot:tot||0,rows:P.length?P.map(r=>({due:r.due,pct:r.pct,amount:r.amount,note:r.note})):[{due:new Date().toISOString().slice(0,10),pct:100,amount:tot||0,note:t('pl_upfront')}]};
+  UI.pl={tid,pt,pid,b,tot:tot||0,rows:P.length?P.map(r=>({due:r.due,pct:r.pct,amount:r.amount,note:r.note})):[{due:iso(new Date()),pct:100,amount:tot||0,note:t('pl_upfront')}]};
   const nm=pt==='sup'?(supById(pid)||{}).name:custName(pid);
   openModal(mHead(t('pl_edit')+' · '+esc(nm||''))+`<div class="mb"><p class="sm" style="margin:0 0 8px">${t('pl_total',{v:tot==null?'—':money(tot,b)})}</p>
   <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="xs mut">${t('pl_pre')}:</span>${Object.keys(PL_PRE).map(k=>`<button class="btn sm ghost" onclick="A.plPre('${k}')">${t('pl_'+k)}</button>`).join('')}</div>
   <div id="plRows"></div><button class="btn sm ghost" onclick="A.plAdd()" style="margin-top:6px">${ic('add','s')} ${t('pl_row_add')}</button><p class="xs mut" id="plSum" style="margin:8px 0 0"></p>
   ${P.length?`<div style="margin-top:12px"><button class="btn sm ghost dan" onclick="A.plClear()">${ic('delete','s')} ${t('pl_clear')}</button></div>`:''}</div>`+mFoot('A.plSave()'));plPaint()},
- plPre(k){const F=UI.pl;const d0=new Date();F.rows=PL_PRE[k].map(([p,l,dd])=>{const d=new Date(d0.getTime()+dd*864e5);return{due:d.toISOString().slice(0,10),pct:p,amount:Math.round(F.tot*p)/100,note:t(l)}});plPaint()},
+ plPre(k){const F=UI.pl;const d0=new Date();F.rows=PL_PRE[k].map(([p,l,dd])=>{const d=new Date(d0.getTime()+dd*864e5);return{due:iso(d),pct:p,amount:Math.round(F.tot*p)/100,note:t(l)}});plPaint()},
  plAdd(){plRead();UI.pl.rows.push({due:'',pct:null,amount:0,note:''});plPaint()},
  plDel(i){plRead();UI.pl.rows.splice(i,1);plPaint()},
  plPct(i){plRead();const F=UI.pl;const r=F.rows[i];if(r.pct!=null)r.amount=Math.round(F.tot*r.pct)/100;plPaint()},
@@ -18263,7 +18263,7 @@ function exPaysSum(){const el=document.getElementById('exPaySum');if(!el)return;
  const paid=exPaid({payments:M.payments,cur});el.innerHTML=`${t('ex_paid')}: <b>${money(paid,cur)}</b> · ${t('ex_left')}: <b>${money(Math.max(0,amt-paid),cur)}</b>`}
 Object.assign(A,{
  exModal(id){if(!expCan())return;const e=id?exRows().find(z=>z.id===id):null;const E=expEdit();
-  const def=e?JSON.parse(JSON.stringify(e)):{id:'',tenderId:'',declNo:'',declDate:new Date().toISOString().slice(0,10),customs:'',amount:'',cur:'EUR',payments:[],ibkb:false,ibkbNo:'',ibkbDate:'',docs:[],note:''};
+  const def=e?JSON.parse(JSON.stringify(e)):{id:'',tenderId:'',declNo:'',declDate:iso(new Date()),customs:'',amount:'',cur:'EUR',payments:[],ibkb:false,ibkbNo:'',ibkbDate:'',docs:[],note:''};
   UI.exm=def;const T2=visTenders().slice().sort((a,b)=>String(b.ref||'').localeCompare(String(a.ref||'')));
   openModal(mHead(e?`${t('ex_k_decl')} · ${esc(e.declNo||'')}`:t('ex_add'))+`<div class="mb ex-mb">
   <div class="fg"><label class="f w">${t('ex_tender')}<select class="in" id="ex_t" ${E?'':'disabled'} onchange="A.exTender(this.value)"><option value="">${t('ex_pick')}</option>${T2.map(x=>`<option value="${x.id}" ${def.tenderId===x.id?'selected':''}>${esc(x.ref)} · ${esc(tx(x.title)).slice(0,70)}</option>`).join('')}</select></label>
@@ -18271,7 +18271,7 @@ Object.assign(A,{
    <label class="f">${t('ex_date')}<input class="in" type="date" id="ex_dt" value="${esc(def.declDate||'')}" ${E?'':'disabled'}></label>
    <label class="f">${t('ex_customs')}<input class="in" id="ex_cs" value="${esc(def.customs)}" ${E?'':'disabled'}></label>
    <label class="f">${t('ex_amount')}<span class="row" style="gap:6px"><input class="in grow" id="ex_amt" inputmode="decimal" value="${esc(def.amount!==''&&def.amount!=null?String(def.amount).replace('.',','):'')}" ${E?'':'disabled'} oninput="exPaysSum()"><select class="in" id="ex_cur" style="width:90px" ${E?'':'disabled'} onchange="exPaysSum()">${['EUR','USD','TRY','UAH'].map(c=>`<option ${def.cur===c?'selected':''}>${c}</option>`).join('')}</select></span></label></div>
-  <div class="ex-sec"><div class="row sb"><b class="sm">${ic('payments','s')} ${t('ex_pays')}</b>${E?`<button class="btn sm" onclick="UI.exm.payments.push({date:new Date().toISOString().slice(0,10),amount:null,cur:(document.getElementById('ex_cur')||{}).value||'EUR',note:''});exPaysPaint()">${ic('add','s')} ${t('ex_pay_add')}</button>`:''}</div><div id="exPays">${exPaysHtml()}</div><p class="xs mut" id="exPaySum" style="margin:6px 0 0"></p></div>
+  <div class="ex-sec"><div class="row sb"><b class="sm">${ic('payments','s')} ${t('ex_pays')}</b>${E?`<button class="btn sm" onclick="UI.exm.payments.push({date:iso(new Date()),amount:null,cur:(document.getElementById('ex_cur')||{}).value||'EUR',note:''});exPaysPaint()">${ic('add','s')} ${t('ex_pay_add')}</button>`:''}</div><div id="exPays">${exPaysHtml()}</div><p class="xs mut" id="exPaySum" style="margin:6px 0 0"></p></div>
   <div class="ex-sec ex-ibs"><label class="ex-ib big ${def.ibkb?'on':''}"><input type="checkbox" id="ex_ib" ${def.ibkb?'checked':''} ${E?'':'disabled'} onchange="this.parentElement.classList.toggle('on',this.checked)"> ${t('ex_ibkb')}</label><span class="xs mut">${t('ex_ibkb_h')}</span>
    <input class="in" id="ex_ibn" value="${esc(def.ibkbNo||'')}" placeholder="${esc(t('ex_ibkb_no'))}" ${E?'':'disabled'}><input class="in" type="date" id="ex_ibd" value="${esc(def.ibkbDate||'')}" title="${esc(t('ex_ibkb_date'))}" ${E?'':'disabled'}></div>
   <div class="ex-sec"><b class="sm">${ic('attach_file','s')} ${t('ex_docs')}</b><div id="exDocs" class="ex-docs">${(def.docs||[]).map((d,i)=>exDocHtml(d,i,E)).join('')}</div>
@@ -18293,7 +18293,7 @@ Object.assign(A,{
   if(!row.decl_no){const e=document.getElementById('ex_no');if(e){e.classList.add('bad');e.focus()}return toast(t('required_missing'),'bad')}
   try{if(M.id)await q(SB.from('export_decls').update(row).eq('id',M.id));else await q(SB.from('export_decls').insert(Object.assign(row,{created_by:UI.uid,created_at:new Date().toISOString()})))}catch(_){return}
   closeModal();toast(t('ex_saved'),'ok');await reload();render()},
- async exIbkb(id,on){if(!expEdit())return;const patch={ibkb:!!on,updated_by:UI.uid,updated_at:new Date().toISOString()};const e=exRows().find(z=>z.id===id);if(on&&e&&!e.ibkbDate)patch.ibkb_date=new Date().toISOString().slice(0,10);
+ async exIbkb(id,on){if(!expEdit())return;const patch={ibkb:!!on,updated_by:UI.uid,updated_at:new Date().toISOString()};const e=exRows().find(z=>z.id===id);if(on&&e&&!e.ibkbDate)patch.ibkb_date=iso(new Date());
   try{await q(SB.from('export_decls').update(patch).eq('id',id))}catch(_){return}await reload();render()},
  exDel(id){if(!expEdit())return;A.confirm(t('ex_del_q'),async()=>{try{await q(SB.from('export_decls').delete().eq('id',id))}catch(_){return}closeModal();await reload();render()})},
 });
@@ -18327,10 +18327,10 @@ Object.assign(A,{
  exOk(id){if(!expEdit())return;const e=exRows().find(z=>z.id===id);if(!e)return;const s=exSt(e);
   openModal(mHead(t('ex_ok_t'))+`<div class="mb"><p class="sm" style="margin:0 0 10px"><b class="mono">${esc(e.declNo)}</b> · ${money(+e.amount||0,e.cur||'EUR')}</p><p class="xs mut" style="margin:0 0 12px">${t('ex_ok_h')}</p>
    ${s.left>0.005?`<div class="note warn" style="margin:0 0 12px">${ic('warning')}<div class="sm">${t('ex_ok_left',{x:money(s.left,e.cur||'EUR')})}</div></div>`:''}
-   <div class="fg"><label class="f">${t('ex_ibkb_no')}<input class="in mono" id="ok_no" value="${esc(e.ibkbNo||'')}"></label><label class="f">${t('ex_ibkb_date')}<input class="in" type="date" id="ok_dt" value="${esc(e.ibkbDate||new Date().toISOString().slice(0,10))}"></label></div></div>
+   <div class="fg"><label class="f">${t('ex_ibkb_no')}<input class="in mono" id="ok_no" value="${esc(e.ibkbNo||'')}"></label><label class="f">${t('ex_ibkb_date')}<input class="in" type="date" id="ok_dt" value="${esc(e.ibkbDate||iso(new Date()))}"></label></div></div>
    <div class="mf"><button class="btn" onclick="closeModal()">${t('cancel')}</button><button class="btn pri" onclick="A.exOkSave('${id}')">${ic('verified','s')} ${t('ex_ok_btn')}</button></div>`,'nar')},
  async exOkSave(id){if(!expEdit())return;const g=k=>(document.getElementById(k)||{}).value||'';
-  const patch={ibkb:true,ibkb_no:g('ok_no').trim(),ibkb_date:g('ok_dt')||new Date().toISOString().slice(0,10),ibkb_by:UI.uid,ibkb_at:new Date().toISOString(),updated_by:UI.uid,updated_at:new Date().toISOString()};
+  const patch={ibkb:true,ibkb_no:g('ok_no').trim(),ibkb_date:g('ok_dt')||iso(new Date()),ibkb_by:UI.uid,ibkb_at:new Date().toISOString(),updated_by:UI.uid,updated_at:new Date().toISOString()};
   try{await q(SB.from('export_decls').update(patch).eq('id',id))}catch(_){return}closeModal();toast(t('ex_ok_saved'),'ok');await reload();render()},
  exUnok(id){if(!isAdminUser())return;A.confirm(t('ex_ok_undo_q'),async()=>{try{await q(SB.from('export_decls').update({ibkb:false,ibkb_by:null,ibkb_at:null,updated_by:UI.uid,updated_at:new Date().toISOString()}).eq('id',id))}catch(_){return}closeModal();await reload();render()})},
  // eski kutucuk çağrısı: işaretleme onay penceresine gider, kaldırma yalnız admin
@@ -18676,9 +18676,9 @@ A.exSave=async function(){if(!expEdit())return;const M=UI.exm,g=id=>(document.ge
  // tahsilatları talebe yaz / bağla; listeden çıkarılanın bağı kopar (tahsilat talepte kalır)
  try{if(tid){const keep=new Set();const tag=`${t('ux_decl')} ${row.decl_no}`;
    for(const p of pays){const amt=+p.amount;if(!(amt>0))continue;const cur=p.cur||row.cur;
-    if(p.tpId){keep.add(p.tpId);await q(SB.from('tender_payments').update({tender_id:tid,amount:amt,currency:cur,paid_on:p.date||now.slice(0,10),note:p.note||'',export_id:id}).eq('id',p.tpId))}
+    if(p.tpId){keep.add(p.tpId);await q(SB.from('tender_payments').update({tender_id:tid,amount:amt,currency:cur,paid_on:p.date||iso(Date.now()),note:p.note||'',export_id:id}).eq('id',p.tpId))}
     else{const nid=crypto.randomUUID();keep.add(nid);const note=p.note?p.note+' · '+tag:tag;
-     await q(SB.from('tender_payments').insert({id:nid,tender_id:tid,direction:'in',amount:amt,currency:cur,paid_on:p.date||now.slice(0,10),method:'transfer',note,export_id:id,created_by:UI.uid}))}}
+     await q(SB.from('tender_payments').insert({id:nid,tender_id:tid,direction:'in',amount:amt,currency:cur,paid_on:p.date||iso(Date.now()),method:'transfer',note,export_id:id,created_by:UI.uid}))}}
    for(const p of uxTpOf(id))if(!keep.has(p.id))await q(SB.from('tender_payments').update({export_id:null}).eq('id',p.id))}}
  catch(e){console.warn(e)}
  closeModal();toast(t('ex_saved'),'ok');await reload();render()};
@@ -18959,7 +18959,7 @@ function plmCan(){return PLM_ON&&!isPartner()&&(isAdminUser()||can('price_view')
 function plmEdit(l){if(isPartner())return false;if(l&&l.kind==='buy')return isAdminUser()||(areaEdit('sup')&&can('catalog_manage'));return isAdminUser()||can('catalog_manage')}
 function plmAll(){return(S.priceLists||[]).filter(plmCanSee).sort((a,b)=>String(b.upAt).localeCompare(String(a.upAt)))}
 function plmById(id){return(S.priceLists||[]).find(l=>l.id===id)}
-function plmSt(l){const today=new Date().toISOString().slice(0,10);if(l.from&&l.from>today)return{k:'soon',cls:'info',txt:t('plx_soon')};if(l.to&&l.to<today)return{k:'exp',cls:'bad',txt:t('plx_exp')};
+function plmSt(l){const today=iso(new Date());if(l.from&&l.from>today)return{k:'soon',cls:'info',txt:t('plx_soon')};if(l.to&&l.to<today)return{k:'exp',cls:'bad',txt:t('plx_exp')};
  if(l.to){const d=daysTo(l.to);return{k:'ok',cls:d<=14?'warn':'ok',txt:d<=14?t('plx_ends',{n:d}):t('plx_valid')}}return{k:'ok',cls:'ok',txt:t('plx_open')}}
 function plmParty(l){if(l.kind==='buy'){const s=supById(l.supId);return s?s.name:''}return l.custId?(custName(l.custId)||''):t('plx_general')}
 function plmProdName(pid){const p=(S.products||[]).find(z=>z.id===pid);return p?tx(p.name):''}
@@ -19031,7 +19031,7 @@ Object.assign(A,{
   <label class="f w" id="plm_custw" ${kind==='sale'?'':'hidden'}>${t('plx_cust')}<select class="in" id="plm_cust"><option value="">${t('plx_general')}</option>${custs.map(c=>`<option value="${c.id}" ${l&&l.custId===c.id?'selected':''}>${esc(custName(c.id)||'')}</option>`).join('')}</select></label>
   <label class="f">${t('plx_cur')}<select class="in" id="plm_cur">${['EUR','USD','TRY','UAH','GBP'].map(c=>`<option ${(l?l.cur:'EUR')===c?'selected':''}>${c}</option>`).join('')}</select></label>
   <label class="f">${t('plx_sec')}<select class="in" id="plm_sec"><option value="">—</option>${S.sectors.map(s=>`<option value="${s.id}" ${l&&l.secId===s.id?'selected':''}>${esc(tx(s.name))}</option>`).join('')}</select></label>
-  <label class="f">${t('plx_from')}<input type="date" class="in" id="plm_from" value="${l?l.from:new Date().toISOString().slice(0,10)}"></label>
+  <label class="f">${t('plx_from')}<input type="date" class="in" id="plm_from" value="${l?l.from:iso(new Date())}"></label>
   <label class="f">${t('plx_to')}<input type="date" class="in" id="plm_to" value="${l?l.to:''}"></label>
   <label class="f w">${t('plx_note')}<textarea class="in" id="plm_note" rows="2">${esc(l?l.note:'')}</textarea></label></div></div>
   <div class="mf"><button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" onclick="A.plmSave()">${ic('check','s')} ${t('save')}</button></div>`,'nar');setTimeout(()=>{const e=document.getElementById('plm_n');if(e&&!l)e.focus()},30)},
