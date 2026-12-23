@@ -39,13 +39,21 @@ function rec(t,op,r){if(!UID||!SHARED||t==='proto_ops')return;OPQ.push({tbl:t,op
 async function flush(){FLUSH=null;if(!OPQ.length||!real)return;const b=OPQ.splice(0,200);
  try{const r=await real.from('proto_ops').insert(b).select('id');if(r.error){if(/proto_ops|permission|policy|relation/i.test(r.error.message||''))SHARED=false;unsynced(UID,true);console.warn('ortak kayıt yazılamadı',r.error.message);if(typeof window.__protoErr==='function')window.__protoErr(r.error.message);return}(r.data||[]).forEach(x=>MINE.add(x.id))}catch(e){unsynced(UID,true);console.warn(e)}
  if(OPQ.length)FLUSH=setTimeout(flush,60)}
+// ---- Eski prototip kopyası + canlıda yeniden girilmiş aynı kayıt: ikisi birden gösterilmez (canlıda aynı kalem+firma tek olabilir). Hiçbir kayıt silinmez, yalnız görünüm tekilleştirilir ----
+const DUPCUT=299,GONE=new Map();
+const dupKey=(t,r)=>t==='item_suppliers'?(r.item_id&&r.supplier_id?r.item_id+'|'+r.supplier_id:null):t==='purchase_confirms'?(r.tender_id&&r.supplier_id?r.tender_id+'|'+r.supplier_id:null):null;
+function fixDup(){const keep=new Map(),map=new Map();
+ DB.item_suppliers=(DB.item_suppliers||[]).filter(r=>{const k=dupKey('item_suppliers',r);if(!k)return true;const a=keep.get(k);if(a){map.set(r.id,a.id);if(r.selected)a.selected=true;return false}keep.set(k,r);return true});
+ GONE.forEach((k,id)=>{const a=keep.get(k);if(a)map.set(id,a.id)});
+ const ck=new Map();DB.purchase_confirms=(DB.purchase_confirms||[]).filter(r=>{r.link_ids=[...new Set((r.link_ids||[]).map(i=>map.get(i)||i))];const k=dupKey('purchase_confirms',r);if(!k)return true;const a=ck.get(k);if(a){a.link_ids=[...new Set([...a.link_ids,...r.link_ids])];return false}ck.set(k,r);return true});
+ (DB.purchase_orders||[]).forEach(p=>(Array.isArray(p.lines)?p.lines:[]).forEach(l=>{if(l&&map.has(l.ref))l.ref=map.get(l.ref)}))}
 function applyOp(o){const t=o.tbl;if(!DB[t])DB[t]=[];const T=DB[t];if(o.k==='undefined'&&o.row){if(PK[t])o.k=keyOf(t,o.row);else{if(o.row.id==null)o.row.id='legacy-'+o.id;o.k=String(o.row.id)}}const i=T.findIndex(r=>keyOf(t,r)===o.k);
- if(o.op==='put'){if(i>=0)T[i]=o.row;else T.push(o.row)}else if(i>=0){T.splice(i,1);if(t==='shipments'){DB.shipment_items=DB.shipment_items.filter(r=>r.shipment_id!==o.k);DB.tender_shipments=DB.tender_shipments.filter(r=>r.shipment_id!==o.k)}}}
+ if(o.op==='put'){if(i>=0)T[i]=o.row;else T.push(o.row)}else if(i>=0){const dk=dupKey(t,T[i]);T.splice(i,1);if(dk){if(o.id>DUPCUT)DB[t]=DB[t].filter(r=>dupKey(t,r)!==dk);else if(t==='item_suppliers')GONE.set(o.k,dk)}if(t==='shipments'){DB.shipment_items=DB.shipment_items.filter(r=>r.shipment_id!==o.k);DB.tender_shipments=DB.tender_shipments.filter(r=>r.shipment_id!==o.k)}}}
 async function pull(){if(!real||!SHARED)return 0;let n=0,foreign=0;
  for(;;){let r;try{r=await real.from('proto_ops').select('id,uid,tbl,op,k,row').gt('id',LAST).order('id',{ascending:true}).limit(1000)}catch(e){return foreign}
   if(r.error){if(/proto_ops|relation|schema cache/i.test(r.error.message||''))SHARED=false;return foreign}
   const d=r.data||[];d.forEach(o=>{applyOp(o);LAST=Math.max(LAST,o.id);if(o.uid!==UID&&!MINE.has(o.id))foreign++});n+=d.length;if(d.length<1000)break}
- if(n)save();return foreign}
+ if(n){fixDup();save()}return foreign}
 window.__protoPullNow=async function(){if(!UID)return 0;const f=await pull();if(f&&typeof window.__protoChanged==='function')window.__protoChanged(f);return f};
 function startPoll(){if(POLL)clearInterval(POLL);POLL=setInterval(async()=>{if(document.hidden||!UID)return;const f=await pull();if(f&&typeof window.__protoChanged==='function')window.__protoChanged(f)},15000)}
 function B(table){this.t=table;this.f=[];this.op='select';this.ord=null;this.lim=null;this.one=0;this.ret=false}
@@ -87,7 +95,7 @@ async function openUser(u,fresh){UID=u;SHARED=true;const c=fresh?null:load(u);
   DB=S0;LAST=0}
  // kimliksiz satırlara kimlik ver (eski sürüm yeni tablolara kimliksiz yazıyordu)
  TABLES.forEach(t=>{if(!PK[t])(DB[t]||[]).forEach(r=>{if(r&&r.id==null)r.id=uuid()})});
- await pull();save();startPoll()}
+ await pull();fixDup();save();startPoll()}
 const STORE={};
 function localUrl(b,p){return STORE[b+'/'+p]?STORE[b+'/'+p].url:null}
 window.__PROTO={
@@ -21507,6 +21515,12 @@ docGenCard=function(x){if(!areaOk('doc'))return'';const drafts=(S.docDrafts||[])
  return`<section class="card" id="sec-docgen"><div class="ch"><h2>${ic('picture_as_pdf','s')} ${t('dg_title')}</h2>${lockTag()}</div><div class="cp dgx"><div class="dgx-l">${DB_KINDS.slice(0,4).filter(k=>foDoc(k)).map(row).join('')}</div>
  ${drafts.length?`<div class="subh dgx-h">${t('db_drafts')}</div><div class="dgx-l">${drafts.map(d=>`<div class="dgx-r"><button type="button" class="dgx-m" onclick="A.dbOpen('${d.id}')">${ic('description','s')}<span>${esc(d.data.no)}<small>${t('db_k_'+d.kind)} · ${fd(String(d.updated_at).slice(0,10))}</small></span></button>${ic('chevron_right','s')}</div>`).join('')}</div>`:''}<p class="sm mut" hidden></p></div></section>`};
 if(typeof PR_NEW!=='undefined')PR_NEW.unshift(['grid_view','Talep sayfasında düğmeler düzene girdi','"Belge oluştur"da her belge tek satır: satıra dokununca düzenleyici açılır, TR ve UK düğmeleri PDF indirir. Bütün bölüm başlıklarında düğmeler aynı boyda ve aynı hizada.','tenders']);
+T.pv_dup2=['Fazla olan satırı çöp kutusu simgesiyle silebilirsiniz.','Delete the extra row with the bin icon.','Зайвий рядок можна видалити значком кошика.'];
+// karşılaştırma başlığında telefonda kısa firma adı; satır başındaki sarkık "·" işaretleri kalkar
+function gridPaint(){if(UI.route!=='tender')return;const m=document.getElementById('main');if(!m)return;
+ m.querySelectorAll('#sec-cmp table.cm').forEach(tb=>{const h=tb.querySelectorAll('thead th[data-supplier]');const row=tb.querySelector('tbody tr:has(td[data-f])');if(!row)return;const c=row.querySelectorAll('td[data-f]');if(c.length!==h.length)return;h.forEach((th,i)=>{const b=th.querySelector('.lnk');if(b&&!b.dataset.sn){b.dataset.sn=c[i].dataset.f;b.title=b.textContent.trim();b.setAttribute('aria-label',b.title)}})});
+ m.querySelectorAll('.pc-s .xs.mut,.te-row b+.mut').forEach(e=>{const n=e.firstChild;if(n&&n.nodeType===3&&/^\s*·\s*/.test(n.textContent))n.textContent=n.textContent.replace(/^\s*·\s*/,'')})}
+const _renderGR=render;render=function(){const r=_renderGR.apply(this,arguments);try{if(UI.uid)gridPaint()}catch(e){console.warn('grid',e)}return r};
 document.head.insertAdjacentHTML('beforeend',`<style id="grid-css">
 #sec-docgen .qp-b{display:none!important}
 .dgx{padding-top:12px!important}.dgx-l{border:1px solid var(--line);border-radius:10px;overflow:hidden}.dgx-h{margin:14px 0 6px!important}
@@ -21538,6 +21552,28 @@ document.head.insertAdjacentHTML('beforeend',`<style id="grid-css">
  #main.cp-t .ux-gaps .ux-gh>.btn{flex:1 0 100%}
  #main.cp-t #sec-cnotes .row:has(>.btn:nth-child(5)){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}#main.cp-t #sec-cnotes .row:has(>.btn:nth-child(5))>.btn{justify-content:center;min-height:40px!important;padding:0 6px!important;margin:0!important}
  #main.cp-t #sec-pay .py-g b:not(.py-gh b):not(.py-subh b){overflow:visible!important;text-overflow:clip!important;font-size:12.5px!important;letter-spacing:-.02em}
+ /* uzun ad alt satıra iner, düğmenin altına girmez */
+ #main.cp-t .te-row b,#main.cp-t .pl-who>b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.3;display:block}
+ #main.cp-t .te-row>.row{flex:none;flex-wrap:nowrap!important}#main.cp-t .te-row .grow b+.mut{margin-right:4px}
+ #main.cp-t .pl-who{position:relative;padding-left:30px;min-height:24px}#main.cp-t .pl-who>.bs-cb{position:absolute;left:0;top:0;margin:0!important}#main.cp-t .pl-who>.pl-tag{margin:3px 6px 0 0!important}#main.cp-t .pl-who>.pl-for{display:block}#main.cp-t .pl-ln:has(.bs-cb)>.pl-calc{padding-left:30px}
+ #main.cp-t .pl-ln{align-items:start;padding:10px 8px 10px 12px!important;gap:4px 10px!important}#main.cp-t .pl-a{display:flex;gap:4px;justify-self:end}#main.cp-t .pl-tot{text-align:end}
+ #main.cp-t .pv-nm .lnk{display:block;min-width:0;max-width:100%;white-space:normal!important}#main.cp-t .pv-nm b{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal!important;overflow:hidden!important;line-height:1.3;text-align:left}
+ #main.cp-t .pv-act{flex:1 0 100%;gap:8px}#main.cp-t .pv-act .btn{flex:1 1 0;justify-content:center;min-height:40px!important;width:auto!important}#main.cp-t .pv-act .hm{display:inline!important}
+ #main.cp-t .po-s{justify-content:space-between}#main.cp-t .pc-s>span{min-width:0!important}#main.cp-t .pc-s>span>b{flex:0 1 auto}#main.cp-t :is(.po-s,.pc-s)>.btn{min-width:104px;justify-content:center;min-height:36px!important}
+ #main.cp-t .pl-grand>b{overflow:visible!important;text-overflow:clip!important;flex:none!important;white-space:nowrap}#main.cp-t .pl-grand>span{min-width:0}
+ /* etiketler */
+ #main.cp-t .tm-tags{gap:8px!important}#main.cp-t .tm-tags>.tag{margin:0!important;display:inline-flex;align-items:center;min-height:30px;line-height:1.2}
+ #main.cp-t .tm-tsel{flex:1 0 100%;width:100%!important;max-width:none!important;height:42px!important;min-height:0!important;padding:0 34px 0 12px!important;line-height:normal!important;margin:4px 0 0!important}
+ #main.cp-t .tm-tnew{flex:1 0 100%;display:flex!important;gap:8px;margin:0!important}#main.cp-t .tm-tnew .in{flex:1 1 0;min-width:0;width:auto!important;max-width:none!important;height:42px!important;margin:0!important}#main.cp-t .tm-tnew .btn{flex:none;min-height:42px!important;margin:0!important}
+ /* karşılaştırma tablosu: küçük yazı, dar sütun, kısa firma adı; hücrede firma adı tekrarlanmaz */
+ #main.cp-t .cm{font-size:12px!important}#main.cp-t .cm :is(td,th){padding:6px 7px!important;line-height:1.3!important;vertical-align:top}
+ #main.cp-t .cm .cm-sticky{min-width:104px!important;width:104px!important;max-width:104px!important}#main.cp-t .cm th.cm-sticky,#main.cp-t .cm th.cm-sticky .xs{font-size:11.5px!important}
+ #main.cp-t .cm th.cm-sticky b{font-size:12px!important;font-weight:600;white-space:normal!important;overflow:hidden!important;overflow-wrap:anywhere;line-height:1.3;display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+ #main.cp-t .cm thead th .lnk[data-sn]{font-size:0!important;white-space:nowrap;min-height:0!important;padding-top:0!important;padding-bottom:0!important}#main.cp-t .cm thead th .lnk[data-sn]::after{content:attr(data-sn);font-size:12.5px;font-weight:650}
+ #main.cp-t #sec-cmp table.cm{width:max-content!important;min-width:100%!important}#main.cp-t .cm :is(td,thead th):not(.cm-sticky):not([colspan]){min-width:100px;max-width:124px;white-space:normal!important}#main.cp-t .cm th.cm-sticky .btn.ico{width:24px!important;min-width:0!important;height:28px;min-height:0!important;padding:0!important}#main.cp-t .cm td[data-f]::before{display:none!important}
+ #main.cp-t .cm td b{font-size:12.5px!important}#main.cp-t .cm td small{font-size:11.5px!important;line-height:1.3!important}#main.cp-t .cm td .pl-tag{margin:2px 0 0!important;font-size:11px!important;padding:0 6px!important}
+ #main.cp-t .cm td .btn{font-size:12px!important;min-height:34px!important}
+ #main.cp-t .pl-calc{white-space:normal!important;min-width:0}
  #main.cp-t #sec-pay :is(.py-gh,.py-subh,.py-ch) .btn{min-width:128px;justify-content:center}
 }
 @media(max-width:350px){#main.cp-t #sec-sup.shut>.acc-h>.cp-v{display:none!important}#main.cp-t #sec-log *{overflow-wrap:anywhere;min-width:0}.dgx-q .btn{width:56px}.dgx-m{padding-left:10px;gap:8px;font-size:14px}#main.cp-t #sec-cnotes .row:has(>.btn:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}}
