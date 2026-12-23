@@ -21470,7 +21470,7 @@ if(!knPaths.send)knPath('send','M21 3 10 14M21 3l-7 18-4-7-7-4z');
 PR_NEW.unshift(['send','Yeni durum: Teklif verildi','Teklifi verince durumu "Teklif verildi" yapın: talep Geciken listesinden çıkar, kaç gündür sonuç beklediğiniz görünür. "Kaybedildi" seçince nedeni sorulur; nedenler Raporlar sayfasında toplanır.','tenders']);
 document.head.insertAdjacentHTML('beforeend',`<style id="sn-css">.st.sent{background:var(--cyan-soft,#DDF3F8);color:var(--cyan,#0B6478)}:root[data-theme=dark] .st.sent{background:#12363F;color:#8FD6E6}.dw-b u.sent,.hb-t i.st-sent{background:#7A5BC7}#sn_x:empty{display:none}</style>`);
 
-// ================= Kontrol paneli: "Bildirimlere izin ver" (2026-12-23) — şimdilik YALNIZ prototip (build_live SKIP) =================
+// ================= Kontrol paneli: "Bildirimlere izin ver" (2026-12-23) — canlı + prototip =================
 // Bu cihazda bildirim açık değilse panelin üstünde kısa bir kart çıkar. Canlıda izin 09:00 özetini de açar; prototipte yalnız deneme bildirimi gelir.
 Object.assign(T,{
  pa_t:['Her sabah 09:00 özeti telefonunuza gelsin','Get the 09:00 summary on your phone','Отримуйте підсумок о 09:00 на телефон'],
@@ -21496,7 +21496,7 @@ Object.assign(A,{
  paLater(){try{localStorage.setItem(PA_K(),String(Date.now()+7*864e5))}catch(_){}paPaint()}});
 let PA_U='';
 const _renderPA=render;render=function(){const r=_renderPA.apply(this,arguments);try{if(UI.uid&&UI.route==='dash'){if(PA_U!==UI.uid){PA_U=UI.uid;PA_ST='';paCheck().catch(e=>console.warn('uk pa',e))}else paPaint()}}catch(e){console.warn('uk pa',e)}return r};
-PR_NEW.unshift(['notifications_active','Bildirime tek dokunuşla izin','Bildirim kapalıysa kontrol panelinin üstünde "İzin ver" kartı çıkar. "Sonra" derseniz 7 gün görünmez.','dash']);
+if(typeof PR_NEW!=='undefined')PR_NEW.unshift(['notifications_active','Bildirime tek dokunuşla izin','Bildirim kapalıysa kontrol panelinin üstünde "İzin ver" kartı çıkar. "Sonra" derseniz 7 gün görünmez.','dash']);
 document.head.insertAdjacentHTML('beforeend',`<style id="pa-css">.pa-card{display:flex;align-items:center;gap:14px;padding:12px 16px!important;margin:0 0 16px!important}.pa-i{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--acc-soft);color:var(--acc)}.pa-x{flex:1;min-width:0}.pa-x b{display:block;font-size:15px;line-height:1.35}.pa-x small{display:block;color:var(--mut);font-size:13px;line-height:1.45;margin-top:2px}.pa-a{display:flex;gap:8px;flex:none}
 @media(max-width:700px){.pa-card{flex-wrap:wrap;align-items:flex-start}.pa-x{flex:1 1 calc(100% - 54px)}.pa-a{width:100%}.pa-a .btn{flex:1;min-height:44px;justify-content:center}}</style>`);
 

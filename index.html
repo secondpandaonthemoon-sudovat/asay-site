@@ -7197,6 +7197,8 @@ function canSeeTender(x,u){u=u||me();if(!u)return false;if(isPartner(u))return x
 const visTenders=()=>S.tenders.filter(x=>canSeeTender(x));
 function canSeeTask(k,u){u=u||me();if(isPartner(u))return k.assigneeId===u.id;if(can('task_manage',u)&&can('tender_view_all',u))return true;return k.assigneeId===u.id||k.assignerId===u.id}
 const ACTIVE=['new','rev','off'];
+// son teklif tarihi yalnız teklif verilene kadar işler (gecikme, hatırlatma, takvim)
+const QUOTING=['new','rev','off'];
 function unreadCount(x){const u=me();if(!u)return 0;return x.messages.filter(m=>m.uid!==u.id&&!m.readBy.includes(u.id)).length}
 function logText(l){return t(l.k,fmtP(l.p))}
 function optLabel(fl,val){if(fl.type==='bool'){return val==='Evet'?t('yes'):val==='Hayır'?t('no'):val}if(fl.type==='select'){const o=fl.options.find(o=>o.tr===val);return o?tx(o):val}return val}
@@ -7278,7 +7280,7 @@ function vLogin(){
 function vDash(){
  const u=me(),tv=visTenders(),act=tv.filter(x=>ACTIVE.includes(x.status));
  const new7=tv.filter(x=>Date.now()-x.createdAt<=7*DAY);
- const due14=act.filter(x=>{const n=daysTo(x.offerDeadline);return n!==null&&n>=0&&n<=14});
+ const due14=act.filter(x=>{const n=QUOTING.includes(x.status)?daysTo(x.offerDeadline):null;return n!==null&&n>=0&&n<=14});
  const vt=S.tasks.filter(k=>canSeeTask(k));
  const late=vt.filter(k=>!k.done&&k.due&&daysTo(k.due)<0);
  const kp=(n,label,icon,bg,fg,go)=>`<button class="kpi" onclick="${go}"><span class="row sb"><span class="mut sm">${label}</span><span class="ki" style="background:${bg};color:${fg}">${ic(icon,'f')}</span></span><span class="n">${n}</span></button>`;
@@ -7321,7 +7323,7 @@ function vTenders(){
   <input class="in grow" id="tq" placeholder="${t('search')}" value="${esc(f.q)}" oninput="A.tQ(this.value)">
  ${tagFilterHtml()}
  ${isPartner()?'':`<select class="in" style="width:auto;max-width:240px" aria-label="${t('institution')}" onchange="A.tSet('customer',this.value)"><option value="">${t('all_customers')}</option>${custOptsGrouped(f.customer)}</select>`}
- <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${['new','rev','off','won','won_ship','won_dlv','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${s.startsWith('won_')?'— '+t('sf_'+s):t('s_'+s)}</option>`).join('')}</select></div></div>
+ <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${[...ACTIVE,'won','won_ship','won_dlv','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${s.startsWith('won_')?'— '+t('sf_'+s):t('s_'+s)}</option>`).join('')}</select></div></div>
  <div id="tlist">${tList()}</div></div>`)}
 function tList(){
  const a=filteredTenders(),f=UI.tf;const pages=Math.max(1,Math.ceil(a.length/10));if(f.page>pages)f.page=pages;
@@ -7336,9 +7338,9 @@ function tList(){
  const scl=x=>{const s=sectorById(x.sectorId);return (s?' sc sc-'+secColor(s):'')+rowState(x)};
  const stc=x=>stTag(x.status)+shipMini(x);
  const table=`<div class="scroll tdesk"><table class="tbl"><thead><tr><th>${t('ref')}</th><th>${t('title')}</th><th>${t('institution')}</th><th>${t('status')}</th><th>${t('offer_deadline')}</th><th class="r">${t('unread')}</th></tr></thead><tbody>
- ${rows.map(x=>{const tg=tagsOf(x),pt=partOf(x);return`<tr class="click${scl(x)}" onclick="A.open('${x.id}')"><td class="mono nw sm">${esc(x.ref)}</td><td><div class="ttl">${esc(tx(x.title))}</div><div class="tmeta">${meta(x)}</div>${tg?`<div class="ttags">${tg}</div>`:''}</td><td class="sm"><div>${instOf(x)||'—'}</div>${placeOf(x)?`<div class="xs mut">${placeOf(x)}</div>`:''}${pt?`<div class="xs mut">${ic('handshake','s')} ${pt}</div>`:''}</td><td><div class="col" style="gap:4px;align-items:flex-start">${stc(x)}</div></td><td class="nw">${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</td><td class="r">${unr(x)||'<span class="faint">—</span>'}</td></tr>`}).join('')}
+ ${rows.map(x=>{const tg=tagsOf(x),pt=partOf(x);return`<tr class="click${scl(x)}" onclick="A.open('${x.id}')"><td class="mono nw sm">${esc(x.ref)}</td><td><div class="ttl">${esc(tx(x.title))}</div><div class="tmeta">${meta(x)}</div>${tg?`<div class="ttags">${tg}</div>`:''}</td><td class="sm"><div>${instOf(x)||'—'}</div>${placeOf(x)?`<div class="xs mut">${placeOf(x)}</div>`:''}${pt?`<div class="xs mut">${ic('handshake','s')} ${pt}</div>`:''}</td><td><div class="col" style="gap:4px;align-items:flex-start">${stc(x)}</div></td><td class="nw">${dueTag(x.offerDeadline,!QUOTING.includes(x.status))}</td><td class="r">${unr(x)||'<span class="faint">—</span>'}</td></tr>`}).join('')}
  </tbody></table></div>`;
- const cards=`<div class="tcards">${rows.map(x=>{const tg=tagsOf(x),inst=instOf(x),pl=placeOf(x);return`<button class="tcard${scl(x)}" onclick="A.open('${x.id}')"><span class="row sb" style="gap:8px"><span class="mono xs mut">${esc(x.ref)}</span><span class="row" style="gap:4px">${stc(x)}</span></span><span class="ttl">${esc(tx(x.title))}</span>${inst||pl?`<span class="sm mut">${ic('apartment','s')} ${[inst,pl].filter(Boolean).join(' · ')}</span>`:''}<span class="tmeta">${meta(x)}</span>${tg?`<span class="ttags">${tg}</span>`:''}<span class="row sb" style="gap:8px">${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}${unr(x)}</span></button>`}).join('')}</div>`;
+ const cards=`<div class="tcards">${rows.map(x=>{const tg=tagsOf(x),inst=instOf(x),pl=placeOf(x);return`<button class="tcard${scl(x)}" onclick="A.open('${x.id}')"><span class="row sb" style="gap:8px"><span class="mono xs mut">${esc(x.ref)}</span><span class="row" style="gap:4px">${stc(x)}</span></span><span class="ttl">${esc(tx(x.title))}</span>${inst||pl?`<span class="sm mut">${ic('apartment','s')} ${[inst,pl].filter(Boolean).join(' · ')}</span>`:''}<span class="tmeta">${meta(x)}</span>${tg?`<span class="ttags">${tg}</span>`:''}<span class="row sb" style="gap:8px">${dueTag(x.offerDeadline,!QUOTING.includes(x.status))}${unr(x)}</span></button>`}).join('')}</div>`;
  return table+cards+`<div class="pager" style="justify-content:space-between"><span>${t('results',{n:a.length})}</span>${pager(a.length,f.page,'A.tPage').replace('<div class="pager">','<div class="row">')}</div>`}
 
 // ---------- talep detayı ----------
@@ -7353,7 +7355,7 @@ function vTender(){
  const showPrice=can('price_view')&&!isPartner();
  const docs=x.docs.filter(d=>d.kind!=='price'||showPrice);
  return shell(`<div class="crumb"><button onclick="A.go('tenders')">${t('nav_tenders')}</button>${ic('chevron_right','s')}<span class="mono">${esc(x.ref)}</span></div>
- ${ph(esc(tx(x.title)),`<span class="row" style="gap:8px">${stTag(x.status)} ${shipMini(x)} ${priTag(x.priority)} ${s?secTag(s):''} <span class="tag">${ic((x.coOwners||[]).length?'group':'person','s')} ${esc(uName(x.ownerId))}${(x.coOwners||[]).length?' +'+x.coOwners.length:''}</span> ${dueTag(x.offerDeadline,!ACTIVE.includes(x.status))}</span>`,
+ ${ph(esc(tx(x.title)),`<span class="row" style="gap:8px">${stTag(x.status)} ${shipMini(x)} ${priTag(x.priority)} ${s?secTag(s):''} <span class="tag">${ic((x.coOwners||[]).length?'group':'person','s')} ${esc(uName(x.ownerId))}${(x.coOwners||[]).length?' +'+x.coOwners.length:''}</span> ${dueTag(x.offerDeadline,!QUOTING.includes(x.status))}</span>`,
  `<button class="btn" onclick="A.exportTender('${x.id}')">${ic('download')} ${t('xl_export')}</button>${isAdminUser()?`<button class="btn dan" onclick="A.deleteTender('${x.id}')">${ic('delete')} ${t('delete_tender')}</button>`:''}${can('tender_status')?`<button class="btn" onclick="A.statusModal('${x.id}')">${ic('swap_horiz')} ${t('change_status')}</button>`:''}${can('tender_edit')?`<button class="btn pri" onclick="A.editInfo('${x.id}')">${ic('edit')} ${t('edit_info')}</button>`:''}`)}
  ${s&&s.defense?`<div class="note warn" style="margin-bottom:14px">${ic('gavel')}<div>${t('defense_note')}</div></div>`:''}
  <div class="dlay"><div class="col" style="gap:16px">
@@ -7911,7 +7913,7 @@ kPick(id,due){UI.kf.d=due;if(UI.kf.z==='week')UI.kf.z='day';render();setTimeout(
   for(const fid of it.files){const m=S.fileMeta[fid];if(m){await SB.storage.from('files').remove([m.path]);await SB.from('files').delete().eq('id',fid)}}
   if(!await saveX(SB.from('items').delete().eq('id',iid)))return;await act(tid,'item_deleted',{x:it.name});await reload();render()})},
  // durum & bilgi
- statusModal(tid){const x=tenderById(tid);openModal(mHead(t('change_status'))+`<div class="mb col"><label class="f">${t('status')}<select class="in" id="sm_s">${['new','rev','off','won','lost','arc'].map(s=>`<option value="${s}" ${x.status===s?'selected':''}>${t('s_'+s)}</option>`).join('')}</select></label><label class="f">${t('status_note')}<textarea class="in" id="sm_n"></textarea></label><p class="xs mut" style="margin:0">${ic('translate','s')} ${t('auto_tr_note')}</p></div>`+mFoot(`A.saveStatus('${tid}')`),'nar')},
+ statusModal(tid){const x=tenderById(tid);openModal(mHead(t('change_status'))+`<div class="mb col"><label class="f">${t('status')}<select class="in" id="sm_s">${[...ACTIVE,'won','lost','arc'].map(s=>`<option value="${s}" ${x.status===s?'selected':''}>${t('s_'+s)}</option>`).join('')}</select></label><label class="f">${t('status_note')}<textarea class="in" id="sm_n"></textarea></label><p class="xs mut" style="margin:0">${ic('translate','s')} ${t('auto_tr_note')}</p></div>`+mFoot(`A.saveStatus('${tid}')`),'nar')},
  async saveStatus(tid){const x=tenderById(tid),ns=v('sm_s'),note=v('sm_n');if(ns===x.status){closeModal();return}
   if(!await saveX(SB.from('tenders').update({status:ns}).eq('id',tid)))return;
   const L0=lang();await act(tid,'st_changed',{a:'s_'+x.status,b:'s_'+ns},note?{_src:L0,[L0]:note}:{});
@@ -10019,7 +10021,7 @@ function rpData(){const from=rpRange();const sec=(UI.rp&&UI.rp.sec)||'';
  let sales=0,profit=0,hasSale=false,noRate=false;const rb=fxBase();if(areaOk('prf'))won.forEach(x=>{const p=profitOf(x);if(p.hasSale){const s1=fxConv(p.sale,p.base,rb),p1=fxConv(p.profit,p.base,rb);if(s1==null||p1==null){noRate=true;return}hasSale=true;sales+=s1;profit+=p1}if(p.noRate)noRate=true});
  const spend={};if(spAllowed()){const b=fxBase();a.filter(x=>x.status==='won').forEach(x=>{const d=tenderSupDebt(x);Object.keys(d).forEach(sid=>Object.keys(d[sid]).forEach(cu=>{const c=fxConv(d[sid][cu],cu,b);if(c!=null)spend[sid]=(spend[sid]||0)+c}))})}
  return{a,won,lost,months,
-  status:['new','rev','off','won','lost','arc'].map(s=>[t('s_'+s),a.filter(x=>x.status===s).length,s]).filter(z=>z[1]),
+  status:[...ACTIVE,'won','lost','arc'].map(s=>[t('s_'+s),a.filter(x=>x.status===s).length,s]).filter(z=>z[1]),
   sector:cnt(a,x=>{const s=sectorById(x.sectorId);return s?tx(s.name):''}),
   country:cnt(a,x=>x.countryCode?countryName(x.countryCode):x.country),
   cust:cnt(a,x=>x.customerId?custName(x.customerId):x.institution).slice(0,8),
@@ -10099,7 +10101,7 @@ function remList(u){u=u||me();const c=remCfg();const adm=isAdminUser(u);const R=
  const isMine=x=>x.ownerId===u.id||(x.coOwners||[]).includes(u.id)||x.createdBy===u.id;const mine=x=>UI.rmMine?isMine(x):true;
  const push=(x,kind,date,maxD)=>{if(!date)return;const d=daysTo(date);if(d===null)return;if(d<0||d<=maxD)R.push({x,kind,date,d})};
  visTenders().filter(mine).forEach(x=>{
-  if(ACTIVE.includes(x.status)){push(x,'offer',x.offerDeadline,Math.max(0,...c.offer));push(x,'app',x.appDeadline,Math.max(0,...c.app))}
+  if(QUOTING.includes(x.status)){push(x,'offer',x.offerDeadline,Math.max(0,...c.offer));push(x,'app',x.appDeadline,Math.max(0,...c.app))}
   if(x.status==='won'&&shipAgg(x).st!=='delivered')push(x,'due',x.deadline,Math.max(0,...c.due))});
  if(c.tasks)S.tasks.filter(k=>canSeeTask(k)&&!k.done&&k.due&&(UI.rmMine?k.assigneeId===u.id:true)).forEach(k=>{const d=daysTo(k.due);if(d!==null&&d<=0)R.push({k,kind:'task',date:k.due,d})});
  return R.sort((a,b)=>a.d-b.d)}
@@ -10197,7 +10199,7 @@ function accSave(){try{localStorage.setItem('acc_open',JSON.stringify(UI.accOpen
 function ovwSection(x){const tasks=S.tasks.filter(k=>k.tenderId===x.id&&(!isPartner()||k.assigneeId===UI.uid));const secs=tenderSecIds(x).length;const cur=tenderCur(x);
  const box=(sec,i,lbl,val,sub,cls='')=>`<button class="ovb ${cls}" onclick="A.accGo('${sec}')"><span class="ovb-i">${ic(i,'s')}</span><span class="ovb-l">${lbl}</span><span class="ovb-v">${val}</span>${sub?`<span class="ovb-s">${sub}</span>`:''}</button>`;
  const B=[];
- if(x.offerDeadline){const d=daysTo(x.offerDeadline);B.push(box('sec-info','alarm',t('ov_due'),fd(x.offerDeadline),d===0?t('ov_today'):d>0?t('ov_days',{n:d}):t('ov_past',{n:-d}),ACTIVE.includes(x.status)&&d>=0&&d<=7?'warn':''))}
+ if(x.offerDeadline){const d=daysTo(x.offerDeadline);B.push(box('sec-info','alarm',t('ov_due'),fd(x.offerDeadline),d===0?t('ov_today'):d>0?t('ov_days',{n:d}):t('ov_past',{n:-d}),QUOTING.includes(x.status)&&d>=0&&d<=7?'warn':''))}
  B.push(box('sec-info',(x.coOwners||[]).length?'group':'person',t('ov_owner'),esc(uName(x.ownerId)),(x.coOwners||[]).length?esc(x.coOwners.map(uName).join(', ')):''));
  const inst=x.customerId?custName(x.customerId):x.institution;if(inst)B.push(box('sec-info','corporate_fare',t('ov_inst'),esc(inst),esc([x.countryCode?countryName(x.countryCode):x.country].filter(Boolean).join(''))));
  B.push(box('sec-items','inventory_2',t('ov_items'),(x.items||[]).length,secs>1?t('ov_sectors',{n:secs}):''));
@@ -10401,7 +10403,7 @@ function remBucket(d){return d<0?'late':d<=1?'soon':d<=7?'week':'later'}
 function remWhen2(d){return d<0?t('rm_ago',{n:-d}):d===0?t('rm_today'):t('rm_in',{n:d})}
 // talebin bütün kilometre taşları (hatırlatma doğuranlar işaretli)
 function remMilestones(x,hit){const M=[];const add=(kind,date,icon,sec)=>{if(!date)return;const d=daysTo(date);if(d===null)return;M.push({kind,date,d,icon,sec,hit:hit.has(kind)})};
- if(ACTIVE.includes(x.status)){add('app',x.appDeadline,'how_to_reg','sec-info');add('offer',x.offerDeadline,'request_quote','sec-info')}
+ if(QUOTING.includes(x.status)){add('app',x.appDeadline,'how_to_reg','sec-info');add('offer',x.offerDeadline,'request_quote','sec-info')}
  if(x.status==='won'||hit.has('due'))add('due',x.deadline,'local_shipping','sec-ship');
  return M.filter(m=>m.hit||m.d>=0).sort((a,b)=>a.d-b.d)}
 function remGroups(){const R=remList();const G=new Map();const loose=[];
@@ -15028,7 +15030,7 @@ function filteredTenders(){
  if(f.preset==='active')a=a.filter(x=>ACTIVE.includes(x.status));
  if(f.preset==='new7')a=a.filter(x=>Date.now()-x.createdAt<=7*DAY);
  if(f.preset==='due7')a=a.filter(p7Next);if(f.preset==='late')a=a.filter(p10Late);if(f.preset==='today')a=a.filter(p10Today);if(f.preset==='mine')a=a.filter(p10Mine);
- if(f.preset==='due14')a=a.filter(x=>ACTIVE.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<14);
+ if(f.preset==='due14')a=a.filter(x=>QUOTING.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<14);
  if(f.q)a=a.filter(x=>p7Match(x,f.q));
  // "Sorumlu" (asıl + ortak sorumlu) ve "Sıralama" seçimleri: önceden listeye bağlı değildi (2026-12-22)
  if(f.owner)a=a.filter(x=>x.ownerId===f.owner||(x.coOwners||[]).includes(f.owner));
@@ -15047,7 +15049,7 @@ function vTenders(){
   <input class="in grow" id="tq" type="search" aria-label="${t('search')}" placeholder="${px('Referans, konu, ürün, kurum…','Код, назва, товар, клієнт…')}" value="${esc(f.q)}" oninput="A.tQ(this.value)">
  ${tagFilterHtml()}
  ${isPartner()?'':`<select class="in" style="width:auto;max-width:240px" aria-label="${t('institution')}" onchange="A.tSet('customer',this.value)"><option value="">${t('all_customers')}</option>${custOptsGrouped(f.customer)}</select>`}
- <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${['new','rev','off','won','won_ship','won_dlv','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${s.startsWith('won_')?'— '+t('sf_'+s):t('s_'+s)}</option>`).join('')}</select></div></div>
+ <select class="in" style="width:auto" onchange="A.tSet('status',this.value)"><option value="">${t('all_status')}</option>${[...ACTIVE,'won','won_ship','won_dlv','lost','arc'].map(s=>`<option value="${s}" ${f.status===s?'selected':''}>${s.startsWith('won_')?'— '+t('sf_'+s):t('s_'+s)}</option>`).join('')}</select></div></div>
  <div id="tlist">${tList()}</div></div>`)}
 
 function tList(){
@@ -15697,7 +15699,7 @@ function knListBar(){
  const f=UI.tf,all=visTenders(),pins=knPins();
  const owners=[...new Set(all.flatMap(x=>[x.ownerId,...(x.coOwners||[])])).values()].filter(id=>id&&userById(id)).sort((a,b)=>uName(a).localeCompare(uName(b),LI?'uk':'tr'));
  const sel=f.pinned?'pins':f.preset||f.status||'';
- const sets=[['',t('all'),all.length],['mine',px('Bana atanan','Мої'),all.filter(p10Mine).length],['late',px('Geciken','Прострочені'),all.filter(p10Late).length],['today',t('today'),all.filter(p10Today).length],['active',knText('Aktif','Активні'),all.filter(x=>ACTIVE.includes(x.status)).length],['due7',knText('7 gün','7 днів'),all.filter(p7Next).length],['due14',knText('14 gün','14 днів'),all.filter(x=>ACTIVE.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<14).length],['won',knText('Kazanılan','Виграні'),all.filter(x=>x.status==='won').length],['pins',knText('Sabitler','Закріплені'),all.filter(x=>pins.has(x.id)).length]];
+ const sets=[['',t('all'),all.length],['mine',px('Bana atanan','Мої'),all.filter(p10Mine).length],['late',px('Geciken','Прострочені'),all.filter(p10Late).length],['today',t('today'),all.filter(p10Today).length],['active',knText('Aktif','Активні'),all.filter(x=>ACTIVE.includes(x.status)).length],['due7',knText('7 gün','7 днів'),all.filter(p7Next).length],['due14',knText('14 gün','14 днів'),all.filter(x=>QUOTING.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<14).length],['won',knText('Kazanılan','Виграні'),all.filter(x=>x.status==='won').length],['pins',knText('Sabitler','Закріплені'),all.filter(x=>pins.has(x.id)).length]];
  return `<div class="knListBar"><div class="knViews">${sets.map(([k,name,n])=>`<button aria-pressed="${sel===k}" onclick="A.p10Tab('${k}')" data-view="${k}">${name}<small>${n}</small></button>`).join('')}</div>
  <div class="knTools">${isPartner()?'':`<select class="in" aria-label="${knText('Sorumlu','Відповідальний')}" onchange="A.tSet('owner',this.value)"><option value="">${knText('Tüm sorumlular','Усі відповідальні')}</option>${owners.map(i=>`<option value="${esc(i)}" ${f.owner===i?'selected':''}>${esc(uName(i))}</option>`).join('')}</select>`}
  <select class="in" aria-label="${knText('Sıralama','Сортування')}" onchange="A.tSet('sort',this.value)"><option value="">${knText('Önce en yeni','Спочатку нові')}</option><option value="date" ${f.sort==='date'?'selected':''}>${knText('Son teklif tarihi','За терміном')}</option><option value="name" ${f.sort==='name'?'selected':''}>${knText('Başlık A–Z','За назвою')}</option></select>
@@ -15710,12 +15712,12 @@ function knSwitch(key,opts){
 
 function knDeadline(x){
  const n=daysTo(x.offerDeadline),d=x.offerDeadline?new Date(x.offerDeadline+'T12:00:00'):null;
- const tone=!ACTIVE.includes(x.status)||n===null?'neutral':n<0?'bad':n<=2?'warn':n<=7?'gold':'ok';
+ const tone=!QUOTING.includes(x.status)||n===null?'neutral':n<0?'bad':n<=2?'warn':n<=7?'gold':'ok';
  const label=n===null?'—':n===0?t('rm_today'):n<0?t('rm_late',{n:-n}):t('rm_in',{n});
  return `<div class="knDeadline ${tone}"><button onclick="A.open('${x.id}')">
  <span class="knCal"><strong>${d?String(d.getDate()).padStart(2,'0'):'–'}</strong><small>${d?d.toLocaleDateString(LI?'uk':'tr',{month:'short'}).replace('.',''):''}</small></span>
  <span class="knDText"><strong>${esc(tx(x.title))}</strong><small>${esc(x.ref)} · ${esc((x.customerId?custName(x.customerId):x.institution)||'—')}</small></span>
- <span class="knDue">${ACTIVE.includes(x.status)?esc(label):stTag(x.status)}</span></button>${knStar(x)}</div>`
+ <span class="knDue">${QUOTING.includes(x.status)?esc(label):stTag(x.status)}</span></button>${knStar(x)}</div>`
 }
 
 function knMetric(title,n,total,icon,tone,act,detail){
@@ -15725,7 +15727,7 @@ function knMetric(title,n,total,icon,tone,act,detail){
 
 function knDashboard(){
  const u=me(),tv=visTenders(),act=tv.filter(x=>ACTIVE.includes(x.status)),new7=tv.filter(x=>Date.now()-x.createdAt<=7*DAY);
- const due=act.filter(x=>x.offerDeadline&&daysTo(x.offerDeadline)>=0).sort(knCompare),soon=due.filter(x=>daysTo(x.offerDeadline)<14);
+ const due=act.filter(x=>QUOTING.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0).sort(knCompare),soon=due.filter(x=>daysTo(x.offerDeadline)<14);
  const vt=S.tasks.filter(k=>canSeeTask(k)&&!k.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
  const late=vt.filter(k=>k.due&&daysTo(k.due)<0),mine=vt.filter(k=>k.assigneeId===u.id),delegated=vt.filter(k=>k.assignerId===u.id&&k.assigneeId!==u.id);
  const own=UI.knTasks!=='byMe'||isPartner(),tasks=own?mine:delegated;
@@ -15763,7 +15765,7 @@ function knJump(L){
 function knWideText(){return document.body.classList.contains('knWide')?ic('chat','s')+' '+knText('Sohbeti göster','Показати чат'):ic('left_panel_close','s')+' '+knText('Tam genişlik','На всю ширину')}
 
 function knTerm(x){
- if(!x.offerDeadline||!ACTIVE.includes(x.status))return dueTag(x.offerDeadline,true);
+ if(!x.offerDeadline||!QUOTING.includes(x.status))return dueTag(x.offerDeadline,true);
  const n=daysTo(x.offerDeadline);if(n===null)return'';
  if(n<0)return `<span class="tag bad">${fd(x.offerDeadline)} · ${t('overdue_n',{n:-n})}</span>`;
  const hue=46+Math.min(14,n)*8;
@@ -16998,7 +17000,7 @@ function pfChart(tv,tasks){
 }
 
 A.pfDay=function(d){
- const ts=pxYes('tenders')?visTenders().filter(x=>ACTIVE.includes(x.status)&&x.offerDeadline===d):[],ks=pxYes('tasks')?S.tasks.filter(k=>canSeeTask(k)&&!k.done&&k.due===d):[];
+ const ts=pxYes('tenders')?visTenders().filter(x=>QUOTING.includes(x.status)&&x.offerDeadline===d):[],ks=pxYes('tasks')?S.tasks.filter(k=>canSeeTask(k)&&!k.done&&k.due===d):[];
  openModal(mHead(tcFull(d))+`<div class="mb col">${ts.map(x=>`<button class="btn" onclick="A.close();A.open('${x.id}')">${ic('request_quote','s')} ${esc(tx(x.title))}</button>`).join('')}${ks.map(k=>`<button class="btn" onclick="A.close();A.tcDetail('${tcCode(k.id)}')">${ic('task_alt','s')} ${esc(tx(k.title))}</button>`).join('')}${!ks.length&&!ts.length?t('none'):''}</div>`,'nar')
 };
 
@@ -17090,7 +17092,7 @@ function p7Icon(a){return knPaths['p7'+a.id]?ic('p7'+a.id):a.id==='tasks'?ic('ev
 
 const p7Mobile=matchMedia('(max-width:700px)');
 
-const p7Next=x=>ACTIVE.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<7;
+const p7Next=x=>QUOTING.includes(x.status)&&x.offerDeadline&&daysTo(x.offerDeadline)>=0&&daysTo(x.offerDeadline)<7;
 
 function p7Match(x,q){return p10Search(x,q)}
 
@@ -17412,9 +17414,9 @@ function p9Resume(){
  }catch{}
 }
 
-const p10Late=x=>ACTIVE.includes(x.status)&&daysTo(x.offerDeadline)<0;
+const p10Late=x=>QUOTING.includes(x.status)&&daysTo(x.offerDeadline)<0;
 
-const p10Today=x=>ACTIVE.includes(x.status)&&daysTo(x.offerDeadline)===0;
+const p10Today=x=>QUOTING.includes(x.status)&&daysTo(x.offerDeadline)===0;
 
 const p10Mine=x=>[x.ownerId,...(x.coOwners||[])].includes(UI.uid);
 
@@ -17862,7 +17864,7 @@ const GP_RULES=[
 function gpHasKind(x,k){return(x.docs||[]).some(d=>d.kind===k)||(x.items||[]).some(i=>(i.files||[]).some(f=>f.kind===k))}
 function gpCfg(){let c={};try{c=JSON.parse(localStorage.getItem('asay.proto.gaps')||'{}')||{}}catch(_){}const on={};GP_RULES.forEach(r=>on[r.k]=c[r.k]===undefined?!!r.on:!!c[r.k]);return on}
 function gpRows(){const on=gpCfg(),mine=UI.gpMine;
- const L=(typeof visTenders==='function'?visTenders():S.tenders).filter(x=>ACTIVE.includes(x.status)&&(!mine||x.ownerId===UI.uid||(x.coOwners||[]).includes(UI.uid)));
+ const L=(typeof visTenders==='function'?visTenders():S.tenders).filter(x=>QUOTING.includes(x.status)&&(!mine||x.ownerId===UI.uid||(x.coOwners||[]).includes(UI.uid)));
  return L.map(x=>({x,miss:GP_RULES.filter(r=>on[r.k]&&r.test(x))})).filter(r=>r.miss.length)
   .sort((a,b)=>(a.x.offerDeadline||a.x.deadline||'9999').localeCompare(b.x.offerDeadline||b.x.deadline||'9999')||b.miss.length-a.miss.length)}
 function gpChip(r){return`<span class="gp-chip ${r.g}">${ic(r.g==='doc'?'description':'error','s')}${t('gp_c_'+r.k)}</span>`}
@@ -17940,7 +17942,7 @@ const _reloadGS=reload;reload=async function(){const r=await _reloadGS.apply(thi
  try{const res=await SB.from('tender_gaps').select('*');S.tGaps=(res.data||[]).map(g=>({id:g.id,tenderId:g.tender_id,keys:g.keys||[],other:g.other||'',done:g.done||[],by:g.updated_by,at:g.updated_at}))}catch(_){S.tGaps=[]}return r};
 // panel: elle seçilen eksikleri de göster
 const _gpRowsGS=gpRows;gpRows=function(){const base=_gpRowsGS();const on=gpCfg(),mine=UI.gpMine;
- const L=(typeof visTenders==='function'?visTenders():S.tenders).filter(x=>ACTIVE.includes(x.status)&&(!mine||x.ownerId===UI.uid||(x.coOwners||[]).includes(UI.uid)));
+ const L=(typeof visTenders==='function'?visTenders():S.tenders).filter(x=>QUOTING.includes(x.status)&&(!mine||x.ownerId===UI.uid||(x.coOwners||[]).includes(UI.uid)));
  const out=L.map(x=>{const auto=(base.find(b=>b.x.id===x.id)||{miss:[]}).miss;const man=gsOpen(x).filter(m=>!auto.some(a=>a.k===m.k));return{x,miss:[...man,...auto]}}).filter(r=>r.miss.length);
  return out.sort((a,b)=>(a.x.offerDeadline||a.x.deadline||'9999').localeCompare(b.x.offerDeadline||b.x.deadline||'9999')||b.miss.length-a.miss.length)};
 const _gpChipGS=gpChip;gpChip=function(r){if(!r.manual)return _gpChipGS(r);const lbl=r.label||t('gp_c_'+r.k);
@@ -18790,7 +18792,7 @@ Object.assign(T,{
  ux_cal:['Takvimde gör','Show in calendar','У календарі'],
 });
 function uxEvents(){if(isPartner()&&!pxYes('tenders'))return[];const E=[];const add=(x,due,k,icon)=>{if(!due)return;E.push({id:'ev:'+x.id+':'+k+':'+due,ev:1,evIcon:icon,tenderId:x.id,title:{tr:t(k)+' · '+x.ref},desc:{tr:tx(x.title)},due:String(due).slice(0,10),done:false,assignerId:'ev'})};
- (visTenders()||[]).forEach(x=>{if(ACTIVE.includes(x.status)){add(x,x.appDeadline,'ux_ev_app','flag');add(x,x.offerDeadline,'ux_ev_off','request_quote');if(!x.offerDeadline&&!x.appDeadline)add(x,x.deadline,'ux_ev_due','event')}
+ (visTenders()||[]).forEach(x=>{if(QUOTING.includes(x.status)){add(x,x.appDeadline,'ux_ev_app','flag');add(x,x.offerDeadline,'ux_ev_off','request_quote');if(!x.offerDeadline&&!x.appDeadline)add(x,x.deadline,'ux_ev_due','event')}
   if(x.status==='won'&&x.award&&x.award.due_on&&pxYes('contracts'))add(x,x.award.due_on,'ux_ev_aw','p7contracts');
   (pxYes('dispatch')&&!isPartner()?x.batches||[]:[]).forEach(b=>{if(b.eta&&b.stage!=='delivered')add(x,b.eta,'ux_ev_eta','local_shipping')})});
  try{if(qtCan()&&pxYes('quotes'))qtRows().filter(r=>r.x&&r.left!==null&&r.left>=0&&!r.won&&!r.lost&&r.until).forEach(r=>add(r.x,r.until,'ux_ev_val','description'))}catch(_){}
@@ -20153,6 +20155,7 @@ const _renderPKC=render;render=function(){const r=_renderPKC.apply(this,argument
     const tv = visTenders() || [];
     const act = tv.filter(x => typeof ACTIVE !== 'undefined' && ACTIVE.includes(x.status));
     const due7 = act.filter(x => {
+      if (!QUOTING.includes(x.status)) return false;
       const n = typeof daysTo === 'function' ? daysTo(x.offerDeadline) : null;
       return n !== null && n >= 0 && n <= 7;
     }).length;
@@ -20519,6 +20522,36 @@ function dashSlim(){
  if(!ch.querySelector('.rec-tg'))ch.insertAdjacentHTML('beforeend',`<button type="button" class="btn sm ghost rec-tg" aria-label="${esc(open?t('rec_close'):t('rec_open'))}">${ic(open?'expand_less':'expand_more','s')}<span>${open?t('rec_close'):t('rec_open')}</span></button>`);
 }
 const _renderDS=render;render=function(){const r=_renderDS.apply(this,arguments);try{dashSlim()}catch(e){console.warn('dashSlim',e)}return r};
+
+// ================= Kontrol paneli: "Bildirimlere izin ver" (2026-12-23) — canlı + prototip =================
+// Bu cihazda bildirim açık değilse panelin üstünde kısa bir kart çıkar. Canlıda izin 09:00 özetini de açar; prototipte yalnız deneme bildirimi gelir.
+Object.assign(T,{
+ pa_t:['Her sabah 09:00 özeti telefonunuza gelsin','Get the 09:00 summary on your phone','Отримуйте підсумок о 09:00 на телефон'],
+ pa_b:['Yaklaşan ve geciken işlerinizi uygulamayı açmadan görürsünüz.','See upcoming and overdue work without opening the app.','Бачте найближчі та прострочені справи, не відкриваючи застосунок.'],
+ pa_proto:['Prototipte deneme amaçlıdır; sabah özeti yalnız canlı uygulamada izin verince gelir.','In the prototype this is a trial; the summary comes only after allowing it in the live app.','У прототипі це лише проба; підсумок надходить після дозволу в робочому застосунку.'],
+ pa_yes:['İzin ver','Allow','Дозволити'],pa_later:['Sonra','Later','Пізніше'],pa_wait:['Bekleyin…','Please wait…','Зачекайте…'],
+ pa_den:['Bildirim izni bu cihazda kapalı. Telefon ya da tarayıcı ayarlarında ASAY için bildirimlere izin verin.','Notifications are blocked on this device. Allow them for ASAY in the settings.','Сповіщення заблоковано. Дозвольте їх для ASAY в налаштуваннях.'],
+});
+const PA_K=()=>'asay.pushask.'+(PU_BASE==='/'?'':'proto.')+UI.uid,PA_PROTO=!!window.__PROTO||PU_BASE!=='/';
+const paHid=()=>{try{return Number(localStorage.getItem(PA_K())||0)>Date.now()}catch(_){return false}};
+let PA_ST='',PA_BUSY=false;
+async function paCheck(){let s='';
+ if(!puSupported())s='';// iPhone'da ana ekrana ekleme kartı (p9z_install) zaten yol gösterir
+ else if(Notification.permission==='denied')s='den';
+ else if(!(Notification.permission==='granted'&&await puMine())){if(UI.pu.key==null)try{const j=await api('/api/push');UI.pu.key=j.ok?j.key:''}catch(_){UI.pu.key=null}s=UI.pu.key?'ask':''}
+ PA_ST=s;paPaint()}
+function paPaint(){const m=document.getElementById('main'),old=document.getElementById('paBox');if(old)old.remove();if(!m||UI.route!=='dash'||!UI.uid||!PA_ST||paHid())return;const ph=m.querySelector('.ph');if(!ph)return;
+ const ask=PA_ST==='ask',msg=ask?t('pa_b')+(PA_PROTO?' '+t('pa_proto'):''):t('pa_'+PA_ST);
+ ph.insertAdjacentHTML('afterend',`<section class="card pa-card" id="paBox"><span class="pa-i">${ic('notifications_active','s')}</span><div class="pa-x"><b>${t('pa_t')}</b><small>${msg}</small></div><div class="pa-a"><button type="button" class="btn ghost" onclick="A.paLater()">${t('pa_later')}</button>${ask?`<button type="button" class="btn pri" ${PA_BUSY?'disabled':''} onclick="A.paAllow()">${t(PA_BUSY?'pa_wait':'pa_yes')}</button>`:''}</div></section>`)}
+Object.assign(A,{
+ // izin isteği doğrudan dokunuşla başlamalı (iPhone şartı): öncesinde bekleme yok
+ async paAllow(){if(PA_BUSY)return;PA_BUSY=true;const p=A.puOn();paPaint();try{await p;if(Notification.permission==='granted'&&await puMine())await A.puTest()}catch(e){console.warn('uk pa',e)}PA_BUSY=false;await paCheck()},
+ paLater(){try{localStorage.setItem(PA_K(),String(Date.now()+7*864e5))}catch(_){}paPaint()}});
+let PA_U='';
+const _renderPA=render;render=function(){const r=_renderPA.apply(this,arguments);try{if(UI.uid&&UI.route==='dash'){if(PA_U!==UI.uid){PA_U=UI.uid;PA_ST='';paCheck().catch(e=>console.warn('uk pa',e))}else paPaint()}}catch(e){console.warn('uk pa',e)}return r};
+if(typeof PR_NEW!=='undefined')PR_NEW.unshift(['notifications_active','Bildirime tek dokunuşla izin','Bildirim kapalıysa kontrol panelinin üstünde "İzin ver" kartı çıkar. "Sonra" derseniz 7 gün görünmez.','dash']);
+document.head.insertAdjacentHTML('beforeend',`<style id="pa-css">.pa-card{display:flex;align-items:center;gap:14px;padding:12px 16px!important;margin:0 0 16px!important}.pa-i{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--acc-soft);color:var(--acc)}.pa-x{flex:1;min-width:0}.pa-x b{display:block;font-size:15px;line-height:1.35}.pa-x small{display:block;color:var(--mut);font-size:13px;line-height:1.45;margin-top:2px}.pa-a{display:flex;gap:8px;flex:none}
+@media(max-width:700px){.pa-card{flex-wrap:wrap;align-items:flex-start}.pa-x{flex:1 1 calc(100% - 54px)}.pa-a{width:100%}.pa-a .btn{flex:1;min-height:44px;justify-content:center}}</style>`);
 
 // ================= CANLI: profil menüsünde "Çıkış yap" (yalnız build_live.py ile derlenir; prototipte yok) =================
 const _renderLgo=render;render=function(){const r=_renderLgo.apply(this,arguments);try{lgoPaint()}catch(_){}return r};
