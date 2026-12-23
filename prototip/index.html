@@ -21448,6 +21448,36 @@ if(!knPaths.send)knPath('send','M21 3 10 14M21 3l-7 18-4-7-7-4z');
 PR_NEW.unshift(['send','Yeni durum: Teklif verildi','Teklifi verince durumu "Teklif verildi" yapın: talep Geciken listesinden çıkar, kaç gündür sonuç beklediğiniz görünür. "Kaybedildi" seçince nedeni sorulur; nedenler Raporlar sayfasında toplanır.','tenders']);
 document.head.insertAdjacentHTML('beforeend',`<style id="sn-css">.st.sent{background:var(--cyan-soft,#DDF3F8);color:var(--cyan,#0B6478)}:root[data-theme=dark] .st.sent{background:#12363F;color:#8FD6E6}.dw-b u.sent,.hb-t i.st-sent{background:#7A5BC7}#sn_x:empty{display:none}</style>`);
 
+// ================= Kontrol paneli: "Bildirimlere izin ver" (2026-12-23) — şimdilik YALNIZ prototip (build_live SKIP) =================
+// Bu cihazda bildirim açık değilse panelin üstünde kısa bir kart çıkar. Canlıda izin 09:00 özetini de açar; prototipte yalnız deneme bildirimi gelir.
+Object.assign(T,{
+ pa_t:['Her sabah 09:00 özeti telefonunuza gelsin','Get the 09:00 summary on your phone','Отримуйте підсумок о 09:00 на телефон'],
+ pa_b:['Yaklaşan ve geciken işlerinizi uygulamayı açmadan görürsünüz.','See upcoming and overdue work without opening the app.','Бачте найближчі та прострочені справи, не відкриваючи застосунок.'],
+ pa_proto:['Prototipte deneme amaçlıdır; sabah özeti yalnız canlı uygulamada izin verince gelir.','In the prototype this is a trial; the summary comes only after allowing it in the live app.','У прототипі це лише проба; підсумок надходить після дозволу в робочому застосунку.'],
+ pa_yes:['İzin ver','Allow','Дозволити'],pa_later:['Sonra','Later','Пізніше'],pa_wait:['Bekleyin…','Please wait…','Зачекайте…'],
+ pa_den:['Bildirim izni bu cihazda kapalı. Telefon ya da tarayıcı ayarlarında ASAY için bildirimlere izin verin.','Notifications are blocked on this device. Allow them for ASAY in the settings.','Сповіщення заблоковано. Дозвольте їх для ASAY в налаштуваннях.'],
+});
+const PA_K=()=>'asay.pushask.'+(PU_BASE==='/'?'':'proto.')+UI.uid,PA_PROTO=!!window.__PROTO||PU_BASE!=='/';
+const paHid=()=>{try{return Number(localStorage.getItem(PA_K())||0)>Date.now()}catch(_){return false}};
+let PA_ST='',PA_BUSY=false;
+async function paCheck(){let s='';
+ if(!puSupported())s='';// iPhone'da ana ekrana ekleme kartı (p9z_install) zaten yol gösterir
+ else if(Notification.permission==='denied')s='den';
+ else if(!(Notification.permission==='granted'&&await puMine())){if(UI.pu.key==null)try{const j=await api('/api/push');UI.pu.key=j.ok?j.key:''}catch(_){UI.pu.key=null}s=UI.pu.key?'ask':''}
+ PA_ST=s;paPaint()}
+function paPaint(){const m=document.getElementById('main'),old=document.getElementById('paBox');if(old)old.remove();if(!m||UI.route!=='dash'||!UI.uid||!PA_ST||paHid())return;const ph=m.querySelector('.ph');if(!ph)return;
+ const ask=PA_ST==='ask',msg=ask?t('pa_b')+(PA_PROTO?' '+t('pa_proto'):''):t('pa_'+PA_ST);
+ ph.insertAdjacentHTML('afterend',`<section class="card pa-card" id="paBox"><span class="pa-i">${ic('notifications_active','s')}</span><div class="pa-x"><b>${t('pa_t')}</b><small>${msg}</small></div><div class="pa-a"><button type="button" class="btn ghost" onclick="A.paLater()">${t('pa_later')}</button>${ask?`<button type="button" class="btn pri" ${PA_BUSY?'disabled':''} onclick="A.paAllow()">${t(PA_BUSY?'pa_wait':'pa_yes')}</button>`:''}</div></section>`)}
+Object.assign(A,{
+ // izin isteği doğrudan dokunuşla başlamalı (iPhone şartı): öncesinde bekleme yok
+ async paAllow(){if(PA_BUSY)return;PA_BUSY=true;const p=A.puOn();paPaint();try{await p;if(Notification.permission==='granted'&&await puMine())await A.puTest()}catch(e){console.warn('uk pa',e)}PA_BUSY=false;await paCheck()},
+ paLater(){try{localStorage.setItem(PA_K(),String(Date.now()+7*864e5))}catch(_){}paPaint()}});
+let PA_U='';
+const _renderPA=render;render=function(){const r=_renderPA.apply(this,arguments);try{if(UI.uid&&UI.route==='dash'){if(PA_U!==UI.uid){PA_U=UI.uid;PA_ST='';paCheck().catch(e=>console.warn('uk pa',e))}else paPaint()}}catch(e){console.warn('uk pa',e)}return r};
+PR_NEW.unshift(['notifications_active','Bildirime tek dokunuşla izin','Bildirim kapalıysa kontrol panelinin üstünde "İzin ver" kartı çıkar. "Sonra" derseniz 7 gün görünmez.','dash']);
+document.head.insertAdjacentHTML('beforeend',`<style id="pa-css">.pa-card{display:flex;align-items:center;gap:14px;padding:12px 16px!important;margin:0 0 16px!important}.pa-i{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--acc-soft);color:var(--acc)}.pa-x{flex:1;min-width:0}.pa-x b{display:block;font-size:15px;line-height:1.35}.pa-x small{display:block;color:var(--mut);font-size:13px;line-height:1.45;margin-top:2px}.pa-a{display:flex;gap:8px;flex:none}
+@media(max-width:700px){.pa-card{flex-wrap:wrap;align-items:flex-start}.pa-x{flex:1 1 calc(100% - 54px)}.pa-a{width:100%}.pa-a .btn{flex:1;min-height:44px;justify-content:center}}</style>`);
+
 // ================= CANLI: profil menüsünde "Çıkış yap" (yalnız build_live.py ile derlenir; prototipte yok) =================
 const _renderLgo=render;render=function(){const r=_renderLgo.apply(this,arguments);try{lgoPaint()}catch(_){}return r};
 function lgoPaint(){document.querySelectorAll('.pf-popup.profile .pf-links').forEach(L=>{if(L.querySelector('.lgo-btn'))return;
