@@ -20803,7 +20803,7 @@ const tlLegend=()=>`<div class="tl-lg"><span><i class="k"></i>${t('tl_l_offer')}
 // ---- hatırlatmalar çizelgenin içinde (2026-12-23): son başvuru uyarısı + geciken görevler ----
 Object.assign(T,{tm_app_in:['Son başvuru {n} gün sonra','Application deadline in {n} days','Термін подання через {n} дн.'],tm_app_t:['Son başvuru bugün','Application deadline today','Термін подання сьогодні'],tm_app_l:['Son başvuru {n} gün önce geçti','Application deadline passed {n} days ago','Термін подання минув {n} дн. тому'],
  tm_ol:['Teklif tarihi {n} gün önce geçti','Quote deadline passed {n} days ago','Термін пропозиції минув {n} дн. тому'],
- tm_tl:['{n} geciken görev','{n} overdue tasks','{n} прострочених завдань'],tm_tt:['{n} görev bugün','{n} tasks today','{n} завдань сьогодні'],tm_more:['Listede olmayan {n} geciken görev','{n} overdue tasks not listed','Ще {n} прострочених завдань'],tm_cal:['Takvimde gör','Open calendar','Відкрити календар']});
+ tm_tl:['{n} geciken görev','{n} overdue tasks','{n} прострочених завдань'],tm_tt:['{n} görev bugün','{n} tasks today','{n} завдань сьогодні'],tm_rest:['Listede olmayan {n} geciken görev','{n} overdue tasks not listed','Ще {n} прострочених завдань'],tm_cal:['Takvimde gör','Open calendar','Відкрити календар']});
 const tmTasks=()=>remCfg().tasks&&pxYes('tasks')?(S.tasks||[]).filter(k=>canSeeTask(k)&&!k.done&&k.due&&daysTo(k.due)<=0).sort((a,b)=>a.due.localeCompare(b.due)):[];
 function tmRow(r,K){const x=r.x;r.tk=K.filter(k=>k.tenderId===x.id);r.tl=r.tk.filter(k=>daysTo(k.due)<0).length;r.tt=r.tk.length-r.tl;
  const ap=QUOTING.includes(x.status)&&x.appDeadline?daysTo(x.appDeadline):null,late=x.offerDeadline&&daysTo(x.offerDeadline)<0;if(late&&QUOTING.includes(x.status))r.msg=t('tm_ol',{n:-daysTo(x.offerDeadline)});
@@ -20830,7 +20830,7 @@ function tlCard(){
  return`<section class="card tl-card tl-mini" aria-label="${esc(t('tl_title',{r:range}))}"><div class="tl-hd"><h2>${esc(t('tl_title',{r:range}))}${yr?` <small>${yr}</small>`:''}${tag?' '+pmTag(tag):''}</h2>${pxYes('tasks')?`<button type="button" class="btn ico ghost tm-cal" aria-label="${t('tm_cal')}" title="${t('tm_cal')}" onclick="UI.kEv=true;UI.kf=UI.kf||{};UI.kf.z='month';A.go('tasks')">${ic('calendar_month','s')}</button>`:''}${tlNav()}
  ${owners.length>1?`<div class="tl-who" role="group" aria-label="${t('tl_who')}"><button type="button" aria-pressed="${!UI.tlWho}" onclick="A.tlWho('')">${t('tl_all')}</button>${owners.map(o=>`<button type="button" aria-pressed="${UI.tlWho===o}" onclick="A.tlWho('${o}')">${esc(uName(o).split(' ')[0])}</button>`).join('')}</div>`:''}</div>
  ${list.length?`<div class="tl-bd"><div class="tl-top"><span>${t('tl_col')}</span>${axis}</div>${rows}</div>
- <div class="tl-ft">${tlLegend()}<button type="button" class="btn sm ghost tl-all" onclick="UI.tf.page=1;A.go('tenders')">${t('tl_allreq',{a:shown.length,b:list.length})} ${ic('chevron_right','s')}</button></div> `:emptyBox('event_available',t('tl_none'))}${rest?`<button type="button" class="tm-rest" onclick="A.go('tasks')">${ic('task_alt','s')} ${t('tm_more',{n:rest})} ${ic('chevron_right','s')}</button>`:''}</section>`}
+ <div class="tl-ft">${tlLegend()}<button type="button" class="btn sm ghost tl-all" onclick="UI.tf.page=1;A.go('tenders')">${t('tl_allreq',{a:shown.length,b:list.length})} ${ic('chevron_right','s')}</button></div> `:emptyBox('event_available',t('tl_none'))}${rest?`<button type="button" class="tm-rest" onclick="A.go('tasks')">${ic('task_alt','s')} ${t('tm_rest',{n:rest})} ${ic('chevron_right','s')}</button>`:''}</section>`}
 T.tl_allreq=['Tüm talepler ({a} / {b})','All requests ({a} / {b})','Усі запити ({a} / {b})'];
 T.tl_col=['Talep','Request','Запит'];
 function tlCanStatus(x){try{return can('tender_status')&&!isPartner()}catch(_){return false}}
@@ -21213,13 +21213,13 @@ document.head.insertAdjacentHTML('beforeend',`<style id="uk-css">
 
 // ================= PROTOTİP · Talebin içi: kısa düzen (2026-12-22) — YALNIZ prototip (build_live SKIP) =================
 // Özet kutularındaki değerler bölüm satırlarının sağına taşınır; kutular "Ayrıntılar" ile açılır. Değerler ekrandaki kutudan okunur, yani yetkisi olmayan görmez.
-Object.assign(T,{cp_more:['Ayrıntılar','Details','Деталі'],cp_less:['Ayrıntıları gizle','Hide details','Сховати деталі']});
+Object.assign(T,{cp_more:['Ayrıntılar','Details','Деталі'],cpx_less:['Ayrıntıları gizle','Hide details','Сховати деталі']});
 let cpFull=false;try{cpFull=localStorage.getItem('asay.proto.tenderFull')==='1'}catch(_){}
 function cpPaint(){const m=document.getElementById('main');if(!m||UI.route!=='tender')return;const o=m.querySelector('#sec-ovw');if(!o)return;
  m.classList.add('cp-t');m.classList.toggle('cp-full',cpFull);
  // bağlantılar tek satırda
  if(!o.querySelector('.cp-ln')){const l=document.createElement('div');l.className='cp-ln';const a=o.querySelector('.ovm'),g=o.querySelector('.ovg');(a||g||o.lastElementChild).insertAdjacentElement(a?'afterend':'beforebegin',l);
-  o.querySelectorAll(':scope>.ovm-tg,:scope>.tm-rows').forEach(b=>l.appendChild(b));if(g)l.insertAdjacentHTML('beforeend',`<button type="button" class="lnk xs cp-tg" aria-expanded="${cpFull}" onclick="A.cpFull()">${t(cpFull?'cp_less':'cp_more')}</button>`)}
+  o.querySelectorAll(':scope>.ovm-tg,:scope>.tm-rows').forEach(b=>l.appendChild(b));if(g)l.insertAdjacentHTML('beforeend',`<button type="button" class="lnk xs cp-tg" aria-expanded="${cpFull}" onclick="A.cpFull()">${t(cpFull?'cpx_less':'cp_more')}</button>`)}
  const oh=o.querySelector('.ch h2'),cb=o.querySelector('.ovm-h .b');if(oh&&cb&&!oh.querySelector('.cp-cur'))oh.insertAdjacentHTML('beforeend',`<span class="cp-cur">${esc(cb.textContent.trim())}</span>`);
  // bölüm satırları: simge + değer
  const v={};o.querySelectorAll('.ovg>.ovb').forEach(b=>{if(b.hidden||getComputedStyle(b).display==='none')return;const k=((b.getAttribute('onclick')||'').match(/sec-[a-z]+/)||[])[0];if(!k)return;const q=c=>{const e=b.querySelector(c);return e?e.textContent.trim():''};
@@ -21228,7 +21228,7 @@ function cpPaint(){const m=document.getElementById('main');if(!m||UI.route!=='te
   if(!t2.querySelector('.ic')&&TG_IC[s.id])t2.insertAdjacentHTML('afterbegin',ic(TG_IC[s.id],'s')+' ');
   if(s.id==='sec-cnotes'&&!v[s.id]){const n=t2.lastChild;if(n&&n.nodeType===3){const z=n.textContent.match(/\((\d+)\)\s*$/);if(z){n.textContent=n.textContent.replace(/\s*\(\d+\)\s*$/,'');if(z[1]!=='0')v[s.id]={s:z[1],c:''}}}}
   if(s.classList.contains('shut')&&v[s.id]&&!h.querySelector('.cp-v'))t2.insertAdjacentHTML('afterend',`<span class="cp-v ${v[s.id].c}">${esc(v[s.id].s)}</span>`)})}
-A.cpFull=()=>{cpFull=!cpFull;try{localStorage.setItem('asay.proto.tenderFull',cpFull?'1':'0')}catch(_){}const m=document.getElementById('main');m.classList.toggle('cp-full',cpFull);const b=m.querySelector('.cp-tg');if(b){b.textContent=t(cpFull?'cp_less':'cp_more');b.setAttribute('aria-expanded',cpFull)}};
+A.cpFull=()=>{cpFull=!cpFull;try{localStorage.setItem('asay.proto.tenderFull',cpFull?'1':'0')}catch(_){}const m=document.getElementById('main');m.classList.toggle('cp-full',cpFull);const b=m.querySelector('.cp-tg');if(b){b.textContent=t(cpFull?'cpx_less':'cp_more');b.setAttribute('aria-expanded',cpFull)}};
 const _renderCP=render;render=function(){const r=_renderCP.apply(this,arguments);try{if(UI.uid)cpPaint()}catch(e){console.warn('uk cp',e)}return r};
 PR_NEW.unshift(['request_quote','Talebin içi kısaldı','Bölümler tek listede, değerleri sağında. Özet kutuları "Ayrıntılar" ile açılır. Telefonda tekrar eden bölüm kutuları kaldırıldı; "Bölümler" düğmesi duruyor.','tenders'],['calculate','Maliyet hesabı düzeltildi','Özetteki Alım ve Toplam maliyet artık yalnız seçilen firmaları sayar, Kâr ile aynı hesaptan gelir.','tenders']);
 document.head.insertAdjacentHTML('beforeend',`<style id="cp-css">
