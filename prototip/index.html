@@ -21500,6 +21500,49 @@ if(typeof PR_NEW!=='undefined')PR_NEW.unshift(['notifications_active','Bildirime
 document.head.insertAdjacentHTML('beforeend',`<style id="pa-css">.pa-card{display:flex;align-items:center;gap:14px;padding:12px 16px!important;margin:0 0 16px!important}.pa-i{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--acc-soft);color:var(--acc)}.pa-x{flex:1;min-width:0}.pa-x b{display:block;font-size:15px;line-height:1.35}.pa-x small{display:block;color:var(--mut);font-size:13px;line-height:1.45;margin-top:2px}.pa-a{display:flex;gap:8px;flex:none}
 @media(max-width:700px){.pa-card{flex-wrap:wrap;align-items:flex-start}.pa-x{flex:1 1 calc(100% - 54px)}.pa-a{width:100%}.pa-a .btn{flex:1;min-height:44px;justify-content:center}}</style>`);
 
+// ================= PROTOTİP · Talep sayfasında düzenli düğmeler (2026-12-23) — YALNIZ prototip (build_live SKIP) =================
+// Belge oluştur: her belge tek satır. Bölüm başlıkları ve düğme grupları tek ölçü, tek hiza.
+docGenCard=function(x){if(!areaOk('doc'))return'';const drafts=(S.docDrafts||[]).filter(d=>d.tender_id===x.id),I={quote:'request_quote',proforma:'receipt_long',order:'shopping_cart',delivery:'local_shipping'},Q={quote:'qp_quote',proforma:'qp_pro'};
+ const row=k=>`<div class="dgx-r"><button type="button" class="dgx-m" onclick="A.docModal('${x.id}','${k}')">${ic(I[k]||'description','s')}<span>${t('db_k_'+k)}</span></button>${Q[k]?`<span class="dgx-q" role="group" aria-label="${t(Q[k])}">${['tr','uk'].map(L=>`<button type="button" class="btn sm" title="${t(Q[k])} · ${L.toUpperCase()}" aria-label="${t(Q[k])} · ${L.toUpperCase()}" onclick="A.qpPdf('${x.id}','${k}','${L}')">${ic('download','s')} ${L.toUpperCase()}</button>`).join('')}</span>`:ic('chevron_right','s')}</div>`;
+ return`<section class="card" id="sec-docgen"><div class="ch"><h2>${ic('picture_as_pdf','s')} ${t('dg_title')}</h2>${lockTag()}</div><div class="cp dgx"><div class="dgx-l">${DB_KINDS.slice(0,4).filter(k=>foDoc(k)).map(row).join('')}</div>
+ ${drafts.length?`<div class="subh dgx-h">${t('db_drafts')}</div><div class="dgx-l">${drafts.map(d=>`<div class="dgx-r"><button type="button" class="dgx-m" onclick="A.dbOpen('${d.id}')">${ic('description','s')}<span>${esc(d.data.no)}<small>${t('db_k_'+d.kind)} · ${fd(String(d.updated_at).slice(0,10))}</small></span></button>${ic('chevron_right','s')}</div>`).join('')}</div>`:''}<p class="sm mut" hidden></p></div></section>`};
+if(typeof PR_NEW!=='undefined')PR_NEW.unshift(['grid_view','Talep sayfasında düğmeler düzene girdi','"Belge oluştur"da her belge tek satır: satıra dokununca düzenleyici açılır, TR ve UK düğmeleri PDF indirir. Bütün bölüm başlıklarında düğmeler aynı boyda ve aynı hizada.','tenders']);
+document.head.insertAdjacentHTML('beforeend',`<style id="grid-css">
+#sec-docgen .qp-b{display:none!important}
+.dgx{padding-top:12px!important}.dgx-l{border:1px solid var(--line);border-radius:10px;overflow:hidden}.dgx-h{margin:14px 0 6px!important}
+.dgx-r{display:flex;align-items:center;gap:8px;min-height:52px;padding-right:10px;background:var(--card)}.dgx-r+.dgx-r{border-top:1px solid var(--line)}.dgx-r>.ic{color:var(--mut);flex:none;margin-right:4px}
+.dgx-m{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 4px 6px 14px;border:0;background:none;color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;text-align:left;cursor:pointer}
+.dgx-m .ic{color:var(--acc);flex:none}.dgx-m>span:last-child{min-width:0;overflow-wrap:anywhere}.dgx-m small{display:block;font-size:12.5px;font-weight:400;color:var(--mut)}.dgx-m:focus-visible{outline:2px solid var(--acc);outline-offset:-3px;border-radius:10px}
+.dgx-q{display:flex;gap:6px;flex:none}.dgx-q .btn{width:68px;padding:0!important;justify-content:center}
+@media(hover:hover){.dgx-r:hover{background:var(--card2)}}
+/* açık bölümde de kapatma oku */
+#main.cp-t .acc:not(.shut)>.acc-h{position:relative;padding-right:42px!important}
+#main.cp-t .acc:not(.shut)>.acc-h::after{content:''!important;display:block!important;position:absolute!important;right:18px!important;left:auto!important;top:24px!important;width:9px!important;height:9px!important;margin:0!important;border:solid var(--mut)!important;border-width:0 2px 2px 0!important;background:none!important;transform:rotate(225deg)!important}
+@media(min-width:821px){#main.cp-t .acc:not(.shut)>.acc-h:has(.rm-sw){display:flex!important;flex-wrap:wrap;gap:8px!important}#main.cp-t .acc:not(.shut)>.acc-h:has(.rm-sw)>.ux-ll{order:1}#main.cp-t .acc:not(.shut)>.acc-h:has(.rm-sw)>.lm-lock{order:2;position:static!important}#main.cp-t .acc:not(.shut)>.acc-h:has(.rm-sw)>.pl-tb{order:3;flex:1 0 100%;margin:0!important;flex-wrap:nowrap!important;gap:6px!important;white-space:nowrap}#main.cp-t .acc:not(.shut)>.acc-h>.pl-tb:has(>.rm-sw)>.tag{display:none!important}#main.cp-t .acc:not(.shut)>.acc-h>.pl-tb:has(>.rm-sw)>*{flex:none!important;white-space:nowrap!important}#main.cp-t .acc:not(.shut)>.acc-h>.pl-tb>.rm-sw{display:inline-flex!important;flex-wrap:nowrap!important;max-width:none!important}#main.cp-t .acc:not(.shut)>.acc-h>h2{margin-right:auto!important}#main.cp-t .acc:not(.shut)>.acc-h>.lm-lock{margin-left:0!important}}
+@media(max-width:820px){
+ /* başlık: ad · bağlantı · kilit · ok; düğmeler alt satırda eşit genişlikte */
+ #main.cp-t .acc:not(.shut)>.acc-h{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto 20px;gap:0 8px!important;align-items:center;padding-top:6px!important;padding-bottom:6px!important;padding-left:16px!important;padding-right:16px!important;min-height:48px}
+ #main.cp-t .acc:not(.shut)>.acc-h::after{position:static!important;grid-column:4;grid-row:1;justify-self:center;align-self:center;margin-top:5px!important}
+ #main.cp-t .acc:not(.shut)>.acc-h>:is(h2,h3){grid-column:1;grid-row:1;margin:0!important;min-width:0}
+ #main.cp-t .acc:not(.shut)>.acc-h>.ux-ll{grid-column:2;grid-row:1;width:36px!important;min-width:0!important;height:36px;min-height:36px!important;padding:0!important;margin:0!important;justify-content:center}#main.cp-t .acc:not(.shut)>.acc-h>.ux-ll .hm{display:none!important}
+ #main.cp-t .acc:not(.shut)>.acc-h>.lm-lock{grid-column:3;grid-row:1;position:static!important;margin:0!important}
+ #main.cp-t .acc:not(.shut)>.acc-h>:is(.pl-tb,.row,.btn:not(.ux-ll)){grid-column:1/-1;margin:6px 0!important;width:auto!important}
+ #main.cp-t .acc:not(.shut)>.acc-h>:is(.pl-tb,.row){display:flex!important;flex-wrap:wrap;gap:8px!important;align-items:center}
+ #main.cp-t .acc:not(.shut)>.acc-h>:is(.pl-tb,.row)>.btn:not(.ico),#main.cp-t .acc:not(.shut)>.acc-h>.btn:not(.ux-ll){flex:1 1 0;justify-content:center;min-height:40px!important}
+ #main.cp-t .acc:not(.shut)>.acc-h>.pl-tb>.btn.ico{width:40px!important;min-height:40px!important;flex:none}
+ #main.cp-t .acc:not(.shut)>.acc-h>.pl-tb>.rm-sw{flex:1 0 100%;display:flex}#main.cp-t .acc:not(.shut)>.acc-h>.pl-tb>.pl-all{flex:1 1 60%}#main.cp-t .acc:not(.shut)>.acc-h>.pl-tb:has(>.rm-sw)>.btn:not(.ico){flex:1 1 84px;padding-left:8px!important;padding-right:8px!important}#main.cp-t .acc:not(.shut)>.acc-h>.pl-tb>.rm-sw>button{flex:1 1 0;min-height:36px}
+ #main.cp-t .acc:not(.shut)>.acc-h .btn .lm-lock{display:none!important}
+ #main.cp-t .dlay .acc .btn:not(table .btn){white-space:nowrap}
+ /* alt başlık + düğmeler: başlık üstte, düğmeler altta eşit */
+ #main.cp-t .ux-gh{display:flex;flex-wrap:wrap;gap:8px!important;align-items:center}#main.cp-t .ux-gh>b{flex:0 1 auto;white-space:normal!important;overflow:visible!important;min-width:0}#main.cp-t .ux-gh>.grow{flex:1 0 100%!important;height:0}#main.cp-t .ux-gh>.btn{flex:1 1 0;margin:0!important;justify-content:center;min-height:40px!important;height:auto!important}
+ #main.cp-t .ux-gaps .ux-gh>.btn{flex:1 0 100%}
+ #main.cp-t #sec-cnotes .row:has(>.btn:nth-child(5)){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important}#main.cp-t #sec-cnotes .row:has(>.btn:nth-child(5))>.btn{justify-content:center;min-height:40px!important;padding:0 6px!important;margin:0!important}
+ #main.cp-t #sec-pay .py-g b:not(.py-gh b):not(.py-subh b){overflow:visible!important;text-overflow:clip!important;font-size:12.5px!important;letter-spacing:-.02em}
+ #main.cp-t #sec-pay :is(.py-gh,.py-subh,.py-ch) .btn{min-width:128px;justify-content:center}
+}
+@media(max-width:350px){#main.cp-t #sec-sup.shut>.acc-h>.cp-v{display:none!important}#main.cp-t #sec-log *{overflow-wrap:anywhere;min-width:0}.dgx-q .btn{width:56px}.dgx-m{padding-left:10px;gap:8px;font-size:14px}#main.cp-t #sec-cnotes .row:has(>.btn:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>`);
+
 // ================= CANLI: profil menüsünde "Çıkış yap" (yalnız build_live.py ile derlenir; prototipte yok) =================
 const _renderLgo=render;render=function(){const r=_renderLgo.apply(this,arguments);try{lgoPaint()}catch(_){}return r};
 function lgoPaint(){document.querySelectorAll('.pf-popup.profile .pf-links').forEach(L=>{if(L.querySelector('.lgo-btn'))return;
