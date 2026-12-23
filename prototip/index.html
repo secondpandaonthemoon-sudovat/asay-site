@@ -19626,7 +19626,7 @@ function lkAll(){const L=[];
  return L}
 function lkPanel(){const L=lkAll();const by={page:[],offer:[],area:[],pick:[]};L.forEach(x=>by[x.type].push(x));
  const sec=(k,lbl,ico)=>by[k].length?`<div class="lk-gh">${ic(ico,'s')} ${lbl} <span class="tag tsm">${by[k].length}</span></div>`+by[k].map(x=>`<div class="lk-r">${lkIcon(true)}<div class="lk-m"><div class="lk-t"><b>${esc(x.name)}</b><span class="xs mut">${esc(x.where)}</span></div>${lkWho(x.sp)}</div>
-  <div class="lk-a">${x.type==='pick'&&x.custom?`<button class="btn sm ghost" onclick="A.lkUnpick('${x.k}')">${ic('lock_open','s')} ${t('lk_open')}</button>`:''}<button class="btn sm" onclick="${x.go}">${ic('tune','s')} ${t('lk_edit')}</button></div></div>`).join(''):'';
+  <div class="lk-a">${x.type==='pick'?`<button class="btn sm ghost" onclick="A.lkUnpick('${x.k}')">${ic('lock_open','s')} ${t('lk_open')}</button>`:''}<button class="btn sm" onclick="${x.go}">${ic('tune','s')} ${t('lk_edit')}</button></div></div>`).join(''):'';
  return`<section class="card lk-card"><div class="ch"><div><h3>${ic('lock','s')} ${t('lk_all')} <span class="tag tsm ${L.length?'warn':''}">${t('lk_n',{n:L.length})}</span></h3><div class="xs mut" style="margin-top:2px">${t('lk_sub')}</div></div></div>
  <div class="cp">${L.length?sec('page',t('acc_pages'),'description')+sec('offer',t('lk_t_offer'),'request_quote')+sec('area',t('acc_areas'),'admin_panel_settings')+sec('pick',px('Ekrandan seçilen alanlar','Вибрані області'),'ads_click'):`<p class="sm mut">${t('lk_none')}</p>`}
  <p class="px2-note">${ic('info','s')} ${t('lk_admins')}</p></div></section>`}
@@ -21505,6 +21505,94 @@ const _renderLgo=render;render=function(){const r=_renderLgo.apply(this,argument
 function lgoPaint(){document.querySelectorAll('.pf-popup.profile .pf-links').forEach(L=>{if(L.querySelector('.lgo-btn'))return;
  L.insertAdjacentHTML('beforeend',`<button class="lgo-btn" onclick="UI.pfMenu='';A.logout()">${ic('logout')}${t('logout')}</button>`)})}
 
+// ================= Kilit: tek hedef, tek durum (canlı + prototip, 2026-12-23) =================
+// Kullanıcı bildirimi: "Belge oluştur" kutusunda kilit görünüyor ama seçince yalnız "Kilitle" çıkıyor, açılamıyor.
+// Neden: aynı bölümün kilidi birkaç ayrı yerden gelebiliyor (bölüm kuralı, başlığa/kutucuğa konmuş ayrı seçimler, rol yetkisi, bağlı sayfa);
+// ekrandan seçme yalnız dokunulan parçaya bakıp yeni bir kilit daha oluşturuyordu.
+// Artık bölümün kutusu, başlığı ve özet kutusu aynı bölümü seçer; durum bütün kaynaklardan okunur; "Kilidi kaldır" hepsini birlikte kaldırır.
+Object.assign(T,{
+ lx_open:['Açık · herkes görür','Open · everyone can see','Відкрито · бачать усі'],lx_no:['Kilitli · göremeyen: {u}','Locked · hidden from: {u}','Заблоковано · не бачать: {u}'],lx_nou:['Kilitli · yalnız yöneticiler görür','Locked · admins only','Заблоковано · лише адміністратори'],
+ lx_in:['Bu alan, kilitli "{x}" bölümünün içinde. Açmak için "Bir üst alan" ile bölümü seçin.','This is inside the locked section "{x}". Select the section to unlock it.','Це всередині заблокованого розділу «{x}».'],
+ lx_page:['"{x}" sayfasının kilidi de kalkar (bölüm bu sayfaya bağlı)','The page "{x}" is unlocked too (this section depends on it)','Сторінка «{x}» також розблокується'],
+ lx_dup:['Bu bölüme konmuş {n} ayrı kilit silinir','{n} separate locks on this section are removed','Буде видалено окремі обмеження: {n}'],
+ lx_done:['{x} · kilit kaldırıldı, herkes görür','{x} · unlocked for everyone','{x} · розблоковано'],lx_left:['{x} · kilit kısmen kaldı: {u} hâlâ göremiyor','{x} · still hidden from: {u}','{x} · досі не бачать: {u}'],lx_set:['{x} · kilitlendi','{x} · locked','{x} · заблоковано'],
+ lx_lock_t:['Alanı kilitle','Restrict area','Обмежити область'],lx_lock_q:['Kilitlerseniz yalnız yöneticiler görür.','Only admins will see it.','Бачитимуть лише адміністратори.'],
+});
+const lkTxt=el=>{if(!el)return'';const c=el.cloneNode(true);c.querySelectorAll('.ic,.lm-lock,.p4-lock,.tag,svg,.cp-v,.btn,button').forEach(x=>x.remove());return c.textContent.replace(/🔒/g,'').trim().replace(/\s+/g,' ')};
+// seçilen parça hangi talep bölümünü temsil ediyor? (kutucuk, kısayol, özet kutusu, bölüm başlığı, bölümün kendisi)
+function lkSecOf(el){if(!el||!el.closest||el.closest('#modal'))return'';
+ const b=el.closest('.tjump button,.tgrid .tg-t,.tg-sheet .tg-t,#sec-ovw .ovb');if(b&&!b.hasAttribute('data-px')){const m=(b.getAttribute('onclick')||'').match(/sec-[a-z]+/);if(m)return m[0]}
+ if(/^sec-[a-z]+$/.test(el.id||''))return el.id;
+ const p=el.parentElement;return el.matches('.ch')&&p&&/^sec-[a-z]+$/.test(p.id||'')?p.id:''}
+const lkSecDef=id=>pxDefs().find(d=>d.k===id&&!d.custom);
+function lkSecName(id){const m=document.getElementById('main');const s=m&&m.querySelector('#'+id+' > .ch h2,#'+id+' > .ch h3');const own=s?[...s.childNodes].filter(c=>c.nodeType===3).map(c=>c.textContent).join(' ').trim().replace(/\s+/g,' '):'';const n=own||lkTxt(s)||lkTxt(m&&m.querySelector(`.tg-t[onclick*="'${id}'"] .tg-l`));return n||(lkSecDef(id)||{}).n||id}
+// ekrandan ayrı ayrı konmuş, aslında bu bölüme ait kilitler
+function lkSecPicks(id){const m=document.getElementById('main'),nm=pxhNorm(lkSecName(id));
+ return PX.extra.filter(d=>d.custom&&d.group==='tender'&&!d.modal&&lkPageRule(d.k)&&((()=>{try{return m&&UI.route==='tender'&&[...m.querySelectorAll(d.sel)].some(n=>lkSecOf(n)===id)}catch(_){return false}})()||(/tg-t|^#sec-[a-z]+ > (div)?\.?ch|> div\.ch$/.test(d.sel)&&pxhNorm(lkCleanName(d.n))===nm)))}
+// eski kayıtlarda simge adı başlığa yapışmış olabilir ("descriptionBelge oluştur")
+function lkCleanName(n){n=String(n||'');try{for(const i of Object.values(TG_IC))if(n.startsWith(i)&&n.length>i.length&&/[A-ZÇĞİÖŞÜА-ЯІЇЄ]/.test(n[i.length]))return n.slice(i.length)}catch(_){}return n}
+const _pxDefsLX=pxDefs;pxDefs=function(){return _pxDefsLX.apply(this,arguments).map(d=>d&&d.custom&&lkCleanName(d.n)!==d.n?{...d,n:lkCleanName(d.n)}:d)};
+const lkSecPage=id=>{const p=id==='sec-bond'?'bonds':pxTie(id);try{return p&&plPages().some(z=>z.k===p)?p:''}catch(_){return''}};
+// bütün kilit kaynakları
+function lkSecSources(id){const L=[];if(lkPageRule(id))L.push({t:'rule'});
+ const pk=lkSecPicks(id);if(pk.length)L.push({t:'pick',list:pk});
+ const a=LK_SEC_AREA[id]&&ADMIN_AREAS.find(z=>z.key===LK_SEC_AREA[id]);if(a&&lkSplit(u=>!!areaUserLevel(u,a)).no.length)L.push({t:'area',a});
+ const p=lkSecPage(id);if(p&&lkPageLocked(p))L.push({t:'page',p});return L}
+function lkSecBlocked(id,src){src=src||lkSecSources(id);return lkUsers().filter(u=>src.some(s=>s.t==='rule'?pxRule(id,u)==='off':s.t==='pick'?s.list.some(d=>pxRule(d.k,u)==='off'):s.t==='area'?!areaUserLevel(u,s.a):!lkPageSees(s.p,u)))}
+lkSecLocked=function(id){return lkSecSources(id).length>0};
+// ---- seçilen hedefin durumu: {kind:'sec'|'page'|'el',k,n,locked,note} ----
+function lkTgt(h){const d=h&&h.d;if(!d)return null;
+ const st=(on,L)=>on?(L.length?t('lx_no',{u:L.map(u=>u.name).join(', ')}):t('lx_nou')):t('lx_open');
+ if(d.page){const on=lkPageLocked(d.page)||!!LK_FIXED[d.page];return{kind:'page',k:d.page,n:p9Names()[d.page]||d.page,locked:on,fixed:!!LK_FIXED[d.page],note:LK_FIXED[d.page]?t('lk1_fixed'):st(on,on?lkPageSplit(d.page).no:[])}}
+ if(/^sec-/.test(d.k)&&!d.custom){const src=lkSecSources(d.k);return{kind:'sec',k:d.k,n:lkSecName(d.k),locked:!!src.length,src,note:st(src.length,lkSecBlocked(d.k,src))}}
+ const on=lkPageRule(d.k);let note=st(on,on?lkUsers().filter(u=>pxRule(d.k,u)==='off'):[]);
+ if(!on&&h.hit&&UI.route==='tender'){const s=h.hit.closest&&h.hit.closest('[id^="sec-"]');if(s&&lkSecSources(s.id).length)note=t('lx_in',{x:lkSecName(s.id)})}
+ return{kind:'el',k:d.k,n:lkCleanName(d.n),d,locked:on,note}}
+// açınca nelerin değişeceği (yalnız dokunulan alanın dışına taşan etkiler)
+function lkTgtPlan(g){if(g.kind==='page')return lkUnlockPlan('page',g.k);if(g.kind!=='sec')return[];const L=[];
+ g.src.forEach(s=>{if(s.t==='area'){const R=lkRolesLacking(s.a);if(R.length)L.push(t('lk1_area',{a:tx3(s.a.name),r:R.map(roleName).join(', ')}))}
+  if(s.t==='pick'&&s.list.length>1)L.push(t('lx_dup',{n:s.list.length}));
+  if(s.t==='page'){L.push(t('lx_page',{x:plName(s.p)}));lkUnlockPlan('page',s.p).filter(z=>z!==t('lk1_rule')).forEach(z=>{if(!L.includes(z))L.push(z)})}});return L}
+const lkDropRule=k=>{const r=lkPageClean(k);if(Object.keys(r).length)PX.rules[k]=r;else delete PX.rules[k]};
+async function lkTgtUnlock(g){
+ if(g.kind==='el'){lkDropRule(g.k);PX.extra=PX.extra.filter(d=>d.k!==g.k);if(!await plSave()){await reload();render();return false}render();toast(t('lx_done',{x:g.n}),'ok');return true}
+ const A_=[],F=[];
+ g.src.forEach(s=>{if(s.t==='rule')lkDropRule(g.k);
+  if(s.t==='pick'){const K=new Set(s.list.map(d=>d.k));PX.extra=PX.extra.filter(d=>!K.has(d.k));K.forEach(k=>delete PX.rules[k])}
+  if(s.t==='area')A_.push(s.a);
+  if(s.t==='page'){lkDropRule(s.p);const a=ADMIN_AREAS.find(z=>z.key===LK_PAGE_AREA[s.p]);if(a&&!A_.includes(a))A_.push(a);const f=lkFoSec(s.p);if(f)F.push(f)}});
+ const ok=await plSave();if(ok){for(const a of A_)await lkOpenArea(a);for(const f of F)await lkOpenFo(f)}
+ await reload();render();if(!ok)return false;
+ const left=lkSecBlocked(g.k);toast(left.length?t('lx_left',{x:g.n,u:left.map(u=>u.name).join(', ')}):t('lx_done',{x:g.n}),left.length?'bad':'ok');return !left.length}
+async function lkTgtLock(g){if(g.kind==='el'&&g.d.custom&&!PX.extra.some(z=>z.k===g.k))PX.extra.push({...g.d,n:g.n});
+ PX.rules[g.k]={...lkPageClean(g.k),private:true};const ok=await plSave();if(!ok)await reload();render();if(ok)toast(t('lx_set',{x:g.n}),'ok');return ok}
+// tek düğme: kilitliyse açar, açıksa kilitler. Yetki değiştirecekse önce ne olacağını yazar.
+let LX_CB=null;
+A.lxGo=async function(){const c=LX_CB;LX_CB=null;closeModal();if(c)await c()};
+function lkAsk(g,run){const plan=g.locked?lkTgtPlan(g):[];LX_CB=run;
+ openModal(mHead(t(g.locked?'lk1_btn':'lx_lock_t'))+`<div class="mb"><p style="margin:0 0 4px"><strong>${esc(g.n)}</strong></p><p class="sm mut" style="margin:0">${esc(g.note)}</p>${g.locked?(plan.length?`<p class="sm" style="margin:14px 0 4px"><b>${t('lk1_will')}</b></p><ul class="lx-pl">${plan.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''):`<p class="sm" style="margin:12px 0 0">${t('lx_lock_q')}</p>`}</div>
+ <div class="mf"><button class="btn" onclick="A.close()">${t('cancel')}</button><button class="btn pri" onclick="A.lxGo()">${ic(g.locked?'lock_open':'lock','s')} ${g.locked?t('lk1_btn'):t('pk_lock')}</button></div>`,'nar');UI.pxConfirm=true}
+function lkTgtToggle(g,after,ask){if(!g||g.fixed)return;
+ if(g.kind==='page'){A.plToggle(g.k);UI.pxConfirm=true;return}
+ const run=async()=>{const y=window.scrollY;await(g.locked?lkTgtUnlock(g):lkTgtLock(g));window.scrollTo(0,y);if(after)after()};
+ if(ask||(g.locked&&lkTgtPlan(g).length))return lkAsk(g,run);return run()}
+// seçici: bölümün hangi parçasına dokunulursa dokunulsun bölümün kendisi seçilir
+const _pxIdentifyLX=pxIdentify;pxIdentify=function(el){const h=_pxIdentifyLX.apply(this,arguments);if(!h||!h.d||h.d.page||h.d.modal||UI.route!=='tender')return h;
+ const id=lkSecOf(h.hit),d=id&&lkSecDef(id);return d?{hit:h.hit,d:{...d,n:lkSecName(id)}}:h};
+// masaüstü: tıklanan alanın gerçek durumu ve tek doğru düğme
+window.addEventListener('click',e=>{if(document.body.classList.contains('pk-on')||!UI.pxPicking||!pxAdmin()||UI.pxConfirm||!(e.target instanceof Element))return;
+ const h=pxIdentify(e.target);if(!h)return;e.preventDefault();e.stopImmediatePropagation();document.querySelectorAll('.pf-hover').forEach(x=>x.classList.remove('pf-hover'));
+ const g=lkTgt(h);if(g.fixed)return toast(t('lk1_fixed'),'bad');lkTgtToggle(g,null,true)},true);
+// Yönetim › Erişim › Tüm kilitler: aynı açma işlemi
+const _lkUnlockLX=A.lkUnlock;A.lkUnlock=function(kind,k){const id=kind==='area'&&Object.keys(LK_SEC_AREA).find(s=>LK_SEC_AREA[s]===k);
+ if(!id||!isAdminUser())return _lkUnlockLX.apply(this,arguments);const g=lkTgt({d:lkSecDef(id)});if(!g.locked)return;lkTgtToggle(g,null,true);UI.pxConfirm=false};
+const _lkUnpickLX=A.lkUnpick;A.lkUnpick=function(k){if(!isAdminUser())return;const d=pxDefs().find(z=>z.k===k);if(!d)return _lkUnpickLX.apply(this,arguments);lkTgtToggle(lkTgt({d}),null,true);UI.pxConfirm=false};
+// seçim açıkken de kilit işaretleri görünsün: neyin kilitli olduğu görülmeden açılamaz
+lmOn=function(){return !!me()&&isAdminUser()&&!UI.pxAs};
+document.head.insertAdjacentHTML('beforeend',`<style id="lx-css">.lx-pl{margin:0;padding-left:18px;font-size:14px;line-height:1.5}.lx-pl li{margin:4px 0}#pkBar .pk-note{font-size:13px;line-height:1.4;color:var(--mut);margin:2px 0 8px;overflow-wrap:anywhere}#pkBar .pk-note.on{color:var(--acc)}</style>`);
+/* onay penceresi açıkken telefondaki kilit çubuğu gizlenir */
+(()=>{const s=document.createElement('style');s.textContent='body:has(#modal .mb) #pkBar{display:none!important}';document.head.appendChild(s)})();
+
 // ================= Telefonda alan kilitleme (canlı + prototip, 2026-12-19) =================
 // Kullanıcı bildirimi: telefonda "Alanı kısıtla" açıkken Tahsilat/Ödeme kutuları kilitlenemiyor, sayfa başa atıyor;
 // her dokunuş kilitleme sayıldığı için sayfaların içine girilemiyor.
@@ -21525,18 +21613,19 @@ function lgoPaint(){document.querySelectorAll('.pf-popup.profile .pf-links').for
   if(!b){b=document.createElement('div');b.id='pkBar';b.setAttribute('role','toolbar');document.body.appendChild(b)}
   const seg=`<div class="pk-seg"><button type="button" class="${UI.pxPicking?'on':''}" onclick="A.pkMode(1)">${ic('lock','s')}${t('pk_sel')}</button><button type="button" class="${UI.pxPicking?'':'on'}" onclick="A.pkMode(0)">${ic('touch_app','s')}${t('pk_nav')}</button></div>`;
   let body;
-  if(sel&&UI.pxPicking){const locked=sel.d.page?null:!!(PX.rules[sel.d.k]&&PX.rules[sel.d.k].private);
-   body=`<div class="pk-name">${ic(locked?'lock':'lock_open','s')}<b>${esc(sel.d.page?(t('pk_page')+': '+(p9Names()[sel.d.page]||sel.d.page)):sel.d.n)}</b>${locked?`<span class="pk-st">${t('pk_locked')}</span>`:''}</div>
-    <div class="pk-acts"><button type="button" class="btn sm" onclick="A.pkCancel()">${t('pk_cancel')}</button>${sel.d.page?'':`<button type="button" class="btn sm" onclick="A.pkUp()">${ic('unfold_more','s')}${t('pk_up')}</button>`}<button type="button" class="btn sm pri" onclick="A.pkApply()">${ic(locked?'lock_open':'lock','s')}${locked?t('pk_unlock'):t('pk_lock')}</button></div>`}
+  if(sel&&UI.pxPicking){const g=lkTgt(sel),locked=g.locked;
+   body=`<div class="pk-name">${ic(locked?'lock':'lock_open','s')}<b>${esc((g.kind==='page'?t('pk_page')+': ':'')+g.n)}</b>${locked?`<span class="pk-st">${t('pk_locked')}</span>`:''}</div><div class="pk-note ${locked?'on':''}">${esc(g.note)}</div>
+    <div class="pk-acts"><button type="button" class="btn sm" onclick="A.pkCancel()">${t('pk_cancel')}</button>${sel.d.page?'':`<button type="button" class="btn sm" onclick="A.pkUp()">${ic('unfold_more','s')}${t('pk_up')}</button>`}${g.fixed?'':`<button type="button" class="btn sm pri" onclick="A.pkApply()">${ic(locked?'lock_open':'lock','s')}${locked?t('pk_unlock'):t('pk_lock')}</button>`}</div>`}
   else body=`<div class="pk-hint">${UI.pxPicking?t('pk_hint'):t('pk_navhint')}</div>`;
   b.innerHTML=`<div class="pk-top">${seg}<button type="button" class="pk-x" onclick="A.pkEnd()" aria-label="${esc(t('pk_done'))}">${t('pk_done')}</button></div>${body}`;
   document.body.classList.add('pk-on');
  }
  // yeni alanın adı: düğmenin "git" ipucu yerine kutunun kendi başlığı (ör. "Tahsilat")
- function nameFix(h){try{const d=h.d;if(!d||d.page||!d.custom||PX.extra.some(z=>z.k===d.k))return;const hd=h.hit.querySelector('.ovp-h b,h1,h2,h3,.ch b,.ch h3,.ch,legend,b');const n=(hd&&hd.textContent||'').trim().replace(/\s+/g,' ');if(n&&n.length<=64)d.n=n}catch(_){}}
+ function nameFix(h){try{const d=h.d;if(!d||d.page||!d.custom||PX.extra.some(z=>z.k===d.k))return;const hd=h.hit.querySelector('.ovp-h b,h1,h2,h3,.ch b,.ch h3,.ch,legend,b');const n=lkTxt(hd);if(n&&n.length<=64)d.n=n}catch(_){}}
  function mark(){document.querySelectorAll('.pk-sel').forEach(e=>e.classList.remove('pk-sel'));if(!sel)return;
   // yeniden çizimden sonra aynı alanı tekrar bul
-  let el=null;try{if(sel.d.page)el=document.querySelector(`.p4-navitem[data-p4-route="${sel.d.page}"]`);else if(sel.d.sel){const root=sel.d.modal?document.querySelector('#modal .ov'):document.getElementById('main');el=root&&root.querySelector(sel.d.sel)}}catch(_){}
+  let el=null;try{if(sel.d.page)el=document.querySelector(`.p4-navitem[data-p4-route="${sel.d.page}"]`);else if(sel.d.sel){const root=sel.d.modal?document.querySelector('#modal .ov'):document.getElementById('main');el=root&&root.querySelector(sel.d.sel);
+   if(/^sec-/.test(sel.d.k)&&root)root.querySelectorAll(`.tgrid .tg-t[onclick*="'${sel.d.k}'"],.tjump button[onclick*="'${sel.d.k}'"]`).forEach(b=>b.classList.add('pk-sel'))}}catch(_){}
   if(el){el.classList.add('pk-sel');sel.hit=el}}
  const passZone=t=>!!t.closest('#pkBar,.pf-bottom,.pf-top,.p7-dim,#protobar,.pf-popup,#modal .mf,#modal .mh,.toast,.lm-pop');
  // dokunmatik seçimde eski "üzerine gelince çerçeve" kapalı (iPhone ilk dokunuşu yutuyordu)
@@ -21554,11 +21643,11 @@ function lgoPaint(){document.querySelectorAll('.pf-popup.profile .pf-links').for
   pkCancel(){sel=null;mark();bar()},
   pkEnd(){UI.pxPicking=false;UI.pxPaused=false;sel=null;document.body.classList.remove('pk-on');render()},
   pkUp(){if(!sel||!sel.hit)return;let p=sel.hit.parentElement,h=null;
-   while(p&&p.id!=='main'&&!h){const c=pxIdentify(p);if(c&&c.hit!==sel.hit&&c.hit.contains(sel.hit))h=c;p=(c&&c.hit?c.hit:p).parentElement}
+   while(p&&p.id!=='main'&&!h){const c=pxIdentify(p);if(c&&c.hit!==sel.hit&&c.hit.contains(sel.hit)&&c.d.k!==sel.d.k)h=c;p=(c&&c.hit?c.hit:p).parentElement}
    if(h){nameFix(h);sel=h;mark();bar()}else toast(px('Daha büyük bir alan yok.','Більшої області немає.'))},
   pkApply(){if(!sel)return;const d=sel.d;
-   if(d.page){sel=null;bar();return A.p9Ask(d.page)}
-   UI.pxCandidate=d;const y=window.scrollY;A.pxPin();sel=null;window.scrollTo(0,y);setTimeout(()=>{if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)},120);bar()}
+   // seçim açık kalır: çubuk yeni durumu gösterir, aynı yerden geri alınabilir
+   lkTgtToggle(lkTgt(sel),()=>{sel={hit:sel?sel.hit:null,d};mark();bar()})}
  });
  // üst çubuktaki kilit düğmesi telefonda doğrudan "Seç" modunu açar/kapatır
  const _pick=A.pxPick;A.pxPick=function(){if(touch()&&(UI.pxPicking||UI.pxPaused))return A.pkEnd();UI.pxPaused=false;return _pick.apply(this,arguments)};
