@@ -18203,6 +18203,21 @@ const _renderDX=render;render=function(){const r=_renderDX.apply(this,arguments)
 document.head.insertAdjacentHTML('beforeend',`<style id="dx-css">.dx-host{position:fixed;left:-10000px;top:0;width:210mm;background:#fff;color:#111;z-index:-1}
 @media print{#printdoc .dx-paper{width:210mm;margin:0 auto;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}#printdoc .dx-paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#printdoc .dx-paper tr{break-inside:avoid}}</style>`);
 
+// ================= "E-posta ve PDF" ekleri: dosya özel klasörde (record-files), kaydı record_attachments tablosunda (2026-12-24) — canlı + prototip. DB 046 gerekir =================
+const AT_B='record-files';
+const atUuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+foStore=async function(c,action,r){
+ if(!foAccess(c,['add','delete'].includes(action)))throw Error('access');
+ const st=SB.storage.from(AT_B),tb=()=>SB.from('record_attachments');
+ if(action==='add'){const id=atUuid(),path=`${c.tid}/${id}.${foExt(r.name)}`;const q=await tb().insert({id,...foRow(c),filename:r.name,bytes:r.size,path,created_by:UI.uid,created_at:new Date().toISOString()});if(q.error)throw Error(q.error.message);
+  const u=await st.upload(path,r,{contentType:foTypes[foExt(r.name)]||'application/octet-stream',upsert:false});if(u.error){await tb().delete().eq('id',id);throw Error(u.error.message)}return}
+ if(action==='list'){let q=tb().select('*').eq('section',c.kind).eq('tender_id',c.tid);if(c.kind!=='contract')q=q.eq(c.kind==='incoming'?'supplier_id':'draft_id',c.ref);const s=await q;if(s.error)throw Error(s.error.message);return(s.data||[]).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))}
+ if(action==='get'){const d=await st.download(r.path);if(d.error||!d.data)throw Error('get');return d.data}
+ const d=await st.remove([r.path]);if(d.error)throw Error(d.error.message);const q=await tb().delete().eq('id',r.id);if(q.error)throw Error(q.error.message)};
+// teklif belgesi silinince ekleri de silinir (kayıt zinciri tabloda, dosyalar burada)
+async function atClean(draft){try{const q=await SB.from('record_attachments').select('*').eq('draft_id',draft);const P=(q.data||[]).map(z=>z.path);if(P.length)await SB.storage.from(AT_B).remove(P)}catch(_){}}
+const _dbDelAT=A.dbDel;A.dbDel=function(id){const r=_dbDelAT.apply(this,arguments);const d=(S.docDrafts||[]).find(z=>z.id===id);if(d&&typeof UI.cb==='function'&&foDoc(d.kind,true)){const f=UI.cb;UI.cb=async function(){await atClean(id);return f.apply(this,arguments)}}return r};
+
 // ================= PROTOTİP: talep / ihale sayfası sade görünüm =================
 // 1) 17 bölüm düğmesi yerine tek "Bölüme git" seçimi  2) Excel indir ve Talebi sil "⋯" menüsünde
 // 3) Özet: varsayılan yalnız ana satırlar (Toplam maliyet, Satış, Kâr); "Tüm satırlar" ile açılır
