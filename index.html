@@ -18148,6 +18148,61 @@ const _vQuotesRO=vQuotes;vQuotes=function(){let h=_vQuotesRO.apply(this,argument
   const note=[...c.querySelectorAll('p.xs.mut')].find(p=>p.textContent.includes('USD')||p.textContent.includes('kur'));if(note)note.remove();
   const d=document.createElement('div');d.appendChild(c.cloneNode(true));return d.innerHTML}catch(e){console.warn('qv',e);return h}};
 
+// ================= Belge çıktısı ve yetki düzeltmesi (2026-12-24) — canlı + prototip =================
+// PDF: sayfa kaydırılmışken boş çıkıyordu; "PDF indir" düğmesi olmayan işlevi çağırıyordu. Yazdır: genel yazdırma kuralı belgeyi gizliyordu.
+// Kayıtlı belgeyi yalnız admin değil, belge düzenleme yetkisi olan herkes düzenler ve siler.
+Object.assign(T,{
+ dx_ready:['PDF hazır','PDF is ready','PDF готовий'],dx_open:['Aç veya paylaş','Open or share','Відкрити'],dx_save:['İndir','Download','Завантажити'],dx_ro:['Kaydedilmiş belge. Düzenlemek için belge düzenleme yetkisi gerekir.','Saved document. Editing needs document edit rights.','Для редагування потрібне право на документи.'],
+ dx_deny:['Bu belgeyi düzenleme yetkiniz yok.','You cannot edit this document.','Немає права редагувати цей документ.'],
+});
+T.qv_ro=T.dx_ro;T.qv_locked=T.dx_deny;
+const DX_H2C=[H2C_URL,'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'],DX_JP=[JSPDF_URL,'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+async function dxLib(ok,L){if(ok())return;for(const u of L){try{await loadLib(u);if(ok())return}catch(_){}}throw Error('lib')}
+const dxEdit=k=>foDoc(k,true);
+const dxDoc=id=>(S.docDrafts||[]).find(z=>z.id===id);
+const dxName=D=>((D.no||'belge')+'_'+(D.cust&&D.cust.name||'')).replace(/[^\p{L}\p{N}_-]+/gu,'_').replace(/_+$/,'')+'.pdf';
+const dxIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function dxPdf(D){await dxLib(()=>typeof window.html2canvas==='function',DX_H2C);await dxLib(()=>window.jspdf&&window.jspdf.jsPDF,DX_JP);
+ const f=document.createElement('div');f.className='dx-host';f.innerHTML=dbPreview(D);document.body.appendChild(f);const el=f.firstElementChild;
+ try{await Promise.all([...f.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const tp=el.getBoundingClientRect().top,cuts=[...el.querySelectorAll('tr'),...el.children].map(q=>Math.round((q.getBoundingClientRect().bottom-tp)*2)).sort((a,b)=>a-b);
+  const cv=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true,scrollX:0,scrollY:0,x:0,y:0,windowWidth:Math.max(1000,el.offsetWidth+20),windowHeight:el.offsetHeight+20,onclone:d=>{const h=d.querySelector('.dx-host');if(h){h.style.position='absolute';h.style.left='0';h.style.top='0';h.style.zIndex='99999'}d.documentElement.style.scrollBehavior='auto'}});
+  const cx=cv.getContext('2d',{willReadFrequently:true}),W=cv.width,PH=Math.floor(W*297/210);
+  const blank=(y,n)=>{const d=cx.getImageData(0,y,W,n||1).data;for(let i=0;i<d.length;i+=16)if(d[i]<245||d[i+1]<245||d[i+2]<245)return false;return true};
+  // tamamen boş sonuç dosya olarak verilmez
+  {const d=cx.getImageData(0,0,W,cv.height).data;let n=0;for(let i=0;i<d.length;i+=160)if(d[i]<200)n++;if(n<20)throw Error('blank')}
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});let y=0,p=0;
+  const PAD=Math.round(PH*12/297);
+  while(y<cv.height-4){const top=p?PAD:0;let h=cv.height-y;if(h>PH-top){const max=y+PH-top-PAD;const c=cuts.filter(z=>z<=max&&z>y+PH*.4).pop();if(c)h=c-y;else{let q=max;const lim=y+Math.floor(PH*.7);while(q>lim&&!blank(q-3,3))q-=2;h=(q>lim?q:max)-y}}
+   if(p&&blank(y,h))break;const s=document.createElement('canvas');s.width=W;s.height=h;const q=s.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,W,h);q.drawImage(cv,0,y,W,h,0,0,W,h);if(p++)pdf.addPage();pdf.addImage(s.toDataURL('image/jpeg',.93),'JPEG',0,top*210/W,210,h*210/W);y+=h}
+  return pdf}finally{f.remove()}}
+let DX_F=null;
+function dxGive(pdf,name){if(!dxIOS()){pdf.save(name);toast(t('qp_done'),'ok');return}
+ const file=new File([pdf.output('blob')],name,{type:'application/pdf'});DX_F=file;const sh=navigator.canShare&&navigator.canShare({files:[file]});
+ openModal(mHead(t('dx_ready'))+`<div class="mb"><p style="margin:0;overflow-wrap:anywhere">${esc(name)}</p></div><div class="mf">${sh?`<button class="btn" onclick="A.dxSave()">${ic('download','s')} ${t('dx_save')}</button><button class="btn pri" onclick="A.dxShare()">${ic('open_in_new','s')} ${t('dx_open')}</button>`:`<button class="btn pri" onclick="A.dxSave()">${ic('download','s')} ${t('dx_save')}</button>`}</div>`)}
+async function dxRun(D,name){if(DX_F==='busy')return;DX_F='busy';toast(t('qp_busy'));try{const p=await dxPdf(D);DX_F=null;dxGive(p,name)}catch(e){DX_F=null;console.warn('pdf',e);toast(t('qp_fail'),'warn');dxPrint(D)}}
+// yazdırma: belge, sayfanın genel yazdırma kuralının gösterdiği #printdoc alanına konur
+function dxPrint(D){let p=document.getElementById('printdoc');if(!p){p=document.createElement('div');p.id='printdoc';document.body.appendChild(p)}p.innerHTML=`<div class="dx-paper">${dbPreview(D)}</div>`;document.body.classList.remove('db-printing');
+ const go=()=>{const o=document.title;document.title=dxName(D).replace(/\.pdf$/,'');try{window.print()}finally{setTimeout(()=>{document.title=o},1500)}};const im=[...p.querySelectorAll('img')].filter(i=>!i.complete);if(im.length)Promise.all(im.map(i=>new Promise(r=>{i.onload=i.onerror=r}))).then(go);else setTimeout(go,60)}
+dbPdf=function(){return dxPdf(UI.db)};
+Object.assign(A,{
+ dxShare(){if(!(DX_F instanceof File))return;navigator.share({files:[DX_F],title:DX_F.name}).then(()=>closeModal()).catch(()=>{})},
+ dxSave(){if(!(DX_F instanceof File))return;const u=URL.createObjectURL(DX_F),a=document.createElement('a');a.href=u;a.download=DX_F.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)},
+ dbPdf(){return dxRun(UI.db,dxName(UI.db))},mlPdf(){return dxRun(UI.db,dxName(UI.db))},dbPrint(){dxPrint(UI.db)},
+ qpPdf(tid,kind,L){const x=tenderById(tid);if(!x||!foDoc(kind))return;const D=qpDoc(tid,kind,L);return dxRun(D,`${D.no}-${L.toUpperCase()}.pdf`.replace(/[^\w.\-]+/g,'_'))},
+ // yetki: belge düzenleme yetkisi olan düzenler / siler
+ qtEdit(id){const d=dxDoc(id);if(!d||!dxEdit(d.kind))return toast(t('dx_deny'),'bad');closeModal();_dbOpenRO.call(A,id)},
+ dbSave(){const D=UI.db;if(!D||!dxEdit(D.kind))return toast(t('dx_deny'),'bad');return _dbSaveRO.apply(this,arguments)},
+ dbDel(id){const d=dxDoc(id);if(!d||!dxEdit(d.kind))return toast(t('dx_deny'),'bad');if(d.data&&d.data.given&&!isAdminUser())return toast(t('dx_deny'),'bad');return _dbDelRO.apply(this,arguments)},
+});
+const _qtViewDX=A.qtView;A.qtView=function(id){const r=_qtViewDX.apply(this,arguments);const d=dxDoc(id),m=document.querySelector('#modal .mf');if(!d||!m||!dxEdit(d.kind))return r;document.querySelector('#modal .qv-ro')?.remove();
+ if(!m.querySelector('[onclick*="A.qtEdit"]'))m.insertAdjacentHTML('beforeend',`<button class="btn pri" onclick="A.qtEdit('${id}')">${ic('edit','s')} ${t('qv_edit')}</button>`);
+ if(!(d.data&&d.data.given)||isAdminUser())m.insertAdjacentHTML('afterbegin',`<button class="btn ghost dan" onclick="A.dbDel('${id}')">${ic('delete','s')} ${t('del')}</button>`);return r};
+const _qtCardDX=qtCard;qtCard=function(r){const h=_qtCardDX.apply(this,arguments);if(isAdminUser()||!dxEdit(r.kind)||h.includes('A.dbDel('))return h;return h.replace(/<\/span><\/div>\s*$/,`<button class="btn sm ghost dan" title="${esc(t('remove'))}" aria-label="${esc(t('remove'))}" onclick="A.dbDel('${r.id}')">${ic('delete','s')}</button></span></div>`)};
+const _renderDX=render;render=function(){const r=_renderDX.apply(this,arguments);try{if(UI.route==='docb'&&UI.db&&dxEdit(UI.db.kind))document.querySelectorAll('.qv-bn').forEach(e=>e.remove())}catch(_){}return r};
+document.head.insertAdjacentHTML('beforeend',`<style id="dx-css">.dx-host{position:fixed;left:-10000px;top:0;width:210mm;background:#fff;color:#111;z-index:-1}
+@media print{#printdoc .dx-paper{width:210mm;margin:0 auto;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}#printdoc .dx-paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#printdoc .dx-paper tr{break-inside:avoid}}</style>`);
+
 // ================= PROTOTİP: talep / ihale sayfası sade görünüm =================
 // 1) 17 bölüm düğmesi yerine tek "Bölüme git" seçimi  2) Excel indir ve Talebi sil "⋯" menüsünde
 // 3) Özet: varsayılan yalnız ana satırlar (Toplam maliyet, Satış, Kâr); "Tüm satırlar" ile açılır
