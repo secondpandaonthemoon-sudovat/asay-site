@@ -6,7 +6,7 @@ const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const DEF={name:'ASAY Global Connect',short:'AGC',bg:'#0f6cbd',icons:[{src:'/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'}]};
 function build(a){
   const has=a&&a.u192&&a.u512;const nm=(a&&typeof a.name==='string'&&a.name.trim())||'';
-  return{name:nm||DEF.name,short_name:nm||DEF.short,start_url:'/',scope:'/',display:'browser',
+  return{name:nm||DEF.name,short_name:nm||DEF.short,start_url:'/',scope:'/',display:'standalone',id:'/',
     background_color:(has&&a.bgc)||DEF.bg,theme_color:'#0f6cbd',
     icons:has?[{src:a.u180||a.u192,sizes:'180x180',type:'image/png',purpose:'any'},{src:a.u192,sizes:'192x192',type:'image/png',purpose:'any'},{src:a.u512,sizes:'512x512',type:'image/png',purpose:'any'}]:DEF.icons};
 }

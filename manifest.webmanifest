@@ -3,7 +3,8 @@
  "short_name": "AGC",
  "start_url": "/",
  "scope": "/",
- "display": "browser",
+ "id": "/",
+ "display": "standalone",
  "background_color": "#0f6cbd",
  "theme_color": "#0f6cbd",
  "icons": [

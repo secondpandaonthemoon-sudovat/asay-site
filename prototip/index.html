@@ -19474,8 +19474,8 @@ A.inInstall=async function(){if(inInstalled())return toast(t('in_already'),'ok')
  openModal(mHead(title)+`<div class="mb"><div class="in-hero">${inIcon()}<div><b>${esc(inName())}</b><small class="xs mut">${location.host}${window.__PROTO?'/prototip':''}</small></div></div>${body}</div><div class="mf"><button class="btn pri" onclick="A.close()">${t('close')}</button></div>`,'nar')};
 function inName(){const a=S.settings&&S.settings.appIcon;return(a&&a.name)||'ASAY'}
 function inIcon(){const src=typeof brandImg==='function'?brandImg():'';return`<span class="in-logo">${src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:ic('p1logo')}</span>`}
-A.inLater=function(){try{localStorage.setItem('asay.proto.inst.later',String(Date.now()))}catch(_){}inPaint()};
-function inLaterOn(){try{const v=+localStorage.getItem('asay.proto.inst.later')||0;return Date.now()-v<7*864e5}catch(_){return false}}
+A.inLater=function(){try{localStorage.setItem((window.__PROTO?'asay.proto.inst.later':'asay.inst.later'),String(Date.now()))}catch(_){}inPaint()};
+function inLaterOn(){try{const v=+localStorage.getItem((window.__PROTO?'asay.proto.inst.later':'asay.inst.later'))||0;return Date.now()-v<7*864e5}catch(_){return false}}
 function inPaint(){
  // profil menüsünde
  document.querySelectorAll('.pf-popup.profile .pf-links').forEach(L=>{const b=L.querySelector('.in-mbtn');if(inShow()&&!b)L.insertAdjacentHTML('afterbegin',`<button class="in-mbtn" onclick="UI.pfMenu='';A.inInstall()">${ic('add_to_home_screen')}${t('in_btn')}</button>`);else if(!inShow()&&b)b.remove()});
