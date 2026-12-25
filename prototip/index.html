@@ -12260,7 +12260,7 @@ Object.assign(A,{
  async tfImport(id){const F=UI.tfd;const r=(F.res&&F.res.items||[]).find(z=>z.id===id);if(!r)return;let D=F.det[id];
   if(!D||D==='…'||D.err){try{const j=await api(`/api/tenders?src=${F.src}&id=${encodeURIComponent(id)}`);if(j.ok)D=j.item}catch(_){}}D=D&&!D.err&&D!=='…'?D:r;
   A.newTender();await new Promise(z=>setTimeout(z,60));const set=(i,v)=>{const e=document.getElementById(i);if(e&&v!=null&&v!=='')e.value=v};
-  set('nt_title_main',(D.title||r.title).slice(0,240));const dl=(D.deadline||r.deadline||'').slice(0,10);set('nt_offer',dl);set('nt_dead',dl);set('nt_link',r.url);set('nt_oref',r.ref);set('nt_src','portal');set('nt_lang',F.src==='prozorro'?'uk':'tr');
+  set('nt_title_main',(D.title||r.title).slice(0,240));const dl=(D.deadline||r.deadline||'').slice(0,10);set('nt_offer',dl);set('nt_link',r.url);set('nt_oref',r.ref);set('nt_src','portal');set('nt_lang',F.src==='prozorro'?'uk':'tr');
   set('nt_desc',[D.authority||r.authority,D.address||D.place||'',D.description?D.description.slice(0,1500):''].filter(Boolean).join('\n'));
   if(typeof syncNT==='function')syncNT();const N=UI.nt;const want=F.src==='prozorro'?['UA','UKR','ukr','ua']:['TR','TUR','tr'];const c=(typeof sortCountries==='function'?sortCountries():[]).find(z=>want.includes(String(z.code))||/ukrayna|україна|türkiye|turkey/i.test(tx(z.name))&&((F.src==='prozorro')===/ukrayna|україна|ukraine/i.test(tx(z.name))));
   if(c){N.country=c.code;N.city=''}
@@ -14813,7 +14813,7 @@ Object.assign(A,{
   const set=(i,v)=>{const e=document.getElementById(i);if(e&&v!=null&&v!=='')e.value=v};
   const d=w.data||{};
   set('nt_title_main',((lang()==='tr'&&w.title_tr?w.title_tr:w.title)||'').slice(0,240));
-  const dl=w.deadline?String(w.deadline).slice(0,10):'';set('nt_offer',dl);set('nt_dead',dl);
+  const dl=w.deadline?String(w.deadline).slice(0,10):'';set('nt_offer',dl);
   set('nt_link',w.url);set('nt_oref',w.ref);set('nt_src','portal');set('nt_lang',w.src==='prozorro'?'uk':'tr');
   set('nt_desc',[w.authority,d.address||d.place||'',d.description?String(d.description).slice(0,1500):''].filter(Boolean).join('\n'));
   if(w.currency)set('nt_cur',w.currency);
@@ -15293,7 +15293,7 @@ Object.assign(A,{
    <label class="f"><span class="req">${t('owner')}</span><select class="in" id="nt_owner"><option value="">${t('select')}</option>${ow.map(u=>`<option value="${u.id}" ${sel(x?x.ownerId:UI.uid,u.id)}>${esc(u.name)}</option>`).join('')}</select></label>
    <label class="f">${t('owner_dept')}<select class="in" id="nt_dept"><option value="">—</option>${S.departments.map(d=>`<option value="${d.id}" ${sel(x?x.deptId:me().deptId,d.id)}>${esc(tx(d.name))}</option>`).join('')}</select></label>
    <label class="f"><span class="req">${t('offer_deadline')}</span><input class="in" type="date" id="nt_offer" value="${esc(val('offerDeadline'))}"></label>
-   <label class="f"><span class="req">${t('deadline')}</span><input class="in" type="date" id="nt_dead" value="${esc(val('deadline'))}"></label>
+   <label class="f">${x&&x.status==='won'?`<span class="req">${t('deadline')}</span>`:t('deadline')}<input class="in" type="date" id="nt_dead" value="${esc(val('deadline'))}">${x&&x.status==='won'?'':`<small class="xs mut">${knText('Kazanılınca zorunlu olur','Обовʼязково після перемоги')}</small>`}</label>
    <label class="f">${t('req_date')}<input class="in" type="date" id="nt_req" value="${esc(x?x.reqDate:iso(Date.now()))}"></label>
    <label class="f">${t('app_deadline')}<input class="in" type="date" id="nt_app" value="${esc(val('appDeadline'))}"></label>
    <label class="f">${t('app_time')}<input class="in" type="time" id="nt_time" value="${esc(val('appTime'))}"></label>
@@ -15314,8 +15314,8 @@ Object.assign(A,{
    place:v('nt_place'),ownerId:v('nt_owner'),deptId:v('nt_dept'),offerDeadline:v('nt_offer'),deadline:v('nt_dead'),reqDate:v('nt_req'),appDeadline:v('nt_app'),appTime:v('nt_time')}},
  ntRow(n){return{title:n.title,descr:n.desc,tech_note:n.techNote,notes:n.notes,sector_id:n.sectorId,priority:n.priority,currency:n.currency||null,source:n.source,src_lang:n.srcLang,orig_ref:n.origRef,link:n.link,company_ids:n.companyIds,
    customer_id:n.customerId||null,country_code:n.countryCode||null,city_id:n.cityId||null,institution:n.institution,country:n.country,city:n.city,place:n.place,
-   owner_id:n.ownerId,dept_id:n.deptId||null,offer_deadline:n.offerDeadline,deadline:n.deadline,req_date:n.reqDate||null,app_deadline:n.appDeadline||null,app_time:n.appTime}},
- async saveTender(){syncNT();const N=UI.nt;const ok=markReq(['nt_sector','nt_title_main','nt_country','nt_city','nt_owner','nt_offer','nt_dead']);let miss=[];
+   owner_id:n.ownerId,dept_id:n.deptId||null,offer_deadline:n.offerDeadline||null,deadline:n.deadline||null,req_date:n.reqDate||null,app_deadline:n.appDeadline||null,app_time:n.appTime}},
+ async saveTender(){syncNT();const N=UI.nt;const ok=markReq(['nt_sector','nt_title_main','nt_country','nt_city','nt_owner','nt_offer']);let miss=[];
   N.items.forEach((it,i)=>{if(!markReq(it.extra?[`nti_name_${i}`,`nti_qty_${i}`]:[`nti_name_${i}`,`nti_cat_${i}`,`nti_qty_${i}`]))miss.push(i+1);if(!it.extra){const r=readSpecs(it.catId,`nts_${i}_`);if(r.miss.length)miss.push(...r.miss)}});
   if(!ok||miss.length)return toast(t('required_missing')+(miss.length?': '+miss.filter(m=>typeof m==='string').join(', '):''),'bad');
   if(!p10Unique())return;const L0=lang(),n=A.ntReadCommon(null);
@@ -15332,9 +15332,9 @@ Object.assign(A,{
   trn('tenders',x.id);(ins||[]).forEach(i=>trn('items',i.id));
   await reload();A.open(x.id)},
  async saveInfo(tid){syncNT();const N=UI.nt;if(!N||N.tid!==tid)return;
-  if(!markReq(['nt_sector','nt_title_main','nt_country','nt_city','nt_owner','nt_offer','nt_dead'])){
+  const dR=(tenderById(tid)||{}).status==='won'?['nt_dead']:[];if(!markReq(['nt_sector','nt_title_main','nt_country','nt_city','nt_owner','nt_offer',...dR])){
    // eski kayıtlarda ülke/şehir listeden seçilmemiş olabilir: metin varsa engel olma
-   const x0=tenderById(tid);const bad=['nt_sector','nt_title_main','nt_owner','nt_offer','nt_dead'].some(id=>!v(id))||(!N.country&&!x0.country)||(!N.city&&!x0.city);
+   const x0=tenderById(tid);const bad=['nt_sector','nt_title_main','nt_owner','nt_offer',...dR].some(id=>!v(id))||(!N.country&&!x0.country)||(!N.city&&!x0.city);
    if(bad)return toast(t('required_missing'),'bad');['nt_country','nt_city'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('err')})}
   const x=tenderById(tid);const s=sectorById(v('nt_sector'));
   if(!p10Unique())return;const nv=A.ntReadCommon(x);
@@ -16117,7 +16117,7 @@ A.awForm=function(id,statusNote=""){
  ${x.items.map((it,i)=>`<div class="awGrid"><span>${esc(tx(it.name))}<small>${awFloor(x,it)?knText('Sevkiyata ayrıldı','У партіях')+' · '+shFmt(awFloor(x,it)):''}</small></span><b>${shFmt(itemQtyN(it))} ${esc(unitShort(it.unit))}</b><input aria-label="${esc(tx(it.name))} · ${t('kn9Qty')}" class="in awN" type="number" min="${awFloor(x,it)}" max="${itemQtyN(it)}" step="any" value="${awQty(x,it)}" oninput="A.awCalc()"></div>`).join('')}
  <div id="awTotal" aria-live="polite"></div>
  <div class="fg"><label class="f">${t('kn9Company')}<select id="aw_entity" class="in"><option value="">${knText('Şirket seçin','Виберіть компанію')}</option>${Object.entries(awCompanies).map(([k,n])=>`<option value="${k}" ${a?.entity===k?'selected':''}>${n}</option>`).join('')}</select></label>
- ${field('number','kn9No','text',a?.number)}${field('signed','kn9Date','date',a?.signed_on)}${field('due','kn9End','date',a?.due_on)}
+ ${field('number','kn9No','text',a?.number)}${field('signed','kn9Date','date',a?.signed_on)}<label class="f"><span class="req">${t('kn9End')}</span><input class="in" id="aw_due" type="date" value="${esc(a?.due_on||x.deadline||'')}"></label>
  <label class="f w">${t('kn9Terms')}<textarea class="in" maxlength="1600" id="aw_terms" rows="2">${esc(a?.terms||'')}</textarea></label></div><small class="mut">${knText('İmza bekleyen işlerde numara ve imza tarihini boş bırakabilirsiniz. Kaydedince talep kazanıldı olarak işaretlenir.','Номер та дату можна заповнити після підписання. Збереження позначить запит виграним.')}</small><div id="awErr" role="alert"></div></div>`+mFoot('A.awSave()',t('save')),'wide');
  A.awCalc()
 };
@@ -16140,6 +16140,7 @@ A.awSave=async function(){
  const error=msg=>{const el=$('#awErr');if(el)el.textContent=msg;else toast(msg,'bad')};
  if(!lines)return error($('#awTotal').textContent);
  if(!awCompanies[entity])return error(knText('Şirket seçin.','Виберіть компанію.'));
+ if(!due_on){document.getElementById('aw_due')?.classList.add('err');return error(knText('Teslim tarihini girin. Kazanılan işlerde zorunludur.','Вкажіть дату поставки. Для виграних запитів вона обовʼязкова.'))}
  if(signed_on&&!number)return error(knText('İmzalı sözleşmenin numarası gerekli.','Укажіть номер підписаного контракту.'));
  if(signed_on&&due_on&&due_on<signed_on)return error(knText('Teslim tarihi imza tarihinden önce olamaz.','Поставка не може передувати підписанню.'));
  if(number&&(S.awards||[]).some(a=>a.tender_id!==x.id&&a.entity===entity&&a.number.toLowerCase()===number.toLowerCase()))return error(knText('Bu şirket için sözleşme numarası kayıtlı.','Номер уже використано для цієї компанії.'));
@@ -16149,7 +16150,9 @@ A.awSave=async function(){
  const query=SB.from('work_awards'),result=await(f.rev?query.update(rec).eq('tender_id',x.id).eq('version',f.rev):query.insert(rec)).select('tender_id').single();
  if(result.error||!result.data)return error(knText('Kayıt yapılamadı. Miktar, sözleşme numarası, yetki veya sürüm çakışmasını kontrol edin.','Не вдалося зберегти. Перевірте обсяг, номер, права й версію.'));
  const was=x.status;
- if(window.KN8_SAMPLE)await SB.from('tenders').update({status:'won'}).eq('id',x.id);
+ // durum ve teslim tarihi: veritabanında bunu yapan tetikleyici yok
+ const up={};if(was!=='won'){up.status='won';if(x.lostReason)up.lost_reason=null}if((x.deadline||'')!==due_on)up.deadline=due_on;
+ if(Object.keys(up).length&&!await saveX(SB.from('tenders').update(up).eq('id',x.id))){f.rev=rec.version;return error(knText('Kazanım kaydedildi ama talebin durumu değiştirilemedi. Yeniden Kaydet\'e basın.','Запис збережено, але статус не змінено. Збережіть ще раз.'))}
  closeModal();UI.awForm=null;
  await reload();const saved=tenderById(x.id);
  if(was!=='won'){try{await act(x.id,'st_changed',{a:'s_'+was,b:'s_won'},f.statusNote?{_src:f.src,[f.src]:f.statusNote}:{});if(saved&&!saved.fxLock)await saveX(SB.from('tenders').update({fx_lock:fxLockNow(saved)}).eq('id',x.id))}catch{}}
@@ -21522,6 +21525,7 @@ Object.assign(T,{
  s_sent:['Teklif verildi','Quote submitted','Пропозицію подано'],
  sn_on:['Teklifin verildiği tarih','Date submitted','Дата подання'],sn_wait:['Teklif verildi, {n} gündür sonuç bekleniyor','Submitted, awaiting result for {n} days','Подано, очікуємо результат {n} дн.'],sn_wait0:['Teklif bugün verildi, sonuç bekleniyor','Submitted today, awaiting result','Подано сьогодні, очікуємо результат'],
  sn_fut:['Tarih bugünden ileri olamaz','The date cannot be in the future','Дата не може бути в майбутньому'],sn_need:['Kaybetme nedenini seçin','Choose the reason','Оберіть причину'],sn_date:['Teklif tarihini girin','Enter the date','Вкажіть дату'],
+ wd_need:['Teslim tarihini girin. Kazanılan taleplerde zorunludur.','Enter the delivery date. It is required for won requests.','Вкажіть дату поставки. Для виграних запитів вона обовʼязкова.'],
  lr_t:['Neden kaybedildi?','Why was it lost?','Чому програно?'],lr_rep:['Kaybetme nedenleri','Reasons for losses','Причини програшу'],lr_pick:['Seçin','Choose','Оберіть'],lr_:['Neden girilmemiş','No reason entered','Причину не вказано'],
  lr_price:['Fiyat','Price','Ціна'],lr_time:['Teslim süresi','Delivery time','Термін поставки'],lr_doc:['Evrak eksiği','Missing documents','Бракувало документів'],lr_tech:['Teknik şartnameye uymadı','Did not meet the specification','Не відповідало специфікації'],lr_pay:['Ödeme veya teminat koşulları','Payment or guarantee terms','Умови оплати чи гарантії'],lr_late:['Teklif zamanında verilmedi','Quote not submitted in time','Пропозицію не подано вчасно'],lr_cancel:['İhale iptal edildi','Tender cancelled','Тендер скасовано'],lr_other:['Diğer','Other','Інше'],
 });
@@ -21534,15 +21538,20 @@ const snBtn=x=>QUOTING.includes(x.status)&&tlCanStatus(x)?`<button type="button"
 const snToday=()=>{const d=new Date(TODAY0);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const _reloadSN=reload;reload=async function(){const r=await _reloadSN.apply(this,arguments);try{const q=await SB.from('tenders').select('*');const m=new Map((q.data||[]).map(z=>[z.id,z]));(S.tenders||[]).forEach(x=>{const z=m.get(x.id)||{};x.sentOn=z.sent_on||'';x.lostReason=z.lost_reason||''})}catch(e){console.warn('uk sn',e)}return r};
 // durum penceresi: "Teklif verildi" tarihi, "Kaybedildi" nedeni sorar
+// kazanım formu açılacaksa teslim tarihi orada sorulur
+const wdHere=x=>!(S.awReady&&x.items.length&&awOK());
 function snPaint(tid){const x=tenderById(tid),b=document.getElementById('sn_x'),s=v('sm_s');if(!x||!b)return;
  b.innerHTML=s==='sent'?`<label class="f"><span class="req">${t('sn_on')}</span><input class="in" type="date" id="sn_d" max="${snToday()}" value="${esc(x.sentOn||snToday())}"></label>`
- :s==='lost'?`<label class="f"><span class="req">${t('lr_t')}</span><select class="in" id="sn_r"><option value="">${t('lr_pick')}</option>${SN_WHY.map(k=>`<option value="${k}" ${x.lostReason===k?'selected':''}>${t('lr_'+k)}</option>`).join('')}</select></label>`:''}
+ :s==='lost'?`<label class="f"><span class="req">${t('lr_t')}</span><select class="in" id="sn_r"><option value="">${t('lr_pick')}</option>${SN_WHY.map(k=>`<option value="${k}" ${x.lostReason===k?'selected':''}>${t('lr_'+k)}</option>`).join('')}</select></label>`
+ :s==='won'&&wdHere(x)?`<label class="f"><span class="req">${t('deadline')}</span><input class="in" type="date" id="wd_d" value="${esc(x.deadline||'')}"></label>`:''}
 const _statusModalSN=A.statusModal;A.statusModal=function(tid,pre){const r=_statusModalSN.apply(this,arguments);const s=document.getElementById('sm_s');if(!s)return r;
  if(pre)s.value=pre;s.closest('label').insertAdjacentHTML('afterend','<div id="sn_x"></div>');s.addEventListener('change',()=>snPaint(tid));snPaint(tid);return r};
 const _saveStatusSN=A.saveStatus;A.saveStatus=async function(tid){const x=tenderById(tid),ns=v('sm_s');if(!x)return;const p={};
  if(ns==='sent'){const d=v('sn_d');if(!d)return toast(t('sn_date'),'bad');if(d>snToday())return toast(t('sn_fut'),'bad');if(d!==x.sentOn)p.sent_on=d}
  else if(QUOTING.includes(ns)&&x.sentOn)p.sent_on=null;
  if(ns==='lost'){const k=v('sn_r');if(!k)return toast(t('sn_need'),'bad');if(k!==x.lostReason)p.lost_reason=k}else if(x.lostReason)p.lost_reason=null;
+ if(ns==='won'&&wdHere(x)&&pxVisible('sec-award')){const d=v('wd_d');if(!d){document.getElementById('wd_d')?.classList.add('err');return toast(t('wd_need'),'bad')}
+  if(d!==x.deadline||Object.keys(p).length){if(!await saveX(SB.from('tenders').update({...p,deadline:d}).eq('id',tid)))return;if(ns===x.status){closeModal();toast(t('saved'),'ok');await reload();return render()}}}
  // kazanım kaydı olan işin durumu kilitli: ek alanlar da yazılmaz
  if(x.award&&ns!=='won')return _saveStatusSN.apply(this,arguments);
  if(ns!=='won'&&Object.keys(p).length){if(!await saveX(SB.from('tenders').update(p).eq('id',tid)))return;if(ns===x.status){closeModal();toast(t('saved'),'ok');await reload();return render()}}
