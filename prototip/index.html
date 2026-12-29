@@ -11065,12 +11065,12 @@ function ctUsed(p){if(p.tids)return[...p.tids].map(tenderById).filter(Boolean);c
 function ctSpecRows(p){const rows=[];const c=catById(p.catId);if(c)c.fields.forEach(fl=>{const v=p.specs&&p.specs[fl.id];if(v!==undefined&&v!=='')rows.push([tx(fl.label),optLabel(fl,v)+(fl.unit?' '+fl.unit:'')])});(p.xspecs||[]).forEach(r=>{if(r&&r.k)rows.push([r.k,r.v||''])});return rows}
 function ctFiltered(){const f=UI.ct;let L=ctAll();if(f.sec)L=L.filter(p=>(f.sec==='_none'?!p.sectorId:p.sectorId===f.sec));if(f.cat){const ids=catDesc(f.cat);L=L.filter(p=>ids.includes(p.catId))}if(f.src)L=L.filter(p=>p.src===f.src);
  if(f.q){const q=_in(f.q);L=L.filter(p=>_in([p.name,tx((catById(p.catId)||{}).name),tx((sectorById(p.sectorId)||{}).name),ctSpecRows(p).map(r=>r.join(' ')).join(' ')].join(' ')).includes(q))}
- const o={p:0,x:1,i:2,c:3};return L.sort((a,b)=>o[a.src]-o[b.src]||a.name.localeCompare(b.name,'tr'))}
+ const o={p:0,x:1,i:2,c:3};return L.sort((a,b)=>o[a.src]-o[b.src]||a.name.localeCompare(b.name,'tr',{numeric:true}))}
 function ctThumb(p,big){const s=sectorById(p.sectorId);return p.image?`<img src="${esc(p.image)}" alt="" class="ct-img${big?' big':''}">`:`<span class="ct-ph sc-${s?secColor(s):'slate'}${big?' big':''}" aria-hidden="true">${ic(s?s.icon:'inventory_2')}</span>`}
 function ctBadge(p){return`<span class="ct-src ct-${p.src}">${t('ct_src_'+p.src)}</span>`}
 function ctCard(p){const c=catById(p.catId);const sp=ctSpecRows(p);const u=isPartner()?0:ctUsed(p).length;
  return`<button class="ct-card" onclick="A.ctOpen('${esc(p.key)}')"><span class="ct-tw">${ctThumb(p)}${ctBadge(p)}</span><span class="ct-body"><b>${esc(p.name)}</b><span class="xs mut">${esc(c?tx(c.name):t('ct_none_cat'))}</span>
- ${sp.length?`<span class="ct-sp">${sp.map(r=>`<span>${esc(r[0])}: <b>${esc(r[1])}</b></span>`).join('')}</span>`:''}${u?`<span class="xs faint">${t('ct_used',{n:u})}</span>`:''}</span></button>`}
+ ${sp.length?`<span class="ct-sp">${sp.slice(0,5).map(r=>`<span>${esc(r[0])}: <b>${esc(r[1])}</b></span>`).join('')}</span>`:''}${u?`<span class="xs faint">${t('ct_used',{n:u})}</span>`:''}</span></button>`}
 function ctRow(p){const c=catById(p.catId),s=sectorById(p.sectorId);return`<button class="ct-row" onclick="A.ctOpen('${esc(p.key)}')">${ctThumb(p)}<span class="grow"><b>${esc(p.name)}</b><span class="xs mut">${esc([s?tx(s.name):'',c?tx(c.name):''].filter(Boolean).join(' · '))}</span></span>${ctBadge(p)}</button>`}
 function ctDetail(p){const c=catById(p.catId),s=sectorById(p.sectorId);const rows=ctSpecRows(p);const used=isPartner()?[]:ctUsed(p);const man=can('catalog_manage');const real=p.src==='p'||p.src==='x';
  const rel=ctAll().filter(z=>z.key!==p.key&&p.catId&&z.catId===p.catId).slice(0,8);const showPrice=can('price_view')&&!isPartner();
@@ -13398,7 +13398,7 @@ function ktTabs(){const nP=ctAll().filter(p=>p.src==='p'||p.src==='x').length,nC
 // ---- Ürünler: sektör › ürün çeşidi gruplu ----
 function pkProds(){return ctAll().filter(p=>p.src==='p'||p.src==='x')}
 function pkFiltered(){const f=UI.ct;let L=pkProds();if(f.sec)L=L.filter(p=>f.sec==='_none'?!p.sectorId:p.sectorId===f.sec);if(f.cat)L=L.filter(p=>p.catId===f.cat);
- if(f.q){const q=_in(f.q);L=L.filter(p=>_in([p.name,tx((catById(p.catId)||{}).name),tx((sectorById(p.sectorId)||{}).name),ctSpecRows(p).map(r=>r.join(' ')).join(' ')].join(' ')).includes(q))}return L.sort((a,b)=>a.name.localeCompare(b.name,'tr'))}
+ if(f.q){const q=_in(f.q);L=L.filter(p=>_in([p.name,tx((catById(p.catId)||{}).name),tx((sectorById(p.sectorId)||{}).name),ctSpecRows(p).map(r=>r.join(' ')).join(' ')].join(' ')).includes(q))}return L.sort((a,b)=>a.name.localeCompare(b.name,'tr',{numeric:true}))}
 function pkBody(){const L=pkFiltered();if(!L.length)return`<div class="card">${emptyBox(UI.ct.q?'search_off':'inventory_2',UI.ct.q?t('no_products'):t('pk_empty'))}</div>`;const list=UI.ct.view==='list';
  const secs=[...S.sectors.map(s=>s.id),''];let h='';
  for(const sid of secs){const inS=L.filter(p=>(p.sectorId||'')===sid);if(!inS.length)continue;const s=sectorById(sid);
@@ -19998,12 +19998,19 @@ const PK_LK='asay.proto.pkshut';
 function pkShut(){if(!UI.pkShut){try{UI.pkShut=JSON.parse(localStorage.getItem(PK_LK)||'{}')||{}}catch(_){UI.pkShut={}}}return UI.pkShut}
 function pkShutSave(){try{localStorage.setItem(PK_LK,JSON.stringify(UI.pkShut||{}))}catch(_){}}
 function pkIsShut(key){return !UI.ct.q&&!!pkShut()[key]}
+// çok ürünlü çeşitlerde liste parça parça açılır (309 jeneratör gibi)
+Object.assign(T,{pk_more:['{n} ürün daha göster','Show {n} more','Показати ще {n}'],pk_less:['{k} / {n} ürün gösteriliyor','Showing {k} of {n}','Показано {k} із {n}']});
+const pkLimOf=ck=>(UI.pkLim||{})[ck]||(UI.ct.cat||UI.ct.q?36:12);
+const pkCut=(L,ck)=>L.length<=pkLimOf(ck)+3?L:L.slice(0,pkLimOf(ck));
+function pkMoreBtn(L,ck){const k=pkCut(L,ck).length,r=L.length-k;return r?`<div class="pk-more"><button class="btn sm" onclick="A.pkMore('${ck}')">${ic('expand_more','s')} ${t('pk_more',{n:Math.min(r,60)})}</button><span class="xs mut">${t('pk_less',{k,n:L.length})}</span></div>`:''}
+A.pkMore=function(ck){UI.pkLim=UI.pkLim||{};UI.pkLim[ck]=pkLimOf(ck)+60;const b=document.getElementById('ctBody');if(b)b.innerHTML=pkBody();else render()};
+document.head.insertAdjacentHTML('beforeend','<style id="pkmore-css">.pk-more{display:flex;align-items:center;gap:10px;margin:10px 0 4px}</style>');
 pkBody=function(){const L=pkFiltered();if(!L.length)return`<div class="card">${emptyBox(UI.ct.q?'search_off':'inventory_2',UI.ct.q?t('no_products'):t('pk_empty'))}</div>`;const list=UI.ct.view==='list';
  const secs=[...S.sectors.map(s=>s.id),''];let h='';const keys=[];
  for(const sid of secs){const inS=L.filter(p=>(p.sectorId||'')===sid);if(!inS.length)continue;const s=sectorById(sid);const sk='s:'+(sid||'_');keys.push(sk);
   const cats=[...(s?catOrdered(s).map(o=>o.c.id):[]),''];let g='';let nc=0;
   for(const cid of cats){const inC=inS.filter(p=>(p.catId||'')===cid||(cid===''&&p.catId&&!(s&&s.cats.some(c=>c.id===p.catId))));if(!inC.length)continue;nc++;const c=catById(cid);const ck='c:'+(sid||'_')+':'+(cid||'_');keys.push(ck);const cs=pkIsShut(ck);
-   g+=`<div class="pk-cg ${cs?'shut':''}"><h3 class="pk-ch"><button class="pk-tg" aria-expanded="${!cs}" onclick="A.pkFold('${ck}')" title="${cs?t('pk_open_t'):t('pk_fold_t')}">${ic(cs?'chevron_right':'expand_more','s')}<span>${esc(c?catPath(c.id):t('pk_grp_none'))}</span> <span class="xs mut">${inC.length}</span></button></h3>${cs?'':list?`<div class="card ct-list">${inC.map(ctRow).join('')}</div>`:`<div class="ct-grid">${inC.map(ctCard).join('')}</div>`}</div>`}
+   g+=`<div class="pk-cg ${cs?'shut':''}"><h3 class="pk-ch"><button class="pk-tg" aria-expanded="${!cs}" onclick="A.pkFold('${ck}')" title="${cs?t('pk_open_t'):t('pk_fold_t')}">${ic(cs?'chevron_right':'expand_more','s')}<span>${esc(c?catPath(c.id):t('pk_grp_none'))}</span> <span class="xs mut">${inC.length}</span></button></h3>${cs?'':list?`<div class="card ct-list">${pkCut(inC,ck).map(ctRow).join('')}</div>`:`<div class="ct-grid">${pkCut(inC,ck).map(ctCard).join('')}</div>`}${cs?'':pkMoreBtn(inC,ck)}</div>`}
   const ss=pkIsShut(sk);
   h+=`<section class="pk-sg ${ss?'shut':''}"><h2 class="pk-sh"><button class="pk-tg pk-tg-s" aria-expanded="${!ss}" onclick="A.pkFold('${sk}')" title="${ss?t('pk_open_t'):t('pk_fold_t')}">${ic(ss?'chevron_right':'expand_more','s')}${s?`<span class="sic sc-${secColor(s)} ct-ti">${ic(s.icon,'s')}</span> <span>${esc(tx(s.name))}</span>`:`${ic('category','s')} <span>${t('ct_none_sec')}</span>`} <span class="xs mut">${t('ct_n',{n:inS.length})}${nc>1?' · '+t('pk_cat_n',{n:nc}):''}</span></button></h2>${ss?'':g}</section>`}
  UI.pkKeys=keys;
@@ -22138,6 +22145,7 @@ const _renderPvKS=renderPv;renderPv=async function(ctx){const fid=UI.pv[ctx],n=f
 A.ksShare=async function(fid){const n=ksName(fid);if(!n)return;const url=location.origin+ksUrl(n);try{if(navigator.share&&innerWidth<=1100)return await navigator.share({title:S.fileMeta[fid].name.replace(/\.pdf$/,''),url})}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast(t('ks_copied'),'ok')}catch(_){prompt('',url)}};
 document.head.insertAdjacentHTML('beforeend',`<style id="ks-css">.ks-c{display:flex;flex-direction:column;border:1px solid var(--bd,#e5e5e5);border-radius:12px;background:var(--card);overflow:hidden;min-width:0}.ks-b{display:block;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.ks-b img{display:block;width:100%;height:auto;aspect-ratio:560/396;object-fit:cover;background:var(--bg2)}.ks-b b{display:block;padding:10px 12px 0;line-height:1.3;overflow-wrap:anywhere}.ks-f{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px 10px;margin-top:auto}.ks-ls{display:inline-flex;gap:4px;flex:none}.ks-l{display:inline-grid;place-items:center;min-width:38px;height:34px;padding:0 6px;border:1px solid var(--bd,#ddd);border-radius:8px;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none}.ks-l:hover{border-color:var(--acc);color:var(--acc)}.ks-t{width:62px;height:44px;object-fit:cover;border-radius:6px;flex:none}.ks-a a.btn{text-decoration:none}.ks-a{gap:6px;flex-wrap:wrap;padding:10px}.ks-p img{display:block;width:100%;height:auto}@media(max-width:760px){.kt-grid:has(.ks-c){grid-template-columns:repeat(2,minmax(0,1fr))}.kt-grid>.kt-card{grid-column:1/-1}.ks-f{flex-direction:column;align-items:flex-start}.ks-b b{font-size:14px;padding-inline:10px}.ks-f{padding-inline:10px}.ks-f .ks-ls{width:100%}.ks-f .ks-l{flex:1;min-width:0;height:38px}}</style>`);
 PR_NEW.unshift(['menu_book','11 ürün kataloğu','Kataloglar sekmesinde kapaklarıyla duruyor; TR, EN veya UA düğmesiyle açılır, talebe eklenebilir.','catalog']);
+PR_NEW.unshift(['inventory_2','Kataloglardaki 695 ürün eklendi','Jeneratör, kazan, trafo, enerji depolama ve demiryolu ürünleri kodlarıyla ve teknik değerleriyle duruyor. Uzun listeler parça parça açılır.','catalog']);
 
 // ================= CANLI: profil menüsünde "Çıkış yap" (yalnız build_live.py ile derlenir; prototipte yok) =================
 const _renderLgo=render;render=function(){const r=_renderLgo.apply(this,arguments);try{lgoPaint()}catch(_){}return r};
