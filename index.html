@@ -10255,17 +10255,34 @@ function ovmHtml(rows,base){if(!rows.length)return'';
 // ================= Mobil alt menü sabitleme (iOS klavye sonrası kayma düzeltmesi) =================
 // iOS (özellikle ana ekrandan açılan uygulama) klavye açılıp kapanınca position:fixed alt menüyü
 // klavye yüksekliği kadar yukarıda bırakabiliyor. Klavye açıkken menüyü gizle, kapanınca konumu yenile.
+// 2026-12-30: iOS 26'da klavye kapanınca görünüm kayması sıfırlanmıyor (visualViewport.offsetTop takılı kalıyor); üst başlık ve
+// alt menü birlikte yukarı kayıyor. Önce küçük bir kaydırmayla iOS'a düzelttirilir; olmazsa ölçülen kayma kadar geri itilir.
 (function(){
  const isText=el=>!!el&&(el.tagName==='TEXTAREA'||el.isContentEditable||(el.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|reset|file|range|color|image|hidden)$/i.test(el.type||'')));
- const vv=window.visualViewport;
- function kbOpen(){if(vv&&vv.height<window.innerHeight*0.8)return true;return isText(document.activeElement)&&matchMedia('(pointer:coarse)').matches}
- function fixNav(){const n=document.querySelector('.bnav');if(!n)return;n.style.transform='translateZ(0)';void n.offsetHeight;requestAnimationFrame(()=>{n.style.transform=''})}
- function sync(){const open=kbOpen();const was=document.body.classList.contains('kb');document.body.classList.toggle('kb',open);if(was&&!open){window.scrollTo(window.scrollX,window.scrollY);fixNav()}}
+ const vv=window.visualViewport,root=document.documentElement,touch=matchMedia('(pointer:coarse)'),fullH={};
+ let blurAt=-1e4,raf=0,last='';
+ const app=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(_){return false}};
+ const kbOpen=()=>touch.matches&&(isText(document.activeElement)||(performance.now()-blurAt<450&&!!vv&&vv.height<window.innerHeight*0.8));
+ // kayma: üst = yukarı kaçan miktar, alt = üst + kısalmış kalan pencere yüksekliği
+ function drift(){if(!vv||!touch.matches||kbOpen()||Math.abs(vv.scale-1)>.02)return[0,0];
+  const ih=window.innerHeight,w=window.innerWidth;fullH[w]=Math.max(fullH[w]||0,ih);
+  let up=Math.max(vv.offsetTop||0,(vv.pageTop||0)-Math.max(0,window.scrollY));if(up<4||up>ih*.7)up=0;
+  let gap=app()?fullH[w]-ih:0;if(gap<40||gap>ih)gap=0;
+  return[Math.round(up),Math.round(up+gap)]}
+ function apply(){raf=0;const[a,b]=drift(),k=a+'|'+b;if(k===last)return;last=k;root.classList.toggle('vvfix',!!(a||b));root.style.setProperty('--vvt',a+'px');root.style.setProperty('--vvb',b+'px')}
+ const check=()=>{if(!raf)raf=requestAnimationFrame(apply)};
+ function nudge(){if(kbOpen())return;const[a,b]=drift();if(a||b){const y=window.scrollY,d=y>0?-1:1;window.scrollBy(0,d);requestAnimationFrame(()=>{window.scrollBy(0,-d);check()})}else check()}
+ function sync(){document.body.classList.toggle('kb',kbOpen());check()}
+ const settle=()=>[60,300,500,900,1500].forEach(ms=>setTimeout(()=>{sync();nudge()},ms));
  document.addEventListener('focusin',e=>{if(isText(e.target))sync()});
- document.addEventListener('focusout',()=>setTimeout(sync,60));
- if(vv){vv.addEventListener('resize',sync);vv.addEventListener('scroll',()=>{if(!document.body.classList.contains('kb')&&Math.abs(vv.offsetTop)<1)return;sync()})}
- window.addEventListener('orientationchange',()=>setTimeout(()=>{sync();fixNav()},300));
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{sync();fixNav()},100)});
+ document.addEventListener('focusout',e=>{if(isText(e.target))blurAt=performance.now();settle()});
+ if(vv){vv.addEventListener('resize',sync);vv.addEventListener('scroll',sync)}
+ window.addEventListener('scroll',check,{passive:true});window.addEventListener('resize',sync);
+ window.addEventListener('orientationchange',settle);window.addEventListener('pageshow',settle);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)settle()});
+ // yazı alanı odaktayken sayfa yeniden çizilirse tarayıcı focusout göndermeyebilir
+ new MutationObserver(()=>{if(document.body.classList.contains('kb')&&!kbOpen()){blurAt=performance.now();settle()}}).observe(document.body,{childList:true,subtree:true});
+ document.head.insertAdjacentHTML('beforeend','<style id="vvfix-css">@media(max-width:900px){body.kb .pf-bottom{display:none!important}}html.vvfix :is(.top,.pf-top,.pf-rail,.p7-dim,.side,.toasts){translate:0 var(--vvt)}html.vvfix :is(.bnav,.pf-bottom,.tg-fab,.tg-sheet,.lv-ban,#pkBar,.es-top-fab){translate:0 var(--vvb)}html.vvfix .ov{translate:0 var(--vvt)}</style>');
 })();
 // ================= Uygulamaya dönünce verileri tazele =================
 // Telefon uyku/arka plandayken canlı bağlantı kopabiliyor; silinen talepler vb. ekranda kalmasın diye
