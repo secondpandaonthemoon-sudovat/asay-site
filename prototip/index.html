@@ -78,7 +78,7 @@ function audit(t,op,o,n){const F=AUD[t];if(!F)return;const ch={};F.forEach(k=>{c
 function save(){if(!UID)return;try{localStorage.setItem(KEY(UID),JSON.stringify({at:DB.__at,db:DB,last:LAST,v:3}))}catch(e){console.warn('prototip kaydedilemedi',e)}}
 function load(u){try{const s=localStorage.getItem(KEY(u));return s?JSON.parse(s):null}catch(_){return null}}
 async function snapshot(list){const d={};TABLES.forEach(t=>d[t]=[]);const ok=new Set();
- await Promise.all(list.map(async t=>{try{const r=await real.from(t).select('*');if(!r.error&&Array.isArray(r.data)){d[t]=r.data;ok.add(t)}}catch(_){}}));
+ await Promise.all(list.map(async t=>{try{let r=await real.from(t).select('*');if(t==='products'&&!r.error)for(let i=1000;r.data.length===i;i+=1000){const m=await real.from(t).select('*').order('id').range(i,i+999);if(i===1000){const f=await real.from(t).select('*').order('id').range(0,999);if(f.error||m.error)break;r={data:f.data.concat(m.data)}}else{if(m.error)break;r={data:r.data.concat(m.data)}}}if(!r.error&&Array.isArray(r.data)){d[t]=r.data;ok.add(t)}}catch(_){}}));
  Object.defineProperty(d,'__ok',{value:ok,enumerable:false});d.__at=now();return d}
 // Canlı kopya eskidiyse açılışta kendiliğinden yenilenir (önce eskiden yalnız "Canlıdan yenile" ile yenileniyordu; kişiler farklı tarihli kopya görüyordu).
 const STALE=30*60*1000,UNS=u=>'proto_unsynced_'+u;
@@ -10212,7 +10212,7 @@ Object.assign(T,{
  rm_set:['Hatırlatma ayarları','Reminder settings','Налаштування нагадувань'],rm_set_sub:['Kaç gün kala hatırlatılacağı (virgülle). Hatırlatma, talebin sorumlusuna ve görevin atanan kişisine gider; admin hepsini görür.','Days before (comma-separated). Goes to the request owner and task assignee; admins see all.','За скільки днів (через кому). Отримує відповідальний; адмін бачить усе.'],
  rm_days:['gün önce','days before','днів до'],rm_tasks:['Geciken ve bugün biten görevler','Overdue and due-today tasks','Прострочені та сьогоднішні завдання'],
  rm_email:['Her sabah e-posta ile özet gönder','Send a summary email every morning','Надсилати щоранку підсумок'],rm_time:['Gönderim saati','Send time','Час надсилання'],
- rm_email_note:['Günlük özet e-postası henüz gönderilmiyor; "Önizle" ile içeriğini görebilirsiniz. Gönderim için bir e-posta servisi bağlanmalı.','The daily summary email is not sent yet; use Preview to see its content. Sending needs an email service.','Щоденний лист поки не надсилається; перегляньте вміст через «Перегляд».'],
+ rm_email_note:['E-posta gönderim hesabı henüz bağlı değil. Bağlanınca özet her sabah 09:00’da gider.','No email sending account is connected yet. Once connected, the summary goes out every morning at 09:00.','Обліковий запис для надсилання пошти ще не підключено. Після підключення підсумок надходитиме щоранку о 09:00.'],
  rm_preview:['Önizle','Preview','Перегляд'],rm_mail_subj:['Günlük özet · {d}','Daily summary · {d}','Щоденний підсумок · {d}'],rm_mail_hi:['Merhaba {n}, bugün dikkat etmeniz gerekenler:','Hello {n}, here is what needs your attention today:','Вітаємо, {n}! Сьогодні варто звернути увагу:'],
 });
 // ---- hatırlatmalar ----
@@ -10240,14 +10240,15 @@ const _vDashBase=vDash;vDash=function(){const h=_vDashBase();const m='<div class
 function remCard(){if(!isAdminUser())return'';const c=UI.remd||remCfg();const days=a=>a.join(', ');
  return`<div class="card cp" style="margin-top:16px" id="remCard"><h3 style="margin:0 0 4px">${ic('notifications_active','s')} ${t('rm_set')}</h3><p class="sm mut" style="margin:0 0 12px">${t('rm_set_sub')}</p>
  <div class="fg"><label class="f">${t('rm_offer')} · ${t('rm_days')}<input class="in" id="rm_offer" value="${esc(days(c.offer))}"></label><label class="f">${t('rm_app')} · ${t('rm_days')}<input class="in" id="rm_app" value="${esc(days(c.app))}"></label><label class="f">${t('rm_due')} · ${t('rm_days')}<input class="in" id="rm_due" value="${esc(days(c.due))}"></label></div>
- <div class="col" style="gap:6px;margin-top:10px"><label class="chk"><input type="checkbox" id="rm_tasks" ${c.tasks?'checked':''}> ${t('rm_tasks')}</label></div>
- <p class="xs mut" style="margin:8px 0 0">${ic('info','s')} ${t('rm_email_note')}</p>
+ <div class="col" style="gap:6px;margin-top:10px"><label class="chk"><input type="checkbox" id="rm_tasks" ${c.tasks?'checked':''}> ${t('rm_tasks')}</label>
+ <label class="chk"><input type="checkbox" id="rm_mail_on" ${c.email?'checked':''}> ${t('rm_email')}</label></div>
+ <p class="xs mut" id="rm_mail_st" style="margin:8px 0 0">${rmMailNote()}</p>
  <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" onclick="A.remMail()">${ic('mail','s')} ${t('rm_preview')}</button><button class="btn pri" onclick="A.remSave()">${ic('save','s')} ${t('save')}</button></div></div>`}
 Object.assign(A,{
  remSave(){if(!isAdminUser())return;const num=id=>v(id).split(/[,; ]+/).map(Number).filter(n=>Number.isFinite(n)&&n>=0&&n<=365).sort((a,b)=>b-a);
-  const rem={offer:num('rm_offer'),app:num('rm_app'),due:num('rm_due'),tasks:document.getElementById('rm_tasks').checked,email:false,time:v('rm_time')||'08:30'};
+  const rem={offer:num('rm_offer'),app:num('rm_app'),due:num('rm_due'),tasks:document.getElementById('rm_tasks').checked,email:!!(document.getElementById('rm_mail_on')||{}).checked,time:v('rm_time')||'08:30'};
   saveX(SB.from('settings').update({reminders:rem}).eq('id',1)).then(ok=>{if(!ok)return;S.settings.rem=rem;UI.remd=null;toast(t('saved'),'ok');render()})},
- remMail(){openModal(mHead(t('rm_mail'))+`<div class="mb">${remMailHtml()}<p class="xs mut" style="margin:10px 0 0">${ic('info','s')} ${t('rm_email_note')}</p></div><div class="mf"><button class="btn pri" onclick="A.close()">${t('close')}</button></div>`,'wide')},
+ remMail(){openModal(mHead(t('rm_mail'))+`<div class="mb">${remMailHtml()}<p class="xs mut" style="margin:10px 0 0">${rmMailNote()}</p></div><div class="mf"><button class="btn pri" onclick="A.close()">${t('close')}</button></div>`,'wide')},
 });
 // çift kayıt koruması (yeni eylemler): aynı eylem + aynı kayıt için tamamlanana kadar tekrar çalışmaz
 ['salePrice','isupSel','fxSave','remSave'].forEach(k=>{const f=A[k];if(typeof f!=='function')return;
@@ -11008,7 +11009,7 @@ function wzApply(){const N=UI.nt;const mb=document.querySelector('.modal .mb.cmp
   mf.insertBefore(cls,mf.firstChild);mf.insertBefore(lbl,cls.nextSibling);
   if(save){save.hidden=N.step<WZ.length-1;save.parentNode.insertBefore(back,save);if(N.step<WZ.length-1)save.parentNode.insertBefore(next,save)}}}
 function wzCatList(q){const all=typeof ctAll==='function'?ctAll():visProducts().map(p=>({key:'p:'+p.id,name:tx(p.name),catId:p.catId,sectorId:p.sectorId,specs:p.specs||{},unit:''}));
- const Q=_in(q||'');return all.filter(p=>!Q||_in(p.name+' '+tx((catById(p.catId)||{}).name)).includes(Q)).slice(0,12)}
+ return(_in(q||'')?srFind(all,q,false):all).slice(0,12)}
 function wzCatHtml(q){const L=wzCatList(q);
  return`<div class="wz-ch">${ic('menu_book','s')} <b>${t('wz_cat')}</b><label class="btn sm ghost wz-xlb">${ic('upload_file','s')} ${t('wz_xl')}<input type="file" accept=".xlsx,.xls,.csv" hidden onchange="A.wzXl(this)"></label><button type="button" class="btn sm ghost" onclick="A.wzXlT()">${ic('download','s')} ${t('wz_xlt')}</button><input class="in" id="wzq" placeholder="${esc(t('wz_cat_ph'))}" value="${esc(q)}" oninput="A.wzCatQ(this.value)" aria-label="${esc(t('wz_cat_ph'))}"></div>
  <div class="wz-cl" id="wzCatList">${L.map(p=>{const c=catById(p.catId),s=sectorById(p.sectorId);return`<button type="button" class="wz-ci" onclick="A.wzCatAdd('${esc(p.key)}')"><span class="grow"><b>${esc(p.name)}</b><span class="xs mut">${esc([s?tx(s.name):'',c?tx(c.name):''].filter(Boolean).join(' · '))}</span></span><span class="tag tsm">${ic('add','s')} ${t('wz_add')}</span></button>`}).join('')||`<div class="xs mut" style="padding:8px">${t('none')}</div>`}</div>`}
@@ -13415,7 +13416,7 @@ function ktTabs(){const nP=ctAll().filter(p=>p.src==='p'||p.src==='x').length,nC
 // ---- Ürünler: sektör › ürün çeşidi gruplu ----
 function pkProds(){return ctAll().filter(p=>p.src==='p'||p.src==='x')}
 function pkFiltered(){const f=UI.ct;let L=pkProds();if(f.sec)L=L.filter(p=>f.sec==='_none'?!p.sectorId:p.sectorId===f.sec);if(f.cat)L=L.filter(p=>p.catId===f.cat);
- if(f.q){const q=_in(f.q);L=L.filter(p=>_in([p.name,tx((catById(p.catId)||{}).name),tx((sectorById(p.sectorId)||{}).name),ctSpecRows(p).map(r=>r.join(' ')).join(' ')].join(' ')).includes(q))}return L.sort((a,b)=>a.name.localeCompare(b.name,'tr',{numeric:true}))}
+ if(f.q)return srFind(L,f.q,true);return L.sort((a,b)=>a.name.localeCompare(b.name,'tr',{numeric:true}))}
 function pkBody(){const L=pkFiltered();if(!L.length)return`<div class="card">${emptyBox(UI.ct.q?'search_off':'inventory_2',UI.ct.q?t('no_products'):t('pk_empty'))}</div>`;const list=UI.ct.view==='list';
  const secs=[...S.sectors.map(s=>s.id),''];let h='';
  for(const sid of secs){const inS=L.filter(p=>(p.sectorId||'')===sid);if(!inS.length)continue;const s=sectorById(sid);
@@ -15100,7 +15101,7 @@ const _shellBDT=shell;shell=function(){let h=_shellBDT.apply(this,arguments);if(
 async function reload(){window.knStore();
  if(!UI.uid)return;
  const g=(tb,sel='*')=>SB.from(tb).select(sel);
- const [st,ro,de,co,pr,se,ca,te,it,fi,ac,ms,mr,ta,no,pd,us]=await Promise.all([g('settings').eq('id',1).maybeSingle(),g('roles'),g('departments'),g('companies').order('name'),g('profiles').order('name'),g('sectors').order('sort'),g('categories').order('sort'),g('tenders').order('created_at',{ascending:false}),g('items').order('created_at'),g('files').order('created_at'),g('activity').order('at'),g('messages').order('created_at'),g('message_reads','message_id,user_id'),g('tasks').order('created_at'),g('notifications').order('created_at',{ascending:false}).limit(300),g('products').order('created_at'),g('translation_usage').eq('month',new Date().toISOString().slice(0,7)).maybeSingle()]);
+ const [st,ro,de,co,pr,se,ca,te,it,fi,ac,ms,mr,ta,no,pd,us]=await Promise.all([g('settings').eq('id',1).maybeSingle(),g('roles'),g('departments'),g('companies').order('name'),g('profiles').order('name'),g('sectors').order('sort'),g('categories').order('sort'),g('tenders').order('created_at',{ascending:false}),g('items').order('created_at'),g('files').order('created_at'),g('activity').order('at'),g('messages').order('created_at'),g('message_reads','message_id,user_id'),g('tasks').order('created_at'),g('notifications').order('created_at',{ascending:false}).limit(300),allProds(),g('translation_usage').eq('month',new Date().toISOString().slice(0,7)).maybeSingle()]);
  const err=[st,ro,de,co,pr,se,ca,te,it,fi,ac,ms,mr,ta,no,pd].find(r=>r.error);if(err)throw err.error;
  const N={};
  if(st.data)N.settings=mapSettings(st.data);else N.settings=S.settings;
@@ -22163,6 +22164,47 @@ A.ksShare=async function(fid){const n=ksName(fid);if(!n)return;const url=locatio
 document.head.insertAdjacentHTML('beforeend',`<style id="ks-css">.ks-c{display:flex;flex-direction:column;border:1px solid var(--bd,#e5e5e5);border-radius:12px;background:var(--card);overflow:hidden;min-width:0}.ks-b{display:block;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.ks-b img{display:block;width:100%;height:auto;aspect-ratio:560/396;object-fit:cover;background:var(--bg2)}.ks-b b{display:block;padding:10px 12px 0;line-height:1.3;overflow-wrap:anywhere}.ks-f{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px 10px;margin-top:auto}.ks-ls{display:inline-flex;gap:4px;flex:none}.ks-l{display:inline-grid;place-items:center;min-width:38px;height:34px;padding:0 6px;border:1px solid var(--bd,#ddd);border-radius:8px;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none}.ks-l:hover{border-color:var(--acc);color:var(--acc)}.ks-t{width:62px;height:44px;object-fit:cover;border-radius:6px;flex:none}.ks-a a.btn{text-decoration:none}.ks-a{gap:6px;flex-wrap:wrap;padding:10px}.ks-p img{display:block;width:100%;height:auto}@media(max-width:760px){.kt-grid:has(.ks-c){grid-template-columns:repeat(2,minmax(0,1fr))}.kt-grid>.kt-card{grid-column:1/-1}.ks-f{flex-direction:column;align-items:flex-start}.ks-b b{font-size:14px;padding-inline:10px}.ks-f{padding-inline:10px}.ks-f .ks-ls{width:100%}.ks-f .ks-l{flex:1;min-width:0;height:38px}}</style>`);
 PR_NEW.unshift(['menu_book','11 ürün kataloğu','Kataloglar sekmesinde kapaklarıyla duruyor; TR, EN veya UA düğmesiyle açılır, talebe eklenebilir.','catalog']);
 PR_NEW.unshift(['inventory_2','Kataloglardaki 695 ürün eklendi','Jeneratör, kazan, trafo, enerji depolama ve demiryolu ürünleri kodlarıyla ve teknik değerleriyle duruyor. Uzun listeler parça parça açılır.','catalog']);
+
+// ================= 31.12.2026: ürün araması, pasif kişinin işlerini devretme, e-posta özeti durumu (canlı + prototip) =================
+// 1000 satır sınırı: ürünler sayfa sayfa okunur
+async function allProds(){let D=[];for(let i=0;;i+=1000){let b=SB.from('products').select('*').order('created_at');if(typeof b.order==='function')b=b.order('id');if(typeof b.range==='function')b=b.range(i,i+999);const r=await b;if(r.error)return r;D=D.concat(r.data||[]);if((r.data||[]).length!==1000||typeof SB.from('products').select('*').range!=='function')return{data:D,error:null}}}
+// arama: sözcüklerin sırası önemsiz; sayı sayının başından eşleşir (400 yazınca 1.400 gelmez); adı tutan önce gelir
+const srNorm=s=>_in(s).replace(/(\d)\.(?=\d{3}(?!\d))/g,'$1');
+const srTok=q=>srNorm(q).split(/[\s,;]+/).filter(Boolean).map(w=>/^\d/.test(w)?{re:new RegExp('(^|[^\\d.,])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),ex:new RegExp('(^|[^\\d.,])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\d.,]*\\d)')}:{w});
+const srHit=(h,k)=>k.w?h.includes(k.w):k.re.test(h);
+function srFind(L,q,specs){const K=srTok(q);if(!K.length)return L;const cn={},sn={};
+ return L.map(p=>{const n=srNorm(p.name),c=p.catId?(cn[p.catId]??=srNorm(catPath(p.catId))):'',s=p.sectorId?(sn[p.sectorId]??=srNorm(tx((sectorById(p.sectorId)||{}).name))):'';let sc=0;
+  let rest=null;for(const k of K){if(srHit(n,k)){sc+=k.ex?(k.ex.test(n)?4:2):3;continue}if(srHit(c,k)||srHit(s,k)){sc+=1;continue}if(!specs)return null;rest??=srNorm(ctSpecRows(p).map(r=>r.join(' ')).join(' '));if(!srHit(rest,k))return null}
+  return{p,sc}}).filter(Boolean).sort((a,b)=>b.sc-a.sc||a.p.name.localeCompare(b.p.name,'tr',{numeric:true})).map(z=>z.p)}
+function catPath(id){const o=[];let c=catById(id),i=0;while(c&&i++<4){o.push(tx(c.name));c=c.parentId?catById(c.parentId):null}return o.join(' ')}
+// e-posta özeti: gönderim hesabı bağlı mı?
+Object.assign(T,{rm_mail_ok:['Gönderim hesabı bağlı. Özet her sabah 09:00’da gider.','Sending account connected. The summary goes out every morning at 09:00.','Обліковий запис підключено. Підсумок надходить щоранку о 09:00.'],
+ dv_btn:['Devret','Hand over','Передати'],dv_t:['{x} üzerindeki işleri devret','Hand over work from {x}','Передати роботу від {x}'],dv_to:['Kime?','To whom?','Кому?'],dv_pick:['Kişi seçin','Choose a person','Оберіть людину'],
+ dv_req:['Talepler','Requests','Запити'],dv_task:['Görevler','Tasks','Завдання'],dv_go:['Seçilenleri devret ({n})','Hand over selected ({n})','Передати вибране ({n})'],dv_done:['{n} iş {x} kişisine devredildi','{n} items handed over to {x}','Передано {n}: {x}'],
+ dv_part:['{n} iş devredilemedi','{n} items could not be handed over','Не вдалося передати: {n}'],dv_strip:['Pasif kişide {n} açık iş var','{n} open items belong to an inactive person','{n} відкритих справ у неактивної особи'],dv_none:['Devredilecek açık iş yok','Nothing to hand over','Немає що передавати']});
+let RM_MAIL=null;const rmMailNote=()=>`${ic('info','s')} ${t(RM_MAIL?'rm_mail_ok':'rm_email_note')}`;
+async function rmMailCheck(){if(RM_MAIL===null){RM_MAIL=false;try{const r=await fetch('/api/mail');if(r.ok)RM_MAIL=!!(await r.json()).configured}catch(_){}}const e=document.getElementById('rm_mail_st');if(e)e.innerHTML=rmMailNote()}
+// devir: açık talepler + teslim edilmemiş kazanılanlar + bitmemiş görevler
+function dvWork(uid){return{T:S.tenders.filter(x=>x.ownerId===uid&&(ACTIVE.includes(x.status)||(x.status==='won'&&shipAgg(x).st!=='delivered'))),K:S.tasks.filter(k=>k.assigneeId===uid&&!k.done)}}
+const dvN=uid=>{const w=dvWork(uid);return w.T.length+w.K.length};
+Object.assign(A,{
+ dvOpen(uid){if(!isAdminUser())return;const u=userById(uid),w=dvWork(uid);if(!u)return;const P=internalUsers().filter(z=>z.id!==uid);
+  const row=(k,id,a,b)=>`<label class="chk dv-r"><input type="checkbox" class="dv-c" data-k="${k}" value="${id}" checked onchange="A.dvCnt()"><span><b>${esc(a)}</b><small class="xs mut">${esc(b)}</small></span></label>`;
+  openModal(mHead(t('dv_t',{x:u.name}))+`<div class="mb">${dvN(uid)?`<label class="f"><span class="req">${t('dv_to')}</span><select class="in" id="dv_u"><option value="">${t('dv_pick')}</option>${P.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('')}</select></label>
+  ${w.T.length?`<div class="subh">${t('dv_req')}</div>${w.T.map(x=>row('t',x.id,tx(x.title),x.ref+' · '+t('s_'+x.status))).join('')}`:''}${w.K.length?`<div class="subh">${t('dv_task')}</div>${w.K.map(k=>row('k',k.id,tx(k.title),k.due?fd(k.due):'')).join('')}`:''}`:`<p class="mut">${t('dv_none')}</p>`}</div><div class="mf"><button class="btn" onclick="A.close()">${t('close')}</button>${dvN(uid)?`<button class="btn pri" id="dv_go" onclick="A.dvSave('${uid}')">${t('dv_go',{n:dvN(uid)})}</button>`:''}</div>`)},
+ dvCnt(){const n=document.querySelectorAll('.dv-c:checked').length,b=document.getElementById('dv_go');if(b){b.textContent=t('dv_go',{n});b.disabled=!n}},
+ async dvSave(uid){const to=v('dv_u'),z=userById(to);if(!z){document.getElementById('dv_u').classList.add('err');return toast(t('dv_pick'),'bad')}const b=document.getElementById('dv_go');if(b.disabled)return;const C=[...document.querySelectorAll('.dv-c:checked')];b.disabled=true;let n=0;
+  for(const c of C){const x=c.dataset.k==='t'?tenderById(c.value):null;const r=x?await SB.from('tenders').update({owner_id:to,co_owners:(x.coOwners||[]).filter(i=>i!==to)}).eq('id',c.value).select('id'):await SB.from('tasks').update({assignee_id:to}).eq('id',c.value).select('id');if(!r.error&&(r.data||[]).length)n++;else console.warn('devir',r.error&&r.error.message)}
+  closeModal();if(n)toast(t('dv_done',{n,x:z.name}),'ok');if(n<C.length)toast(t('dv_part',{n:C.length-n}),'bad');await reload();render()},
+ dvFirst(){const u=S.users.find(u=>!u.active&&dvN(u.id));if(u)A.dvOpen(u.id)}});
+const _userActDV=A.userAct;A.userAct=async function(id){const was=(userById(id)||{}).active;await _userActDV.apply(this,arguments);const u=userById(id);if(was&&u&&!u.active&&dvN(id))A.dvOpen(id)};
+const _saveUserDV=A.saveUser;A.saveUser=async function(){const id=UI.um&&UI.um.id,was=id&&(userById(id)||{}).active;await _saveUserDV.apply(this,arguments);const u=id&&userById(id);if(was&&u&&!u.active&&dvN(id))A.dvOpen(id)};
+function dvPaint(){const m=document.getElementById('main');if(!m||!UI.uid||!isAdminUser())return;
+ if(UI.route==='admin'){if(m.querySelector('#rm_mail_st'))rmMailCheck();S.users.filter(u=>!u.active&&dvN(u.id)).forEach(u=>{const b=m.querySelector(`button[onclick="A.userAct('${u.id}')"]`);if(b&&!b.parentElement.querySelector('.dv-b'))b.insertAdjacentHTML('beforebegin',`<button type="button" class="btn sm dv-b" onclick="A.dvOpen('${u.id}')">${t('dv_btn')} (${dvN(u.id)})</button> `)})}
+ if(UI.route==='dash'&&!m.querySelector('.dv-s')){const n=S.users.filter(u=>!u.active).reduce((s,u)=>s+dvN(u.id),0);if(!n)return;const L=m.querySelectorAll('.od-s'),a=L[L.length-1],c=m.querySelector('.tl-card')||m.querySelector('.ph');if(!a&&!c)return;(a||c).insertAdjacentHTML(a?'afterend':c.classList.contains('ph')?'afterend':'beforebegin',`<button type="button" class="od-s ex-s dv-s" onclick="A.dvFirst()">${ic('group','s')}<b>${t('dv_strip',{n})}</b><span>${t('dv_btn')} ${ic('chevron_right','s')}</span></button>`)}}
+const _renderDV=render;render=function(){const r=_renderDV.apply(this,arguments);try{dvPaint();setTimeout(dvPaint,0)}catch(e){console.warn('devir',e)}return r};
+document.head.insertAdjacentHTML('beforeend','<style id="dv-css">.dv-r{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.dv-r span{min-width:0;overflow-wrap:anywhere}.dv-r small{display:block}.dv-r b{font-weight:600}</style>');
+if(typeof PR_NEW!=='undefined'){PR_NEW.unshift(['group','Pasif kişinin işleri devredilir','Kişi pasife alınınca açık talep ve görevleri listelenir, seçtiğiniz kişiye tek seferde geçer.','admin']);PR_NEW.unshift(['search','Ürün araması düzeldi','Sözcükleri istediğiniz sırayla yazın: "dizel 400", "trafo 630 kva". En yakın ürün en üstte çıkar.','catalog']);PR_NEW.unshift(['inventory_2','281 yeni ürün','Gıda, temizlik, endüstriyel mutfak, doğal taş, porselen ve savunma ürünleri kataloglardan eklendi.','catalog'])}
 
 // ================= CANLI: profil menüsünde "Çıkış yap" (yalnız build_live.py ile derlenir; prototipte yok) =================
 const _renderLgo=render;render=function(){const r=_renderLgo.apply(this,arguments);try{lgoPaint()}catch(_){}return r};
